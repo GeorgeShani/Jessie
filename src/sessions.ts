@@ -1,0 +1,97 @@
+import type { SessionInfo } from "./config.ts";
+
+/** Calendar date (YYYY-MM-DD) of `at` in the given IANA timezone. */
+export function localDate(at: Date, timeZone: string): string {
+  // en-CA formats as YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(at);
+}
+
+/** Hour (0–23) of `at` in the given timezone. */
+export function localHour(at: Date, timeZone: string): number {
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).format(at);
+  return Number(hour);
+}
+
+/** Adds whole days to a YYYY-MM-DD string. */
+export function addDays(ymd: string, days: number): string {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Finds an explicit session reference in a homework message: "session 3",
+ * "Session-3", "S3", "შეხვედრა 3". The earliest reference wins.
+ */
+export function parseSessionFromText(text: string): number | undefined {
+  const patterns = [
+    /\bsession[\s\-_#:]*([1-8])(?!\d)/i,
+    /(?<![A-Za-z0-9])s([1-8])(?![A-Za-z0-9])/i,
+    /შეხვედრა[\s\-_#:]*([1-8])(?!\d)/,
+  ];
+  let best: { index: number; session: number } | undefined;
+  for (const pattern of patterns) {
+    const m = pattern.exec(text);
+    if (m?.index !== undefined && (!best || m.index < best.index)) {
+      best = { index: m.index, session: Number(m[1]) };
+    }
+  }
+  return best?.session;
+}
+
+/**
+ * The session a message falls into by date: the latest session whose date is on
+ * or before the message's local date. Undefined while no dates are filled in or
+ * before the first session.
+ */
+export function sessionByDate(
+  sessions: SessionInfo[],
+  timeZone: string,
+  at: Date,
+): number | undefined {
+  const today = localDate(at, timeZone);
+  let latest: SessionInfo | undefined;
+  for (const s of sessions) {
+    if (!s.date || s.date > today) continue;
+    if (!latest || s.date > latest.date) latest = s;
+  }
+  return latest?.number;
+}
+
+/** Explicit mention in the text wins; otherwise fall back to the date window. */
+export function resolveSession(
+  text: string,
+  sent: Date,
+  sessions: SessionInfo[],
+  timeZone: string,
+): number | undefined {
+  return parseSessionFromText(text) ?? sessionByDate(sessions, timeZone, sent);
+}
+
+/**
+ * The session to remind about right now, if any: its date is tomorrow (local),
+ * it is past the reminder hour, and no reminder was recorded for it. Checking
+ * "past the hour" (not "exactly 09:00") means a restart later that day still
+ * catches up, and the DB marker prevents a double post.
+ */
+export function dueReminder(opts: {
+  now: Date;
+  sessions: SessionInfo[];
+  timeZone: string;
+  hour: number;
+  alreadySent: ReadonlySet<number>;
+}): SessionInfo | undefined {
+  const { now, sessions, timeZone, hour, alreadySent } = opts;
+  if (localHour(now, timeZone) < hour) return undefined;
+  const tomorrow = addDays(localDate(now, timeZone), 1);
+  return sessions.find((s) => s.date === tomorrow && !alreadySent.has(s.number));
+}

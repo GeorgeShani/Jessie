@@ -1,0 +1,115 @@
+{
+  "timezone": "Asia/Tbilisi",
+  "reminderHour": 9,
+  "roles": {
+    "instructor": "Instructor",
+    "verified": "Verified",
+    "bot": "Bot",
+    "badges": [
+      { "id": "s1", "name": "S1 · Runtime Explorer" },
+      { "id": "s2", "name": "S2 · Loop Reader" },
+      { "id": "s3", "name": "S3 · Module Builder" },
+      { "id": "s4", "name": "S4 · Wire Protocol" },
+      { "id": "s5", "name": "S5 · Middleware Hand" },
+      { "id": "s6", "name": "S6 · Contract Keeper" },
+      { "id": "s7", "name": "S7 · Query Writer" },
+      { "id": "s8", "name": "S8 · Shipped" }
+    ]
+  },
+  "channels": {
+    "announcements": "announcements",
+    "generalChat": "general-chat",
+    "homework": "homework",
+    "instructorNotes": "instructor-notes"
+  },
+  "categories": [
+    {
+      "name": "Welcome",
+      "public": true,
+      "channels": [
+        { "name": "start-here", "type": "text", "readOnly": true },
+        { "name": "verify", "type": "text", "readOnly": true }
+      ]
+    },
+    {
+      "name": "General",
+      "channels": [
+        { "name": "announcements", "type": "text", "readOnly": true },
+        { "name": "general-chat", "type": "text" },
+        { "name": "faq", "type": "text", "readOnly": true }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "channels": [
+        { "name": "Workshop Voice", "type": "voice" },
+        { "name": "session-1", "type": "text" },
+        { "name": "session-2", "type": "text" },
+        { "name": "session-3", "type": "text" },
+        { "name": "session-4", "type": "text" },
+        { "name": "session-5", "type": "text" },
+        { "name": "session-6", "type": "text" },
+        { "name": "session-7", "type": "text" },
+        { "name": "session-8", "type": "text" }
+      ]
+    },
+    {
+      "name": "Homework",
+      "channels": [
+        {
+          "name": "homework",
+          "type": "forum",
+          "topic": "One post per student, reused every week. Start each submission message with the session, e.g. \"S2 — here is my repo: …\", so the right badge is awarded. Mention @Jessie in your post for a quick non-binding check."
+        }
+      ]
+    },
+    {
+      "name": "Project Showcase",
+      "channels": [
+        {
+          "name": "showcase",
+          "type": "forum",
+          "topic": "Post your finished API here after session 8: what it does, how to run it, and one design decision you're proud of."
+        }
+      ]
+    },
+    {
+      "name": "Staff",
+      "channels": [{ "name": "instructor-notes", "type": "text", "staffOnly": true }]
+    }
+  ],
+  "verification": {
+    "channel": "verify",
+    "title": "Verify to unlock the server",
+    "message": "This workshop is optional and separate from CS534 — nothing here affects your grade. Click the button below once to unlock the rest of the server.",
+    "buttonLabel": "Verify me"
+  },
+  "startHere": {
+    "channel": "start-here",
+    "title": "Node.js Fundamentals and Basics of Back-End Development",
+    "message": "Welcome. This is the optional, no-credit Node.js workshop series that runs alongside CS534, weeks 8 through 15. Eight one-hour sessions over this server's voice channel, one project built incrementally, no grades, no effect on CS534.\n\nHead to #verify to unlock the rest of the server, then wait for the announcement about session 1.\n\nI'm Jessie, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian."
+  },
+  "emojis": {
+    "thinking": ["jessie_thinking", "ThinkingPixelJessieEmoji3"],
+    "happy": ["jessie_happy", "HappyPixelJessieEmoji4"],
+    "coding": ["jessie_coding", "PixelJessiecodingbehindgreenlapt"],
+    "celebrate": ["jessie_celebrate", "Jessiecelebrateswithconfetti6"],
+    "error": ["jessie_error", "StartledJessieerroremoji1"]
+  },
+  "sessions": [
+    { "number": 1, "week": 8, "title": "What Node.js Actually Is", "date": "" },
+    { "number": 2, "week": 9, "title": "Async, and Where It Actually Runs", "date": "" },
+    { "number": 3, "week": 10, "title": "Modules, npm, and the File System", "date": "" },
+    { "number": 4, "week": 11, "title": "HTTP From Scratch", "date": "" },
+    { "number": 5, "week": 12, "title": "Express", "date": "" },
+    { "number": 6, "week": 13, "title": "REST Design, Validation, and Errors", "date": "" },
+    { "number": 7, "week": 14, "title": "PostgreSQL and Real Persistence", "date": "" },
+    { "number": 8, "week": 15, "title": "Demonstrations and Where to Go Next", "date": "" }
+  ],
+  "_notes": [
+    "Fill in each session's 'date' (YYYY-MM-DD, in 'timezone') and optional 'time' (HH:MM) once the slot with Miranda is confirmed. Reminders and the badge date-window both read these.",
+    "emojis: each key lists accepted application-emoji names in preference order. An entry matches an emoji whose name equals it or starts with it (case-insensitive) — so truncated portal names still work. Run `bun run emojis:list` to see the real names.",
+    "Badge role names here are the single source of truth. If you rename one after setup has created it, the script creates a NEW role — rename manually in Discord instead.",
+    "'readOnly': Verified can read but not post. 'staffOnly': hidden from Verified and @everyone."
+  ]
+}

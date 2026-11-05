@@ -1,0 +1,145 @@
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { z } from "zod";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const projectRoot = root;
+
+// ───────────────────────── environment ─────────────────────────
+
+function required(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`Missing ${name} in .env (see .env.example).`);
+  return value;
+}
+
+const optional = (name: string, fallback: string) =>
+  process.env[name]?.trim() || fallback;
+
+export type Effort = "low" | "medium" | "high";
+
+/** Read lazily so tests and the emoji script can import modules without a full .env. */
+export const env = {
+  discordToken: () => required("DISCORD_BOT_TOKEN"),
+  guildId: () => required("DISCORD_GUILD_ID"),
+  openAiKey: () => process.env.OPENAI_API_KEY?.trim() || undefined,
+  githubToken: () => process.env.GITHUB_TOKEN?.trim() || undefined,
+  model: () => optional("OPENAI_MODEL", "gpt-6.1-sol"),
+  effort: () => optional("OPENAI_REASONING_EFFORT", "low") as Effort,
+  aiDailyLimit: () => Number(optional("AI_DAILY_LIMIT", "15")),
+  aiCooldownSeconds: () => Number(optional("AI_COOLDOWN_SECONDS", "8")),
+  dataDir: () => resolve(optional("DATA_DIR", join(root, "data"))),
+};
+
+// ─────────────────────── server config (JSON) ───────────────────────
+
+export const EMOJI_KEYS = [
+  "thinking",
+  "happy",
+  "coding",
+  "celebrate",
+  "error",
+] as const;
+export type EmojiKey = (typeof EMOJI_KEYS)[number];
+
+const channelSchema = z.object({
+  name: z.string().min(1),
+  type: z.enum(["text", "voice", "forum"]),
+  readOnly: z.boolean().optional(),
+  staffOnly: z.boolean().optional(),
+  topic: z.string().optional(),
+});
+
+const categorySchema = z.object({
+  name: z.string().min(1),
+  public: z.boolean().optional(),
+  channels: z.array(channelSchema).min(1),
+});
+
+const sessionSchema = z.object({
+  number: z.number().int().min(1).max(8),
+  week: z.number().int(),
+  title: z.string(),
+  date: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "use YYYY-MM-DD or leave empty"),
+  time: z
+    .string()
+    .regex(/^(\d{2}:\d{2})?$/, "use HH:MM or leave empty")
+    .optional(),
+});
+
+export const serverConfigSchema = z.object({
+  timezone: z.string().min(1),
+  reminderHour: z.number().int().min(0).max(23),
+  roles: z.object({
+    instructor: z.string().min(1),
+    verified: z.string().min(1),
+    bot: z.string().min(1),
+    badges: z
+      .array(z.object({ id: z.string().regex(/^s[1-8]$/), name: z.string().min(1) }))
+      .min(1),
+  }),
+  channels: z.object({
+    announcements: z.string().min(1),
+    generalChat: z.string().min(1),
+    homework: z.string().min(1),
+    instructorNotes: z.string().min(1),
+  }),
+  categories: z.array(categorySchema).min(1),
+  verification: z.object({
+    channel: z.string().min(1),
+    title: z.string(),
+    message: z.string(),
+    buttonLabel: z.string().min(1),
+  }),
+  startHere: z.object({
+    channel: z.string().min(1),
+    title: z.string(),
+    message: z.string(),
+  }),
+  emojis: z.object(
+    Object.fromEntries(
+      EMOJI_KEYS.map((k) => [k, z.array(z.string().min(1)).min(1)]),
+    ) as Record<EmojiKey, z.ZodArray<z.ZodString>>,
+  ),
+  sessions: z.array(sessionSchema).min(1),
+});
+
+export type ServerConfig = z.infer<typeof serverConfigSchema>;
+export type ChannelConfig = z.infer<typeof channelSchema>;
+export type CategoryConfig = z.infer<typeof categorySchema>;
+export type SessionInfo = z.infer<typeof sessionSchema>;
+
+/** Throws a readable error listing every problem in the JSON. */
+export function parseServerConfig(raw: unknown): ServerConfig {
+  const result = serverConfigSchema.safeParse(raw);
+  if (!result.success) {
+    const lines = result.error.issues.map(
+      (i) => `  • ${i.path.join(".") || "(root)"}: ${i.message}`,
+    );
+    throw new Error(`config/server-config.json is invalid:\n${lines.join("\n")}`);
+  }
+  return result.data;
+}
+
+const readJson = (relative: string): unknown =>
+  JSON.parse(readFileSync(join(root, relative), "utf-8"));
+
+export function loadServerConfig(): ServerConfig {
+  return parseServerConfig(readJson("config/server-config.json"));
+}
+
+const faqSchema = z.record(
+  z.string().regex(/^[1-8]$/),
+  z.array(z.object({ mistake: z.string(), answer: z.string() })),
+);
+export type Faq = z.infer<typeof faqSchema>;
+
+export function loadFaq(): Faq {
+  return faqSchema.parse(readJson("config/faq.json"));
+}
+
+/** Badge role name for a session number, e.g. 3 → "S3 · Module Builder". */
+export function badgeNameFor(config: ServerConfig, session: number) {
+  return config.roles.badges.find((b) => b.id === `s${session}`)?.name;
+}

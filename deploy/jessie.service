@@ -1,0 +1,31 @@
+# systemd unit for Jessie. Install on the server with:
+#   sudo cp deploy/jessie.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now jessie
+# Assumes the default Ubuntu user and the repo cloned to /home/ubuntu/jessie; edit both if yours differ.
+
+[Unit]
+Description=Jessie (Discord workshop assistant)
+After=network-online.target
+Wants=network-online.target
+# Stop retrying after 5 failed starts in 5 minutes (e.g. a bad token) instead of looping forever.
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/jessie
+# Bun reads .env from the working directory. systemd doesn't read ~/.bashrc, hence the full path.
+ExecStart=/home/ubuntu/.bun/bin/bun run src/index.ts
+Restart=always
+RestartSec=10
+# index.ts closes the Discord connection and the database on SIGTERM; give it time, then kill.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+# Light hardening: Jessie never needs new privileges, a shared /tmp, or to write system files.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

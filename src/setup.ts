@@ -1,0 +1,63 @@
+/**
+ * Builds (and rebuilds) the workshop server from config/server-config.json.
+ *
+ *   bun run setup            dry run: lists what WOULD change, writes nothing
+ *   bun run setup --apply    makes the changes
+ *
+ * Idempotent: a second `--apply` reports nothing to do. Never deletes anything,
+ * so channels and roles you add by hand survive.
+ */
+import { env, loadServerConfig } from "./config.ts";
+import { createSetupClient, loginAndWaitUntilReady } from "./discord/client.ts";
+import { loadEmojis } from "./discord/emojis.ts";
+import { ensureServer } from "./server/ensure.ts";
+import { requiredBotPermissions } from "./server/overwrites.ts";
+
+const apply = process.argv.includes("--apply");
+
+async function main() {
+  const config = loadServerConfig();
+  const client = createSetupClient();
+  console.log("Logging in…");
+  await loginAndWaitUntilReady(client, env.discordToken());
+
+  try {
+    const permissions = requiredBotPermissions(config.categories);
+    const invite = `https://discord.com/oauth2/authorize?client_id=${client.application?.id ?? "YOUR_APPLICATION_ID"}&scope=bot%20applications.commands&permissions=${permissions}`;
+
+    const guild = await client.guilds.fetch(env.guildId()).catch(() => null);
+    if (!guild) {
+      console.error(
+        `❌ Jessie isn't in the server with ID ${env.guildId()} (or DISCORD_GUILD_ID is wrong).\n` +
+          `   1. Discord → User Settings → Advanced → Developer Mode on, then right-click your server → Copy Server ID.\n` +
+          `   2. Invite Jessie with exactly the permissions she needs (no Administrator):\n   ${invite}`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`Connected to "${guild.name}" ${apply ? "(APPLYING changes)" : "(dry run — nothing will be written)"}\n`);
+
+    await loadEmojis(client.rest, config.emojis);
+    const changes = await ensureServer(guild, config, apply);
+
+    if (changes.length === 0) console.log("Nothing to do — the server already matches the config.");
+    for (const line of changes) console.log(line);
+
+    const warnings = changes.filter((c) => c.startsWith("!")).length;
+    const real = changes.length - warnings;
+    console.log(
+      apply
+        ? `\nApplied ${real} change(s)${warnings ? `, ${warnings} warning(s) need your attention` : ""}. Run it again to confirm: it should report nothing to do.`
+        : `\n${real} change(s) would be made${warnings ? `, ${warnings} warning(s)` : ""}. Re-run with --apply to make them.`,
+    );
+
+    console.log(`\nInvite link with exactly the permissions Jessie needs (no Administrator):\n${invite}`);
+  } finally {
+    await client.destroy();
+  }
+}
+
+main().catch((error) => {
+  console.error("Setup failed:", error instanceof Error ? error.message : error);
+  process.exit(1);
+});

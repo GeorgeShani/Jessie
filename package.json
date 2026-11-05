@@ -1,0 +1,27 @@
+{
+  "name": "jessie",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "dev": "bun --watch run src/index.ts",
+    "setup": "bun run src/setup.ts",
+    "emojis:list": "bun run scripts/emojis.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^4",
+    "ai": "^7",
+    "discord.js": "^14.27.0",
+    "zod": "^4"
+  }
+}

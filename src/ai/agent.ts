@@ -1,0 +1,42 @@
+import { generateText, isStepCount, type ToolSet } from "ai";
+import { env } from "../config.ts";
+import { stripUnknownCustomEmoji } from "../discord/emojis.ts";
+import { openai } from "./client.ts";
+import { systemPrompt, type Mode } from "./prompts.ts";
+
+export type AgentRequest = {
+  mode: Mode;
+  input: string;
+  tools?: ToolSet;
+  maxSteps?: number;
+};
+
+export type AgentResult = { text: string; truncated: boolean };
+
+const MAX_INPUT_CHARS = 60_000;
+
+/** One model call (plus any read-only tool steps) and a cleaned-up answer. */
+export async function runAgent(req: AgentRequest): Promise<AgentResult> {
+  const result = await generateText({
+    model: openai().responses(env.model()),
+    instructions: systemPrompt(req.mode),
+    messages: [{ role: "user", content: req.input.slice(0, MAX_INPUT_CHARS) }],
+    tools: req.tools,
+    stopWhen: isStepCount(req.maxSteps ?? 6),
+    // Georgian text and reasoning tokens both count against this budget.
+    maxOutputTokens: 6000,
+    providerOptions: {
+      openai: { reasoningEffort: env.effort(), strictJsonSchema: false },
+    },
+  });
+
+  if (result.finishReason === "tool-calls") {
+    return {
+      text: "I ran out of steps while working on this. Try a smaller question.",
+      truncated: true,
+    };
+  }
+
+  const text = stripUnknownCustomEmoji(result.text.trim()) || "…";
+  return { text, truncated: result.finishReason === "length" };
+}

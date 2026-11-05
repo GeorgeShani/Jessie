@@ -1,0 +1,120 @@
+/**
+ * Jessie — the Discord assistant for the Node.js workshop series.
+ * One long-running process; it only ever connects OUT (Discord, OpenAI, GitHub).
+ *
+ *   bun run start
+ */
+import { join } from "node:path";
+import { AiGuard } from "./ai/guard.ts";
+import { aiEnabled } from "./ai/client.ts";
+import { env, loadFaq, loadServerConfig, projectRoot } from "./config.ts";
+import { type Ctx, notifyInstructor } from "./context.ts";
+import { openDb } from "./db.ts";
+import { createBotClient } from "./discord/client.ts";
+import { commands } from "./discord/commands.ts";
+import { e, loadEmojis } from "./discord/emojis.ts";
+import { handleInteraction } from "./discord/interactions.ts";
+import { handleMention } from "./discord/mentions.ts";
+import { handleReactionAdd } from "./discord/reactions.ts";
+import { startReminders } from "./discord/reminders.ts";
+
+function gitSha(): string {
+  try {
+    const out = Bun.spawnSync(["git", "rev-parse", "--short", "HEAD"], { cwd: projectRoot });
+    return out.exitCode === 0 ? out.stdout.toString().trim() : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+const config = loadServerConfig();
+const guildId = env.guildId();
+const db = openDb(join(env.dataDir(), "jessie.sqlite"));
+const ctx: Ctx = {
+  config,
+  faq: loadFaq(),
+  db,
+  guard: new AiGuard(db, {
+    dailyLimit: env.aiDailyLimit(),
+    cooldownSeconds: env.aiCooldownSeconds(),
+  }),
+};
+
+const client = createBotClient();
+let stopReminders: (() => void) | undefined;
+
+client.once("clientReady", async (ready) => {
+  let guild;
+  try {
+    guild = await ready.guilds.fetch(guildId);
+    await Promise.all([guild.roles.fetch(), guild.channels.fetch()]);
+    await loadEmojis(ready.rest, config.emojis);
+    await guild.commands.set(commands);
+  } catch (error) {
+    console.error(
+      `❌ Could not start: ${(error as Error).message}\n   Is Jessie invited to the server with DISCORD_GUILD_ID=${guildId}? Run \`bun run setup\` for the invite link.`,
+    );
+    process.exit(1); // systemd restarts (and gives up after the start limit); a deploy's health check fails and rolls back
+  }
+  stopReminders = startReminders(ready, ctx);
+
+  // The deploy script's health check looks for exactly this line.
+  console.log(
+    `✅ Logged in as ${ready.user.tag}; ${commands.length} slash commands registered in "${guild.name}". Model: ${env.model()} (AI ${aiEnabled() ? "on" : "OFF — no OPENAI_API_KEY"}).`,
+  );
+  if (!config.sessions.some((s) => s.date))
+    console.warn("⚠️  No session dates in config/server-config.json — reminders and date-based badge fallback are off.");
+
+  await notifyInstructor(guild, config, `${e("happy")} Jessie is online · \`${gitSha()}\``);
+});
+
+client.on("interactionCreate", (interaction) => {
+  if (interaction.guildId !== guildId) return;
+  void handleInteraction(ctx, interaction);
+});
+
+client.on("messageReactionAdd", (reaction, user) => {
+  if (reaction.message.guildId !== guildId) return;
+  handleReactionAdd(ctx, reaction, user).catch((error) =>
+    console.error("Reaction handler error:", (error as Error).message),
+  );
+});
+
+client.on("messageCreate", (message) => {
+  if (!message.inGuild() || message.guildId !== guildId) return;
+  handleMention(ctx, message).catch((error) =>
+    console.error("Mention handler error:", (error as Error).message),
+  );
+});
+
+// ── lifecycle ─────────────────────────────────────────────────────────
+
+let stopping = false;
+async function shutdown(signal: string) {
+  if (stopping) return;
+  stopping = true;
+  console.log(`${signal} received — shutting down.`);
+  setTimeout(() => process.exit(1), 10_000).unref(); // never hang a deploy
+  stopReminders?.();
+  await client.destroy();
+  db.close();
+  process.exit(0);
+}
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));
+process.on("unhandledRejection", (reason) =>
+  console.error("Unhandled rejection:", reason instanceof Error ? reason.message : reason),
+);
+process.on("uncaughtException", (error) => {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/disallowed intents/i.test(message))
+    console.error(
+      "❌ Discord refused the connection: Message Content Intent is off.\n   Developer Portal → your app → Bot → Privileged Gateway Intents → enable MESSAGE CONTENT INTENT → Save.",
+    );
+  else if (/invalid token/i.test(message))
+    console.error("❌ Discord rejected DISCORD_BOT_TOKEN. Developer Portal → Bot → Reset Token, then update .env.");
+  else console.error("Uncaught exception:", error);
+  process.exit(1); // systemd restarts us (and stops after the start-limit if it keeps failing)
+});
+
+await client.login(env.discordToken());

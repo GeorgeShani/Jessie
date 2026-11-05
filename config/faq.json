@@ -1,0 +1,48 @@
+{
+  "1": [
+    { "mistake": "\"V8 is Node.\"", "answer": "They are different things; one contains the other. V8 only runs JavaScript — Node wraps it and adds the filesystem, process, and networking." },
+    { "mistake": "process.argv indexing", "answer": "process.argv[0] is the Node binary, [1] is the script path, your own arguments start at [2]." },
+    { "mistake": "console.log for errors", "answer": "Use console.error for errors — stdout and stderr are different pipes, and it matters once you redirect output." },
+    { "mistake": "Reaching for document / window", "answer": "Browser habit. Those don't exist in Node — there's no page." }
+  ],
+  "2": [
+    { "mistake": "\"Async makes code faster.\"", "answer": "It makes code non-blocking, not faster. The work still takes the same time — other requests just aren't stuck waiting for it." },
+    { "mistake": "await in a loop over independent operations", "answer": "This awaits sequentially by accident. Use Promise.all when the operations don't depend on each other." },
+    { "mistake": "await inside forEach", "answer": "forEach does not wait for anything inside it. Use a for...of loop or Promise.all with map instead." },
+    { "mistake": "Expecting setTimeout(fn, 100) at exactly 100ms", "answer": "It runs no earlier than 100ms — never exactly at it." }
+  ],
+  "3": [
+    { "mistake": "Committing node_modules", "answer": "Never commit node_modules — add it to .gitignore. It's regenerated from package.json by npm install." },
+    { "mistake": "Not committing package-lock.json", "answer": "The opposite mistake, just as common — package-lock.json should be committed so everyone installs the same versions." },
+    { "mistake": "try/catch around an async call missing await", "answer": "Without await, the catch never fires — the promise rejection happens after the try block has already finished." },
+    { "mistake": "Assuming cwd is the script's folder", "answer": "The current working directory is wherever you ran the command from, not where the file lives. Use __dirname-equivalent patterns or path.join with import.meta.url when you need the script's own location." }
+  ],
+  "4": [
+    { "mistake": "Expecting req.body to exist", "answer": "There is no req.body with the raw http module — the body arrives as a stream of chunks you have to assemble yourself." },
+    { "mistake": "Forgetting Content-Type: application/json", "answer": "Without it, clients may treat your JSON as plain text." },
+    { "mistake": "Returning 200 with an error in the body", "answer": "Use a real error status code (400, 404, 500). A 200 tells the client everything went fine when it didn't." },
+    { "mistake": "JSON.parse on a single chunk", "answer": "Parse the fully assembled body, not an individual chunk — a chunk can split in the middle of valid JSON." }
+  ],
+  "5": [
+    { "mistake": "express.json() registered after the routes", "answer": "Middleware only applies to routes registered after it. Put express.json() above your routes or req.body will be undefined." },
+    { "mistake": "Middleware that never responds and never calls next()", "answer": "The request hangs forever with no error. Every middleware must either respond or call next()." },
+    { "mistake": "Business logic inside route handlers", "answer": "Works for a small project; move it out once handlers get complex." },
+    { "mistake": "Assuming Express is magic", "answer": "Express is convenient, not magic — it's a thin layer over the http module you built by hand in session 4." }
+  ],
+  "6": [
+    { "mistake": "Validating in multiple places", "answer": "Pick one boundary (usually right after the route starts) and validate only there." },
+    { "mistake": "500 for user error, 200 for failure", "answer": "User/input errors are 400s; only genuine server bugs are 500. A failed operation should never return 200." },
+    { "mistake": "Error middleware with 3 parameters instead of 4", "answer": "Express only treats a 4-argument function (err, req, res, next) as error-handling middleware. With 3 arguments it's just ordinary middleware and never fires on errors." },
+    { "mistake": "Inconsistent error response shapes", "answer": "Use one consistent error response shape across every endpoint." }
+  ],
+  "7": [
+    { "mistake": "A new database connection per request", "answer": "Use a connection pool (the pg Pool), not a new client per request — you'll exhaust available connections fast." },
+    { "mistake": "String-concatenated SQL queries", "answer": "This is a SQL injection hole. Always use parameterized queries ($1, $2, ... with pg)." },
+    { "mistake": "Timestamps stored as strings or without timezone", "answer": "Use timestamptz, not text, and always store with timezone information." },
+    { "mistake": "Skipping foreign keys \"for flexibility\"", "answer": "This is exactly how orphaned rows happen. Use foreign keys." },
+    { "mistake": "Many-to-many as a comma-separated column", "answer": "Use a proper junction table instead — it looks convenient at first but breaks down fast." }
+  ],
+  "8": [
+    { "mistake": "What's next after this series?", "answer": "In rough priority order: TypeScript, then authentication (password hashing, sessions vs JWT), then testing (Vitest), then ORMs (Prisma/Drizzle), then deployment basics. See the playbook's \"Where to go next\" section for details on each." }
+  ]
+}

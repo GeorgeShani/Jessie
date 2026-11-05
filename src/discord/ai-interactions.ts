@@ -1,0 +1,68 @@
+import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
+import { runAgent } from "../ai/agent.ts";
+import { buildTutorInput } from "../ai/prompts.ts";
+import { repoTools } from "../ai/tools.ts";
+import type { Ctx } from "../context.ts";
+import { parseRepoUrl } from "../github.ts";
+import { aiGate } from "./ai-gate.ts";
+import { e } from "./emojis.ts";
+import { replyLong } from "./reply.ts";
+
+type Interaction = ChatInputCommandInteraction<"cached">;
+
+/** /ask — public by default so the answer helps the whole cohort. */
+export async function handleAsk(ctx: Ctx, interaction: Interaction) {
+  const gate = aiGate(ctx, interaction.member);
+  if (!gate.ok) {
+    await interaction.reply({ content: gate.message, flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  const question = interaction.options.getString("question", true);
+  const priv = interaction.options.getBoolean("private") ?? false;
+  await interaction.deferReply(priv ? { flags: MessageFlags.Ephemeral } : {});
+
+  const { text } = await runAgent({
+    mode: "tutor",
+    input: buildTutorInput({
+      question,
+      author: interaction.member.displayName,
+      session: interaction.options.getInteger("session") ?? undefined,
+    }),
+  });
+  await replyLong(interaction, `> ${question.slice(0, 300)}\n\n${text}`);
+}
+
+/** /precheck — always private; reads a public repo and gives one thing right, one to fix. */
+export async function handlePrecheck(ctx: Ctx, interaction: Interaction) {
+  const ref = parseRepoUrl(interaction.options.getString("repo", true));
+  if (!ref) {
+    await interaction.reply({
+      content: `${e("error")} That doesn't look like a GitHub repository link, e.g. \`https://github.com/you/your-repo\`.`,
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+  const gate = aiGate(ctx, interaction.member);
+  if (!gate.ok) {
+    await interaction.reply({ content: gate.message, flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  const session = interaction.options.getInteger("session", true);
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  const { text } = await runAgent({
+    mode: "precheck",
+    tools: repoTools(ref),
+    maxSteps: 10,
+    input: buildTutorInput({
+      question: `Please pre-check my session ${session} homework in https://github.com/${ref.owner}/${ref.repo}.`,
+      author: interaction.member.displayName,
+      session,
+    }),
+  });
+  await replyLong(
+    interaction,
+    `${e("coding")} **Pre-check — session ${session}** (\`${ref.owner}/${ref.repo}\`)\n\n${text}`,
+  );
+}

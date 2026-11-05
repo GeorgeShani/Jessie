@@ -1,0 +1,19 @@
+# dependencies
+node_modules
+
+# secrets — never commit
+.env
+.env.*
+!.env.example
+
+# runtime state (SQLite, logs)
+data
+
+# misc
+*.log
+*.tgz
+coverage
+.cache
+*.tsbuildinfo
+.idea
+.DS_Store
