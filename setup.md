@@ -257,6 +257,20 @@ It only removes roles, channels and categories named in `config/server-config.js
 
 Open `config/server-config.json` and fill in each session's `"date": "YYYY-MM-DD"` (and optionally `"time": "18:00"`) once the slot with Miranda is confirmed. Dates are in the `timezone` field (`Asia/Tbilisi`). Reminders and the date-based badge fallback both read them. Until you do, Jessie logs a one-line warning and those two features sit idle; everything else works.
 
+## 6.5 The student invite link
+
+Discord puts a new member in **the channel their invite was created for**. So `bun run setup --apply` also makes one **permanent, unlimited** invite whose channel is `#general-chat`, and prints it:
+
+```text
+👋 Student invite link — everyone who joins with it lands in #general-chat:
+https://discord.gg/xxxxxxxx
+```
+
+- Share **that** link with students. They arrive in `#general-chat`, get the **Student** role within a second or two, and the welcome message and `#announcements` are right above.
+- Need the link again later? `bun run invite` prints it (and creates one only if there isn't a permanent invite on `#general-chat`). It never piles up duplicates.
+- **Invites die with the channel they point at.** After a `teardown` every old link stops working: send the new one.
+- Invites made by hand from another channel (for example "Invite People" while looking at `#announcements`) land people in that channel instead. Make them from `#general-chat`, or just use the link above.
+
 ---
 
 # 7. Step 4 — Launch the EC2 Instance
@@ -603,6 +617,12 @@ A privileged intent is off. Developer Portal → your app → **Bot** → **Priv
 
 ## New members don't get the Student role
 Check, in order: both intents above are on; Jessie's role sits **above** `Student` (Server Settings → Roles); the role exists (`bun run setup --apply` creates it). Jessie logs one warning the first time it fails. Anyone she missed is caught up automatically the next time she starts (`sudo systemctl restart jessie`).
+
+## People join but don't land in `#general-chat`
+They used an invite made from another channel. Share the link `bun run invite` prints; it is created on `#general-chat`. Old links stop working when a channel is deleted (for example by `teardown`).
+
+## Setup says Jessie can't create or list invites
+Jessie needs **Create Invite** (and Manage Channels, which she already has). Re-invite her with the link `bun run setup` prints, or make a permanent invite by hand from `#general-chat` (Invite People → Expire after: Never).
 
 ## Channel names show without their emojis, or get renamed on every run
 `bun run setup --apply` renames channels to match the config. If a run keeps renaming the same channel, Discord is storing the name differently from the config (for example an emoji it altered): change that emoji in `config/server-config.json` to a plain one.

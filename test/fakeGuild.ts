@@ -67,6 +67,27 @@ export function fakeGuild() {
           );
         },
       },
+      // Invites belong to the channel they were made for (and die with it).
+      invites: new Collection<string, any>(),
+      fetchInvites: async () => ch.invites,
+      createInvite: async (o: any) => {
+        // Like Discord with unique:false, a matching invite is reused instead of duplicated.
+        const same = [...ch.invites.values()].find(
+          (i: any) => i.maxAge === (o.maxAge ?? 86400) && i.maxUses === (o.maxUses ?? 0) && i.temporary === (o.temporary ?? false),
+        );
+        if (same && o.unique === false) return same;
+        const code = `code${ch.invites.size + 1}`;
+        const invite = {
+          code,
+          url: `https://discord.gg/${code}`,
+          maxAge: o.maxAge ?? 86400,
+          maxUses: o.maxUses ?? 0,
+          temporary: o.temporary ?? false,
+          channelId: ch.id,
+        };
+        ch.invites.set(code, invite);
+        return invite;
+      },
       setName: async (n: string) => void (ch.name = storedName(n, ch.type)),
       setTopic: async (t: string) => void (ch.topic = t),
       delete: async () => void channels.delete(ch.id),

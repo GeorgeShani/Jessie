@@ -11,6 +11,7 @@ import { env, loadServerConfig } from "./config.ts";
 import { createSetupClient, loginAndWaitUntilReady } from "./discord/client.ts";
 import { loadEmojis } from "./discord/emojis.ts";
 import { ensureServer } from "./server/ensure.ts";
+import { ensureInvite } from "./server/invite.ts";
 import { requiredBotPermissions } from "./server/overwrites.ts";
 import { decorateLine, summarize } from "./server/report.ts";
 
@@ -42,6 +43,9 @@ async function main() {
 
     await loadEmojis(client.rest, config.emojis);
     const changes = await ensureServer(guild, config, apply);
+    // After the channels exist: the permanent invite whose channel is #general-chat.
+    const studentInvite = await ensureInvite(guild, config, apply);
+    changes.push(...studentInvite.lines);
 
     if (changes.length === 0) console.log("✅ Nothing to do — the server already matches the config.");
     for (const line of changes) console.log(decorateLine(line));
@@ -54,6 +58,10 @@ async function main() {
         : `\n🔍 ${made} change(s) would be made.${attention} Re-run with --apply to make them.`,
     );
 
+    if (studentInvite.url)
+      console.log(
+        `\n👋 Student invite link — everyone who joins with it lands in #${config.channels.generalChat}:\n${studentInvite.url}`,
+      );
     console.log(`\n🔗 Invite link with exactly the permissions Jessie needs (no Administrator):\n${invite}`);
     console.log(
       `\n🎓 Reminder: in the Developer Portal → Bot, turn ON "Server Members Intent" and "Message Content Intent" so Jessie can give new members the Student role.`,

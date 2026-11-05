@@ -118,7 +118,8 @@ export function buildOverwrites(channel: ChannelConfig, ids: RoleIds): Overwrite
  */
 export function requiredBotPermissions(categories: CategoryConfig[]): bigint {
   const dummy: RoleIds = { everyone: "e", instructor: "i", student: "s", bot: "b" };
-  let bits = all(P.ManageRoles, P.ManageChannels, P.ViewChannel);
+  // CreateInstantInvite: setup makes the permanent invite that lands people in #general-chat.
+  let bits = all(P.ManageRoles, P.ManageChannels, P.ViewChannel, P.CreateInstantInvite);
   for (const category of categories)
     for (const channel of category.channels)
       for (const o of buildOverwrites(channel, dummy)) bits |= o.allow | o.deny;

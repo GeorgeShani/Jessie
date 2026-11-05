@@ -9,6 +9,7 @@
     "dev": "bun --watch run src/index.ts",
     "setup": "bun run src/setup.ts",
     "teardown": "bun run scripts/teardown.ts",
+    "invite": "bun run scripts/invite.ts",
     "emojis:list": "bun run scripts/emojis.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
