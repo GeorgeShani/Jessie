@@ -3,46 +3,107 @@
     { "mistake": "\"V8 is Node.\"", "answer": "They are different things; one contains the other. V8 only runs JavaScript — Node wraps it and adds the filesystem, process, and networking." },
     { "mistake": "process.argv indexing", "answer": "process.argv[0] is the Node binary, [1] is the script path, your own arguments start at [2]." },
     { "mistake": "console.log for errors", "answer": "Use console.error for errors — stdout and stderr are different pipes, and it matters once you redirect output." },
-    { "mistake": "Reaching for document / window", "answer": "Browser habit. Those don't exist in Node — there's no page." }
+    { "mistake": "Reaching for document / window", "answer": "Browser habit. Those don't exist in Node — there's no page." },
+    { "mistake": "Installing Node from the system package manager", "answer": "Use a version manager (fnm or nvm) and the current LTS release. System packages are often outdated and cause permission errors when you install things globally later." },
+    { "mistake": "Typing a file name into the `node` prompt", "answer": "Running `node` on its own opens the REPL, where you type JavaScript, not file names. Press Ctrl+C twice (or Ctrl+D) to leave, then run `node info.js` from your normal terminal." },
+    { "mistake": "`Cannot find module` when running a script", "answer": "You're usually in the wrong folder or have a typo in the file name. Check where you are (`pwd`, or `cd` with no arguments in PowerShell), `cd` into the project, and run it again." },
+    { "mistake": "Checking `process.argv.length === 0` for a missing argument", "answer": "process.argv always holds at least the Node binary and the script path, so with no arguments its length is 2. Check `process.argv[2] === undefined` (or `length < 3`)." },
+    { "mistake": "Printing an error but still exiting with code 0", "answer": "Exit code 0 means success. Write to stderr, then call `process.exit(1)` (or set `process.exitCode = 1`) so scripts and tools can tell it failed." },
+    { "mistake": "`echo $?` doesn't work on Windows", "answer": "That's a Linux/macOS shell variable. In PowerShell use `$LASTEXITCODE`; in cmd.exe use `echo %errorlevel%`." },
+    { "mistake": "Mixing up `node` and `npm`", "answer": "`node` runs a JavaScript file (`node info.js`). `npm` installs packages and runs the scripts listed in package.json." }
   ],
   "2": [
     { "mistake": "\"Async makes code faster.\"", "answer": "It makes code non-blocking, not faster. The work still takes the same time — other requests just aren't stuck waiting for it." },
     { "mistake": "await in a loop over independent operations", "answer": "This awaits sequentially by accident. Use Promise.all when the operations don't depend on each other." },
     { "mistake": "await inside forEach", "answer": "forEach does not wait for anything inside it. Use a for...of loop or Promise.all with map instead." },
-    { "mistake": "Expecting setTimeout(fn, 100) at exactly 100ms", "answer": "It runs no earlier than 100ms — never exactly at it." }
+    { "mistake": "Expecting setTimeout(fn, 100) at exactly 100ms", "answer": "It runs no earlier than 100ms — never exactly at it." },
+    { "mistake": "Forgetting `await` and logging `Promise { <pending> }`", "answer": "Calling an async function (or a promise-based fs call) without `await` gives you the Promise, not its result. Put `await` in front, inside an `async` function." },
+    { "mistake": "Expecting an `async` function to return the value directly", "answer": "An async function always returns a Promise, even if you `return 42`. The caller has to `await` it (or use `.then`)." },
+    { "mistake": "Parallelising steps that depend on each other", "answer": "Promise.all is only for independent operations. If step B needs step A's result, `await` A first; running them together hands B an undefined or stale input." },
+    { "mistake": "`Promise.all` rejects as soon as one promise fails", "answer": "You get the first error and lose the other results. Use `Promise.allSettled` when you want every outcome, successes and failures." },
+    { "mistake": "An unhandled promise rejection stops the program", "answer": "Since Node 15 an unhandled rejection ends the process. Wrap `await` in try/catch, or add `.catch()`, wherever a failure is possible." },
+    { "mistake": "`await` at the top level gives a SyntaxError", "answer": "Top-level await only works in ES modules (`\"type\": \"module\"` or a `.mjs` file). In a CommonJS file, wrap the code in an async function." },
+    { "mistake": "Using `readFileSync` inside a request handler", "answer": "Synchronous calls block the event loop, so every other user waits. Use fs/promises and `await` inside handlers; keep the `*Sync` versions for startup scripts." },
+    { "mistake": "Thinking `await` makes heavy CPU work non-blocking", "answer": "`await` only helps while waiting on I/O. A long calculation still runs on the single thread and freezes everything; make it smaller, split it up, or move it to a worker." }
   ],
   "3": [
     { "mistake": "Committing node_modules", "answer": "Never commit node_modules — add it to .gitignore. It's regenerated from package.json by npm install." },
     { "mistake": "Not committing package-lock.json", "answer": "The opposite mistake, just as common — package-lock.json should be committed so everyone installs the same versions." },
     { "mistake": "try/catch around an async call missing await", "answer": "Without await, the catch never fires — the promise rejection happens after the try block has already finished." },
-    { "mistake": "Assuming cwd is the script's folder", "answer": "The current working directory is wherever you ran the command from, not where the file lives. Use __dirname-equivalent patterns or path.join with import.meta.url when you need the script's own location." }
+    { "mistake": "Assuming cwd is the script's folder", "answer": "The current working directory is wherever you ran the command from, not where the file lives. Use __dirname-equivalent patterns or path.join with import.meta.url when you need the script's own location." },
+    { "mistake": "`Cannot use import statement outside a module`", "answer": "Add `\"type\": \"module\"` to package.json (or name the file `.mjs`). Without it Node treats `.js` files as CommonJS, which uses `require`." },
+    { "mistake": "`require is not defined in ES module scope`", "answer": "The opposite problem: with `\"type\": \"module\"` you must use `import`. Don't mix the two styles in one file." },
+    { "mistake": "Leaving the `.js` extension out of an import", "answer": "In ES modules Node needs the full file name for relative imports: `import { x } from './utils.js'`, not `'./utils'`." },
+    { "mistake": "`__dirname is not defined`", "answer": "It doesn't exist in ES modules. Use `import.meta.dirname` (Node 20.11+) or `path.dirname(fileURLToPath(import.meta.url))`." },
+    { "mistake": "`readFile` prints `<Buffer ...>`", "answer": "Without an encoding Node gives you raw bytes. Pass `'utf8'`: `await readFile(path, 'utf8')`." },
+    { "mistake": "`readdir` returns names, not paths", "answer": "You get `['a.txt']`, so `stat('a.txt')` looks in the current folder. Build the full path first with `path.join(folder, name)`." },
+    { "mistake": "Adding node_modules to .gitignore after it was committed", "answer": "Ignoring a file doesn't untrack it. Run `git rm -r --cached node_modules`, commit, and from then on the ignore rule works." },
+    { "mistake": "Committing a `.env` file", "answer": "Add `.env` to .gitignore before the first commit. If a real key was pushed, deleting the file isn't enough — it stays in Git history — so rotate the key." }
   ],
   "4": [
     { "mistake": "Expecting req.body to exist", "answer": "There is no req.body with the raw http module — the body arrives as a stream of chunks you have to assemble yourself." },
     { "mistake": "Forgetting Content-Type: application/json", "answer": "Without it, clients may treat your JSON as plain text." },
     { "mistake": "Returning 200 with an error in the body", "answer": "Use a real error status code (400, 404, 500). A 200 tells the client everything went fine when it didn't." },
-    { "mistake": "JSON.parse on a single chunk", "answer": "Parse the fully assembled body, not an individual chunk — a chunk can split in the middle of valid JSON." }
+    { "mistake": "JSON.parse on a single chunk", "answer": "Parse the fully assembled body, not an individual chunk — a chunk can split in the middle of valid JSON." },
+    { "mistake": "Forgetting `res.end()`", "answer": "The client waits forever because the response is never finished. Every code path must end with `res.end(...)`." },
+    { "mistake": "Sending a response twice (`ERR_HTTP_HEADERS_SENT`)", "answer": "You called `res.end()` or `writeHead` after the response had already gone out, often because the code kept running after an early reply. `return` right after you respond." },
+    { "mistake": "Passing an object to `res.end()`", "answer": "It only accepts strings or buffers. Send JSON with `res.end(JSON.stringify(data))` and set `Content-Type: application/json`." },
+    { "mistake": "Routing on `req.url` and missing the query string", "answer": "`/books?limit=5` is not equal to `/books`. Parse it with `new URL(req.url, 'http://localhost')` and match on `url.pathname`." },
+    { "mistake": "Ignoring `req.method`", "answer": "Handling `/books` the same way for GET and POST lets a GET create data. Check method and path together, and answer unsupported methods with 405." },
+    { "mistake": "Letting malformed JSON crash the server", "answer": "JSON.parse throws on bad input. Wrap it in try/catch and reply 400 Bad Request instead of crashing." },
+    { "mistake": "`EADDRINUSE: address already in use`", "answer": "An earlier copy of your server is still running on that port. Stop it (Ctrl+C in its terminal) or listen on a different port." },
+    { "mistake": "`curl` behaves strangely in PowerShell", "answer": "In Windows PowerShell `curl` is an alias for Invoke-WebRequest. Type `curl.exe` to get the real one, and mind the quotes around JSON bodies — or use a REST client like Bruno." }
   ],
   "5": [
     { "mistake": "express.json() registered after the routes", "answer": "Middleware only applies to routes registered after it. Put express.json() above your routes or req.body will be undefined." },
     { "mistake": "Middleware that never responds and never calls next()", "answer": "The request hangs forever with no error. Every middleware must either respond or call next()." },
     { "mistake": "Business logic inside route handlers", "answer": "Works for a small project; move it out once handlers get complex." },
-    { "mistake": "Assuming Express is magic", "answer": "Express is convenient, not magic — it's a thin layer over the http module you built by hand in session 4." }
+    { "mistake": "Assuming Express is magic", "answer": "Express is convenient, not magic — it's a thin layer over the http module you built by hand in session 4." },
+    { "mistake": "A fixed route placed after a parameter route", "answer": "Express uses the first match, so `/books/:id` swallows `/books/search` if it's registered first. Put fixed paths before parameterized ones." },
+    { "mistake": "Comparing `req.params.id` to a number", "answer": "Route parameters are always strings, so `book.id === req.params.id` fails when ids are numbers. Convert with `Number(req.params.id)` first." },
+    { "mistake": "Mixing up req.params, req.query and req.body", "answer": "params come from the path (`/books/:id`), query from after the `?`, body from the JSON you send. Log all three when something is undefined." },
+    { "mistake": "Forgetting `return` after sending a response", "answer": "`res.status(404).json(...)` doesn't stop the function, so the code carries on and responds again: \"Cannot set headers after they are sent\". Write `return res.status(404).json(...)`." },
+    { "mistake": "Empty req.body even though express.json() is registered", "answer": "express.json() only parses requests whose Content-Type is `application/json`. Check your client sends that header (or set the body type to JSON in your REST client)." },
+    { "mistake": "Generating ids with `array.length + 1`", "answer": "After a delete the next id can collide with an existing one. Keep an incrementing counter, or use `crypto.randomUUID()`." },
+    { "mistake": "Restarting the server by hand after every change", "answer": "Run it with `node --watch server.js` and it restarts itself whenever you save." },
+    { "mistake": "Answering 200 when a POST creates something", "answer": "A successful POST that creates a resource should return 201 Created, with the new resource in the body." }
   ],
   "6": [
     { "mistake": "Validating in multiple places", "answer": "Pick one boundary (usually right after the route starts) and validate only there." },
     { "mistake": "500 for user error, 200 for failure", "answer": "User/input errors are 400s; only genuine server bugs are 500. A failed operation should never return 200." },
     { "mistake": "Error middleware with 3 parameters instead of 4", "answer": "Express only treats a 4-argument function (err, req, res, next) as error-handling middleware. With 3 arguments it's just ordinary middleware and never fires on errors." },
-    { "mistake": "Inconsistent error response shapes", "answer": "Use one consistent error response shape across every endpoint." }
+    { "mistake": "Inconsistent error response shapes", "answer": "Use one consistent error response shape across every endpoint." },
+    { "mistake": "Validating only in the frontend", "answer": "Frontend checks are for convenience; anyone can send requests without your page. The server must validate every request itself." },
+    { "mistake": "Using `z.number()` for query or route values", "answer": "Those arrive as strings, so `z.number()` rejects them. Use `z.coerce.number()` (or convert first) for req.query and req.params." },
+    { "mistake": "Calling `schema.parse` and getting a 500", "answer": "`parse` throws a ZodError. Use `safeParse` and answer 400, or map ZodError to a 400 in your error middleware." },
+    { "mistake": "Leaking stack traces in responses", "answer": "Log the stack on the server and send clients only a short message. Show details only when NODE_ENV is `development`." },
+    { "mistake": "Verbs in URLs", "answer": "`/createBook` and `/deleteBook/5` put the action in the path. Use nouns plus methods: `POST /books`, `DELETE /books/5`." },
+    { "mistake": "Mixing up PUT and PATCH", "answer": "PUT replaces the whole resource; PATCH changes only the fields you send. For partial updates use PATCH, with a Zod schema built using `.partial()`." },
+    { "mistake": "Error middleware registered before the routes", "answer": "Express runs middleware in order, so the error handler has to come after every route. Register it last." },
+    { "mistake": "Throwing inside an async handler and the error handler never runs", "answer": "In Express 4 a rejected promise isn't forwarded to the error middleware: wrap the handler or call `next(err)`. Express 5 forwards it automatically — check which version you installed." }
   ],
   "7": [
     { "mistake": "A new database connection per request", "answer": "Use a connection pool (the pg Pool), not a new client per request — you'll exhaust available connections fast." },
     { "mistake": "String-concatenated SQL queries", "answer": "This is a SQL injection hole. Always use parameterized queries ($1, $2, ... with pg)." },
     { "mistake": "Timestamps stored as strings or without timezone", "answer": "Use timestamptz, not text, and always store with timezone information." },
     { "mistake": "Skipping foreign keys \"for flexibility\"", "answer": "This is exactly how orphaned rows happen. Use foreign keys." },
-    { "mistake": "Many-to-many as a comma-separated column", "answer": "Use a proper junction table instead — it looks convenient at first but breaks down fast." }
+    { "mistake": "Many-to-many as a comma-separated column", "answer": "Use a proper junction table instead — it looks convenient at first but breaks down fast." },
+    { "mistake": "Forgetting `await` on `pool.query`", "answer": "Without it you get a Promise instead of the result, and the query may not have finished. Always `await` it." },
+    { "mistake": "Using the return value of `pool.query` as the rows", "answer": "pg returns an object: the rows are in `result.rows`, and `result.rowCount` says how many rows were affected." },
+    { "mistake": "Putting a table or column name in a `$1` placeholder", "answer": "Placeholders work only for values. Identifiers can't be parameterized, so choose them from a fixed list in your code, never from user input." },
+    { "mistake": "`UPDATE` or `DELETE` without `WHERE`", "answer": "It changes every row in the table. Write the WHERE first, and test it with a SELECT that uses the same condition." },
+    { "mistake": "Not getting the new row back after `INSERT`", "answer": "Add `RETURNING *` (or the columns you need) to the INSERT, so you can send the created row back with a 201 without a second query." },
+    { "mistake": "`INNER JOIN` hides rows with no match", "answer": "An author with no books simply disappears. Use `LEFT JOIN` when you want every row from the left table, matched or not." },
+    { "mistake": "`ECONNREFUSED 127.0.0.1:5432`", "answer": "Nothing is listening there: PostgreSQL isn't running, or the host, port or credentials are wrong. Check the service is started and that your connection string matches it." },
+    { "mistake": "Deleting a parent row fails with a foreign key error", "answer": "That's the constraint doing its job. Delete the child rows first, or declare the foreign key with `ON DELETE CASCADE` if that's really what you want." }
   ],
   "8": [
-    { "mistake": "What's next after this series?", "answer": "In rough priority order: TypeScript, then authentication (password hashing, sessions vs JWT), then testing (Vitest), then ORMs (Prisma/Drizzle), then deployment basics. See the playbook's \"Where to go next\" section for details on each." }
+    { "mistake": "What's next after this series?", "answer": "In rough priority order: TypeScript, then authentication (password hashing, sessions vs JWT), then testing (Vitest), then ORMs (Prisma/Drizzle), then deployment basics. See the playbook's \"Where to go next\" section for details on each." },
+    { "mistake": "What if my project isn't finished by the demo?", "answer": "Show what works and say what you'd do next. The demo is about explaining your own work, not about presenting a finished product." },
+    { "mistake": "What should I say in my demo?", "answer": "Show the API working with a few requests, then explain one design decision: why that schema, that status code, or that structure." },
+    { "mistake": "How do I make my repository presentable?", "answer": "Add a README with what it does, how to run it, the environment variables it needs, and a table of endpoints. Commit the .sql schema file, and keep .env and node_modules out of Git." },
+    { "mistake": "Can I add login to my project now?", "answer": "Authentication was left out on purpose: done badly it's worse than none. Hash passwords with bcrypt or argon2 (never store them as plain text) and read about sessions vs JWT before building it for real." },
+    { "mistake": "Can I put my API online?", "answer": "Yes. Look at Docker, then a host like Railway or Render. Set secrets as environment variables on the host, never in the repository." },
+    { "mistake": "Is this enough for a backend job?", "answer": "It's a solid foundation, not a finished skill set. TypeScript, testing, authentication and deployment come next, and a few small finished projects you can explain are the best next step." }
   ]
 }

@@ -8,6 +8,7 @@ import {
 import { awardBadge } from "../badges.ts";
 import { VERIFY_BUTTON_ID } from "../constants.ts";
 import { isInstructor, type Ctx } from "../context.ts";
+import { formatFaqPages } from "../faq.ts";
 import { handleAsk, handlePrecheck } from "./ai-interactions.ts";
 import { e } from "./emojis.ts";
 import { handleInstructorTool } from "./instructor.ts";
@@ -46,11 +47,19 @@ async function handleFaq(ctx: Ctx, interaction: ChatInputCommandInteraction<"cac
     return;
   }
   const title = ctx.config.sessions.find((s) => s.number === session)?.title;
-  const embed = new EmbedBuilder()
-    .setTitle(`Session ${session}${title ? ` — ${title}` : ""}: common mistakes`)
-    .setColor(0xfee75c)
-    .setDescription(entries.map((x) => `**${x.mistake}**\n${x.answer}`).join("\n\n").slice(0, 4000));
-  await interaction.reply({ embeds: [embed] });
+  const pages = formatFaqPages(entries);
+  const embeds = pages.map((page, i) =>
+    new EmbedBuilder()
+      .setTitle(
+        `Session ${session}${title ? ` — ${title}` : ""}: common mistakes${pages.length > 1 ? ` (${i + 1}/${pages.length})` : ""}`,
+      )
+      .setColor(0xfee75c)
+      .setDescription(page.slice(0, 4000)),
+  );
+  // One embed per message keeps each well under Discord's 6000-character-per-message limit.
+  const [first, ...rest] = embeds;
+  await interaction.reply({ embeds: [first!] });
+  for (const embed of rest) await interaction.followUp({ embeds: [embed] });
 }
 
 async function handleProgress(ctx: Ctx, interaction: ChatInputCommandInteraction<"cached">) {
