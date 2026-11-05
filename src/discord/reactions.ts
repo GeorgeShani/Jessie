@@ -8,7 +8,7 @@ import {
 import { awardBadge } from "../badges.ts";
 import { APPROVE_EMOJI } from "../constants.ts";
 import { isInstructor, notifyInstructor, type Ctx } from "../context.ts";
-import { normalizeName } from "../server/overwrites.ts";
+import { normalizeName } from "../server/names.ts";
 import { resolveSession } from "../sessions.ts";
 import { e } from "./emojis.ts";
 

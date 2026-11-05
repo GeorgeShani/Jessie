@@ -8,8 +8,9 @@ Discord assistant for the **Node.js Fundamentals and Basics of Back-End Developm
 
 | | |
 |---|---|
-| **Server setup** | `bun run setup` builds roles, channels, permissions, the verify button and the welcome message from `config/server-config.json`. Dry run by default, idempotent, never deletes. |
-| **Verify** | A button in `#verify` grants the **Verified** role. |
+| **Server setup** | `bun run setup` builds coloured roles, emoji-named categories and channels, permissions and the welcome message from `config/server-config.json`. Public server: everyone can read everything except `#instructor-notes`. Dry run by default, idempotent; changing an emoji or colour in the config renames/recolours in place. It never deletes. |
+| **Student role** | Everyone who joins through the invite link is given the **Student** role automatically (and anyone missed while Jessie was offline, at startup). It's what lets people post and join voice; remove it to mute someone. |
+| **Teardown** | `bun run teardown` (dry run) / `--apply --confirm=<server id>` deletes what setup created so you can rebuild; anything made by hand is kept. |
 | **Badges** | The Instructor's ✅ on a student's message in a `#homework` post awards that session's badge role. `/badge` is the manual fallback. `/progress` shows a student their own badges (privately). Badges are roles, so the server itself is the database. |
 | **`/faq session`** | Common mistakes per session, from `config/faq.json`. |
 | **`/ask`** | AI tutor in English or Georgian, grounded in the student-safe curriculum in `knowledge/`. Hints and explanations, not finished homework. |

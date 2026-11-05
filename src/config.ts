@@ -44,7 +44,10 @@ export const EMOJI_KEYS = [
 export type EmojiKey = (typeof EMOJI_KEYS)[number];
 
 const channelSchema = z.object({
+  /** Plain name. The code looks channels up by this; the emoji is decoration only. */
   name: z.string().min(1),
+  /** Unicode emoji shown in front of the name (custom emojis can't be used in channel names). */
+  emoji: z.string().optional(),
   type: z.enum(["text", "voice", "forum"]),
   readOnly: z.boolean().optional(),
   staffOnly: z.boolean().optional(),
@@ -53,8 +56,16 @@ const channelSchema = z.object({
 
 const categorySchema = z.object({
   name: z.string().min(1),
-  public: z.boolean().optional(),
+  emoji: z.string().optional(),
   channels: z.array(channelSchema).min(1),
+});
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "use a hex colour like #3498DB");
+const roleSchema = z.object({
+  name: z.string().min(1),
+  color: hexColor,
+  /** Show members with this role in their own group in the member list. */
+  hoist: z.boolean().optional(),
 });
 
 const sessionSchema = z.object({
@@ -72,12 +83,11 @@ export const serverConfigSchema = z.object({
   timezone: z.string().min(1),
   reminderHour: z.number().int().min(0).max(23),
   roles: z.object({
-    instructor: z.string().min(1),
-    verified: z.string().min(1),
-    bot: z.string().min(1),
-    badges: z
-      .array(z.object({ id: z.string().regex(/^s[1-8]$/), name: z.string().min(1) }))
-      .min(1),
+    instructor: roleSchema,
+    /** Given automatically to everyone who joins; it is what lets them post and speak. */
+    student: roleSchema,
+    bot: roleSchema,
+    badges: z.array(roleSchema.extend({ id: z.string().regex(/^s[1-8]$/) })).min(1),
   }),
   channels: z.object({
     announcements: z.string().min(1),
@@ -86,12 +96,6 @@ export const serverConfigSchema = z.object({
     instructorNotes: z.string().min(1),
   }),
   categories: z.array(categorySchema).min(1),
-  verification: z.object({
-    channel: z.string().min(1),
-    title: z.string(),
-    message: z.string(),
-    buttonLabel: z.string().min(1),
-  }),
   startHere: z.object({
     channel: z.string().min(1),
     title: z.string(),
@@ -138,6 +142,11 @@ export type Faq = z.infer<typeof faqSchema>;
 export function loadFaq(): Faq {
   return faqSchema.parse(readJson("config/faq.json"));
 }
+
+export type RoleSpec = z.infer<typeof roleSchema>;
+
+/** "#3498DB" → 0x3498db, the number Discord wants. */
+export const colorToInt = (hex: string) => Number.parseInt(hex.slice(1), 16);
 
 /** Badge role name for a session number, e.g. 3 → "S3 · Module Builder". */
 export function badgeNameFor(config: ServerConfig, session: number) {

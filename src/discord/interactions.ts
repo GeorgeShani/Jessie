@@ -1,12 +1,10 @@
 import {
   EmbedBuilder,
   MessageFlags,
-  type ButtonInteraction,
   type ChatInputCommandInteraction,
   type Interaction,
 } from "discord.js";
 import { awardBadge } from "../badges.ts";
-import { VERIFY_BUTTON_ID } from "../constants.ts";
 import { isInstructor, type Ctx } from "../context.ts";
 import { formatFaqPages } from "../faq.ts";
 import { handleAsk, handlePrecheck } from "./ai-interactions.ts";
@@ -15,26 +13,6 @@ import { handleInstructorTool } from "./instructor.ts";
 import { explainError } from "./reply.ts";
 
 const ephemeral = { flags: MessageFlags.Ephemeral } as const;
-
-async function handleVerify(ctx: Ctx, interaction: ButtonInteraction<"cached">) {
-  const role = interaction.guild.roles.cache.find((r) => r.name === ctx.config.roles.verified);
-  if (!role) {
-    await interaction.reply({
-      content: `${e("error")} The Verified role doesn't exist yet — please tell George to run the setup script.`,
-      ...ephemeral,
-    });
-    return;
-  }
-  if (interaction.member.roles.cache.has(role.id)) {
-    await interaction.reply({ content: `${e("happy")} You're already verified.`, ...ephemeral });
-    return;
-  }
-  await interaction.member.roles.add(role, "Clicked the verify button");
-  await interaction.reply({
-    content: `${e("happy")} Verified — the rest of the server is now visible. See you in #session-1!`,
-    ...ephemeral,
-  });
-}
 
 async function handleFaq(ctx: Ctx, interaction: ChatInputCommandInteraction<"cached">) {
   const session = interaction.options.getInteger("session", true);
@@ -104,10 +82,6 @@ async function handleBadge(ctx: Ctx, interaction: ChatInputCommandInteraction<"c
 /** Routes every interaction; any failure becomes a friendly message, never a crash. */
 export async function handleInteraction(ctx: Ctx, interaction: Interaction) {
   try {
-    if (interaction.isButton() && interaction.customId === VERIFY_BUTTON_ID) {
-      if (interaction.inCachedGuild()) await handleVerify(ctx, interaction);
-      return;
-    }
     if (!interaction.isChatInputCommand()) return;
     if (!interaction.inCachedGuild()) {
       await interaction.reply({ content: "Please use me inside the workshop server.", ...ephemeral });

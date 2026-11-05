@@ -3,7 +3,7 @@ import { ChannelType } from "discord.js";
 import type { AiGuard } from "./ai/guard.ts";
 import type { Faq, ServerConfig } from "./config.ts";
 import type { Db } from "./db.ts";
-import { normalizeName } from "./server/overwrites.ts";
+import { normalizeName } from "./server/names.ts";
 
 /** Everything the handlers share; built once in index.ts. */
 export type Ctx = {
@@ -17,7 +17,7 @@ export type Ctx = {
 export function isInstructor(member: GuildMember, config: ServerConfig): boolean {
   return (
     member.id === member.guild.ownerId ||
-    member.roles.cache.some((r) => r.name === config.roles.instructor)
+    member.roles.cache.some((r) => r.name === config.roles.instructor.name)
   );
 }
 

@@ -4,7 +4,7 @@ import { buildTutorInput, type ContextLine } from "../ai/prompts.ts";
 import { repoTools } from "../ai/tools.ts";
 import type { Ctx } from "../context.ts";
 import { parseRepoUrl } from "../github.ts";
-import { normalizeName } from "../server/overwrites.ts";
+import { normalizeName } from "../server/names.ts";
 import { resolveSession } from "../sessions.ts";
 import { aiGate } from "./ai-gate.ts";
 import { e, emojiId } from "./emojis.ts";

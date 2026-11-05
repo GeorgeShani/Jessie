@@ -2,18 +2,18 @@
   "timezone": "Asia/Tbilisi",
   "reminderHour": 9,
   "roles": {
-    "instructor": "Instructor",
-    "verified": "Verified",
-    "bot": "Bot",
+    "instructor": { "name": "Instructor", "color": "#E91E63", "hoist": true },
+    "student": { "name": "Student", "color": "#5865F2" },
+    "bot": { "name": "Bot", "color": "#99AAB5" },
     "badges": [
-      { "id": "s1", "name": "S1 · Runtime Explorer" },
-      { "id": "s2", "name": "S2 · Loop Reader" },
-      { "id": "s3", "name": "S3 · Module Builder" },
-      { "id": "s4", "name": "S4 · Wire Protocol" },
-      { "id": "s5", "name": "S5 · Middleware Hand" },
-      { "id": "s6", "name": "S6 · Contract Keeper" },
-      { "id": "s7", "name": "S7 · Query Writer" },
-      { "id": "s8", "name": "S8 · Shipped" }
+      { "id": "s1", "name": "S1 · Runtime Explorer", "color": "#3498DB" },
+      { "id": "s2", "name": "S2 · Loop Reader", "color": "#1ABC9C" },
+      { "id": "s3", "name": "S3 · Module Builder", "color": "#2ECC71" },
+      { "id": "s4", "name": "S4 · Wire Protocol", "color": "#A3D900" },
+      { "id": "s5", "name": "S5 · Middleware Hand", "color": "#E67E22" },
+      { "id": "s6", "name": "S6 · Contract Keeper", "color": "#E74C3C" },
+      { "id": "s7", "name": "S7 · Query Writer", "color": "#9B59B6" },
+      { "id": "s8", "name": "S8 · Shipped", "color": "#FFC107" }
     ]
   },
   "channels": {
@@ -25,39 +25,40 @@
   "categories": [
     {
       "name": "Welcome",
-      "public": true,
-      "channels": [
-        { "name": "start-here", "type": "text", "readOnly": true },
-        { "name": "verify", "type": "text", "readOnly": true }
-      ]
+      "emoji": "👋",
+      "channels": [{ "name": "start-here", "emoji": "📌", "type": "text", "readOnly": true }]
     },
     {
       "name": "General",
+      "emoji": "🏠",
       "channels": [
-        { "name": "announcements", "type": "text", "readOnly": true },
-        { "name": "general-chat", "type": "text" },
-        { "name": "faq", "type": "text", "readOnly": true }
+        { "name": "announcements", "emoji": "📣", "type": "text", "readOnly": true },
+        { "name": "general-chat", "emoji": "💬", "type": "text" },
+        { "name": "faq", "emoji": "❓", "type": "text", "readOnly": true }
       ]
     },
     {
       "name": "Sessions",
+      "emoji": "🎓",
       "channels": [
-        { "name": "Workshop Voice", "type": "voice" },
-        { "name": "session-1", "type": "text" },
-        { "name": "session-2", "type": "text" },
-        { "name": "session-3", "type": "text" },
-        { "name": "session-4", "type": "text" },
-        { "name": "session-5", "type": "text" },
-        { "name": "session-6", "type": "text" },
-        { "name": "session-7", "type": "text" },
-        { "name": "session-8", "type": "text" }
+        { "name": "Workshop Voice", "emoji": "🔊", "type": "voice" },
+        { "name": "session-1", "emoji": "📘", "type": "text" },
+        { "name": "session-2", "emoji": "📘", "type": "text" },
+        { "name": "session-3", "emoji": "📘", "type": "text" },
+        { "name": "session-4", "emoji": "📘", "type": "text" },
+        { "name": "session-5", "emoji": "📘", "type": "text" },
+        { "name": "session-6", "emoji": "📘", "type": "text" },
+        { "name": "session-7", "emoji": "📘", "type": "text" },
+        { "name": "session-8", "emoji": "📘", "type": "text" }
       ]
     },
     {
       "name": "Homework",
+      "emoji": "📝",
       "channels": [
         {
           "name": "homework",
+          "emoji": "📤",
           "type": "forum",
           "topic": "One post per student, reused every week. Start each submission message with the session, e.g. \"S2 — here is my repo: …\", so the right badge is awarded. Mention @Jessie in your post for a quick non-binding check."
         }
@@ -65,9 +66,11 @@
     },
     {
       "name": "Project Showcase",
+      "emoji": "🚀",
       "channels": [
         {
           "name": "showcase",
+          "emoji": "🏆",
           "type": "forum",
           "topic": "Post your finished API here after session 8: what it does, how to run it, and one design decision you're proud of."
         }
@@ -75,19 +78,14 @@
     },
     {
       "name": "Staff",
-      "channels": [{ "name": "instructor-notes", "type": "text", "staffOnly": true }]
+      "emoji": "🔒",
+      "channels": [{ "name": "instructor-notes", "emoji": "📋", "type": "text", "staffOnly": true }]
     }
   ],
-  "verification": {
-    "channel": "verify",
-    "title": "Verify to unlock the server",
-    "message": "This workshop is optional and separate from CS534 — nothing here affects your grade. Click the button below once to unlock the rest of the server.",
-    "buttonLabel": "Verify me"
-  },
   "startHere": {
     "channel": "start-here",
-    "title": "Node.js Fundamentals and Basics of Back-End Development",
-    "message": "Welcome. This is the optional, no-credit Node.js workshop series that runs alongside CS534, weeks 8 through 15. Eight one-hour sessions over this server's voice channel, one project built incrementally, no grades, no effect on CS534.\n\nHead to #verify to unlock the rest of the server, then wait for the announcement about session 1.\n\nI'm Jessie, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian."
+    "title": "🚀 Node.js Fundamentals and Basics of Back-End Development",
+    "message": "👋 **Welcome!** This is the optional, no-credit Node.js workshop series that runs alongside CS534, weeks 8 through 15.\n\n🗓️ Eight one-hour sessions over this server's voice channel, one project built step by step, no grades, no effect on CS534.\n\n🎓 You were given the **Student** role automatically when you joined — it lets you post and join the voice room.\n📣 Watch **#announcements** for session times.\n💬 Chat and ask for help in **#general-chat** and the **#session-N** channels.\n📤 Submit homework in **#homework**: one post per student, and start each message with the session, e.g. \"S2 — …\".\n🏅 Badges show up as coloured roles when your homework is approved.\n\n🤖 I'm **Jessie**, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian."
   },
   "emojis": {
     "thinking": ["jessie_thinking", "ThinkingPixelJessieEmoji3"],
@@ -108,8 +106,10 @@
   ],
   "_notes": [
     "Fill in each session's 'date' (YYYY-MM-DD, in 'timezone') and optional 'time' (HH:MM) once the slot with Miranda is confirmed. Reminders and the badge date-window both read these.",
-    "emojis: each key lists accepted application-emoji names in preference order. An entry matches an emoji whose name equals it or starts with it (case-insensitive) — so truncated portal names still work. Run `bun run emojis:list` to see the real names.",
-    "Badge role names here are the single source of truth. If you rename one after setup has created it, the script creates a NEW role — rename manually in Discord instead.",
-    "'readOnly': Verified can read but not post. 'staffOnly': hidden from Verified and @everyone."
+    "Names: a channel's 'name' is what the code looks up; 'emoji' is decoration shown as '📣┃announcements' (Unicode only — custom emojis can't be used in channel names). Changing an emoji RENAMES the existing channel on the next `setup --apply`; it never creates a duplicate.",
+    "Roles: 'color' is a hex colour; 'hoist' lists the role's members in their own group. Changing a colour recolours the existing role. Renaming a role creates a NEW one — rename it in Discord instead.",
+    "The server is public: everyone can read every channel except 'staffOnly' ones. Posting and voice need the Student role, which Jessie gives to everyone who joins.",
+    "'readOnly': students can read and react but not post. 'staffOnly': hidden from everyone except the Instructor and Jessie.",
+    "emojis (the 'emojis' block): each key lists accepted APPLICATION-emoji names (Jessie's faces) in preference order. An entry matches an emoji whose name equals it or starts with it (case-insensitive). Run `bun run emojis:list` to see the real names."
   ]
 }

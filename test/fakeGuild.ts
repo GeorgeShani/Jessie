@@ -1,0 +1,144 @@
+import {
+  ChannelType,
+  Collection,
+  PermissionFlagsBits,
+  PermissionsBitField,
+  type Guild,
+} from "discord.js";
+
+/**
+ * A just-enough in-memory guild: the same shapes ensureServer, teardown and the
+ * member handlers read and write. Names are normalised like Discord does it (text
+ * channels lower-cased with hyphens; voice channels and categories keep their case).
+ */
+export function fakeGuild() {
+  let nextId = 1000;
+  const id = () => String(nextId++);
+  const sent: { channel: string; payload: unknown }[] = [];
+  const roles = new Collection<string, any>();
+  const channels = new Collection<string, any>();
+
+  const everyone = { id: "everyone", name: "@everyone", position: 0, managed: false };
+  roles.set(everyone.id, everyone);
+  // Jessie's own integration role: managed, and the highest.
+  const jessieRole = { id: "jessie", name: "Jessie", position: 100, managed: true };
+  roles.set(jessieRole.id, jessieRole);
+
+  const makeRole = ({ name, color = 0, hoist = false }: any) => {
+    const r: any = {
+      id: id(),
+      name,
+      color,
+      hoist,
+      position: 1,
+      managed: false,
+      setColor: async (c: number) => void (r.color = c),
+      setHoist: async (h: boolean) => void (r.hoist = h),
+      delete: async () => void roles.delete(r.id),
+    };
+    roles.set(r.id, r);
+    return r;
+  };
+
+  const storedName = (name: string, type: ChannelType) =>
+    type === ChannelType.GuildVoice || type === ChannelType.GuildCategory
+      ? name
+      : String(name).toLowerCase().replace(/\s+/g, "-");
+
+  const makeChannel = (opts: any) => {
+    const ch: any = {
+      id: id(),
+      name: storedName(opts.name, opts.type),
+      type: opts.type,
+      parentId: opts.parent ?? null,
+      topic: opts.topic ?? null,
+      client: { user: { id: "jessie-user" } },
+      permissionOverwrites: {
+        cache: new Collection<string, any>(),
+        set: async (list: any[]) => {
+          ch.permissionOverwrites.cache = new Collection(
+            list.map((o) => [
+              o.id,
+              { id: o.id, type: o.type, allow: { bitfield: BigInt(o.allow) }, deny: { bitfield: BigInt(o.deny) } },
+            ]),
+          );
+        },
+      },
+      setName: async (n: string) => void (ch.name = storedName(n, ch.type)),
+      setTopic: async (t: string) => void (ch.topic = t),
+      delete: async () => void channels.delete(ch.id),
+      // Posted messages persist, like Discord: later runs must find and compare them.
+      posted: new Collection<string, any>(),
+      messages: { fetch: async () => ch.posted },
+      send: async (payload: any) => {
+        sent.push({ channel: ch.name, payload });
+        const toMessage = (p: any) => ({
+          author: { id: "jessie-user" },
+          embeds: (p.embeds ?? []).map((e: any) => ({
+            title: e.data.title,
+            description: e.data.description,
+            thumbnail: e.data.thumbnail,
+          })),
+        });
+        const message: any = toMessage(payload);
+        message.edit = async (p: any) => void Object.assign(message, toMessage(p));
+        ch.posted.set(String(sent.length), message);
+        return message;
+      },
+    };
+    void ch.permissionOverwrites.set(opts.permissionOverwrites ?? []);
+    channels.set(ch.id, ch);
+    return ch;
+  };
+
+  const me: any = {
+    roles: {
+      cache: new Collection<string, any>([[jessieRole.id, jessieRole]]),
+      highest: jessieRole,
+      add: async (role: any) => void me.roles.cache.set(role.id, role),
+    },
+    permissions: new PermissionsBitField(PermissionFlagsBits.Administrator),
+  };
+
+  const guild: any = {
+    id: everyone.id,
+    systemChannelId: null as string | null,
+    setSystemChannel: async (c: any) => void (guild.systemChannelId = c.id),
+    roles: {
+      cache: roles,
+      everyone,
+      fetch: async () => roles,
+      create: async (opts: any) => makeRole(opts),
+    },
+    channels: {
+      cache: channels,
+      fetch: async () => channels,
+      create: async (opts: any) => makeChannel(opts),
+    },
+    members: { me },
+  };
+
+  return { guild: guild as Guild, roles, channels, sent, me, makeRole, makeChannel };
+}
+
+/** A fake guild member, for the join / sweep handlers. */
+export function fakeMember(
+  guild: Guild,
+  opts: { id: string; bot?: boolean; roleNames?: string[]; owner?: boolean } & Record<string, unknown>,
+) {
+  const roleCache = new Collection<string, any>();
+  for (const name of opts.roleNames ?? []) {
+    const r = (guild.roles.cache as Collection<string, any>).find((x) => x.name === name);
+    if (r) roleCache.set(r.id, r);
+  }
+  const member: any = {
+    id: opts.id,
+    user: { bot: opts.bot ?? false, tag: `user${opts.id}#0` },
+    guild: { ...(guild as any), ownerId: opts.owner ? opts.id : "someone-else", roles: guild.roles },
+    roles: {
+      cache: roleCache,
+      add: async (role: any) => void roleCache.set(role.id, role),
+    },
+  };
+  return member;
+}

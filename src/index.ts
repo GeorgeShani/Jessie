@@ -14,6 +14,7 @@ import { createBotClient } from "./discord/client.ts";
 import { commands } from "./discord/commands.ts";
 import { e, loadEmojis } from "./discord/emojis.ts";
 import { handleInteraction } from "./discord/interactions.ts";
+import { handleMemberAdd, sweepStudents } from "./discord/members.ts";
 import { handleMention } from "./discord/mentions.ts";
 import { handleReactionAdd } from "./discord/reactions.ts";
 import { startReminders } from "./discord/reminders.ts";
@@ -58,6 +59,13 @@ client.once("clientReady", async (ready) => {
   }
   stopReminders = startReminders(ready, ctx);
 
+  // Anyone who joined while Jessie was offline still becomes a Student.
+  const caughtUp = await sweepStudents(guild, ctx).catch((error) => {
+    console.error("Student role catch-up failed:", (error as Error).message);
+    return 0;
+  });
+  if (caughtUp) console.log(`🎓 Gave the Student role to ${caughtUp} existing member(s).`);
+
   // The deploy script's health check looks for exactly this line.
   console.log(
     `✅ Logged in as ${ready.user.tag}; ${commands.length} slash commands registered in "${guild.name}". Model: ${env.model()} (AI ${aiEnabled() ? "on" : "OFF — no OPENAI_API_KEY"}).`,
@@ -66,6 +74,13 @@ client.once("clientReady", async (ready) => {
     console.warn("⚠️  No session dates in config/server-config.json — reminders and date-based badge fallback are off.");
 
   await notifyInstructor(guild, config, `${e("happy")} Jessie is online · \`${gitSha()}\``);
+});
+
+client.on("guildMemberAdd", (member) => {
+  if (member.guild.id !== guildId) return;
+  handleMemberAdd(ctx, member).catch((error) =>
+    console.error("Member-join handler error:", (error as Error).message),
+  );
 });
 
 client.on("interactionCreate", (interaction) => {
@@ -109,7 +124,7 @@ process.on("uncaughtException", (error) => {
   const message = error instanceof Error ? error.message : String(error);
   if (/disallowed intents/i.test(message))
     console.error(
-      "❌ Discord refused the connection: Message Content Intent is off.\n   Developer Portal → your app → Bot → Privileged Gateway Intents → enable MESSAGE CONTENT INTENT → Save.",
+      "❌ Discord refused the connection: a privileged intent is off.\n   Developer Portal → your app → Bot → Privileged Gateway Intents → turn ON both SERVER MEMBERS INTENT (to give joiners the Student role) and MESSAGE CONTENT INTENT → Save.",
     );
   else if (/invalid token/i.test(message))
     console.error("❌ Discord rejected DISCORD_BOT_TOKEN. Developer Portal → Bot → Reset Token, then update .env.");

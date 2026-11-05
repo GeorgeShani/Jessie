@@ -1,10 +1,8 @@
 import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   ChannelType,
   EmbedBuilder,
   OverwriteType,
+  PermissionFlagsBits,
   PermissionsBitField,
   type Guild,
   type GuildBasedChannel,
@@ -12,13 +10,12 @@ import {
   type Role,
   type TextChannel,
 } from "discord.js";
-import type { ChannelConfig, ServerConfig } from "../config.ts";
-import { VERIFY_BUTTON_ID } from "../constants.ts";
-import { emojiId, emojiUrl } from "../discord/emojis.ts";
+import { colorToInt, type ChannelConfig, type RoleSpec, type ServerConfig } from "../config.ts";
+import { emojiUrl } from "../discord/emojis.ts";
+import { categoryDisplayName, channelDisplayName, normalizeName } from "./names.ts";
 import {
   buildOverwrites,
   mergeOverwrites,
-  normalizeName,
   overwritesEqual,
   requiredBotPermissions,
   type Overwrite,
@@ -29,6 +26,9 @@ import {
  * Brings the guild in line with config/server-config.json. With `apply: false`
  * nothing is written: every would-be change is only returned as a line of text.
  * Never deletes anything, so channels and roles added by hand survive a re-run.
+ *
+ * Lines start with a symbol the caller relies on: `+` create, `~` change,
+ * `!` needs your attention, `·` informational.
  */
 export async function ensureServer(
   guild: Guild,
@@ -41,53 +41,69 @@ export async function ensureServer(
   await guild.roles.fetch();
   await guild.channels.fetch();
 
-  // ── roles ────────────────────────────────────────────────────────────
+  // ── roles: created, then recoloured if the config says so ────────────
   const roleIds = new Map<string, string>(); // name → id ("new:<name>" in a dry run)
   const roles = new Map<string, Role>();
-  const ensureRole = async (name: string) => {
-    const existing = guild.roles.cache.find((r) => r.name === name);
+  const ensureRole = async (spec: RoleSpec) => {
+    const color = colorToInt(spec.color);
+    const hoist = spec.hoist ?? false;
+    const existing = guild.roles.cache.find((r) => r.name === spec.name);
     if (existing) {
-      roleIds.set(name, existing.id);
-      roles.set(name, existing);
+      roleIds.set(spec.name, existing.id);
+      roles.set(spec.name, existing);
+      if (existing.color !== color) {
+        note(`~ colour of role "${spec.name}" → ${spec.color}`);
+        if (apply) await existing.setColor(color);
+      }
+      if (existing.hoist !== hoist) {
+        note(`~ role "${spec.name}" ${hoist ? "listed separately" : "no longer listed separately"}`);
+        if (apply) await existing.setHoist(hoist);
+      }
       return;
     }
-    note(`+ role "${name}"`);
+    note(`+ role "${spec.name}" (${spec.color})`);
     if (apply) {
-      const created = await guild.roles.create({ name, mentionable: false });
-      roleIds.set(name, created.id);
-      roles.set(name, created);
-    } else roleIds.set(name, `new:${name}`);
+      const created = await guild.roles.create({
+        name: spec.name,
+        color,
+        hoist,
+        mentionable: false,
+      });
+      roleIds.set(spec.name, created.id);
+      roles.set(spec.name, created);
+    } else roleIds.set(spec.name, `new:${spec.name}`);
   };
   await ensureRole(config.roles.instructor);
-  await ensureRole(config.roles.verified);
+  await ensureRole(config.roles.student);
   await ensureRole(config.roles.bot);
-  for (const badge of config.roles.badges) await ensureRole(badge.name);
+  for (const badge of config.roles.badges) await ensureRole(badge);
 
   const ids: RoleIds = {
     everyone: guild.roles.everyone.id,
-    instructor: roleIds.get(config.roles.instructor)!,
-    verified: roleIds.get(config.roles.verified)!,
-    bot: roleIds.get(config.roles.bot)!,
+    instructor: roleIds.get(config.roles.instructor.name)!,
+    student: roleIds.get(config.roles.student.name)!,
+    bot: roleIds.get(config.roles.bot.name)!,
   };
 
   // Jessie must hold the Bot role for the Bot overwrites to apply to her.
   const me = guild.members.me;
-  const botRole = roles.get(config.roles.bot);
+  const botRole = roles.get(config.roles.bot.name);
   if (me && !(botRole && me.roles.cache.has(botRole.id))) {
-    note(`~ assign role "${config.roles.bot}" to Jessie`);
+    note(`~ assign role "${config.roles.bot.name}" to Jessie`);
     if (apply && botRole) await me.roles.add(botRole);
   }
 
   // ── permissions Jessie needs, and role order ─────────────────────────
   if (me) {
     const required = new PermissionsBitField(requiredBotPermissions(config.categories));
-    const missing = required.missing(me.permissions);
+    // `a.missing(b)` lists what `a` lacks from `b`, so ask HER permissions what they lack of the required set.
+    const missing = me.permissions.missing(required);
     if (missing.length)
       note(
         `! Jessie's role is missing permissions: ${missing.join(", ")}. Re-invite her with the link printed below (or tick them on her role).`,
       );
     const top = me.roles.highest.position;
-    const assignable = [config.roles.verified, ...config.roles.badges.map((b) => b.name)];
+    const assignable = [config.roles.student.name, ...config.roles.badges.map((b) => b.name)];
     const tooHigh = assignable.filter((n) => {
       const r = roles.get(n);
       return r && r.position >= top;
@@ -98,28 +114,33 @@ export async function ensureServer(
       );
   }
 
-  // ── categories and channels ──────────────────────────────────────────
+  // ── categories and channels: created, renamed (emoji), permissions synced ──
   const typeFor = (t: ChannelConfig["type"]) =>
     t === "text" ? ChannelType.GuildText : t === "voice" ? ChannelType.GuildVoice : ChannelType.GuildForum;
 
   for (const category of config.categories) {
+    const categoryName = categoryDisplayName(category);
     let categoryChannel = guild.channels.cache.find(
       (c) =>
         c.type === ChannelType.GuildCategory &&
         normalizeName(c.name) === normalizeName(category.name),
     );
     if (!categoryChannel) {
-      note(`+ category "${category.name}"`);
+      note(`+ category "${categoryName}"`);
       if (apply)
         categoryChannel = await guild.channels.create({
-          name: category.name,
+          name: categoryName,
           type: ChannelType.GuildCategory,
         });
+    } else if (categoryChannel.name !== categoryName) {
+      note(`~ rename category "${categoryChannel.name}" → "${categoryName}"`);
+      if (apply) await categoryChannel.setName(categoryName);
     }
 
     for (const cfg of category.channels) {
       const want = typeFor(cfg.type);
-      const overwrites = buildOverwrites(category, cfg, ids);
+      const displayName = channelDisplayName(cfg);
+      const overwrites = buildOverwrites(cfg, ids);
       const existing = categoryChannel
         ? guild.channels.cache.find(
             (c) =>
@@ -130,10 +151,10 @@ export async function ensureServer(
         : undefined;
 
       if (!existing) {
-        note(`+ #${cfg.name} (${cfg.type}) in ${category.name}`);
+        note(`+ #${displayName} (${cfg.type}) in ${categoryName}`);
         if (apply && categoryChannel) {
           const options = {
-            name: cfg.name,
+            name: displayName,
             type: want,
             parent: categoryChannel.id,
             permissionOverwrites: overwrites.map(toResolvable),
@@ -144,23 +165,47 @@ export async function ensureServer(
         continue;
       }
 
+      if (existing.name !== displayName) {
+        note(`~ rename #${existing.name} → #${displayName}`);
+        if (apply) await existing.setName(displayName);
+      }
       const current = readOverwrites(existing);
       const merged = mergeOverwrites(current, overwrites);
       if (!overwritesEqual(current, merged)) {
-        note(`~ permissions on #${existing.name}`);
+        note(`~ permissions on #${displayName}`);
         if (apply && "permissionOverwrites" in existing)
           await existing.permissionOverwrites.set(merged.map(toResolvable));
       }
       if (cfg.topic && "topic" in existing && existing.topic !== cfg.topic) {
-        note(`~ guidelines on #${existing.name}`);
+        note(`~ guidelines on #${displayName}`);
         if (apply && "setTopic" in existing) await existing.setTopic(cfg.topic);
       }
     }
   }
 
+  // ── default channel ──────────────────────────────────────────────────
+  // The server's "System Messages Channel" (join notices, boost messages) is the
+  // closest thing Discord has to a default channel. Needs Manage Server, which Jessie
+  // deliberately doesn't hold, so without it we print the manual step instead.
+  const general = findText(guild, config.channels.generalChat);
+  if (general && guild.systemChannelId !== general.id) {
+    const canSet = me?.permissions.has(PermissionFlagsBits.ManageGuild) ?? false;
+    if (apply && canSet) {
+      await guild.setSystemChannel(general);
+      note(`~ default (system messages) channel → #${general.name}`);
+    } else if (canSet) {
+      note(`~ default (system messages) channel → #${general.name}`);
+    } else {
+      note(
+        `! Set #${general.name} as the default channel by hand: Server Settings → Overview → System Messages Channel. (Jessie lacks Manage Server on purpose.)`,
+      );
+    }
+  } else if (!general && !apply) {
+    note(`· #${config.channels.generalChat}: will be set as the default channel once it exists`);
+  }
+
   // ── welcome content ──────────────────────────────────────────────────
   await ensureStartHere(guild, config, apply, note);
-  await ensureVerify(guild, config, apply, note);
 
   return changes;
 }
@@ -209,7 +254,7 @@ async function ensureStartHere(
   const embed = new EmbedBuilder()
     .setTitle(config.startHere.title)
     .setDescription(config.startHere.message)
-    .setColor(0x5865f2);
+    .setColor(colorToInt(config.roles.student.color));
   const thumb = emojiUrl("coding");
   if (thumb) embed.setThumbnail(thumb);
 
@@ -224,52 +269,5 @@ async function ensureStartHere(
   ) {
     note(`~ welcome message in #${channel.name}`);
     if (apply) await existing.edit({ embeds: [embed] });
-  }
-}
-
-async function ensureVerify(
-  guild: Guild,
-  config: ServerConfig,
-  apply: boolean,
-  note: (line: string) => void,
-) {
-  const channel = findText(guild, config.verification.channel);
-  if (!channel) {
-    note(`· #${config.verification.channel}: verify button will be posted once the channel exists`);
-    return;
-  }
-  const embed = new EmbedBuilder()
-    .setTitle(config.verification.title)
-    .setDescription(config.verification.message)
-    .setColor(0x57f287);
-  const emoji = emojiId("happy");
-  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setCustomId(VERIFY_BUTTON_ID)
-      .setLabel(config.verification.buttonLabel)
-      .setEmoji(emoji)
-      .setStyle(ButtonStyle.Success),
-  );
-
-  const existing = await ownMessage(channel);
-  if (!existing) {
-    note(`+ verify button in #${channel.name}`);
-    if (apply) await channel.send({ embeds: [embed], components: [row] });
-    return;
-  }
-  const button = existing.components[0] && "components" in existing.components[0]
-    ? existing.components[0].components[0]
-    : undefined;
-  const sameButton =
-    button !== undefined &&
-    "label" in button &&
-    button.label === config.verification.buttonLabel;
-  if (
-    existing.embeds[0]?.title !== config.verification.title ||
-    existing.embeds[0]?.description !== config.verification.message ||
-    !sameButton
-  ) {
-    note(`~ verify message in #${channel.name}`);
-    if (apply) await existing.edit({ embeds: [embed], components: [row] });
   }
 }

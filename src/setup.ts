@@ -12,13 +12,14 @@ import { createSetupClient, loginAndWaitUntilReady } from "./discord/client.ts";
 import { loadEmojis } from "./discord/emojis.ts";
 import { ensureServer } from "./server/ensure.ts";
 import { requiredBotPermissions } from "./server/overwrites.ts";
+import { decorateLine, summarize } from "./server/report.ts";
 
 const apply = process.argv.includes("--apply");
 
 async function main() {
   const config = loadServerConfig();
   const client = createSetupClient();
-  console.log("Logging in…");
+  console.log("🤖 Logging in…");
   await loginAndWaitUntilReady(client, env.discordToken());
 
   try {
@@ -35,23 +36,28 @@ async function main() {
       process.exitCode = 1;
       return;
     }
-    console.log(`Connected to "${guild.name}" ${apply ? "(APPLYING changes)" : "(dry run — nothing will be written)"}\n`);
+    console.log(
+      `🔌 Connected to "${guild.name}" ${apply ? "— ✍️ APPLYING changes" : "— 🔍 dry run, nothing will be written"}\n`,
+    );
 
     await loadEmojis(client.rest, config.emojis);
     const changes = await ensureServer(guild, config, apply);
 
-    if (changes.length === 0) console.log("Nothing to do — the server already matches the config.");
-    for (const line of changes) console.log(line);
+    if (changes.length === 0) console.log("✅ Nothing to do — the server already matches the config.");
+    for (const line of changes) console.log(decorateLine(line));
 
-    const warnings = changes.filter((c) => c.startsWith("!")).length;
-    const real = changes.length - warnings;
+    const { changes: made, warnings } = summarize(changes);
+    const attention = warnings ? ` ⚠️ ${warnings} warning(s) need your attention.` : "";
     console.log(
       apply
-        ? `\nApplied ${real} change(s)${warnings ? `, ${warnings} warning(s) need your attention` : ""}. Run it again to confirm: it should report nothing to do.`
-        : `\n${real} change(s) would be made${warnings ? `, ${warnings} warning(s)` : ""}. Re-run with --apply to make them.`,
+        ? `\n🎉 Applied ${made} change(s).${attention} Run it again to confirm: it should report nothing to do.`
+        : `\n🔍 ${made} change(s) would be made.${attention} Re-run with --apply to make them.`,
     );
 
-    console.log(`\nInvite link with exactly the permissions Jessie needs (no Administrator):\n${invite}`);
+    console.log(`\n🔗 Invite link with exactly the permissions Jessie needs (no Administrator):\n${invite}`);
+    console.log(
+      `\n🎓 Reminder: in the Developer Portal → Bot, turn ON "Server Members Intent" and "Message Content Intent" so Jessie can give new members the Student role.`,
+    );
   } finally {
     await client.destroy();
   }

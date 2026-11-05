@@ -12,7 +12,7 @@ export type Overwrite = {
 export type RoleIds = {
   everyone: string;
   instructor: string;
-  verified: string;
+  student: string;
   bot: string;
 };
 
@@ -31,12 +31,24 @@ const PARTICIPATE = all(
 
 const VIEW_AND_READ = all(P.ViewChannel, P.ReadMessageHistory);
 
-/** Everything that creates content, for channels students may only read. */
+/** Everything that creates content in a text channel or forum. */
 const NO_POSTING = all(
   P.SendMessages,
   P.SendMessagesInThreads,
   P.CreatePublicThreads,
   P.CreatePrivateThreads,
+);
+
+const STUDENT_VOICE = all(
+  P.ViewChannel,
+  P.Connect,
+  P.Speak,
+  P.Stream,
+  P.UseVAD,
+  P.ReadMessageHistory,
+  P.SendMessages,
+  P.EmbedLinks,
+  P.AttachFiles,
 );
 
 const role = (id: string, allow = 0n, deny = 0n): Overwrite => ({
@@ -47,19 +59,20 @@ const role = (id: string, allow = 0n, deny = 0n): Overwrite => ({
 });
 
 /**
- * Permission overwrites for one channel, following Part VII of the playbook.
+ * Permission overwrites for one channel.
+ *
+ * The server is public: **everyone can see and read every channel** except the staff
+ * one. What the Student role (given automatically to everyone who joins) adds is the
+ * right to post, react and speak. Taking the role away is therefore a simple way to
+ * mute someone.
  *
  * Note on threads: `SendMessages` has no effect inside a thread — people (and
  * Jessie) need `SendMessagesInThreads` to talk in forum posts and threads, which
  * is why PARTICIPATE includes both.
  */
-export function buildOverwrites(
-  category: CategoryConfig,
-  channel: ChannelConfig,
-  ids: RoleIds,
-): Overwrite[] {
+export function buildOverwrites(channel: ChannelConfig, ids: RoleIds): Overwrite[] {
   // The Instructor role is a label here. As server owner you already hold every
-  // permission; keeping overwrites to what Jessie itself holds also means she is
+  // permission; keeping overwrites to what Jessie herself holds also means she is
   // never asked to hand out a permission she doesn't have (Discord forbids that).
   const instructor = role(ids.instructor, PARTICIPATE);
   const bot = role(ids.bot, PARTICIPATE);
@@ -67,62 +80,35 @@ export function buildOverwrites(
   if (channel.staffOnly) {
     return [
       role(ids.everyone, 0n, P.ViewChannel),
-      role(ids.verified, 0n, P.ViewChannel),
+      role(ids.student, 0n, P.ViewChannel),
       instructor,
       bot,
     ];
   }
-
-  if (category.public) {
-    // Welcome: everyone can read; only Instructor and Bot can post.
-    return [
-      role(ids.everyone, VIEW_AND_READ, NO_POSTING),
-      instructor,
-      bot,
-    ];
-  }
-
-  // Member-facing: invisible until Verified.
-  const overwrites: Overwrite[] = [role(ids.everyone, 0n, P.ViewChannel)];
 
   if (channel.type === "voice") {
-    overwrites.push(
-      role(
-        ids.verified,
-        all(
-          P.ViewChannel,
-          P.Connect,
-          P.Speak,
-          P.Stream,
-          P.UseVAD,
-          P.ReadMessageHistory,
-          P.SendMessages,
-          P.EmbedLinks,
-          P.AttachFiles,
-        ),
-      ),
-    );
-    // Jessie only needs to see that the voice channel exists.
     return [
-      ...overwrites,
+      // Anyone can see the room (and who's in it); joining is for students.
+      role(ids.everyone, P.ViewChannel, all(P.Connect, P.Speak)),
+      role(ids.student, STUDENT_VOICE),
       role(ids.instructor, all(P.ViewChannel, P.Connect, P.Speak, P.Stream, P.SendMessages)),
+      // Jessie only needs to see that the voice channel exists.
       role(ids.bot, P.ViewChannel),
     ];
   }
 
+  const everyone = role(ids.everyone, VIEW_AND_READ, NO_POSTING | P.AddReactions);
   if (channel.readOnly) {
-    overwrites.push(
-      role(ids.verified, all(VIEW_AND_READ, P.AddReactions), NO_POSTING),
-    );
-  } else {
-    // Text channels and forums: students post (a forum post needs SendMessages),
-    // reply inside posts (SendMessagesInThreads), and may open threads.
-    overwrites.push(
-      role(ids.verified, PARTICIPATE | P.CreatePublicThreads),
-    );
+    return [
+      everyone,
+      role(ids.student, all(VIEW_AND_READ, P.AddReactions), NO_POSTING),
+      instructor,
+      bot,
+    ];
   }
-
-  return [...overwrites, instructor, bot];
+  // Text channels and forums: students post (a forum post needs SendMessages), reply
+  // inside posts (SendMessagesInThreads), and may open threads.
+  return [everyone, role(ids.student, PARTICIPATE | P.CreatePublicThreads), instructor, bot];
 }
 
 /**
@@ -130,15 +116,12 @@ export function buildOverwrites(
  * Manage Channels. Discord only lets a bot set overwrites for permissions it holds
  * itself, so this is exactly what Jessie's role needs — no Administrator.
  */
-export function requiredBotPermissions(
-  categories: CategoryConfig[],
-): bigint {
-  const dummy: RoleIds = { everyone: "e", instructor: "i", verified: "v", bot: "b" };
+export function requiredBotPermissions(categories: CategoryConfig[]): bigint {
+  const dummy: RoleIds = { everyone: "e", instructor: "i", student: "s", bot: "b" };
   let bits = all(P.ManageRoles, P.ManageChannels, P.ViewChannel);
   for (const category of categories)
     for (const channel of category.channels)
-      for (const o of buildOverwrites(category, channel, dummy))
-        bits |= o.allow | o.deny;
+      for (const o of buildOverwrites(channel, dummy)) bits |= o.allow | o.deny;
   return bits;
 }
 
@@ -146,10 +129,7 @@ export function requiredBotPermissions(
  * Existing overwrites for targets we don't manage (a member added by hand, say)
  * survive; the ones we manage are replaced by the desired values.
  */
-export function mergeOverwrites(
-  existing: Overwrite[],
-  desired: Overwrite[],
-): Overwrite[] {
+export function mergeOverwrites(existing: Overwrite[], desired: Overwrite[]): Overwrite[] {
   const managed = new Set(desired.map((d) => d.id));
   return [...existing.filter((o) => !managed.has(o.id)), ...desired];
 }
@@ -162,7 +142,3 @@ export function overwritesEqual(a: Overwrite[], b: Overwrite[]): boolean {
   const right = b.map(key).sort();
   return left.every((k, i) => k === right[i]);
 }
-
-/** "Workshop Voice", "workshop-voice" and "Workshop_Voice" are the same channel. */
-export const normalizeName = (name: string) =>
-  name.trim().toLowerCase().replace(/[\s_-]+/g, "-");

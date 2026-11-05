@@ -95,11 +95,11 @@ Avoid serverless (Lambda, scale-to-zero): a Discord bot must hold its connection
 
 | Intent | Setting | Why |
 |---|---|---|
+| **Server Members Intent** | **ON** | Jessie sees who joins and gives them the **Student** role automatically |
 | **Message Content Intent** | **ON** | Jessie reads what students write after @mentioning her, and follow-ups in threads |
-| Server Members Intent | off | not needed — Jessie fetches individual members when she must |
 | Presence Intent | off | not needed |
 
-Without Message Content, the bot refuses to start with `Used disallowed intents`. Jessie prints the fix when she sees it.
+If either of the two is off, the bot refuses to start with `Used disallowed intents`. Jessie prints the fix when she sees it.
 
 ## 4.3 Emojis
 
@@ -190,7 +190,14 @@ Expected: `{"visibility":"PRIVATE"}`.
 
 # 6. Step 3 — Build the Discord Server
 
-Jessie builds the roles, channels, permissions, the verify button and the welcome message from `config/server-config.json`. **Run it against your test server first.**
+Jessie builds the roles, channels, permissions and the welcome message from `config/server-config.json`. **Run it against your test server first.**
+
+What you get:
+
+- **A public server.** Everyone who joins can read every channel except `#instructor-notes`. There is no verify step.
+- **The Student role, automatically.** Jessie gives it to everyone who joins through your invite link (and catches up on anyone who joined while she was offline, each time she starts). It is what lets people post, react and join the voice room, so removing it mutes someone. You and any bots never get it.
+- **Emoji names.** Categories and channels are named like `👋 Welcome` and `📣┃announcements`. These are ordinary Unicode emojis: Discord doesn't allow custom emojis in channel names.
+- **Coloured roles.** Instructor (pink, listed separately), Student (blurple), Bot (grey) and eight different colours for the badges.
 
 ## 6.1 Invite Jessie
 
@@ -205,12 +212,17 @@ If Jessie isn't in the server yet, this prints a message with the invite link. O
 `bun run setup` on its own **writes nothing**. It lists what would change:
 
 ```text
-+ role "Verified"
-+ category "Welcome"
-+ #start-here (text) in Welcome
+🤖 Logging in…
+🔌 Connected to "Node.js & Back-End" — 🔍 dry run, nothing will be written
+
+➕ role "Student" (#5865F2)
+➕ category "👋 Welcome"
+➕ #📌┃start-here (text) in 👋 Welcome
 ...
-35 change(s) would be made. Re-run with --apply to make them.
+🔍 34 change(s) would be made. Re-run with --apply to make them.
 ```
+
+(`➕` create, `✏️` change, `🗑️` delete, `⚠️` needs your attention, `💤` will happen later.)
 
 When it looks right:
 
@@ -218,11 +230,27 @@ When it looks right:
 bun run setup --apply
 ```
 
-Run it a second time: it should say `Nothing to do — the server already matches the config`. It **never deletes** anything, so channels and roles you add by hand survive every re-run. Re-run it any time after editing the config.
+Run it a second time: it should say `✅ Nothing to do — the server already matches the config`. `setup` **never deletes** anything, so channels and roles you add by hand survive every re-run. Re-run it any time after editing the config:
+
+- change an **emoji** in the config → the existing channel or category is **renamed** (never duplicated);
+- change a role **colour** → the existing role is recoloured;
+- change a role's **name** → a new role is created, so rename it in Discord instead.
+
+## 6.2b Starting over: `teardown`
+
+To rebuild from scratch (typically on your test server), delete what setup created, then run setup again:
+
+```powershell
+bun run teardown                                  # dry run: lists what would be deleted
+bun run teardown --apply --confirm=YOUR_SERVER_ID # deletes it
+bun run setup --apply
+```
+
+It only removes roles, channels and categories named in `config/server-config.json` (plus the verify channel and Verified role of the first version). **Anything you made by hand survives**, bot-managed roles and `@everyone` are never touched, and a category is only removed when nothing else is left in it. **Deleting a channel deletes its messages and forum posts, and there is no undo**, which is why `--apply` also needs your server's ID typed out in `--confirm`. Don't run it on the live server once students have submitted homework.
 
 ## 6.3 Two things only you can do
 
-1. **Role order.** Server Settings → Roles → drag **Jessie's role above the badge roles and Verified**. Discord won't let a bot assign roles that sit above its own. Setup warns about this (`!` lines) if it's wrong.
+1. **Role order.** Server Settings → Roles → drag **Jessie's role above `Student` and the badge roles**. Discord won't let a bot assign roles that sit above its own, and without this she can't give joiners the Student role. Setup warns about it (`⚠️` lines) if it's wrong.
 2. **Give yourself the Instructor role.** You are the owner, so Jessie already treats you as the Instructor, but the role is what shows next to your name and what other teaching staff would get.
 
 ## 6.4 Session dates
@@ -458,7 +486,7 @@ A healthy start looks like:
 Then in Discord:
 
 1. Jessie is **online**, and `#instructor-notes` shows *Jessie is online · `abc1234`* (the commit that's running).
-2. Click **Verify me** in `#verify` with a test account → the rest of the server appears.
+2. Join with a test account through your invite link → it gets the **Student** role within a second or two, can read everything except `#instructor-notes`, and can post.
 3. `/faq session:2` replies; `/progress` replies only to you.
 4. `/ask question: Why does Promise.then run before setTimeout?` replies in a few seconds. Try one in Georgian.
 5. @mention her in `#general-chat`: the 🤔 emoji appears while she thinks, then she replies.
@@ -571,7 +599,13 @@ On the OpenAI side, set a monthly usage limit at platform.openai.com → Setting
 # 19. Common Failure Modes
 
 ## `Used disallowed intents` in the logs, bot never comes online
-Message Content Intent is off. Developer Portal → your app → **Bot** → **Privileged Gateway Intents** → enable **Message Content Intent** → **Save Changes**. Then `sudo systemctl restart jessie`.
+A privileged intent is off. Developer Portal → your app → **Bot** → **Privileged Gateway Intents** → enable **Server Members Intent** *and* **Message Content Intent** → **Save Changes**. Then `sudo systemctl restart jessie`.
+
+## New members don't get the Student role
+Check, in order: both intents above are on; Jessie's role sits **above** `Student` (Server Settings → Roles); the role exists (`bun run setup --apply` creates it). Jessie logs one warning the first time it fails. Anyone she missed is caught up automatically the next time she starts (`sudo systemctl restart jessie`).
+
+## Channel names show without their emojis, or get renamed on every run
+`bun run setup --apply` renames channels to match the config. If a run keeps renaming the same channel, Discord is storing the name differently from the config (for example an emoji it altered): change that emoji in `config/server-config.json` to a plain one.
 
 ## `TokenInvalid` / `invalid token`
 `DISCORD_BOT_TOKEN` in `.env` is wrong or was reset. Copy a fresh one from the portal.
@@ -580,7 +614,7 @@ Message Content Intent is off. Developer Portal → your app → **Bot** → **P
 She hasn't been invited, or `DISCORD_GUILD_ID` is wrong. The message includes the invite link and how to copy the server ID.
 
 ## Setup warns that roles sit above Jessie's role
-Server Settings → Roles → drag Jessie's role above `Verified` and the `S1…S8` badge roles. Discord won't let a bot assign roles above its own.
+Server Settings → Roles → drag Jessie's role above `Student` and the `S1…S8` badge roles. Discord won't let a bot assign roles above its own.
 
 ## Setup warns that Jessie's role is missing permissions
 Re-invite her with the link `bun run setup` prints (it adds the missing permissions to her role), or tick them on her role by hand.
@@ -661,11 +695,11 @@ Read the timer's log: `journalctl -u jessie-deploy -n 50`. A failed run shows th
 
 # 22. Deployment Checklist
 
-- [ ] Developer Portal: Message Content Intent **on**, five emojis uploaded, `bun run emojis:list` shows five `✓`
+- [ ] Developer Portal: Server Members Intent **and** Message Content Intent **on**, five emojis uploaded, `bun run emojis:list` shows five `✓`
 - [ ] `bun run typecheck` and `bun test` pass on your PC
 - [ ] repo created and confirmed **private**; `.env` and `data/` **not** in it
 - [ ] `bun run setup` (dry run) reviewed, then `--apply`; a second run says "Nothing to do"
-- [ ] Jessie's role is above `Verified` and the badge roles; you have the Instructor role
+- [ ] Jessie's role is above `Student` and the badge roles; you have the Instructor role
 - [ ] session dates filled in (`config/server-config.json`)
 - [ ] instance: Ubuntu LTS arm64, `t4g.small`, 16 GiB gp3, public IP enabled
 - [ ] security group: **only** SSH from your IP
@@ -677,7 +711,7 @@ Read the timer's log: `journalctl -u jessie-deploy -n 50`. A failed run shows th
 - [ ] server `.env` created with `chmod 600`
 - [ ] local copy of the bot stopped
 - [ ] service enabled and running; log shows `Logged in as …`
-- [ ] verify button, `/ask` (English and Georgian), @mention, ✅ badge and `/progress` all work
+- [ ] a test account joining through the invite link gets the Student role, `/ask` (English and Georgian), @mention, ✅ badge and `/progress` all work
 - [ ] bot comes back after `sudo reboot`
 - [ ] automatic deploys installed: `sudo bash deploy/install-auto-deploy.sh`
 - [ ] test the safety net once: push a commit with a deliberate type error and confirm the deploy log says it rolled back and the bot stayed up
