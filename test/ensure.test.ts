@@ -38,7 +38,7 @@ describe("ensureServer", () => {
     for (const spec of specs) {
       const role = [...roles.values()].find((r) => r.name === spec.name);
       expect(role).toBeDefined();
-      expect(role.color).toBe(colorToInt(spec.color));
+      expect(role.colors.primaryColor).toBe(colorToInt(spec.color));
     }
     expect([...roles.values()].find((r) => r.name === "Instructor").hoist).toBe(true);
     expect([...roles.values()].some((r) => r.name === "Verified")).toBe(false);
@@ -122,7 +122,7 @@ describe("ensureServer", () => {
     edited.roles.student.color = "#00FF00";
     const lines = await ensureServer(guild, edited, true);
     expect(lines).toContain('~ colour of role "Student" → #00FF00');
-    expect([...roles.values()].find((r) => r.name === "Student").color).toBe(0x00ff00);
+    expect([...roles.values()].find((r) => r.name === "Student").colors.primaryColor).toBe(0x00ff00);
     expect(roles.size).toBe(rolesBefore);
   });
 
@@ -130,12 +130,12 @@ describe("ensureServer", () => {
     const { guild, roles } = fakeGuild();
     await ensureServer(guild, config, true);
     const badge = [...roles.values()].find((r) => r.name === config.roles.badges[0]!.name);
-    badge.color = 0x123456;
+    badge.colors.primaryColor = 0x123456;
     const dry = await ensureServer(guild, config, false);
     expect(dry.some((l) => l.startsWith("~ colour of role"))).toBe(true);
-    expect(badge.color).toBe(0x123456);
+    expect(badge.colors.primaryColor).toBe(0x123456);
     await ensureServer(guild, config, true);
-    expect(badge.color).toBe(colorToInt(config.roles.badges[0]!.color));
+    expect(badge.colors.primaryColor).toBe(colorToInt(config.roles.badges[0]!.color));
   });
 
   test("all categories and channels are public to read; only the staff channel is hidden", async () => {

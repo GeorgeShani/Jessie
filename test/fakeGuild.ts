@@ -24,15 +24,18 @@ export function fakeGuild() {
   const jessieRole = { id: "jessie", name: "Jessie", position: 100, managed: true };
   roles.set(jessieRole.id, jessieRole);
 
-  const makeRole = ({ name, color = 0, hoist = false }: any) => {
+  const makeRole = (opts: any) => {
+    // discord.js deprecated `color`/`setColor`; fail loudly if the code ever uses them again.
+    if ("color" in opts) throw new Error('Passing "color" to RoleManager#create() is deprecated. Use "colors" instead.');
+    const { name, colors, hoist = false } = opts;
     const r: any = {
       id: id(),
       name,
-      color,
+      colors: { primaryColor: colors?.primaryColor ?? 0 },
       hoist,
       position: 1,
       managed: false,
-      setColor: async (c: number) => void (r.color = c),
+      setColors: async (c: { primaryColor: number }) => void (r.colors = { ...r.colors, ...c }),
       setHoist: async (h: boolean) => void (r.hoist = h),
       delete: async () => void roles.delete(r.id),
     };

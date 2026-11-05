@@ -51,9 +51,10 @@ export async function ensureServer(
     if (existing) {
       roleIds.set(spec.name, existing.id);
       roles.set(spec.name, existing);
-      if (existing.color !== color) {
+      // `color` / `setColor` are deprecated in discord.js; the colour now lives in `colors`.
+      if (existing.colors.primaryColor !== color) {
         note(`~ colour of role "${spec.name}" → ${spec.color}`);
-        if (apply) await existing.setColor(color);
+        if (apply) await existing.setColors({ primaryColor: color });
       }
       if (existing.hoist !== hoist) {
         note(`~ role "${spec.name}" ${hoist ? "listed separately" : "no longer listed separately"}`);
@@ -65,7 +66,7 @@ export async function ensureServer(
     if (apply) {
       const created = await guild.roles.create({
         name: spec.name,
-        color,
+        colors: { primaryColor: color },
         hoist,
         mentionable: false,
       });
