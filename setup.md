@@ -580,6 +580,66 @@ This also applies to `config/faq.json` and the curriculum in `knowledge/`: chang
 
 ---
 
+# 16b. Session Recordings → Google Drive → Discord
+
+This part runs on **your PC**, not on the server: the recording is a file on your computer. After each session, one command uploads it to Google Drive and puts the link in Discord:
+
+```powershell
+bun run recording
+```
+
+It lists your newest recordings, you pick one, it uploads (resumable, with progress), then adds a **🎥 Recording** line to that session's kit message in `#session-N` and posts once in `#announcements`. Run it again for the same session and it updates the link instead of repeating the post.
+
+## One-time setup
+
+**1. rclone** (the upload tool): `winget install Rclone.Rclone`, then reopen your terminal. Check with `rclone version`. If a script can't find it, put the full path of `rclone.exe` in `.env` as `RCLONE_PATH`.
+
+**2. Connect your Google Drive.** Run `rclone config` (not `rclone authorize`; that one is for machines without a browser) and answer:
+
+```text
+n                 New remote
+name>             gdrive
+Storage>          drive          (Google Drive; type the word or its number)
+client_id>        (Enter)
+client_secret>    (Enter)
+scope>            3              "Access to files created by rclone only"
+service_account_file>  (Enter)
+Edit advanced config>  n
+Use web browser to automatically authenticate?>  y
+```
+
+A browser opens: sign in with the Google account whose Drive should hold the recordings and click Allow. Then answer `n` to "Configure as a Shared Drive", `y` to keep the remote, `q` to quit. (Prompt wording varies a little between rclone versions; the answers above are the ones that matter.) Scope 3 is the safe one: rclone can only see files it created itself.
+
+Check it works:
+
+```powershell
+rclone lsd gdrive:
+```
+
+**3. Tell Jessie where OBS saves files.** In `.env` on your PC:
+
+```env
+RECORDINGS_DIR=C:\Users\HP\Videos
+```
+
+(Optional: `RCLONE_REMOTE=gdrive:Node.js Workshop recordings` is the default Drive folder.)
+
+**4. Record as MP4.** OBS → Settings → Output → Recording Format → **mp4**. Drive previews MKV poorly. (If a file is already MKV: OBS → File → Remux Recordings.)
+
+**5. First run.** `bun run recording --dry` shows the plan without uploading. The first real run creates the Drive folder and prints its link. **Open it once and set Share → General access → "Anyone with the link" → Viewer.** Every recording uploaded there inherits that, and the link is only posted in your private Discord.
+
+## After each session
+
+1. Stop recording in OBS.
+2. `bun run recording` → pick the file → `y`. A one-hour recording is a few hundred MB to a couple of GB, so allow some minutes. If it's interrupted, run the same command again.
+3. Done. Students find it on the kit message in `#session-N`. Drive may need a few minutes after upload before the video plays; the message says so.
+
+Options: `bun run recording "D:\path\file.mp4"` for a specific file, `--session 3` if it's not the latest session, `--yes` to skip questions, `--dry` to preview, `--no-discord` to upload only.
+
+It posts using Jessie's token from your local `.env`, so it works without the bot running. The recording contains students' voices: tell them at the start of session 1 that sessions are recorded.
+
+---
+
 # 17. Backups
 
 ```text

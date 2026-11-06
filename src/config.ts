@@ -29,6 +29,12 @@ export const env = {
   effort: () => optional("OPENAI_REASONING_EFFORT", "low") as Effort,
   aiDailyLimit: () => Number(optional("AI_DAILY_LIMIT", "15")),
   aiCooldownSeconds: () => Number(optional("AI_COOLDOWN_SECONDS", "8")),
+  /** Where OBS saves recordings; `bun run recording` offers the newest files from here. */
+  recordingsDir: () => process.env.RECORDINGS_DIR?.trim() || undefined,
+  /** rclone destination for recordings: `<remote name>:<folder>`. */
+  rcloneRemote: () => optional("RCLONE_REMOTE", "gdrive:Node.js Workshop recordings"),
+  /** Full path to rclone.exe if it isn't on your PATH. */
+  rclonePath: () => optional("RCLONE_PATH", "rclone"),
   /**
    * Optional USD per 1M tokens, only so /usage can show a rough cost. Both must be set;
    * check your provider's price page, they change.
