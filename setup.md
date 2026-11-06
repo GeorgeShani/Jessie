@@ -508,7 +508,7 @@ Then in Discord:
 2. Join with a test account through your invite link → it gets the **Student** role within a second or two, can read everything except `#instructor-notes`, and can post.
 3. `/faq session:2` replies; `/progress` replies only to you.
 4. `/ask question: Why does Promise.then run before setTimeout?` replies in a few seconds. Try one in Georgian.
-5. @mention her in `#general-chat`: the 🤔 emoji appears while she thinks, then she replies.
+5. @mention her in `#general-chat`: the 🤔 emoji appears while she thinks, then she replies. Then **reply to someone's code or error message** with just `@Jessie why?`: her answer should be about that message. Reply to her answer *without* mentioning her: she should carry on the conversation.
 6. Create a post in `#homework` as a student (start it with "S1 — …"), then react ✅ as yourself → the matching badge is awarded and Jessie celebrates in the thread.
 7. `/recap session:1` posts into `#instructor-notes`.
 8. `/kit session:1` posts and pins the session 1 kit in `#session-1`; `/homework session:1` shows it privately.

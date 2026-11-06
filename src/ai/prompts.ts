@@ -49,8 +49,17 @@ export function buildTutorInput(opts: {
   author: string;
   session?: number;
   context?: ContextLine[];
+  /** Messages the student replied to, oldest first; the last one is what they replied to directly. */
+  replyChain?: ContextLine[];
 }): string {
   const parts: string[] = [];
+  if (opts.replyChain?.length) {
+    parts.push(
+      `<reply_chain>\nThe student REPLIED to a message. This is that reply chain, oldest first; the LAST message is the one they replied to directly, and their question is about it.\n${opts.replyChain
+        .map((l) => `${l.author}: ${l.text}`)
+        .join("\n---\n")}\n</reply_chain>`,
+    );
+  }
   if (opts.context?.length) {
     parts.push(
       `<recent_channel_messages>\n${opts.context
