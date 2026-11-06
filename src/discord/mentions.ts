@@ -1,5 +1,5 @@
 import { ChannelType, type Message } from "discord.js";
-import { runAgent } from "../ai/agent.ts";
+import { runTracked } from "../ai/tracked.ts";
 import { buildTutorInput, type ContextLine } from "../ai/prompts.ts";
 import { repoTools } from "../ai/tools.ts";
 import type { Ctx } from "../context.ts";
@@ -91,7 +91,7 @@ export async function handleMention(ctx: Ctx, message: Message<true>) {
         });
         return;
       }
-      const { text } = await runAgent({
+      const { text } = await runTracked(ctx, member.id, {
         mode: "precheck",
         tools: repoTools(repo),
         maxSteps: 10,
@@ -103,7 +103,7 @@ export async function handleMention(ctx: Ctx, message: Message<true>) {
       });
       await replyToMessage(message, `${e("coding")} **Pre-check — session ${session}**\n\n${text}`);
     } else {
-      const { text } = await runAgent({
+      const { text } = await runTracked(ctx, member.id, {
         mode: "tutor",
         input: buildTutorInput({ question, author, context: await recentContext(message) }),
       });

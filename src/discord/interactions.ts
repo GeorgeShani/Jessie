@@ -10,6 +10,9 @@ import { formatFaqPages } from "../faq.ts";
 import { handleAsk, handlePrecheck } from "./ai-interactions.ts";
 import { e } from "./emojis.ts";
 import { handleInstructorTool } from "./instructor.ts";
+import { handleHomework, handleKit } from "./kits.ts";
+import { handleDraftFeedback, handlePending } from "./review.ts";
+import { handleUsage } from "./usage.ts";
 import { explainError } from "./reply.ts";
 
 const ephemeral = { flags: MessageFlags.Ephemeral } as const;
@@ -103,6 +106,16 @@ export async function handleInteraction(ctx: Ctx, interaction: Interaction) {
         return await handleInstructorTool(ctx, interaction, "recap");
       case "faq-draft":
         return await handleInstructorTool(ctx, interaction, "faqdraft");
+      case "homework":
+        return await handleHomework(ctx, interaction);
+      case "kit":
+        return await handleKit(ctx, interaction);
+      case "pending":
+        return await handlePending(ctx, interaction);
+      case "draft-feedback":
+        return await handleDraftFeedback(ctx, interaction);
+      case "usage":
+        return await handleUsage(ctx, interaction);
     }
   } catch (error) {
     const content = explainError(error);

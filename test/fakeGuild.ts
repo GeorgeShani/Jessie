@@ -106,6 +106,8 @@ export function fakeGuild() {
         });
         const message: any = toMessage(payload);
         message.edit = async (p: any) => void Object.assign(message, toMessage(p));
+        message.pinned = false;
+        message.pin = async () => void (message.pinned = true);
         ch.posted.set(String(sent.length), message);
         return message;
       },

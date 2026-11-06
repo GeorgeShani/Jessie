@@ -18,6 +18,10 @@ Discord assistant for the **Node.js Fundamentals and Basics of Back-End Developm
 | **@mention** | Same tutor in `#general-chat`, `#session-N` and `#homework` posts. A GitHub link in a `#homework` post triggers a pre-check. |
 | **`/precheck`** | Reads a student's **public** GitHub repo and replies privately with one thing right, one thing to fix, and a non-binding acceptance guess. Never runs their code. Never awards badges. |
 | **`/recap`, `/faq-draft`** | Instructor-only. Summarize a session's text channel into `#instructor-notes` and draft FAQ entries to copy into `config/faq.json`. |
+| **Session kit** | After each session Jessie posts, and pins, a kit in `#session-N`: the one idea to remember, the homework, and the "you're done when" line (all taken from `knowledge/curriculum/`). It posts `kitDelayMinutes` after the session's start `time`, or at `kitHour` if there's no time; once only. `/homework session` shows any kit privately; `/kit session` (Instructor) posts one now. |
+| **`/pending`** | Instructor-only. Lists homework submissions still waiting for your ✅, grouped by session. Only messages that name a session ("S2 — …") or carry a GitHub link count, so "thanks!" never shows up. |
+| **`/draft-feedback`** | Instructor-only, run inside a student's `#homework` post. Reads their latest GitHub link and drafts the "one thing right, one thing to fix" comment into `#instructor-notes`, in the student's language, plus a private note on the acceptance line. You edit and post it yourself. |
+| **`/usage`** | Instructor-only. AI requests and tokens today, per day, per feature and per person; an optional cost estimate if you set `AI_PRICE_INPUT_PER_M` / `AI_PRICE_OUTPUT_PER_M`. |
 | **Reminders** | Posts "session N is tomorrow" in `#announcements` once, at 09:00 Tbilisi time the day before (needs session dates in the config). |
 
 ## Design rules

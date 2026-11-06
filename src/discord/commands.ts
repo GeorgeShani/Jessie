@@ -62,4 +62,34 @@ export const commands = [
     .setDescription("Draft FAQ entries from a session's channel into #instructor-notes (Instructor)")
     .addIntegerOption((o) => session(o).setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder()
+    .setName("homework")
+    .setDescription("Show a session's homework and when it counts as done (only you see it)")
+    .addIntegerOption((o) => session(o).setRequired(true)),
+
+  new SlashCommandBuilder()
+    .setName("kit")
+    .setDescription("Post a session's kit (idea, homework, done-when) in its channel now (Instructor)")
+    .addIntegerOption((o) => session(o).setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder()
+    .setName("pending")
+    .setDescription("List homework submissions still waiting for your ✅ (Instructor)")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder()
+    .setName("draft-feedback")
+    .setDescription("Draft feedback for the homework post you're in, into #instructor-notes (Instructor)")
+    .addIntegerOption((o) => session(o, "Session (only if the post doesn't say)"))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder()
+    .setName("usage")
+    .setDescription("AI requests and tokens: today, recent days, and who (Instructor)")
+    .addIntegerOption((o) =>
+      o.setName("days").setDescription("How many days to show (1-30, default 7)").setMinValue(1).setMaxValue(30),
+    )
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 ].map((c) => c.setContexts(InteractionContextType.Guild).toJSON());

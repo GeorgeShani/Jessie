@@ -21,6 +21,24 @@ export function localHour(at: Date, timeZone: string): number {
   return Number(hour);
 }
 
+/** Minutes since local midnight of `at` in the given timezone. */
+export function localMinutes(at: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return get("hour") * 60 + get("minute");
+}
+
+/** "18:00" → 1080. */
+const toMinutes = (hhmm: string) => {
+  const [h = "0", m = "0"] = hhmm.split(":");
+  return Number(h) * 60 + Number(m);
+};
+
 /** Adds whole days to a YYYY-MM-DD string. */
 export function addDays(ymd: string, days: number): string {
   const d = new Date(`${ymd}T00:00:00Z`);
@@ -75,6 +93,37 @@ export function resolveSession(
   timeZone: string,
 ): number | undefined {
   return parseSessionFromText(text) ?? sessionByDate(sessions, timeZone, sent);
+}
+
+/**
+ * The session whose kit (pinned idea + homework + acceptance) should be posted now.
+ * It posts on the session's own date, `delayMinutes` after its start `time` (or at
+ * `defaultHour` when no time is set). A session from yesterday that never got its kit
+ * (Jessie was down) is posted as soon as she's back; anything older is left alone so
+ * back-filling dates can't flood the channels with old kits.
+ */
+export function dueKit(opts: {
+  now: Date;
+  sessions: SessionInfo[];
+  timeZone: string;
+  defaultHour: number;
+  delayMinutes: number;
+  alreadySent: ReadonlySet<number>;
+}): SessionInfo | undefined {
+  const { now, sessions, timeZone, defaultHour, delayMinutes, alreadySent } = opts;
+  const today = localDate(now, timeZone);
+  const yesterday = addDays(today, -1);
+  const minutes = localMinutes(now, timeZone);
+
+  return [...sessions]
+    .filter((s) => s.date && !alreadySent.has(s.number))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .find((s) => {
+      if (s.date === yesterday) return true;
+      if (s.date !== today) return false;
+      const threshold = s.time ? toMinutes(s.time) + delayMinutes : defaultHour * 60;
+      return minutes >= threshold;
+    });
 }
 
 /**

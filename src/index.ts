@@ -17,6 +17,7 @@ import { handleInteraction } from "./discord/interactions.ts";
 import { handleMemberAdd, sweepStudents } from "./discord/members.ts";
 import { handleMention } from "./discord/mentions.ts";
 import { handleReactionAdd } from "./discord/reactions.ts";
+import { startKits } from "./discord/kits.ts";
 import { startReminders } from "./discord/reminders.ts";
 
 function gitSha(): string {
@@ -43,6 +44,7 @@ const ctx: Ctx = {
 
 const client = createBotClient();
 let stopReminders: (() => void) | undefined;
+let stopKits: (() => void) | undefined;
 
 client.once("clientReady", async (ready) => {
   let guild;
@@ -58,6 +60,7 @@ client.once("clientReady", async (ready) => {
     process.exit(1); // systemd restarts (and gives up after the start limit); a deploy's health check fails and rolls back
   }
   stopReminders = startReminders(ready, ctx);
+  stopKits = startKits(ready, ctx);
 
   // Anyone who joined while Jessie was offline still becomes a Student.
   const caughtUp = await sweepStudents(guild, ctx).catch((error) => {
@@ -111,6 +114,7 @@ async function shutdown(signal: string) {
   console.log(`${signal} received — shutting down.`);
   setTimeout(() => process.exit(1), 10_000).unref(); // never hang a deploy
   stopReminders?.();
+  stopKits?.();
   await client.destroy();
   db.close();
   process.exit(0);

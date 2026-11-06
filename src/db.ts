@@ -22,6 +22,22 @@ export function openDb(path: string): Database {
     session INTEGER PRIMARY KEY,
     sent_at TEXT NOT NULL
   )`);
+  db.run(`CREATE TABLE IF NOT EXISTS kits_sent (
+    session INTEGER PRIMARY KEY,
+    sent_at TEXT NOT NULL
+  )`);
+  // One row per AI request (everyone, Instructor included) for /usage. Tokens only: prices change.
+  db.run(`CREATE TABLE IF NOT EXISTS ai_requests (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    at            TEXT NOT NULL,
+    day           TEXT NOT NULL,
+    user_id       TEXT NOT NULL,
+    mode          TEXT NOT NULL,
+    input_tokens  INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    cached_tokens INTEGER NOT NULL DEFAULT 0
+  )`);
+  db.run("CREATE INDEX IF NOT EXISTS ai_requests_day ON ai_requests (day)");
   db.run(`CREATE TABLE IF NOT EXISTS badge_awards (
     student_id TEXT NOT NULL,
     session    INTEGER NOT NULL,

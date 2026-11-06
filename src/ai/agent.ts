@@ -1,6 +1,7 @@
 import { generateText, isStepCount, type ToolSet } from "ai";
 import { env } from "../config.ts";
 import { stripUnknownCustomEmoji } from "../discord/emojis.ts";
+import type { Usage } from "../usage.ts";
 import { openai } from "./client.ts";
 import { systemPrompt, type Mode } from "./prompts.ts";
 
@@ -11,7 +12,7 @@ export type AgentRequest = {
   maxSteps?: number;
 };
 
-export type AgentResult = { text: string; truncated: boolean };
+export type AgentResult = { text: string; truncated: boolean; usage: Usage };
 
 const MAX_INPUT_CHARS = 60_000;
 
@@ -30,13 +31,22 @@ export async function runAgent(req: AgentRequest): Promise<AgentResult> {
     },
   });
 
+  // Tokens across every step (tool calls included), for /usage.
+  const total = result.totalUsage;
+  const usage: Usage = {
+    inputTokens: total.inputTokens ?? 0,
+    outputTokens: total.outputTokens ?? 0,
+    cachedTokens: total.inputTokenDetails?.cacheReadTokens ?? 0,
+  };
+
   if (result.finishReason === "tool-calls") {
     return {
       text: "I ran out of steps while working on this. Try a smaller question.",
       truncated: true,
+      usage,
     };
   }
 
   const text = stripUnknownCustomEmoji(result.text.trim()) || "…";
-  return { text, truncated: result.finishReason === "length" };
+  return { text, truncated: result.finishReason === "length", usage };
 }

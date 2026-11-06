@@ -1,5 +1,5 @@
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
-import { runAgent } from "../ai/agent.ts";
+import { runTracked } from "../ai/tracked.ts";
 import { buildTutorInput } from "../ai/prompts.ts";
 import { repoTools } from "../ai/tools.ts";
 import type { Ctx } from "../context.ts";
@@ -22,7 +22,7 @@ export async function handleAsk(ctx: Ctx, interaction: Interaction) {
   const priv = interaction.options.getBoolean("private") ?? false;
   await interaction.deferReply(priv ? { flags: MessageFlags.Ephemeral } : {});
 
-  const { text } = await runAgent({
+  const { text } = await runTracked(ctx, interaction.user.id, {
     mode: "tutor",
     input: buildTutorInput({
       question,
@@ -51,7 +51,7 @@ export async function handlePrecheck(ctx: Ctx, interaction: Interaction) {
 
   const session = interaction.options.getInteger("session", true);
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  const { text } = await runAgent({
+  const { text } = await runTracked(ctx, interaction.user.id, {
     mode: "precheck",
     tools: repoTools(ref),
     maxSteps: 10,

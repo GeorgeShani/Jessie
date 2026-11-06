@@ -255,7 +255,11 @@ It only removes roles, channels and categories named in `config/server-config.js
 
 ## 6.4 Session dates
 
-Open `config/server-config.json` and fill in each session's `"date": "YYYY-MM-DD"` (and optionally `"time": "18:00"`) once the slot with Miranda is confirmed. Dates are in the `timezone` field (`Asia/Tbilisi`). Reminders and the date-based badge fallback both read them. Until you do, Jessie logs a one-line warning and those two features sit idle; everything else works.
+Open `config/server-config.json` and fill in each session's `"date": "YYYY-MM-DD"` (and optionally `"time": "18:00"`) once the slot with Miranda is confirmed. Dates are in the `timezone` field (`Asia/Tbilisi`). Reminders, the **session kit** and the date-based badge fallback all read them. Until you do, Jessie logs a one-line warning and those features sit idle; everything else works.
+
+**The session kit** (the one idea, the homework and the "you're done when" line, posted and pinned in `#session-N`) goes out once per session: `kitDelayMinutes` (default 70) after the session's start `time`, or at `kitHour` (default 20:00) if the session has no `time`. Both are at the top of `config/server-config.json`. A kit missed because Jessie was down is posted the next day; older ones are never back-filled. `/kit session` posts one by hand.
+
+**Pinning needs the Pin Messages permission.** Existing servers were invited without it, so `bun run setup` warns that Jessie's role is missing `PinMessages`. Re-invite her with the link it prints (this adds the permission to her role without kicking her), or pin the kits yourself; without it the kit is still posted.
 
 ## 6.5 The student invite link
 
@@ -438,6 +442,7 @@ Optional settings are listed in `.env.example`. A few worth knowing:
 | Setting | Default | What it does |
 |---|---|---|
 | `AI_DAILY_LIMIT` | `15` | AI requests per student per day (you are exempt) |
+| `AI_PRICE_INPUT_PER_M`, `AI_PRICE_OUTPUT_PER_M` | none | optional USD per 1M tokens, only so `/usage` can show a rough cost (an upper bound: cached input is counted in full) |
 | `AI_COOLDOWN_SECONDS` | `8` | minimum gap between one student's AI requests |
 | `OPENAI_MODEL` | `gpt-6.1-sol` | switch to a cheaper model here without touching code |
 | `GITHUB_TOKEN` | none | optional read-only token to raise GitHub's rate limit for `/precheck` |
@@ -494,7 +499,7 @@ journalctl -u jessie -f           # follow the log; Ctrl+C to stop
 A healthy start looks like:
 
 ```text
-✅ Logged in as Jessie#1234; 7 slash commands registered in "Node.js Workshop". Model: gpt-6.1-sol (AI on).
+✅ Logged in as Jessie#1234; 12 slash commands registered in "Node.js Workshop". Model: gpt-6.1-sol (AI on).
 ```
 
 Then in Discord:
@@ -506,6 +511,9 @@ Then in Discord:
 5. @mention her in `#general-chat`: the 🤔 emoji appears while she thinks, then she replies.
 6. Create a post in `#homework` as a student (start it with "S1 — …"), then react ✅ as yourself → the matching badge is awarded and Jessie celebrates in the thread.
 7. `/recap session:1` posts into `#instructor-notes`.
+8. `/kit session:1` posts and pins the session 1 kit in `#session-1`; `/homework session:1` shows it privately.
+9. `/pending` lists the submission from step 6 (until you ✅ it); inside that `#homework` post, `/draft-feedback` drops a draft into `#instructor-notes` (the student needs a public GitHub link in their post).
+10. `/usage` shows the requests you just made.
 
 Survives a reboot:
 
@@ -595,7 +603,8 @@ Two separate bills:
 
 ```text
 AWS bill     = instance hours + EBS disk + public IPv4 address
-OpenAI bill  = tokens used by /ask, mentions, /precheck, /recap
+OpenAI bill  = tokens used by /ask, mentions, /precheck, /recap, /draft-feedback
+               (watch it with /usage; OpenAI's usage page is the source of truth)
 ```
 
 Check current prices on the AWS pricing pages for your region; they change. A `t4g.small` running for the 8 weeks of the series is a small, bounded cost.

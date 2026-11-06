@@ -29,6 +29,15 @@ export const env = {
   effort: () => optional("OPENAI_REASONING_EFFORT", "low") as Effort,
   aiDailyLimit: () => Number(optional("AI_DAILY_LIMIT", "15")),
   aiCooldownSeconds: () => Number(optional("AI_COOLDOWN_SECONDS", "8")),
+  /**
+   * Optional USD per 1M tokens, only so /usage can show a rough cost. Both must be set;
+   * check your provider's price page, they change.
+   */
+  aiPrices: () => {
+    const input = Number(process.env.AI_PRICE_INPUT_PER_M);
+    const output = Number(process.env.AI_PRICE_OUTPUT_PER_M);
+    return input > 0 && output > 0 ? { inputPerM: input, outputPerM: output } : undefined;
+  },
   dataDir: () => resolve(optional("DATA_DIR", join(root, "data"))),
 };
 
@@ -82,6 +91,10 @@ const sessionSchema = z.object({
 export const serverConfigSchema = z.object({
   timezone: z.string().min(1),
   reminderHour: z.number().int().min(0).max(23),
+  /** The session kit posts this many minutes after the session's start `time`... */
+  kitDelayMinutes: z.number().int().min(0).max(600).default(70),
+  /** ...or at this local hour when the session has no `time`. */
+  kitHour: z.number().int().min(0).max(23).default(20),
   roles: z.object({
     instructor: roleSchema,
     /** Given automatically to everyone who joins; it is what lets them post and speak. */

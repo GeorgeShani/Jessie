@@ -119,7 +119,9 @@ export function buildOverwrites(channel: ChannelConfig, ids: RoleIds): Overwrite
 export function requiredBotPermissions(categories: CategoryConfig[]): bigint {
   const dummy: RoleIds = { everyone: "e", instructor: "i", student: "s", bot: "b" };
   // CreateInstantInvite: setup makes the permanent invite that lands people in #general-chat.
-  let bits = all(P.ManageRoles, P.ManageChannels, P.ViewChannel, P.CreateInstantInvite);
+  // PinMessages: pinning each session's kit. It is a ROLE permission only (not in any overwrite),
+  // so `setup --apply` never needs it; without it the kit is posted but not pinned.
+  let bits = all(P.ManageRoles, P.ManageChannels, P.ViewChannel, P.CreateInstantInvite, P.PinMessages);
   for (const category of categories)
     for (const channel of category.channels)
       for (const o of buildOverwrites(channel, dummy)) bits |= o.allow | o.deny;

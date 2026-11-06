@@ -1,6 +1,8 @@
 {
   "timezone": "Asia/Tbilisi",
   "reminderHour": 9,
+  "kitDelayMinutes": 70,
+  "kitHour": 20,
   "roles": {
     "instructor": { "name": "Instructor", "color": "#E91E63", "hoist": true },
     "student": { "name": "Student", "color": "#5865F2" },

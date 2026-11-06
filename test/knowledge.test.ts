@@ -59,7 +59,7 @@ describe("buildTutorInput", () => {
 describe("slash commands", () => {
   test("names and descriptions fit Discord's limits", () => {
     expect(commands.map((c) => c.name).sort()).toEqual(
-      ["ask", "badge", "faq", "faq-draft", "precheck", "progress", "recap"],
+      ["ask", "badge", "draft-feedback", "faq", "faq-draft", "homework", "kit", "pending", "precheck", "progress", "recap", "usage"],
     );
     for (const c of commands) {
       expect(c.name.length).toBeLessThanOrEqual(32);
