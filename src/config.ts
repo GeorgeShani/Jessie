@@ -33,6 +33,8 @@ export const env = {
   recordingsDir: () => process.env.RECORDINGS_DIR?.trim() || undefined,
   /** rclone destination for recordings: `<remote name>:<folder>`. */
   rcloneRemote: () => optional("RCLONE_REMOTE", "gdrive:Node.js Workshop recordings"),
+  /** A Google Drive folder you made by hand: its link or ID. Recordings go straight into it. */
+  driveFolder: () => process.env.DRIVE_FOLDER?.trim() || undefined,
   /** Full path to rclone.exe if it isn't on your PATH. */
   rclonePath: () => optional("RCLONE_PATH", "rclone"),
   /**

@@ -44,6 +44,23 @@ export function driveFileName(session: { number: number; title: string }, date: 
   return `${clean(`Session ${session.number} - ${session.title} - ${date}`)}${ext.toLowerCase()}`;
 }
 
+/**
+ * A Drive folder from its link or bare ID:
+ *   https://drive.google.com/drive/u/0/folders/15FUI…?usp=sharing  →  15FUI…
+ * Undefined if it isn't one.
+ */
+export function parseDriveFolderId(input: string | undefined): string | undefined {
+  const text = input?.trim();
+  if (!text) return undefined;
+  const fromUrl = /\/folders\/([A-Za-z0-9_-]{10,})/.exec(text)?.[1];
+  if (fromUrl) return fromUrl;
+  return /^[A-Za-z0-9_-]{20,}$/.test(text) ? text : undefined;
+}
+
+/** `gdrive:` + `file.mp4` → `gdrive:file.mp4`; `gdrive:folder` + `file.mp4` → `gdrive:folder/file.mp4`. */
+export const joinRemote = (remote: string, name: string) =>
+  remote.endsWith(":") || remote.endsWith("/") ? `${remote}${name}` : `${remote}/${name}`;
+
 export const driveViewUrl = (id: string) => `https://drive.google.com/file/d/${id}/view`;
 export const driveFolderUrl = (id: string) => `https://drive.google.com/drive/folders/${id}`;
 

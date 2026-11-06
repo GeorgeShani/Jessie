@@ -23,7 +23,9 @@ import {
   driveFolderUrl,
   driveViewUrl,
   formatBytes,
+  joinRemote,
   listRecordings,
+  parseDriveFolderId,
   pickSession,
   publishRecording,
   type Recording,
@@ -52,10 +54,17 @@ async function ask(question: string): Promise<string> {
 }
 
 // ── rclone ───────────────────────────────────────────────────────────
+// A folder you made by hand in Drive (DRIVE_FOLDER): rclone treats it as the root of the remote.
+const folderSetting = env.driveFolder();
+const driveFolderId = parseDriveFolderId(folderSetting);
+if (folderSetting && !driveFolderId)
+  fail(`DRIVE_FOLDER in .env isn't a Google Drive folder link or ID: ${folderSetting}`);
+const folderArgs = driveFolderId ? ["--drive-root-folder-id", driveFolderId] : [];
+
 async function rclone(args: string[], inherit = false) {
   let proc;
   try {
-    proc = Bun.spawn([env.rclonePath(), ...args], {
+    proc = Bun.spawn([env.rclonePath(), ...args, ...folderArgs], {
       stdout: inherit ? "inherit" : "pipe",
       stderr: inherit ? "inherit" : "pipe",
       stdin: "inherit",
@@ -121,10 +130,11 @@ async function main() {
   // The session's date if it's set, otherwise the day the file was recorded.
   const date = session.date || localDate(recording.modified, config.timezone);
   const name = driveFileName(session, date, ext);
-  const dest = `${remote}/${name}`;
+  const dest = joinRemote(remote, name);
   console.log(`\n📼 ${recording.name} (${formatBytes(recording.size)})`);
   console.log(`🎓 Session ${session.number} — ${session.title}`);
   console.log(`☁️  ${dest}`);
+  if (driveFolderId) console.log(`📁 Drive folder: ${driveFolderUrl(driveFolderId)}`);
   console.log(flags.has("no-discord") ? "💬 Discord: not posting (--no-discord)" : `💬 Discord: #session-${session.number} and #${config.channels.announcements}`);
   if (flags.has("dry")) return console.log("\n🔍 Dry run: nothing was uploaded or posted.");
   if (!yes && (await ask("\nUpload and post? [y/N] ")).toLowerCase() !== "y") return console.log("Cancelled.");
@@ -134,7 +144,8 @@ async function main() {
   if (!remotes.out.split(/\r?\n/).includes(`${remoteName}:`))
     fail(`rclone has no remote called "${remoteName}". Run \`rclone config\` and create it (see setup.md, "Session recordings"), or change RCLONE_REMOTE in .env.`);
 
-  const folderExisted = (await rclone(["lsjson", "--stat", remote])).code === 0;
+  // Your own folder already exists (and you've shared it); otherwise create the default one.
+  const folderExisted = driveFolderId ? true : (await rclone(["lsjson", "--stat", remote])).code === 0;
   if (!folderExisted && (await rclone(["mkdir", remote])).code !== 0) fail("Couldn't create the Drive folder.");
 
   // 5. Upload (resumable; shows progress)

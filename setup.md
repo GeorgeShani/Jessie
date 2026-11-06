@@ -616,6 +616,17 @@ Check it works:
 rclone lsd gdrive:
 ```
 
+**2b. Already made the Drive folder yourself? Use it.** Put its link in `.env` and point the remote at its root:
+
+```env
+RCLONE_REMOTE=nodejs-workshops-drive:
+DRIVE_FOLDER=https://drive.google.com/drive/folders/XXXXXXXXXXXXXXXXXXXXXXXX
+```
+
+Scope **3** can't see a folder you created by hand, so this needs the rclone remote to have **full Drive access (scope 1)**. If you already finished `rclone config` with 3: run `rclone config`, choose `e` (edit) → your remote → change `scope` to `1`, then re-authorize in the browser (or `rclone config reconnect nodejs-workshops-drive:`). The trade-off: that sign-in token (stored in `%APPDATA%\rclone\rclone.conf` on your PC) can reach your whole Drive, not just one folder. Jessie only ever touches the folder you name, and `DRIVE_FOLDER` stops rclone from looking anywhere else, but keep that file private. If you'd rather not grant that, stay on scope 3, leave `DRIVE_FOLDER` out, and let the tool create its own folder (then share it once).
+
+Set the folder's own sharing to "Anyone with the link → Viewer" yourself: everything uploaded into it inherits that.
+
 **3. Tell Jessie where OBS saves files.** In `.env` on your PC:
 
 ```env

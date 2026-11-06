@@ -10,7 +10,9 @@ import {
   driveViewUrl,
   embedWithRecording,
   formatBytes,
+  joinRemote,
   listRecordings,
+  parseDriveFolderId,
   pickSession,
   publishRecording,
 } from "../src/recording.ts";
@@ -89,6 +91,30 @@ describe("names and links", () => {
     expect(formatBytes(500)).toBe("1 KB");
     expect(formatBytes(5 * 1024 ** 2)).toBe("5 MB");
     expect(formatBytes(1.5 * 1024 ** 3)).toBe("1.50 GB");
+  });
+});
+
+describe("a Drive folder you made by hand", () => {
+  const ID = "15FUIioCbkVxWOWDgOpBUKXxyx4DeJ_6k";
+
+  test("is found in a pasted link, with or without extras", () => {
+    expect(parseDriveFolderId(`https://drive.google.com/drive/u/0/folders/${ID}`)).toBe(ID);
+    expect(parseDriveFolderId(`https://drive.google.com/drive/folders/${ID}?usp=sharing`)).toBe(ID);
+    expect(parseDriveFolderId(`  https://drive.google.com/drive/folders/${ID}  `)).toBe(ID);
+  });
+  test("or given as a bare ID", () => {
+    expect(parseDriveFolderId(ID)).toBe(ID);
+  });
+  test("anything else isn't a folder", () => {
+    expect(parseDriveFolderId(undefined)).toBeUndefined();
+    expect(parseDriveFolderId("")).toBeUndefined();
+    expect(parseDriveFolderId("my folder")).toBeUndefined();
+    expect(parseDriveFolderId("https://drive.google.com/file/d/abc123/view")).toBeUndefined(); // a file, not a folder
+  });
+  test("joinRemote handles a remote that is the root and one that names a folder", () => {
+    expect(joinRemote("nodejs-workshops-drive:", "Session 2.mp4")).toBe("nodejs-workshops-drive:Session 2.mp4");
+    expect(joinRemote("gdrive:Recordings", "Session 2.mp4")).toBe("gdrive:Recordings/Session 2.mp4");
+    expect(joinRemote("gdrive:Recordings/", "x.mp4")).toBe("gdrive:Recordings/x.mp4");
   });
 });
 
