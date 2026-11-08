@@ -13,6 +13,7 @@ import { openDb } from "./db.ts";
 import { createBotClient } from "./discord/client.ts";
 import { commands } from "./discord/commands.ts";
 import { e, loadEmojis } from "./discord/emojis.ts";
+import { selfCheck } from "./discord/health.ts";
 import { handleInteraction } from "./discord/interactions.ts";
 import { handleMemberAdd, sweepStudents } from "./discord/members.ts";
 import { handleMention } from "./discord/mentions.ts";
@@ -59,6 +60,10 @@ client.once("clientReady", async (ready) => {
     );
     process.exit(1); // systemd restarts (and gives up after the start limit); a deploy's health check fails and rolls back
   }
+  // Without her "Bot" role Jessie answers slash commands but silently can't post anywhere else.
+  const problems = await selfCheck(guild, config).catch((error) => [`Self-check failed: ${(error as Error).message}`]);
+  for (const problem of problems) console.warn(`⚠️  ${problem}`);
+
   stopReminders = startReminders(ready, ctx);
   stopKits = startKits(ready, ctx);
 

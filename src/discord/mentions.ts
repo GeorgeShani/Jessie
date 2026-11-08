@@ -275,9 +275,12 @@ export async function handleMention(ctx: Ctx, message: Message<true>) {
       await replyToMessage(message, text);
     }
   } catch (error) {
-    await message
-      .reply({ content: explainError(error), allowedMentions: { repliedUser: false } })
-      .catch(() => {});
+    const content = explainError(error);
+    await message.reply({ content, allowedMentions: { repliedUser: false } }).catch((replyError) => {
+      // Never swallow this silently: it usually means Jessie can't post here (a lost "Bot" role).
+      const where = "name" in message.channel ? `#${message.channel.name}` : "this channel";
+      console.error(`Couldn't answer in ${where}: ${(replyError as Error).message} — does Jessie have Send Messages there? (selfCheck / bun run setup)`);
+    });
   } finally {
     clearInterval(typing);
     if (reaction) await reaction.users.remove(client.user.id).catch(() => {});

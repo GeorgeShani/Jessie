@@ -166,20 +166,25 @@ export async function ensureServer(
         continue;
       }
 
-      if (existing.name !== displayName) {
-        note(`~ rename #${existing.name} → #${displayName}`);
-        if (apply) await existing.setName(displayName);
-      }
-      const current = readOverwrites(existing);
-      const merged = mergeOverwrites(current, overwrites);
-      if (!overwritesEqual(current, merged)) {
-        note(`~ permissions on #${displayName}`);
-        if (apply && "permissionOverwrites" in existing)
-          await existing.permissionOverwrites.set(merged.map(toResolvable));
-      }
-      if (cfg.topic && "topic" in existing && existing.topic !== cfg.topic) {
-        note(`~ guidelines on #${displayName}`);
-        if (apply && "setTopic" in existing) await existing.setTopic(cfg.topic);
+      // One channel Jessie can't edit must not stop the rest from being fixed: report it and move on.
+      try {
+        if (existing.name !== displayName) {
+          note(`~ rename #${existing.name} → #${displayName}`);
+          if (apply) await existing.setName(displayName);
+        }
+        const current = readOverwrites(existing);
+        const merged = mergeOverwrites(current, overwrites);
+        if (!overwritesEqual(current, merged)) {
+          note(`~ permissions on #${displayName}`);
+          if (apply && "permissionOverwrites" in existing)
+            await existing.permissionOverwrites.set(merged.map(toResolvable));
+        }
+        if (cfg.topic && "topic" in existing && existing.topic !== cfg.topic) {
+          note(`~ guidelines on #${displayName}`);
+          if (apply && "setTopic" in existing) await existing.setTopic(cfg.topic);
+        }
+      } catch (error) {
+        note(`! Couldn't update #${displayName}: ${explainChannelError(error, cfg.type, config.roles.bot.name)}`);
       }
     }
   }
@@ -209,6 +214,22 @@ export async function ensureServer(
   await ensureStartHere(guild, config, apply, note);
 
   return changes;
+}
+
+/**
+ * Why Discord refused to edit a channel, in words that say what to do. The common one:
+ * Discord won't let anyone edit a VOICE channel unless they hold Connect in it, so if Jessie
+ * lost her Bot role (which grants it) she is locked out of that channel until a person
+ * restores it by hand.
+ */
+export function explainChannelError(error: unknown, type: ChannelConfig["type"], botRole: string): string {
+  const code = (error as { code?: number } | null)?.code;
+  const message = error instanceof Error ? error.message : String(error);
+  if ((code === 50001 || code === 50013) && type === "voice")
+    return `${message}. Discord only lets a bot edit a voice channel if it can Connect to it. Fix it once by hand: right-click the channel → Edit Channel → Permissions → add the "${botRole}" role → allow View Channel and Connect. Then run setup again.`;
+  if (code === 50001 || code === 50013)
+    return `${message}. Check that Jessie's "${botRole}" role has access to this channel, and that her own role sits above the roles it mentions.`;
+  return message;
 }
 
 const toResolvable = (o: Overwrite) => ({

@@ -92,8 +92,10 @@ export function buildOverwrites(channel: ChannelConfig, ids: RoleIds): Overwrite
       role(ids.everyone, P.ViewChannel, all(P.Connect, P.Speak)),
       role(ids.student, STUDENT_VOICE),
       role(ids.instructor, all(P.ViewChannel, P.Connect, P.Speak, P.Stream, P.SendMessages)),
-      // Jessie only needs to see that the voice channel exists.
-      role(ids.bot, P.ViewChannel),
+      // Jessie never joins voice, but Discord only lets someone edit a voice channel (rename it,
+      // fix its permissions) if they hold Connect there. Without it, setup could create this
+      // channel but never change it again ("Missing Access"), and a lost Bot role could not be repaired.
+      role(ids.bot, all(P.ViewChannel, P.Connect)),
     ];
   }
 

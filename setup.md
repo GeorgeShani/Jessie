@@ -695,6 +695,13 @@ On the OpenAI side, set a monthly usage limit at platform.openai.com → Setting
 ## `Used disallowed intents` in the logs, bot never comes online
 A privileged intent is off. Developer Portal → your app → **Bot** → **Privileged Gateway Intents** → enable **Server Members Intent** *and* **Message Content Intent** → **Save Changes**. Then `sudo systemctl restart jessie`.
 
+## `/ask` works but Jessie never answers a message, a tag or a reply (and says nothing)
+**She has lost her `Bot` role.** Every channel denies `@everyone` the right to post; the `Bot` role is what lets Jessie post. Slash commands (`/ask`, `/faq`, …) bypass channel permissions, so they keep working while every normal reply silently fails. It happens if someone deletes the role or takes it off her (re-inviting her after a kick can also do it).
+
+- Since this version, at start-up she **puts the role back herself** if it exists, and logs `⚠️ I can't post in …` for any channel she can't use (`journalctl -u jessie -n 30`).
+- If the role was **deleted**, run `bun run setup --apply`: it recreates the role, gives it to her, and restores her permission in every channel.
+- Two channels can't be repaired by Jessie herself, because without the role she can't even open them: **`#instructor-notes`** (she can't see it) and **`Workshop Voice`** (Discord won't let a bot edit a voice channel without Connect). Fix each once by hand: right-click the channel → Edit Channel → Permissions → **+ add the `Bot` role** → allow **View Channel** (and **Connect** for the voice room) → Save. Then run `bun run setup --apply` once more; it should report nothing to do.
+
 ## Jessie ignores my @mention or my reply to her answer
 Check, in order:
 1. **Is the server running the latest code?** Replies without a tag, the "Jessie role" tag and typed `@Jessie` only work in versions from the reply-context commit onwards. `git push`, wait up to 5 minutes, then `journalctl -u jessie-deploy -n 20` should say it deployed (and `journalctl -u jessie -n 20` should show a fresh `Logged in as …`).

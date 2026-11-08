@@ -208,6 +208,42 @@ describe("ensureServer", () => {
     });
   });
 
+  describe("a channel Jessie can't edit doesn't stop the rest", () => {
+    const denied = () => Object.assign(new Error("Missing Access"), { code: 50001 });
+
+    test("it is reported with the fix, and every other channel is still repaired", async () => {
+      const { guild, channels } = fakeGuild();
+      await ensureServer(guild, config, true);
+      const voice = find(channels, "Workshop Voice", ChannelType.GuildVoice)!;
+      const session1 = find(channels, "session-1")!;
+      // Both lose their overwrites (as if the Bot role had been deleted); the voice one can't be repaired.
+      voice.permissionOverwrites.cache.clear();
+      session1.permissionOverwrites.cache.clear();
+      voice.permissionOverwrites.set = async () => {
+        throw denied();
+      };
+
+      const lines = await ensureServer(guild, config, true);
+      const warning = lines.find((l) => l.startsWith("!") && l.includes("Workshop Voice"))!;
+      expect(warning).toContain("Missing Access");
+      expect(warning).toContain("Connect");
+      expect(warning).toContain('"Bot" role');
+      expect(session1.permissionOverwrites.cache.size).toBeGreaterThan(0); // still fixed
+    });
+
+    test("an unexpected error on a text channel is reported, not thrown", async () => {
+      const { guild, channels } = fakeGuild();
+      await ensureServer(guild, config, true);
+      const faq = find(channels, "faq")!;
+      faq.permissionOverwrites.cache.clear();
+      faq.permissionOverwrites.set = async () => {
+        throw new Error("boom");
+      };
+      const lines = await ensureServer(guild, config, true);
+      expect(lines.some((l) => l.startsWith("!") && l.includes("boom"))).toBe(true);
+    });
+  });
+
   test("a channel added by hand is left alone", async () => {
     const { guild, channels } = fakeGuild();
     await ensureServer(guild, config, true);

@@ -72,6 +72,13 @@ describe("public server: everyone can read, Students can take part", () => {
     for (const f of [P.Connect, P.Speak, P.Stream]) expect(has(s.allow, f)).toBe(true);
   });
 
+  test("voice: Jessie holds Connect, because Discord won't let her edit a voice channel without it", () => {
+    const b = forRole(buildOverwrites(text({ type: "voice" }), ids), "B");
+    expect(has(b.allow, P.ViewChannel)).toBe(true);
+    expect(has(b.allow, P.Connect)).toBe(true);
+    expect(has(b.allow, P.Speak)).toBe(false); // she never speaks
+  });
+
   test("badge roles never gain channel access (only managed roles appear)", () => {
     for (const ch of [text(), text({ readOnly: true }), text({ type: "voice" }), text({ type: "forum" })])
       for (const o of buildOverwrites(ch, ids)) expect(["B", "E", "I", "S"]).toContain(o.id);
