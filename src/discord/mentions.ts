@@ -10,21 +10,69 @@ import { aiGate } from "./ai-gate.ts";
 import { e, emojiId } from "./emojis.ts";
 import { explainError, replyToMessage } from "./reply.ts";
 
-/** Where Jessie answers when mentioned: #general-chat, #session-N, and #homework posts. */
+/**
+ * Where Jessie answers: anywhere people can talk. That is every text channel, the text chat
+ * of voice rooms, and every thread (a student's #homework post additionally enables the
+ * pre-check). The one exception is the read-only channels (announcements, faq, start-here),
+ * where only she and you can post anyway.
+ */
 function allowedPlace(ctx: Ctx, message: Message): { homework: boolean } | undefined {
   const channel = message.channel;
   const name = (n: string) => normalizeName(n);
   if (channel.isThread()) {
     const parent = channel.parent;
-    if (parent?.type === ChannelType.GuildForum && name(parent.name) === name(ctx.config.channels.homework))
-      return { homework: true };
-    return undefined;
+    const inHomework =
+      parent?.type === ChannelType.GuildForum && name(parent.name) === name(ctx.config.channels.homework);
+    return { homework: inHomework };
   }
-  if (channel.type !== ChannelType.GuildText) return undefined;
-  const n = name(channel.name);
-  if (n === name(ctx.config.channels.generalChat) || /^session-[1-8]$/.test(n))
-    return { homework: false };
+  const answerable = [ChannelType.GuildText, ChannelType.GuildVoice, ChannelType.GuildStageVoice];
+  if (!answerable.includes(channel.type) || !("name" in channel) || !channel.name) return undefined;
+
+  const readOnly = ctx.config.categories
+    .flatMap((c) => c.channels)
+    .filter((c) => c.readOnly)
+    .map((c) => name(c.name));
+  return readOnly.includes(name(channel.name)) ? undefined : { homework: false };
+}
+
+// ───────────────────────── being addressed ─────────────────────────
+
+/** A typed "@Jessie" that was never picked from Discord's autocomplete, so it isn't a real mention. */
+const TYPED_MENTION = /(^|[\s(])@jessie\b/i;
+
+export type Addressing = "mention" | "role" | "text" | "reply";
+
+/**
+ * Whether a message is meant for Jessie, and how. All four count:
+ *  - mention: a real @Jessie (the bot user);
+ *  - role:    the "Jessie" ROLE, which Discord's autocomplete lists right next to the bot;
+ *  - text:    "@Jessie" typed without choosing from the list;
+ *  - reply:   a reply to one of her plain-text answers (including /ask), no mention needed.
+ */
+export function addressedTo(opts: {
+  content: string;
+  userMentioned: boolean;
+  /** IDs of Jessie's own (bot-managed) roles. */
+  roleIds: readonly string[];
+  /** The message being replied to, if any. */
+  parent: ChainMessage | null;
+  botId: string;
+}): Addressing | undefined {
+  if (opts.userMentioned) return "mention";
+  if (opts.roleIds.some((id) => opts.content.includes(`<@&${id}>`))) return "role";
+  if (TYPED_MENTION.test(opts.content)) return "text";
+  if (isReplyToJessieAnswer(opts.parent, opts.botId)) return "reply";
   return undefined;
+}
+
+/** The question without the "@Jessie" part, however it was written. */
+export function stripAddress(content: string, botId: string, roleIds: readonly string[]): string {
+  let text = content.replace(new RegExp(`<@!?${botId}>`, "g"), "");
+  for (const id of roleIds) text = text.split(`<@&${id}>`).join("");
+  return text
+    .replace(/(^|[\s(])@jessie\b/gi, "$1")
+    .replace(/^[\s,:;\-–—]+/, "") // "@Jessie, why…" → "why…"
+    .trim();
 }
 
 // ───────────────────────── reply chains ─────────────────────────
@@ -35,7 +83,8 @@ export type ChainMessage = {
   author: { id: string; bot: boolean; username: string };
   member?: { displayName: string } | null;
   content: string;
-  embeds?: readonly { title?: string | null; description?: string | null }[];
+  /** `data.type` is "rich" for embeds a bot built, and "link"/"image"/… for Discord's automatic previews. */
+  embeds?: readonly { title?: string | null; description?: string | null; data?: { type?: string } }[];
   attachments?: { values(): Iterable<{ name: string }> };
   reference?: { messageId?: string | null } | null;
   fetchReference(): Promise<ChainMessage>;
@@ -46,6 +95,15 @@ export type ChainLine = ContextLine & { id: string };
 const MAX_REPLIED_CHARS = 1500;
 
 /**
+ * Embeds a bot built (kits, announcements, reminders). Discord also adds automatic
+ * "link preview" embeds to any message that contains a URL; those are NOT rich embeds. They
+ * are ignored here: they'd wrongly make an answer containing a link look like an announcement,
+ * and they carry text from an outside web page that we don't want to feed the model.
+ */
+const richEmbeds = (m: Pick<ChainMessage, "embeds">) =>
+  (m.embeds ?? []).filter((e) => (e.data?.type ?? "rich") === "rich");
+
+/**
  * One message as text the model can read. Newlines are kept (code needs them). A message
  * with no text still says what it had: Jessie's own kit and announcements are embeds, and
  * students reply to them ("explain this homework").
@@ -53,7 +111,7 @@ const MAX_REPLIED_CHARS = 1500;
 export function describeMessage(m: ChainMessage): ChainLine {
   const parts: string[] = [];
   if (m.content.trim()) parts.push(m.content.trim());
-  for (const embed of m.embeds ?? []) {
+  for (const embed of richEmbeds(m)) {
     const text = [embed.title, embed.description].filter(Boolean).join(" — ");
     if (text) parts.push(`[embed: ${text}]`);
   }
@@ -90,7 +148,7 @@ export async function collectReplyChain(message: ChainMessage, depth = 4): Promi
  * shouldn't cost an AI call.
  */
 export function isReplyToJessieAnswer(parent: ChainMessage | null, botId: string): boolean {
-  return Boolean(parent && parent.author.id === botId && !(parent.embeds?.length ?? 0));
+  return Boolean(parent && parent.author.id === botId && richEmbeds(parent).length === 0);
 }
 
 const firstRepo = (texts: string[]): RepoRef | undefined => {
@@ -130,15 +188,25 @@ export async function handleMention(ctx: Ctx, message: Message<true>) {
   const place = allowedPlace(ctx, message);
   if (!place) return;
 
-  const mentioned = message.mentions.users.has(client.user.id);
+  // Jessie's own bot-managed role(s): picking the "Jessie" ROLE from the autocomplete counts too.
+  const roleIds = [...(message.guild.members.me?.roles.cache.values() ?? [])]
+    .filter((r) => r.managed)
+    .map((r) => r.id);
   const parent = message.reference?.messageId ? await message.fetchReference().catch(() => null) : null;
-  if (!mentioned && !isReplyToJessieAnswer(parent, client.user.id)) return;
+  const how = addressedTo({
+    content: message.content,
+    userMentioned: message.mentions.users.has(client.user.id),
+    roleIds,
+    parent,
+    botId: client.user.id,
+  });
+  if (!how) return;
 
   const member = message.member ?? (await message.guild.members.fetch(message.author.id).catch(() => null));
   if (!member) return;
 
   const chain = await collectReplyChain(message);
-  let question = message.content.replace(new RegExp(`<@!?${client.user.id}>`, "g"), "").trim();
+  let question = stripAddress(message.content, client.user.id, roleIds);
   if (!question && chain.length)
     // "@Jessie" on its own, as a reply: they want her take on the message they replied to.
     question = "Please explain the message I replied to, or tell me what's wrong with it.";

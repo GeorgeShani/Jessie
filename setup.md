@@ -508,7 +508,7 @@ Then in Discord:
 2. Join with a test account through your invite link → it gets the **Student** role within a second or two, can read everything except `#instructor-notes`, and can post.
 3. `/faq session:2` replies; `/progress` replies only to you.
 4. `/ask question: Why does Promise.then run before setTimeout?` replies in a few seconds. Try one in Georgian.
-5. @mention her in `#general-chat`: the 🤔 emoji appears while she thinks, then she replies. Then **reply to someone's code or error message** with just `@Jessie why?`: her answer should be about that message. Reply to her answer *without* mentioning her: she should carry on the conversation.
+5. @mention her in `#general-chat`: the 🤔 emoji appears while she thinks, then she replies. Then **reply to someone's code or error message** with just `@Jessie why?`: her answer should be about that message. Reply to her answer *without* mentioning her: she should carry on the conversation. Do the same with a public `/ask` answer. Also try tagging her by picking the **bot** from the autocomplete, then the **"Jessie" role**, then typing `@Jessie` by hand: all three should work.
 6. Create a post in `#homework` as a student (start it with "S1 — …"), then react ✅ as yourself → the matching badge is awarded and Jessie celebrates in the thread.
 7. `/recap session:1` posts into `#instructor-notes`.
 8. `/kit session:1` posts and pins the session 1 kit in `#session-1`; `/homework session:1` shows it privately.
@@ -694,6 +694,14 @@ On the OpenAI side, set a monthly usage limit at platform.openai.com → Setting
 
 ## `Used disallowed intents` in the logs, bot never comes online
 A privileged intent is off. Developer Portal → your app → **Bot** → **Privileged Gateway Intents** → enable **Server Members Intent** *and* **Message Content Intent** → **Save Changes**. Then `sudo systemctl restart jessie`.
+
+## Jessie ignores my @mention or my reply to her answer
+Check, in order:
+1. **Is the server running the latest code?** Replies without a tag, the "Jessie role" tag and typed `@Jessie` only work in versions from the reply-context commit onwards. `git push`, wait up to 5 minutes, then `journalctl -u jessie-deploy -n 20` should say it deployed (and `journalctl -u jessie -n 20` should show a fresh `Logged in as …`).
+2. **Where did you write it?** She stays silent in the read-only channels (`#announcements`, `#faq`, `#start-here`) and can't reply to a *private* `/ask` answer (Discord doesn't allow replies to private messages). Everywhere else she answers.
+3. **Did you reply to one of her embeds?** Replies to reminders, kits and announcements are ignored on purpose; tag her (`@Jessie`) or reply to a plain answer instead.
+4. **Daily cap or cooldown?** She says so in the channel when a student hits it. (You are exempt.) `/usage` shows today's counts.
+5. **Is she online with the Message Content intent?** See "Used disallowed intents" above.
 
 ## New members don't get the Student role
 Check, in order: both intents above are on; Jessie's role sits **above** `Student` (Server Settings → Roles); the role exists (`bun run setup --apply` creates it). Jessie logs one warning the first time it fails. Anyone she missed is caught up automatically the next time she starts (`sudo systemctl restart jessie`).

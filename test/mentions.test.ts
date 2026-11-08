@@ -6,10 +6,12 @@ import { loadFaq, loadServerConfig } from "../src/config.ts";
 import type { Ctx } from "../src/context.ts";
 import { openDb } from "../src/db.ts";
 import {
+  addressedTo,
   collectReplyChain,
   describeMessage,
   handleMention,
   isReplyToJessieAnswer,
+  stripAddress,
   type ChainMessage,
 } from "../src/discord/mentions.ts";
 import { fakeGuild, fakeMember } from "./fakeGuild.ts";
@@ -149,23 +151,38 @@ function makeCtx(): Ctx {
   return { config, faq: loadFaq(), db, guard: new AiGuard(db, { dailyLimit: 0, cooldownSeconds: 0 }) };
 }
 
-function discordMessage(opts: { content: string; mentionsBot?: boolean; parent?: ChainMessage; channelName?: string }) {
+const ROLE = "role-jessie"; // Jessie's bot-managed role
+
+function discordMessage(opts: {
+  content: string;
+  mentionsBot?: boolean;
+  parent?: ChainMessage;
+  channelName?: string;
+  channelType?: ChannelType;
+  /** Make it a thread under a forum with this name. */
+  threadIn?: string;
+}) {
   const { guild } = fakeGuild();
   const replies: any[] = [];
-  const channel = {
-    type: ChannelType.GuildText,
-    name: opts.channelName ?? "💬┃general-chat",
-    isThread: () => false,
+  const base = {
     sendTyping: async () => {},
     messages: { fetch: async () => new Collection() },
   };
+  const channel: any = opts.threadIn
+    ? { ...base, type: ChannelType.PublicThread, name: "nino's post", isThread: () => true, parent: { type: ChannelType.GuildForum, name: opts.threadIn } }
+    : { ...base, type: opts.channelType ?? ChannelType.GuildText, name: opts.channelName ?? "💬┃general-chat", isThread: () => false };
   const student = fakeMember(guild, { id: "nino", roleNames: [] });
   const message: any = {
     id: "q1",
     content: opts.content,
     author: { id: "nino", bot: false, username: "nino" },
     member: student,
-    guild: { members: { fetch: async () => student } },
+    guild: {
+      members: {
+        fetch: async () => student,
+        me: { roles: { cache: new Collection([[ROLE, { id: ROLE, managed: true }], ["role-bot", { id: "role-bot", managed: false }]]) } },
+      },
+    },
     channel,
     createdAt: new Date("2026-11-12T10:00:00Z"),
     client: { user: { id: BOT } },
@@ -177,6 +194,134 @@ function discordMessage(opts: { content: string; mentionsBot?: boolean; parent?:
   };
   return { message, replies };
 }
+
+describe("addressedTo: every way of talking to Jessie", () => {
+  const base = { content: "", userMentioned: false, roleIds: [ROLE], parent: null, botId: BOT };
+
+  test("a real @Jessie", () => {
+    expect(addressedTo({ ...base, content: `<@${BOT}> hi`, userMentioned: true })).toBe("mention");
+  });
+  test("the Jessie ROLE, which autocomplete offers next to the bot", () => {
+    expect(addressedTo({ ...base, content: `<@&${ROLE}> why does this fail?` })).toBe("role");
+  });
+  test("some other role is not her", () => {
+    expect(addressedTo({ ...base, content: "<@&somebody-elses-role> hi" })).toBeUndefined();
+  });
+  test('"@Jessie" typed without picking from the list', () => {
+    expect(addressedTo({ ...base, content: "@Jessie what is a promise" })).toBe("text");
+    expect(addressedTo({ ...base, content: "hey (@jessie) help" })).toBe("text");
+    expect(addressedTo({ ...base, content: "კითხვა @Jessie, რა არის async?" })).toBe("text");
+  });
+  test("talking ABOUT Jessie, or an email address, is not talking TO her", () => {
+    expect(addressedTo({ ...base, content: "Jessie is a nice bot" })).toBeUndefined();
+    expect(addressedTo({ ...base, content: "mail me at nino@jessie.com" })).toBeUndefined();
+    expect(addressedTo({ ...base, content: "I like jessie" })).toBeUndefined();
+  });
+  test("a reply to her answer, with no mention at all", () => {
+    expect(addressedTo({ ...base, content: "and why?", parent: msg("a", BOT, "answer") })).toBe("reply");
+  });
+  test("the plain real mention wins over the others", () => {
+    expect(addressedTo({ ...base, content: `<@&${ROLE}> @jessie`, userMentioned: true, parent: msg("a", BOT, "x") })).toBe("mention");
+  });
+});
+
+describe("stripAddress", () => {
+  const strip = (s: string) => stripAddress(s, BOT, [ROLE]);
+  test("removes every form of the address", () => {
+    expect(strip(`<@${BOT}> why?`)).toBe("why?");
+    expect(strip(`<@!${BOT}> why?`)).toBe("why?");
+    expect(strip(`<@&${ROLE}> why?`)).toBe("why?");
+    expect(strip("@Jessie why?")).toBe("why?");
+    expect(strip("why? @jessie")).toBe("why?");
+  });
+  test("drops the comma after it", () => {
+    expect(strip("@Jessie, why does this fail?")).toBe("why does this fail?");
+    expect(strip(`<@${BOT}>: explain`)).toBe("explain");
+  });
+  test("keeps the rest, including code and line breaks", () => {
+    expect(strip(`<@${BOT}> fix this:\n\`\`\`js\nawait x\n\`\`\``)).toBe("fix this:\n```js\nawait x\n```");
+  });
+  test("an address on its own leaves nothing", () => {
+    expect(strip(`<@${BOT}>`)).toBe("");
+  });
+  test("does not eat other mentions or the word in an email", () => {
+    expect(strip(`<@${BOT}> ask <@222> about nino@jessie.com`)).toBe("ask <@222> about nino@jessie.com");
+  });
+});
+
+describe("link previews are not announcements", () => {
+  const linkPreview = { title: "Node.js docs", description: "page text", data: { type: "link" } };
+  test("an answer that contains a link (so Discord added a preview) can still be replied to", () => {
+    expect(isReplyToJessieAnswer(msg("a", BOT, "see https://nodejs.org", { embeds: [linkPreview] }), BOT)).toBe(true);
+  });
+  test("a real rich embed (kit, reminder) still is not", () => {
+    expect(isReplyToJessieAnswer(msg("a", BOT, "", { embeds: [{ title: "Kit", data: { type: "rich" } }] }), BOT)).toBe(false);
+  });
+  test("text from a link preview is never fed to the model", () => {
+    const text = describeMessage(msg("a", "gio", "look: https://x.dev", { embeds: [linkPreview] })).text;
+    expect(text).toBe("look: https://x.dev");
+    expect(text).not.toContain("page text");
+  });
+});
+
+describe("handleMention answers in more places and for more kinds of tag", () => {
+  const answered = (replies: any[]) => replies.join(" ").includes("today's 0 questions");
+
+  test("the Jessie role instead of the bot", async () => {
+    const { message, replies } = discordMessage({ content: `<@&${ROLE}> what is a Promise?` });
+    await handleMention(makeCtx(), message);
+    expect(answered(replies)).toBe(true);
+  });
+
+  test('a typed "@Jessie"', async () => {
+    const { message, replies } = discordMessage({ content: "@Jessie what is a Promise?" });
+    await handleMention(makeCtx(), message);
+    expect(answered(replies)).toBe(true);
+  });
+
+  test("the text chat of the voice room", async () => {
+    const { message, replies } = discordMessage({ content: `<@${BOT}> hi`, mentionsBot: true, channelType: ChannelType.GuildVoice, channelName: "🔊┃Workshop Voice" });
+    await handleMention(makeCtx(), message);
+    expect(answered(replies)).toBe(true);
+  });
+
+  test("#instructor-notes and channels you add yourself", async () => {
+    for (const channelName of ["📋┃instructor-notes", "my-own-room"]) {
+      const { message, replies } = discordMessage({ content: `<@${BOT}> hi`, mentionsBot: true, channelName });
+      await handleMention(makeCtx(), message);
+      expect(answered(replies)).toBe(true);
+    }
+  });
+
+  test("any thread, such as a post in #showcase", async () => {
+    const { message, replies } = discordMessage({ content: `<@${BOT}> hi`, mentionsBot: true, threadIn: "🏆┃showcase" });
+    await handleMention(makeCtx(), message);
+    expect(answered(replies)).toBe(true);
+  });
+
+  test("a reply to an /ask-style answer that contains a link, without a mention", async () => {
+    const answer = msg("a1", BOT, "> why?\n\nSee https://nodejs.org/api/fs.html", {
+      embeds: [{ title: "File system", description: "Node.js docs", data: { type: "link" } }],
+    });
+    const { message, replies } = discordMessage({ content: "and what about readFile?", parent: answer });
+    await handleMention(makeCtx(), message);
+    expect(answered(replies)).toBe(true);
+  });
+
+  test("read-only channels stay ignored even when tagged", async () => {
+    for (const channelName of ["📣┃announcements", "❓┃faq", "📌┃start-here"]) {
+      const { message, replies } = discordMessage({ content: `<@${BOT}> hi`, mentionsBot: true, channelName });
+      await handleMention(makeCtx(), message);
+      expect(replies).toEqual([]);
+    }
+  });
+
+  test('a message that merely talks about Jessie is ignored', async () => {
+    const { message, replies } = discordMessage({ content: "Jessie is really helpful" });
+    await handleMention(makeCtx(), message);
+    expect(replies).toEqual([]);
+  });
+});
 
 describe("handleMention decides who to answer", () => {
   test("an ordinary message is ignored", async () => {

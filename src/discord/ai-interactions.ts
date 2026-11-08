@@ -30,7 +30,9 @@ export async function handleAsk(ctx: Ctx, interaction: Interaction) {
       session: interaction.options.getInteger("session") ?? undefined,
     }),
   });
-  await replyLong(interaction, `> ${question.slice(0, 300)}\n\n${text}`);
+  // The hint lets people discover that replying carries on the conversation (not for private answers).
+  const hint = priv ? "" : "\n\n-# ↩️ Reply to this message to keep talking, or just tag @Jessie.";
+  await replyLong(interaction, `> ${question.slice(0, 300)}\n\n${text}${hint}`);
 }
 
 /** /precheck — always private; reads a public repo and gives one thing right, one to fix. */
