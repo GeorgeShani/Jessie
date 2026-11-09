@@ -8,7 +8,7 @@ import { awardBadge } from "../badges.ts";
 import { isInstructor, type Ctx } from "../context.ts";
 import { formatFaqPages } from "../faq.ts";
 import { handleAsk, handlePrecheck } from "./ai-interactions.ts";
-import { e } from "./emojis.ts";
+import { badgeFace, e } from "./emojis.ts";
 import { handleInstructorTool } from "./instructor.ts";
 import { handleHomework, handleKit } from "./kits.ts";
 import { handleDraftFeedback, handlePending } from "./review.ts";
@@ -72,7 +72,7 @@ async function handleBadge(ctx: Ctx, interaction: ChatInputCommandInteraction<"c
   });
 
   const messages: Record<typeof result.status, string> = {
-    awarded: `${e("celebrate")} Awarded **${"badge" in result ? result.badge : ""}** to ${student}.`,
+    awarded: `${badgeFace(session)} Awarded **${"badge" in result ? result.badge : ""}** to ${student}.`,
     already: `${student} already has that badge.`,
     "no-badge": `No badge is configured for session ${session}.`,
     "no-role": `${e("error")} The role doesn't exist yet — run \`bun run setup --apply\`.`,

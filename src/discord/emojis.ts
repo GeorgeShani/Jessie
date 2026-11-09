@@ -12,6 +12,15 @@ export const FALLBACK: Record<EmojiKey, string> = {
   celebrate: "🎉",
   error: "⚠️",
   wave: "👋",
+  sad: "😢",
+  sleepy: "😴",
+  trophy: "🏆",
+  rocket: "🚀",
+  searching: "🔎",
+  thumbsUp: "👍",
+  lightbulb: "💡",
+  oops: "😅",
+  bug: "🐛",
 };
 
 const resolved = new Map<EmojiKey, AppEmoji>();
@@ -88,6 +97,9 @@ export const e = (key: EmojiKey): string => {
   return hit ? emojiString(hit) : FALLBACK[key];
 };
 
+/** The face for a badge award: the rocket for the last session (S8 · Shipped), a trophy otherwise. */
+export const badgeFace = (session: number): string => e(session === 8 ? "rocket" : "trophy");
+
 /** For `.setEmoji()` on buttons and `message.react()`: the ID, or the Unicode fallback. */
 export const emojiId = (key: EmojiKey): string =>
   resolved.get(key)?.id ?? FALLBACK[key];
@@ -99,6 +111,55 @@ export const emojiUrl = (key: EmojiKey, size = 128): string | undefined => {
     ? `https://cdn.discordapp.com/emojis/${hit.id}.${hit.animated ? "gif" : "png"}?size=${size}`
     : undefined;
 };
+
+/**
+ * The emojis the model may use in an answer, and when each one fits. Deliberately a subset:
+ * no trophy (it suggests a badge, which only George decides) and no sleepy (the cooldown face).
+ */
+export const MODEL_EMOJI: Partial<Record<EmojiKey, string>> = {
+  wave: "greeting someone, or a first hello",
+  happy: "good news, encouragement, a student got something right",
+  thumbsUp: "confirming something is correct",
+  lightbulb: "a hint or an idea that unlocks the problem",
+  thinking: "reasoning through something tricky, or being honestly unsure",
+  coding: "when the answer is mostly about code",
+  searching: "pointing at where to look (logs, docs, a line of code)",
+  oops: "a common mistake, said kindly",
+  bug: "an actual bug or error in their code",
+  error: "a serious pitfall (security, losing data)",
+  sad: "sorry, you can't help with that or it's out of scope",
+  celebrate: "a real milestone: they finished or got something working",
+  rocket: "shipping or deploying",
+};
+
+/** What the model writes to show an emoji: `:jessie_happy:` (thumbsUp → `:jessie_thumbsup:`). */
+export const shortcode = (key: EmojiKey): string => `:jessie_${key.toLowerCase()}:`;
+
+const MAX_EMOJI_PER_ANSWER = 2;
+
+/**
+ * Turns the shortcodes the model wrote (`:jessie_happy:`) into Jessie's real emojis. The model never
+ * sees an emoji ID, so it can't invent or spoof one. Code (fences and `inline`) is left untouched;
+ * a shortcode that isn't allowed, doesn't exist or is over the per-answer limit is removed.
+ */
+export function renderShortcodes(text: string): string {
+  const byName = new Map(
+    (Object.keys(MODEL_EMOJI) as EmojiKey[]).map((k) => [k.toLowerCase(), k] as const),
+  );
+  let used = 0;
+  return text
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/g)
+    .map((part, i) => {
+      if (i % 2 === 1) return part; // a code span or fence
+      return part.replace(/(\s?):jessie_([a-z]+):/gi, (_m, space: string, name: string) => {
+        const key = byName.get(name.toLowerCase());
+        if (!key || used >= MAX_EMOJI_PER_ANSWER) return "";
+        used++;
+        return `${space}${e(key)}`;
+      });
+    })
+    .join("");
+}
 
 /**
  * Model output must never contain custom-emoji codes we didn't put there:

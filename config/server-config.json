@@ -95,7 +95,16 @@
     "coding": ["JessieCoding", "jessie_coding", "PixelJessiecodingbehindgreenlapt"],
     "celebrate": ["JessieCelebrating", "jessie_celebrate", "Jessiecelebrateswithconfetti6"],
     "error": ["JessieStartled", "jessie_error", "StartledJessieerroremoji1"],
-    "wave": ["JessieWaving", "jessie_wave"]
+    "wave": ["JessieWaving", "jessie_wave"],
+    "sad": ["JessieSad"],
+    "sleepy": ["JessieSleepy"],
+    "trophy": ["JessieTrophy"],
+    "rocket": ["JessieRocket"],
+    "searching": ["JessieSearching"],
+    "thumbsUp": ["JessieThumbsUp"],
+    "lightbulb": ["JessieLightbulb"],
+    "oops": ["JessieOops"],
+    "bug": ["JessieBug"]
   },
   "sessions": [
     { "number": 1, "week": 8, "title": "What Node.js Actually Is", "date": "" },

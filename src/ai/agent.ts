@@ -1,6 +1,6 @@
 import { generateText, isStepCount, type ToolSet } from "ai";
 import { env } from "../config.ts";
-import { stripUnknownCustomEmoji } from "../discord/emojis.ts";
+import { renderShortcodes, stripUnknownCustomEmoji } from "../discord/emojis.ts";
 import type { Usage } from "../usage.ts";
 import { openai } from "./client.ts";
 import { systemPrompt, type Mode } from "./prompts.ts";
@@ -47,6 +47,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResult> {
     };
   }
 
-  const text = stripUnknownCustomEmoji(result.text.trim()) || "…";
+  // Raw `<:name:id>` codes from the model are never trusted; her own face comes from shortcodes.
+  const text = renderShortcodes(stripUnknownCustomEmoji(result.text.trim())).trim() || "…";
   return { text, truncated: result.finishReason === "length", usage };
 }

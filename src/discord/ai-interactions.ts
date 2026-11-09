@@ -65,6 +65,6 @@ export async function handlePrecheck(ctx: Ctx, interaction: Interaction) {
   });
   await replyLong(
     interaction,
-    `${e("coding")} **Pre-check — session ${session}** (\`${ref.owner}/${ref.repo}\`)\n\n${text}`,
+    `${e("searching")} **Pre-check — session ${session}** (\`${ref.owner}/${ref.repo}\`)\n\n${text}`,
   );
 }

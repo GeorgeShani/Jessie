@@ -2,9 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { AiGuard } from "../src/ai/guard.ts";
-import { loadFaq, loadServerConfig, parseServerConfig } from "../src/config.ts";
+import { systemPrompt } from "../src/ai/prompts.ts";
+import { EMOJI_KEYS, loadFaq, loadServerConfig, parseServerConfig } from "../src/config.ts";
 import { openDb } from "../src/db.ts";
 import {
+  badgeFace,
+  MODEL_EMOJI,
+  renderShortcodes,
+  shortcode,
   e,
   emojiId,
   emojiUrl,
@@ -104,13 +109,18 @@ describe("AiGuard", () => {
 
 describe("emojis", () => {
   const wanted = loadServerConfig().emojis;
+  /** The emojis added after the first five, as they are named in the portal. */
+  const newer = [
+    "JessieWaving", "JessieSad", "JessieSleepy", "JessieTrophy", "JessieRocket",
+    "JessieSearching", "JessieThumbsUp", "JessieLightbulb", "JessieOops", "JessieBug",
+  ].map((name, i) => ({ id: `n${i}`, name }));
   const available = [
     { id: "1", name: "ThinkingPixelJessieEmoji3" },
     { id: "2", name: "HappyPixelJessieEmoji4" },
     { id: "3", name: "PixelJessiecodingbehindgreenscreen" },
     { id: "4", name: "Jessiecelebrateswithconfetti" },
     { id: "5", name: "StartledJessieerroremoji" },
-    { id: "6", name: "JessieWaving" },
+    ...newer,
   ];
 
   test("long portal names resolve through their truncated prefixes", () => {
@@ -132,9 +142,65 @@ describe("emojis", () => {
       { id: "3", name: "JessieHappy" },
       { id: "4", name: "JessieThinking" },
       { id: "5", name: "JessieStartled" },
-      { id: "6", name: "JessieWaving" },
+      ...newer,
     ];
     expect(resolveEmojis(wanted, real).missing).toEqual([]);
+  });
+  test("every emoji key has a Unicode fallback and a name in the config", () => {
+    for (const key of EMOJI_KEYS) {
+      expect(FALLBACK[key]).toBeTruthy();
+      expect(wanted[key]?.length).toBeGreaterThan(0);
+    }
+  });
+  describe("emojis the model writes", () => {
+    const load = () =>
+      setEmojisForTest({
+        happy: { id: "1", name: "JessieHappy" },
+        thumbsUp: { id: "2", name: "JessieThumbsUp" },
+        lightbulb: { id: "3", name: "JessieLightbulb" },
+        trophy: { id: "4", name: "JessieTrophy" },
+      });
+
+    test("a shortcode becomes the real emoji, whatever its case", () => {
+      load();
+      expect(renderShortcodes("Nice :jessie_happy: that works")).toBe("Nice <:JessieHappy:1> that works");
+      expect(renderShortcodes(":jessie_thumbsup: yes")).toBe("<:JessieThumbsUp:2> yes");
+      expect(renderShortcodes(":JESSIE_LIGHTBULB: try this")).toBe("<:JessieLightbulb:3> try this");
+    });
+    test("with no loaded emoji it falls back to Unicode", () => {
+      setEmojisForTest({});
+      expect(renderShortcodes("ok :jessie_happy:")).toBe(`ok ${FALLBACK.happy}`);
+    });
+    test("code is never touched", () => {
+      load();
+      const code = "```js\nconst s = ':jessie_happy:';\n```";
+      expect(renderShortcodes(`see ${code} and \`:jessie_happy:\``)).toBe(`see ${code} and \`:jessie_happy:\``);
+    });
+    test("unknown, disallowed and surplus shortcodes are removed", () => {
+      load();
+      expect(renderShortcodes("a :jessie_nope: b")).toBe("a b");
+      expect(renderShortcodes("badge :jessie_trophy: soon")).toBe("badge soon"); // trophy is not for the model
+      const out = renderShortcodes(":jessie_happy: :jessie_happy: :jessie_happy: :jessie_happy:");
+      expect(out.match(/<:JessieHappy:1>/g)).toHaveLength(2);
+    });
+    test("the tutor is told the allowed shortcodes, built from the same table; formatted modes are told not to", () => {
+      const tutor = systemPrompt("tutor");
+      for (const key of Object.keys(MODEL_EMOJI)) expect(tutor).toContain(shortcode(key as never));
+      expect(tutor).not.toContain(shortcode("trophy"));
+      expect(tutor).not.toContain("Do not use any `:jessie_");
+      for (const mode of ["precheck", "recap", "faqdraft", "draft"] as const)
+        expect(systemPrompt(mode).endsWith("Do not use any `:jessie_…:` emoji shortcodes in this reply.")).toBe(true);
+    });
+  });
+  test("a badge gets the rocket for the last session and a trophy otherwise", () => {
+    setEmojisForTest({
+      trophy: { id: "t", name: "JessieTrophy" },
+      rocket: { id: "r", name: "JessieRocket" },
+    });
+    expect(badgeFace(3)).toBe("<:JessieTrophy:t>");
+    expect(badgeFace(8)).toBe("<:JessieRocket:r>");
+    setEmojisForTest({});
+    expect(badgeFace(8)).toBe(FALLBACK.rocket);
   });
   test("the older long names still resolve", () => {
     const old = [
@@ -143,7 +209,7 @@ describe("emojis", () => {
       { id: "3", name: "HappyPixelJessieEmoji4" },
       { id: "4", name: "ThinkingPixelJessieEmoji3" },
       { id: "5", name: "StartledJessieerroremoji1" },
-      { id: "6", name: "JessieWaving" },
+      ...newer,
     ];
     expect(resolveEmojis(wanted, old).missing).toEqual([]);
   });
@@ -156,7 +222,10 @@ describe("emojis", () => {
   });
   test("a missing emoji is reported, and the Unicode fallback is used", () => {
     const { missing } = resolveEmojis(wanted, available.slice(0, 2));
-    expect(missing).toEqual(["coding", "celebrate", "error", "wave"]);
+    expect(missing).toContain("coding");
+    expect(missing).toContain("wave");
+    expect(missing).not.toContain("thinking");
+    expect(missing).not.toContain("happy");
     setEmojisForTest({});
     expect(e("celebrate")).toBe(FALLBACK.celebrate);
     expect(emojiId("happy")).toBe(FALLBACK.happy);

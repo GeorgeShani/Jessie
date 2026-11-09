@@ -244,7 +244,7 @@ export async function handleMention(ctx: Ctx, message: Message<true>) {
       );
       if (!session) {
         await message.reply({
-          content: `${e("thinking")} Which session is this for? Say it like "S2" and mention me again.`,
+          content: `${e("oops")} Which session is this for? Say it like "S2" and mention me again.`,
           allowedMentions: { repliedUser: false },
         });
         return;
@@ -260,7 +260,7 @@ export async function handleMention(ctx: Ctx, message: Message<true>) {
           replyChain: chain,
         }),
       });
-      await replyToMessage(message, `${e("coding")} **Pre-check — session ${session}**\n\n${text}`);
+      await replyToMessage(message, `${e("searching")} **Pre-check — session ${session}**\n\n${text}`);
     } else {
       const skip = new Set(chain.map((l) => l.id));
       const { text } = await runTracked(ctx, member.id, {

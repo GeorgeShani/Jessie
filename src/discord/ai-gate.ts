@@ -24,10 +24,10 @@ export function aiGate(
   if (result.reason === "cooldown")
     return {
       ok: false,
-      message: `${e("thinking")} One moment — you can ask again in ${result.retryInSeconds}s.`,
+      message: `${e("sleepy")} One moment — you can ask again in ${result.retryInSeconds}s.`,
     };
   return {
     ok: false,
-    message: `${e("error")} You've used today's ${result.limit} questions — I'll be back tomorrow. · დღევანდელი ლიმიტი ამოიწურა, ხვალ გავაგრძელოთ.`,
+    message: `${e("sad")} You've used today's ${result.limit} questions — I'll be back tomorrow. · დღევანდელი ლიმიტი ამოიწურა, ხვალ გავაგრძელოთ.`,
   };
 }

@@ -1,8 +1,22 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { projectRoot } from "../config.ts";
+import { type EmojiKey, projectRoot } from "../config.ts";
+import { MODEL_EMOJI, shortcode } from "../discord/emojis.ts";
 
 export type Mode = "tutor" | "precheck" | "recap" | "faqdraft" | "draft";
+
+/** Tutor answers may carry Jessie's face. Built from the same table the renderer uses, so they can't drift. */
+function faceRules(): string {
+  const list = Object.entries(MODEL_EMOJI)
+    .map(([key, when]) => `- \`${shortcode(key as EmojiKey)}\` — ${when}`)
+    .join("\n");
+  return `# Your face
+You can show one of your own emojis in an answer by writing its shortcode exactly, such as \`:jessie_happy:\`. Use at most one (two only if both clearly fit), put it where the feeling is — usually at the start of a sentence — and never inside code or a heading. Most answers need none: skip it for serious or purely technical answers, and don't add one just to decorate. These are the only ones you may use:
+${list}
+Never write any other emoji code, and never write \`<:name:id>\`.`;
+}
+
+const NO_FACE = "Do not use any `:jessie_…:` emoji shortcodes in this reply.";
 
 const MODE_RULES: Record<Mode, string> = {
   tutor: "",
@@ -30,12 +44,13 @@ function basePrompt(): string {
     .filter((f) => /^session-\d+\.md$/.test(f))
     .sort()
     .map((f) => readFileSync(join(dir, "curriculum", f), "utf-8"));
-  return (cachedBase = `${persona}\n\n# Curriculum (your source of truth)\n\n${sessions.join("\n\n---\n\n")}`);
+  return (cachedBase = `${persona}\n\n${faceRules()}\n\n# Curriculum (your source of truth)\n\n${sessions.join("\n\n---\n\n")}`);
 }
 
 export function systemPrompt(mode: Mode): string {
-  const rules = MODE_RULES[mode];
-  return rules ? `${basePrompt()}\n\n${rules}` : basePrompt();
+  // Every mode shares the same prefix (so OpenAI can cache it). Pre-checks, recaps and drafts are
+  // formatted output, so they add "no emoji here" after it; the bot puts the header's face on itself.
+  return mode === "tutor" ? basePrompt() : `${basePrompt()}\n\n${MODE_RULES[mode]}\n\n${NO_FACE}`;
 }
 
 export type ContextLine = { author: string; text: string };

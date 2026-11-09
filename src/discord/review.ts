@@ -93,7 +93,7 @@ export async function handlePending(ctx: Ctx, interaction: Interaction) {
   const pending = pendingSubmissions(subs, await awardedSet(interaction.guild, ctx, authors), ctx.config.sessions, ctx.config.timezone);
 
   if (pending.length === 0) {
-    await interaction.editReply(`${e("celebrate")} Nothing is waiting for your ✅.`);
+    await interaction.editReply(`${e("thumbsUp")} Nothing is waiting for your ✅.`);
     return;
   }
   const [first, ...rest] = splitMessage(`📝 **${pending.length} submission(s) waiting for your ✅**\n\n${formatPending(pending)}`);
@@ -134,14 +134,14 @@ export async function handleDraftFeedback(ctx: Ctx, interaction: Interaction) {
   const withRepo = messages.find((m) => parseRepoUrl(m.content));
   const repo = withRepo && parseRepoUrl(withRepo.content);
   if (!withRepo || !repo) {
-    await interaction.editReply(`${e("thinking")} I couldn't find a GitHub link in this student's messages.`);
+    await interaction.editReply(`${e("oops")} I couldn't find a GitHub link in this student's messages.`);
     return;
   }
   const session =
     interaction.options.getInteger("session") ??
     resolveSession(withRepo.content, withRepo.createdAt, ctx.config.sessions, ctx.config.timezone);
   if (!session) {
-    await interaction.editReply(`${e("thinking")} I can't tell which session this is for. Run it again with the \`session\` option.`);
+    await interaction.editReply(`${e("oops")} I can't tell which session this is for. Run it again with the \`session\` option.`);
     return;
   }
 

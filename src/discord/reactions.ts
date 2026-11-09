@@ -10,7 +10,7 @@ import { APPROVE_EMOJI } from "../constants.ts";
 import { isInstructor, notifyInstructor, type Ctx } from "../context.ts";
 import { normalizeName } from "../server/names.ts";
 import { resolveSession } from "../sessions.ts";
-import { e } from "./emojis.ts";
+import { badgeFace, e } from "./emojis.ts";
 
 /**
  * The Instructor's ✅ on a student's message inside a #homework post awards that
@@ -53,7 +53,7 @@ export async function handleReactionAdd(
     await notifyInstructor(
       guild,
       ctx.config,
-      `${e("thinking")} I couldn't tell which session <@${author.id}>'s message in ${channel} is for (no "S2"-style mention and no session dates set). Use \`/badge\` to award it.`,
+      `${e("oops")} I couldn't tell which session <@${author.id}>'s message in ${channel} is for (no "S2"-style mention and no session dates set). Use \`/badge\` to award it.`,
     );
     return;
   }
@@ -72,7 +72,7 @@ export async function handleReactionAdd(
   switch (result.status) {
     case "awarded":
       await channel.send({
-        content: `${e("celebrate")} Badge awarded to <@${author.id}>: **${result.badge}**`,
+        content: `${badgeFace(session)} Badge awarded to <@${author.id}>: **${result.badge}**`,
         allowedMentions: { users: [author.id] },
       });
       break;

@@ -103,7 +103,7 @@ If either of the two is off, the bot refuses to start with `Used disallowed inte
 
 ## 4.3 Emojis
 
-**Emojis** page → upload Jessie's six emojis (named `JessieThinking`, `JessieHappy`, `JessieCoding`, `JessieCelebrating`, `JessieStartled`, `JessieWaving`). They are **application emojis**: they belong to the app, work in any server, and need **no** extra permission.
+**Emojis** page → upload Jessie's six emojis (named `JessieThinking`, `JessieHappy`, `JessieCoding`, `JessieCelebrating`, `JessieStartled`, `JessieWaving`) plus the later set (`JessieSad`, `JessieSleepy`, `JessieTrophy`, `JessieRocket`, `JessieSearching`, `JessieThumbsUp`, `JessieLightbulb`, `JessieOops`, `JessieBug`). They are **application emojis**: they belong to the app, work in any server, and need **no** extra permission.
 
 Those are the names `config/server-config.json` looks for first; the older `jessie_*` snake_case and long names still work. Renaming keeps the ID. **You don't have to**: `config/server-config.json` accepts both the short names and the long names you uploaded under, and matches either exactly or by its beginning (the portal shows long names truncated).
 

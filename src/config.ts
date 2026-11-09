@@ -58,6 +58,15 @@ export const EMOJI_KEYS = [
   "celebrate",
   "error",
   "wave",
+  "sad",
+  "sleepy",
+  "trophy",
+  "rocket",
+  "searching",
+  "thumbsUp",
+  "lightbulb",
+  "oops",
+  "bug",
 ] as const;
 export type EmojiKey = (typeof EMOJI_KEYS)[number];
 

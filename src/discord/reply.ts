@@ -124,5 +124,5 @@ export function explainError(error: unknown): string {
       error instanceof Error ? error.message : String(error),
     );
   }
-  return `${face} Something went wrong — try again in a moment. · რაღაც შეფერხდა, სცადე ცოტა ხანში თავიდან.`;
+  return `${e("bug")} Something went wrong — try again in a moment. · რაღაც შეფერხდა, სცადე ცოტა ხანში თავიდან.`;
 }
