@@ -81,7 +81,7 @@ client.once("clientReady", async (ready) => {
   if (!config.sessions.some((s) => s.date))
     console.warn("⚠️  No session dates in config/server-config.json — reminders and date-based badge fallback are off.");
 
-  await notifyInstructor(guild, config, `${e("happy")} Jessie is online · \`${gitSha()}\``);
+  await notifyInstructor(guild, config, `${e("wave")} Jessie is online · \`${gitSha()}\``);
 });
 
 client.on("guildMemberAdd", (member) => {

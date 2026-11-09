@@ -103,9 +103,9 @@ If either of the two is off, the bot refuses to start with `Used disallowed inte
 
 ## 4.3 Emojis
 
-**Emojis** page → upload Jessie's five emojis (thinking, happy, coding, celebrate, error). They are **application emojis**: they belong to the app, work in any server, and need **no** extra permission.
+**Emojis** page → upload Jessie's six emojis (named `JessieThinking`, `JessieHappy`, `JessieCoding`, `JessieCelebrating`, `JessieStartled`, `JessieWaving`). They are **application emojis**: they belong to the app, work in any server, and need **no** extra permission.
 
-Optional but recommended: rename them to short names so logs stay readable — `jessie_thinking`, `jessie_happy`, `jessie_coding`, `jessie_celebrate`, `jessie_error`. Renaming keeps the ID. **You don't have to**: `config/server-config.json` accepts both the short names and the long names you uploaded under, and matches either exactly or by its beginning (the portal shows long names truncated).
+Those are the names `config/server-config.json` looks for first; the older `jessie_*` snake_case and long names still work. Renaming keeps the ID. **You don't have to**: `config/server-config.json` accepts both the short names and the long names you uploaded under, and matches either exactly or by its beginning (the portal shows long names truncated).
 
 After the token is in `.env` (next step), check how they resolve:
 

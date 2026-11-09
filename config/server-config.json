@@ -90,11 +90,12 @@
     "message": "👋 **Welcome!** This is the optional, no-credit Node.js workshop series that runs alongside CS534, weeks 8 through 15.\n\n🗓️ Eight one-hour sessions over this server's voice channel, one project built step by step, no grades, no effect on CS534.\n\n🎓 You were given the **Student** role automatically when you joined — it lets you post and join the voice room.\n📣 Watch **#announcements** for session times.\n💬 Chat and ask for help in **#general-chat** and the **#session-N** channels.\n📤 Submit homework in **#homework**: one post per student, and start each message with the session, e.g. \"S2 — …\".\n🏅 Badges show up as coloured roles when your homework is approved.\n\n🤖 I'm **Jessie**, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian."
   },
   "emojis": {
-    "thinking": ["jessie_thinking", "ThinkingPixelJessieEmoji3"],
-    "happy": ["jessie_happy", "HappyPixelJessieEmoji4"],
-    "coding": ["jessie_coding", "PixelJessiecodingbehindgreenlapt"],
-    "celebrate": ["jessie_celebrate", "Jessiecelebrateswithconfetti6"],
-    "error": ["jessie_error", "StartledJessieerroremoji1"]
+    "thinking": ["JessieThinking", "jessie_thinking", "ThinkingPixelJessieEmoji3"],
+    "happy": ["JessieHappy", "jessie_happy", "HappyPixelJessieEmoji4"],
+    "coding": ["JessieCoding", "jessie_coding", "PixelJessiecodingbehindgreenlapt"],
+    "celebrate": ["JessieCelebrating", "jessie_celebrate", "Jessiecelebrateswithconfetti6"],
+    "error": ["JessieStartled", "jessie_error", "StartledJessieerroremoji1"],
+    "wave": ["JessieWaving", "jessie_wave"]
   },
   "sessions": [
     { "number": 1, "week": 8, "title": "What Node.js Actually Is", "date": "" },

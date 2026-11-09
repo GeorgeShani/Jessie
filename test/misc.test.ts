@@ -110,6 +110,7 @@ describe("emojis", () => {
     { id: "3", name: "PixelJessiecodingbehindgreenscreen" },
     { id: "4", name: "Jessiecelebrateswithconfetti" },
     { id: "5", name: "StartledJessieerroremoji" },
+    { id: "6", name: "JessieWaving" },
   ];
 
   test("long portal names resolve through their truncated prefixes", () => {
@@ -126,13 +127,25 @@ describe("emojis", () => {
   });
   test("the real portal names in the repo's config resolve exactly", () => {
     const real = [
+      { id: "1", name: "JessieCelebrating" },
+      { id: "2", name: "JessieCoding" },
+      { id: "3", name: "JessieHappy" },
+      { id: "4", name: "JessieThinking" },
+      { id: "5", name: "JessieStartled" },
+      { id: "6", name: "JessieWaving" },
+    ];
+    expect(resolveEmojis(wanted, real).missing).toEqual([]);
+  });
+  test("the older long names still resolve", () => {
+    const old = [
       { id: "1", name: "Jessiecelebrateswithconfetti6" },
       { id: "2", name: "PixelJessiecodingbehindgreenlapt" },
       { id: "3", name: "HappyPixelJessieEmoji4" },
       { id: "4", name: "ThinkingPixelJessieEmoji3" },
       { id: "5", name: "StartledJessieerroremoji1" },
+      { id: "6", name: "JessieWaving" },
     ];
-    expect(resolveEmojis(wanted, real).missing).toEqual([]);
+    expect(resolveEmojis(wanted, old).missing).toEqual([]);
   });
   test("renamed snake_case emojis win over the old names", () => {
     const { found } = resolveEmojis(wanted, [
@@ -143,7 +156,7 @@ describe("emojis", () => {
   });
   test("a missing emoji is reported, and the Unicode fallback is used", () => {
     const { missing } = resolveEmojis(wanted, available.slice(0, 2));
-    expect(missing).toEqual(["coding", "celebrate", "error"]);
+    expect(missing).toEqual(["coding", "celebrate", "error", "wave"]);
     setEmojisForTest({});
     expect(e("celebrate")).toBe(FALLBACK.celebrate);
     expect(emojiId("happy")).toBe(FALLBACK.happy);

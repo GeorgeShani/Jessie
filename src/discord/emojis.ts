@@ -11,6 +11,7 @@ export const FALLBACK: Record<EmojiKey, string> = {
   coding: "💻",
   celebrate: "🎉",
   error: "⚠️",
+  wave: "👋",
 };
 
 const resolved = new Map<EmojiKey, AppEmoji>();

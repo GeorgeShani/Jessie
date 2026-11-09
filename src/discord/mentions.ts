@@ -212,7 +212,7 @@ export async function handleMention(ctx: Ctx, message: Message<true>) {
     question = "Please explain the message I replied to, or tell me what's wrong with it.";
   if (!question) {
     await message.reply({
-      content: `${e("happy")} Yes? Ask me a Node.js question — in English or Georgian. · კითხე რაც გაინტერესებს!`,
+      content: `${e("wave")} Yes? Ask me a Node.js question — in English or Georgian. · კითხე რაც გაინტერესებს!`,
       allowedMentions: { repliedUser: false },
     });
     return;
