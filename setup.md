@@ -107,6 +107,8 @@ If either of the two is off, the bot refuses to start with `Used disallowed inte
 
 Those are the names `config/server-config.json` looks for first; the older `jessie_*` snake_case and long names still work. Renaming keeps the ID. **You don't have to**: `config/server-config.json` accepts both the short names and the long names you uploaded under, and matches either exactly or by its beginning (the portal shows long names truncated).
 
+`bun run setup --apply` also **copies every application emoji into the server** as an ordinary server emoji (same name), so students can use them in the emoji picker and as reactions. Jessie keeps using her own application emojis in her messages; the copies are only for people. It needs the **Create Expressions** permission on her role (the invite link `setup` prints includes it) and free emoji slots (a server has 50 to begin with). Re-running adds only what's missing and never deletes or renames anything. If you add an emoji in the portal later, run `bun run setup --apply` again.
+
 After the token is in `.env` (next step), check how they resolve:
 
 ```powershell

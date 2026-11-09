@@ -9,7 +9,8 @@
  */
 import { env, loadServerConfig } from "./config.ts";
 import { createSetupClient, loginAndWaitUntilReady } from "./discord/client.ts";
-import { loadEmojis } from "./discord/emojis.ts";
+import { fetchApplicationEmojis, loadEmojis } from "./discord/emojis.ts";
+import { ensureServerEmojis } from "./server/emoji-sync.ts";
 import { ensureServer } from "./server/ensure.ts";
 import { ensureInvite } from "./server/invite.ts";
 import { requiredBotPermissions } from "./server/overwrites.ts";
@@ -43,6 +44,12 @@ async function main() {
 
     await loadEmojis(client.rest, config.emojis);
     const changes = await ensureServer(guild, config, apply);
+    // Her application emojis, copied into the server so students can use them too.
+    try {
+      changes.push(...(await ensureServerEmojis(guild, await fetchApplicationEmojis(client.rest), apply)));
+    } catch (error) {
+      changes.push(`! Couldn't copy the emojis into the server: ${(error as Error).message}`);
+    }
     // After the channels exist: the permanent invite whose channel is #general-chat.
     const studentInvite = await ensureInvite(guild, config, apply);
     changes.push(...studentInvite.lines);

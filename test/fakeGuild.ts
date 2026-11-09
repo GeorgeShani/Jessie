@@ -17,6 +17,7 @@ export function fakeGuild() {
   const sent: { channel: string; payload: unknown }[] = [];
   const roles = new Collection<string, any>();
   const channels = new Collection<string, any>();
+  const emojis = new Collection<string, any>();
 
   const everyone = { id: "everyone", name: "@everyone", position: 0, managed: false };
   roles.set(everyone.id, everyone);
@@ -142,9 +143,20 @@ export function fakeGuild() {
       create: async (opts: any) => makeChannel(opts),
     },
     members: { me },
+    emojis: {
+      cache: emojis,
+      fetch: async () => emojis,
+      create: async (opts: any) => {
+        if (guild.emojiLimit !== undefined && emojis.size >= guild.emojiLimit)
+          throw Object.assign(new Error("Maximum number of emojis reached (50)"), { code: 30008 });
+        const emoji = { id: id(), name: opts.name, url: opts.attachment, reason: opts.reason };
+        emojis.set(emoji.id, emoji);
+        return emoji;
+      },
+    },
   };
 
-  return { guild: guild as Guild, roles, channels, sent, me, makeRole, makeChannel };
+  return { guild: guild as Guild, roles, channels, emojis, sent, me, makeRole, makeChannel };
 }
 
 /** A fake guild member, for the join / sweep handlers. */
