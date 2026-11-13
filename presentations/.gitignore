@@ -1,0 +1,3 @@
+# build output: `bun run build` writes every deck to dist/<session number>/
+dist
+exports

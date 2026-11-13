@@ -1,0 +1,118 @@
+@import "@fontsource/pixelify-sans/400.css";
+@import "@fontsource/pixelify-sans/700.css";
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/nunito/800.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/700.css";
+@import "@fontsource/noto-sans-georgian/400.css";
+@import "@fontsource/noto-sans-georgian/700.css";
+@import "./jessie.css";
+
+/* Slidev's canvas is 980 wide; the shared numbers are written for 1366. */
+:root {
+  --u: 0.7174px;
+  --slidev-slide-container-background: #0a1a12;
+}
+html, body { background: #0a1a12; }
+.slidev-layout.jessie { display: grid; grid-template-columns: minmax(0, 1fr); }
+.slidev-layout.jessie:not(.solo) { grid-template-columns: minmax(0, 1fr) calc(var(--u) * 262); column-gap: calc(var(--u) * 24); }
+.slidev-layout.jessie .content { min-width: 0; min-height: 0; }
+.jcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 22); padding-bottom: calc(var(--u) * 6); }
+
+/* Jessie's speech bubble: a pixel dialog box with a tail pointing at her */
+.bubble {
+  position: relative;
+  background: var(--cream);
+  color: var(--bg-deep);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: calc(var(--u) * 32);
+  line-height: 1.2;
+  text-align: center;
+  padding: calc(var(--u) * 16) calc(var(--u) * 20);
+  width: 100%;
+  box-shadow: 0 calc(var(--u) * -4) 0 0 var(--bg-deep), 0 calc(var(--u) * 4) 0 0 var(--bg-deep), calc(var(--u) * -4) 0 0 0 var(--bg-deep), calc(var(--u) * 4) 0 0 0 var(--bg-deep), calc(var(--u) * 8) calc(var(--u) * 12) 0 0 rgba(0, 0, 0, 0.35);
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * -22);
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 18);
+  background: var(--cream);
+  transform: translateX(-50%);
+  box-shadow: calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--bg-deep), calc(var(--u) * -4) 0 0 0 var(--cream), 0 calc(var(--u) * 4) 0 0 var(--cream);
+}
+
+/* Everything the slides sit on is drawn by global-bottom.vue, so pages stay transparent. */
+.slidev-page, .slidev-layout { background: transparent !important; }
+.slidev-layout.jessie {
+  padding: calc(var(--u) * 48) calc(var(--u) * 60) calc(var(--u) * 72);
+  font-family: var(--font-body);
+  color: var(--cream);
+  font-size: calc(var(--u) * 31);
+}
+.slidev-layout h1, .slidev-layout h2 { margin: 0; font-weight: 700; }
+
+/* Click reveals: every v-click pops up instead of just appearing. */
+.slidev-vclick-target { transition: opacity 0.4s, transform 0.5s var(--ease-pop); }
+.slidev-vclick-hidden { opacity: 0 !important; transform: translateY(calc(var(--u) * 26)) scale(0.96); pointer-events: none; }
+
+/* ───────── slide transitions ─────────
+   "pixel": the old slide steps away, the new one steps in (stepped easing = chunky, not smooth). */
+.pixel-enter-active, .pixel-leave-active { transition: opacity 0.5s steps(6), transform 0.5s steps(6), filter 0.5s steps(6); }
+.pixel-enter-from { opacity: 0; transform: translateX(5%) scale(1.03); filter: blur(4px) saturate(1.6); }
+.pixel-leave-to { opacity: 0; transform: translateX(-5%) scale(0.97); filter: blur(4px) saturate(1.6); }
+/* "jump": for the big beats, the new slide springs up from below. */
+.jump-enter-active { transition: opacity 0.35s ease-out, transform 0.6s var(--ease-pop); }
+.jump-leave-active { transition: opacity 0.25s ease-in, transform 0.3s ease-in; }
+.jump-enter-from { opacity: 0; transform: translateY(18%) scale(0.92); }
+.jump-leave-to { opacity: 0; transform: translateY(-8%) scale(1.05); }
+
+/* ───────── slide layouts ───────── */
+.s-head { display: flex; flex-direction: column; gap: calc(var(--u) * 8); margin-bottom: calc(var(--u) * 22); }
+.s-head .j-title { font-size: calc(var(--u) * 52); }
+
+/* cover */
+.s-cover { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; height: 100%; gap: calc(var(--u) * 30); }
+.s-cover .j-title.big { font-size: calc(var(--u) * 104); }
+.s-cover .j-title.sub { font-size: calc(var(--u) * 38); margin-top: calc(var(--u) * 10); white-space: nowrap; }
+.s-cover .meta { display: flex; gap: calc(var(--u) * 16); margin: calc(var(--u) * 34) 0 calc(var(--u) * 26); flex-wrap: wrap; }
+.s-cover .chip-alt { background: var(--node); color: var(--bg-deep); }
+.s-cover .pinned { color: var(--cream-dim); font-size: calc(var(--u) * 29); max-width: calc(var(--u) * 640); border-left: calc(var(--u) * 5) solid var(--js); padding-left: calc(var(--u) * 18); margin: 0; }
+.s-cover .hero { justify-self: center; position: relative; }
+.s-cover .hero img { width: calc(var(--u) * 470); }
+.s-cover .meta { align-items: center; }
+.s-cover .meta img.seal { width: calc(var(--u) * 66); height: calc(var(--u) * 66); border-radius: 50%; box-shadow: 0 0 0 calc(var(--u) * 4) var(--bg-deep); }
+
+/* agenda */
+.s-agenda { display: grid; gap: calc(var(--u) * 20); max-width: calc(var(--u) * 800); }
+.s-agenda .row { display: flex; align-items: center; gap: calc(var(--u) * 22); }
+.s-agenda .num { font-family: var(--font-pixel); font-size: calc(var(--u) * 44); color: var(--bg-deep); background: var(--js); width: calc(var(--u) * 66); height: calc(var(--u) * 66); display: grid; place-items: center; box-shadow: calc(var(--u) * 5) calc(var(--u) * 5) 0 var(--bg-deep); flex: none; }
+.s-agenda .txt { font-size: calc(var(--u) * 36); font-weight: 800; }
+.s-agenda .txt small { display: block; font-size: calc(var(--u) * 26); font-weight: 400; color: var(--cream-dim); }
+
+/* the big question */
+.s-question { height: 100%; display: grid; place-items: center; text-align: center; align-content: center; gap: calc(var(--u) * 30); }
+.s-question .j-title { font-size: calc(var(--u) * 84); max-width: calc(var(--u) * 980); }
+.s-question .answer { font-family: var(--font-pixel); font-weight: 700; font-size: calc(var(--u) * 120); color: var(--js); text-shadow: calc(var(--u) * 6) calc(var(--u) * 6) 0 var(--bg-deep); }
+.s-question .why { font-size: calc(var(--u) * 38); color: var(--cream-dim); }
+
+/* the typical two-column slide */
+.s-two { display: grid; grid-template-columns: 1.1fr 1fr; gap: calc(var(--u) * 40); align-items: start; }
+.s-note { font-size: calc(var(--u) * 30); color: var(--cream-dim); margin-top: calc(var(--u) * 18); }
+.s-note b { color: var(--cream); }
+
+/* error slide */
+.s-error { text-align: center; margin-top: calc(var(--u) * 26); }
+.s-error .lesson { font-family: var(--font-pixel); font-weight: 700; font-size: calc(var(--u) * 54); color: var(--red); text-shadow: calc(var(--u) * 4) calc(var(--u) * 4) 0 var(--bg-deep); }
+
+/* finale */
+.s-finale { height: 100%; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: calc(var(--u) * 24); }
+.s-finale .j-title { font-size: calc(var(--u) * 84); }
+.s-finale .j-title.sm { font-size: calc(var(--u) * 40); margin-top: calc(var(--u) * 6); }
+.s-finale ul { list-style: none; padding: 0; margin: calc(var(--u) * 28) 0 0; display: grid; gap: calc(var(--u) * 12); font-size: calc(var(--u) * 32); }
+.s-finale li::before { content: "▸ "; color: var(--js); }
+.s-finale img { width: calc(var(--u) * 440); justify-self: center; }

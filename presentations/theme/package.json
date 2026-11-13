@@ -1,0 +1,17 @@
+{
+  "name": "slidev-theme-jessie",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jessie's look for the Node.js workshop decks: dark forest, JS yellow, pixel headings, and a mascot who reacts to every click.",
+  "engines": { "slidev": ">=53.0.0" },
+  "slidev": {
+    "defaults": {
+      "colorSchema": "dark",
+      "aspectRatio": "16/9",
+      "canvasWidth": 980,
+      "transition": "pixel",
+      "drawings": { "enabled": false },
+      "download": false
+    }
+  }
+}
