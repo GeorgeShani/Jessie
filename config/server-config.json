@@ -87,7 +87,7 @@
   "startHere": {
     "channel": "start-here",
     "title": "🚀 Node.js Fundamentals and Basics of Back-End Development",
-    "message": "👋 **Welcome!** This is the optional, no-credit Node.js workshop series that runs alongside CS534, weeks 8 through 15.\n\n🗓️ Eight one-hour sessions over this server's voice channel, one project built step by step, no grades, no effect on CS534.\n\n🎓 You were given the **Student** role automatically when you joined — it lets you post and join the voice room.\n📣 Watch **#announcements** for session times.\n💬 Chat and ask for help in **#general-chat** and the **#session-N** channels.\n📤 Submit homework in **#homework**: one post per student, and start each message with the session, e.g. \"S2 — …\".\n🏅 Badges show up as coloured roles when your homework is approved.\n\n🤖 I'm **Jessie**, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian."
+    "message": "👋 **Welcome!** This is the optional, no-credit Node.js workshop series that runs alongside CS534, on Tuesdays and Thursdays from 17 November to 10 December.\n\n🗓️ Eight one-hour sessions over this server's voice channel, one project built step by step, no grades, no effect on CS534.\n\n🎓 You were given the **Student** role automatically when you joined — it lets you post and join the voice room.\n📣 Watch **#announcements** for session times.\n💬 Chat and ask for help in **#general-chat** and the **#session-N** channels.\n📤 Submit homework in **#homework**: one post per student, and start each message with the session, e.g. \"S2 — …\".\n🏅 Badges show up as coloured roles when your homework is approved.\n\n🤖 I'm **Jessie**, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian."
   },
   "emojis": {
     "thinking": ["JessieThinking", "jessie_thinking", "ThinkingPixelJessieEmoji3"],
@@ -107,17 +107,17 @@
     "bug": ["JessieBug"]
   },
   "sessions": [
-    { "number": 1, "week": 8, "title": "What Node.js Actually Is", "date": "" },
-    { "number": 2, "week": 9, "title": "Async, and Where It Actually Runs", "date": "" },
-    { "number": 3, "week": 10, "title": "Modules, npm, and the File System", "date": "" },
-    { "number": 4, "week": 11, "title": "HTTP From Scratch", "date": "" },
-    { "number": 5, "week": 12, "title": "Express", "date": "" },
-    { "number": 6, "week": 13, "title": "REST Design, Validation, and Errors", "date": "" },
-    { "number": 7, "week": 14, "title": "PostgreSQL and Real Persistence", "date": "" },
-    { "number": 8, "week": 15, "title": "Demonstrations and Where to Go Next", "date": "" }
+    { "number": 1, "week": 8, "title": "What Node.js Actually Is", "date": "2026-11-17" },
+    { "number": 2, "week": 9, "title": "Async, and Where It Actually Runs", "date": "2026-11-19" },
+    { "number": 3, "week": 10, "title": "Modules, npm, and the File System", "date": "2026-11-24" },
+    { "number": 4, "week": 11, "title": "HTTP From Scratch", "date": "2026-11-26" },
+    { "number": 5, "week": 12, "title": "Express", "date": "2026-12-01" },
+    { "number": 6, "week": 13, "title": "REST Design, Validation, and Errors", "date": "2026-12-03" },
+    { "number": 7, "week": 14, "title": "PostgreSQL and Real Persistence", "date": "2026-12-08" },
+    { "number": 8, "week": 15, "title": "Demonstrations and Where to Go Next", "date": "2026-12-10" }
   ],
   "_notes": [
-    "Fill in each session's 'date' (YYYY-MM-DD, in 'timezone') and optional 'time' (HH:MM) once the slot with Miranda is confirmed. Reminders and the badge date-window both read these.",
+    "Session dates are YYYY-MM-DD in 'timezone' (Tbilisi): Tue/Thu, 17 Nov - 10 Dec 2026. Reminders, the kit auto-post and the badge date-window all read them; change a date here if a session moves. 'time' (HH:MM) is optional.",
     "Names: a channel's 'name' is what the code looks up; 'emoji' is decoration shown as '📣┃announcements' (Unicode only — custom emojis can't be used in channel names). Changing an emoji RENAMES the existing channel on the next `setup --apply`; it never creates a duplicate.",
     "Roles: 'color' is a hex colour; 'hoist' lists the role's members in their own group. Changing a colour recolours the existing role. Renaming a role creates a NEW one — rename it in Discord instead.",
     "The server is public: everyone can read every channel except 'staffOnly' ones. Posting and voice need the Student role, which Jessie gives to everyone who joins.",
