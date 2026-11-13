@@ -1,12 +1,4 @@
-@import "@fontsource/pixelify-sans/400.css";
-@import "@fontsource/pixelify-sans/700.css";
-@import "@fontsource/nunito/400.css";
-@import "@fontsource/nunito/700.css";
-@import "@fontsource/nunito/800.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/700.css";
-@import "@fontsource/noto-sans-georgian/400.css";
-@import "@fontsource/noto-sans-georgian/700.css";
+@import "./fonts.css";
 @import "./jessie.css";
 
 /* Slidev's canvas is 980 wide; the shared numbers are written for 1366. */
