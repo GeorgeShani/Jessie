@@ -107,17 +107,17 @@
     "bug": ["JessieBug"]
   },
   "sessions": [
-    { "number": 1, "week": 8, "title": "What Node.js Actually Is", "date": "2026-11-17" },
-    { "number": 2, "week": 9, "title": "Async, and Where It Actually Runs", "date": "2026-11-19" },
-    { "number": 3, "week": 10, "title": "Modules, npm, and the File System", "date": "2026-11-24" },
-    { "number": 4, "week": 11, "title": "HTTP From Scratch", "date": "2026-11-26" },
-    { "number": 5, "week": 12, "title": "Express", "date": "2026-12-01" },
-    { "number": 6, "week": 13, "title": "REST Design, Validation, and Errors", "date": "2026-12-03" },
-    { "number": 7, "week": 14, "title": "PostgreSQL and Real Persistence", "date": "2026-12-08" },
-    { "number": 8, "week": 15, "title": "Demonstrations and Where to Go Next", "date": "2026-12-10" }
+    { "number": 1, "week": 8, "title": "What Node.js Actually Is", "date": "2026-11-17", "time": "20:00" },
+    { "number": 2, "week": 9, "title": "Async, and Where It Actually Runs", "date": "2026-11-19", "time": "20:00" },
+    { "number": 3, "week": 10, "title": "Modules, npm, and the File System", "date": "2026-11-24", "time": "20:00" },
+    { "number": 4, "week": 11, "title": "HTTP From Scratch", "date": "2026-11-26", "time": "20:00" },
+    { "number": 5, "week": 12, "title": "Express", "date": "2026-12-01", "time": "20:00" },
+    { "number": 6, "week": 13, "title": "REST Design, Validation, and Errors", "date": "2026-12-03", "time": "20:00" },
+    { "number": 7, "week": 14, "title": "PostgreSQL and Real Persistence", "date": "2026-12-08", "time": "20:00" },
+    { "number": 8, "week": 15, "title": "Demonstrations and Where to Go Next", "date": "2026-12-10", "time": "20:00" }
   ],
   "_notes": [
-    "Session dates are YYYY-MM-DD in 'timezone' (Tbilisi): Tue/Thu, 17 Nov - 10 Dec 2026. Reminders, the kit auto-post and the badge date-window all read them; change a date here if a session moves. 'time' (HH:MM) is optional.",
+    "Session dates are YYYY-MM-DD in 'timezone' (Tbilisi): Tue/Thu, 17 Nov - 10 Dec 2026. Reminders, the kit auto-post and the badge date-window all read them; change a date here if a session moves. 'time' (HH:MM, Tbilisi) is each session's start; the kit posts 'kitDelayMinutes' after it.",
     "Names: a channel's 'name' is what the code looks up; 'emoji' is decoration shown as '📣┃announcements' (Unicode only — custom emojis can't be used in channel names). Changing an emoji RENAMES the existing channel on the next `setup --apply`; it never creates a duplicate.",
     "Roles: 'color' is a hex colour; 'hoist' lists the role's members in their own group. Changing a colour recolours the existing role. Renaming a role creates a NEW one — rename it in Discord instead.",
     "The server is public: everyone can read every channel except 'staffOnly' ones. Posting and voice need the Student role, which Jessie gives to everyone who joins.",
