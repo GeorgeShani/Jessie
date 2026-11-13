@@ -1,0 +1,5 @@
+# Cloudflare Pages project for the slides. A project's name is its address: https://nodejs-workshop-presentations.pages.dev
+# `bun run preview` runs it locally; `bun run deploy` uploads dist/.
+name = "nodejs-workshop-presentations"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"

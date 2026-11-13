@@ -4,18 +4,19 @@
  *
  *   bun run list                     the sessions and where their slides are
  *   bun run dev 3                    open session 3 for editing (http://localhost:3032)
- *   bun run build                    build ALL decks into dist/<n>/ (one site, eight paths: /1/ … /8/)
+ *   bun run build                    build ALL decks into dist/<n>/ and the site around them (one URL, eight paths: /1/ … /8/)
  *   bun run build 3                  build only session 3
+ *   bun run site                     rewrite only the site files in dist/ (times, landing page, routing)
  *   bun run export 3 [pptx|pdf|png]  export session 3 (needs `bunx playwright install chromium` once)
  *   bun run new 5 [--force]          scaffold session 5's deck from config/server-config.json + its curriculum
  */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildSite } from "./build-site.mjs";
+import { config, curriculum, root, whenText } from "./sessions.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const repo = resolve(root, "..");
 const sessionsDir = join(root, "sessions");
 const slidev = join(root, "node_modules", "@slidev", "cli", "bin", "slidev.mjs");
 
@@ -47,25 +48,6 @@ function runSlidev(args, { quiet = false } = {}) {
 }
 
 // ───────── config → deck text ─────────
-
-function config() {
-  return JSON.parse(readFileSync(join(repo, "config", "server-config.json"), "utf-8"));
-}
-
-function whenText(session) {
-  if (!session.date) return "";
-  const day = new Date(`${session.date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).replace(",", "");
-  return session.time ? `${day} · ${session.time}` : day;
-}
-
-/** The student-safe curriculum extract for a session: its pinned idea and objective. */
-function curriculum(n) {
-  const file = join(repo, "knowledge", "curriculum", `session-${n}.md`);
-  if (!existsSync(file)) return {};
-  const text = readFileSync(file, "utf-8");
-  const grab = (label) => text.match(new RegExp(`\\*\\*${label}:\\*\\*\\s*(.+)`))?.[1]?.trim();
-  return { pinned: grab("Pinned idea"), objective: grab("Objective") };
-}
 
 const attr = (s) => String(s).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
@@ -133,8 +115,16 @@ if (cmd === "list") {
     const r = runSlidev(["build", d.entry, "--base", `/${d.n}/`, "--out", join(dist, String(d.n))]);
     if (r.status !== 0) failed++;
   }
+  // A full build also writes the site around the decks (times, landing page, routing). Without it there is nothing to lock with.
+  if (!failed && !args[0]) {
+    const { leadMinutes } = buildSite(dist);
+    console.log(`\n🔒 Site files written (decks unlock ${leadMinutes ? `${leadMinutes} min before` : "at"} each session's start).`);
+  }
   console.log(failed ? `\n❌ ${failed} deck(s) failed to build.` : `\n✅ Built ${list.length} deck(s) into ${dist}`);
   process.exit(failed ? 1 : 0);
+} else if (cmd === "site") {
+  const { sessions } = buildSite(join(root, "dist"));
+  for (const x of sessions) console.log(`${String(x.n).padStart(2)}  opens ${x.opensAt ?? "(no date: stays locked)"}`);
 } else if (cmd === "export") {
   const d = deck(args[0]);
   const format = args[1] ?? "pptx";

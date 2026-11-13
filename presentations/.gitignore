@@ -1,3 +1,7 @@
 # build output: `bun run build` writes every deck to dist/<session number>/
 dist
 exports
+
+# local Cloudflare state and secrets (the preview key lives in .dev.vars)
+.wrangler
+.dev.vars

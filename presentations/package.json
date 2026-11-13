@@ -8,6 +8,11 @@
     "build": "node scripts/run.mjs build",
     "export": "node scripts/run.mjs export",
     "new": "node scripts/run.mjs new",
+    "site": "node scripts/run.mjs site",
+    "preview": "bunx wrangler pages dev",
+    "create": "bunx wrangler pages project create nodejs-workshop-presentations --production-branch main",
+    "deploy": "bunx wrangler pages deploy",
+    "test": "bun test",
     "list": "node scripts/run.mjs list"
   },
   "dependencies": {

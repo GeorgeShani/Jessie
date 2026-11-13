@@ -1,0 +1,4 @@
+[test]
+# The bot's tests live in test/. presentations/ has its own (run them with `bun test` inside that folder),
+# so a slides change can never block a bot deploy.
+root = "test"
