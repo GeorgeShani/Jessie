@@ -1,10 +1,6 @@
 # Node.js Fundamentals and Basics of Back-End Development
 ## Course Syllabus
 
-*An optional companion workshop series to CS534 JavaScript Programming. No credit, no grades.*
-
-*Revised 14 November 2026: ten sessions of up to 90 minutes, with authentication, testing, streams and TypeScript added.*
-
 ---
 
 ## How this syllabus is organized
