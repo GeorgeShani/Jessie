@@ -12,6 +12,7 @@ import {
 } from "discord.js";
 import { colorToInt, type ChannelConfig, type RoleSpec, type ServerConfig } from "../config.ts";
 import { emojiUrl } from "../discord/emojis.ts";
+import { legacyNamesOf } from "./migrate.ts";
 import { categoryDisplayName, channelDisplayName, normalizeName } from "./names.ts";
 import {
   buildOverwrites,
@@ -60,6 +61,17 @@ export async function ensureServer(
         note(`~ role "${spec.name}" ${hoist ? "listed separately" : "no longer listed separately"}`);
         if (apply) await existing.setHoist(hoist);
       }
+      return;
+    }
+    // A badge that was renamed still exists under its old name: creating a new role now would leave
+    // the old one (and everyone who holds it) behind. `bun run migrate` renames it in place instead.
+    const legacy = legacyNamesOf(spec.name).map((n) => guild.roles.cache.find((r) => r.name === n)).find(Boolean);
+    if (legacy) {
+      note(
+        `! Role "${legacy.name}" is the old name of "${spec.name}". Run \`bun run migrate --apply\` first: it renames the role in place so its holders keep it. Setup did not create a duplicate.`,
+      );
+      roleIds.set(spec.name, legacy.id);
+      roles.set(spec.name, legacy);
       return;
     }
     note(`+ role "${spec.name}" (${spec.color})`);
@@ -262,6 +274,10 @@ async function ownMessage(channel: TextChannel) {
   return messages.find((m) => m.author.id === channel.client.user.id && m.embeds.length > 0);
 }
 
+/** The embed field that carries the Collab Room rules. */
+const collabText = (rules?: string[]) => (rules?.length ? rules.map((r) => `• ${r}`).join("\n") : undefined);
+const COLLAB_FIELD = "🤝 Collab Room";
+
 async function ensureStartHere(
   guild: Guild,
   config: ServerConfig,
@@ -277,6 +293,9 @@ async function ensureStartHere(
     .setTitle(config.startHere.title)
     .setDescription(config.startHere.message)
     .setColor(colorToInt(config.roles.student.color));
+  const rules = config.startHere.collabRules;
+  const collab = collabText(rules);
+  if (collab) embed.addFields({ name: COLLAB_FIELD, value: collab });
   const thumb = emojiUrl("coding");
   if (thumb) embed.setThumbnail(thumb);
 
@@ -287,6 +306,7 @@ async function ensureStartHere(
   } else if (
     existing.embeds[0]?.title !== config.startHere.title ||
     existing.embeds[0]?.description !== config.startHere.message ||
+    existing.embeds[0]?.fields?.find((f) => f.name === COLLAB_FIELD)?.value !== collabText(rules) ||
     (thumb && !existing.embeds[0]?.thumbnail)
   ) {
     note(`~ welcome message in #${channel.name}`);

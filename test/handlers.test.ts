@@ -54,7 +54,7 @@ describe("session kit", () => {
     const { guild, find } = await server();
     expect(await postKit(guild, makeCtx(), 1)).toBe("posted");
     const message = [...find("session-1").posted.values()][0];
-    expect(message.embeds[0].title).toBe("📘 Session 1 kit — What Node.js Actually Is");
+    expect(message.embeds[0].title).toBe("📘 Session 1 kit — What Node.js Actually Is, and How a Project Is Put Together");
     expect(message.embeds[0].description).toContain(`<#${find("homework", ChannelType.GuildForum).id}>`);
     expect(message.embeds[0].description).toContain("**S1 —**");
     expect(message.pinned).toBe(true);
@@ -77,7 +77,7 @@ describe("session kit", () => {
 
   test("reports a missing channel or curriculum file instead of failing", async () => {
     const { guild } = await server();
-    expect(await postKit(guild, makeCtx(), 9)).toBe("no-kit");
+    expect(await postKit(guild, makeCtx(), 10)).toBe("no-kit"); // there is no session 10
     expect(await postKit(fakeGuild().guild, makeCtx(), 1)).toBe("no-channel"); // setup never ran
   });
 

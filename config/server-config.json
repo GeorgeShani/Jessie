@@ -1,7 +1,7 @@
 {
   "timezone": "Asia/Tbilisi",
   "reminderHour": 9,
-  "kitDelayMinutes": 70,
+  "kitDelayMinutes": 100,
   "kitHour": 20,
   "roles": {
     "instructor": { "name": "Instructor", "color": "#E91E63", "hoist": true },
@@ -10,12 +10,13 @@
     "badges": [
       { "id": "s1", "name": "S1 · Runtime Explorer", "color": "#3498DB" },
       { "id": "s2", "name": "S2 · Loop Reader", "color": "#1ABC9C" },
-      { "id": "s3", "name": "S3 · Module Builder", "color": "#2ECC71" },
+      { "id": "s3", "name": "S3 · File Handler", "color": "#2ECC71" },
       { "id": "s4", "name": "S4 · Wire Protocol", "color": "#A3D900" },
       { "id": "s5", "name": "S5 · Middleware Hand", "color": "#E67E22" },
       { "id": "s6", "name": "S6 · Contract Keeper", "color": "#E74C3C" },
       { "id": "s7", "name": "S7 · Query Writer", "color": "#9B59B6" },
-      { "id": "s8", "name": "S8 · Shipped", "color": "#FFC107" }
+      { "id": "s8", "name": "S8 · Gatekeeper", "color": "#00BCD4" },
+      { "id": "s9", "name": "S9 · Shipped", "color": "#FFC107" }
     ]
   },
   "channels": {
@@ -51,7 +52,8 @@
         { "name": "session-5", "emoji": "📘", "type": "text" },
         { "name": "session-6", "emoji": "📘", "type": "text" },
         { "name": "session-7", "emoji": "📘", "type": "text" },
-        { "name": "session-8", "emoji": "📘", "type": "text" }
+        { "name": "session-8", "emoji": "📘", "type": "text" },
+        { "name": "session-9", "emoji": "📘", "type": "text" }
       ]
     },
     {
@@ -63,7 +65,8 @@
           "emoji": "📤",
           "type": "forum",
           "topic": "One post per student, reused every week. Start each submission message with the session, e.g. \"S2 — here is my repo: …\", so the right badge is awarded. Mention @Jessie in your post for a quick non-binding check."
-        }
+        },
+        { "name": "Collab Room", "emoji": "🤝", "type": "voice", "membersOnly": true }
       ]
     },
     {
@@ -74,7 +77,7 @@
           "name": "showcase",
           "emoji": "🏆",
           "type": "forum",
-          "topic": "Post your finished API here after session 8: what it does, how to run it, and one design decision you're proud of."
+          "topic": "Post your finished API here after session 9: what it does, how to run it, and one design decision you're proud of."
         }
       ]
     },
@@ -87,7 +90,13 @@
   "startHere": {
     "channel": "start-here",
     "title": "🚀 Node.js Fundamentals and Basics of Back-End Development",
-    "message": "👋 **Welcome!** This is the optional, no-credit Node.js workshop series that runs alongside CS534, on Tuesdays and Thursdays from 17 November to 10 December.\n\n🗓️ Eight one-hour sessions over this server's voice channel, one project built step by step, no grades, no effect on CS534.\n\n🎓 You were given the **Student** role automatically when you joined — it lets you post and join the voice room.\n📣 Watch **#announcements** for session times.\n💬 Chat and ask for help in **#general-chat** and the **#session-N** channels.\n📤 Submit homework in **#homework**: one post per student, and start each message with the session, e.g. \"S2 — …\".\n🏅 Badges show up as coloured roles when your homework is approved.\n\n🤖 I'm **Jessie**, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian."
+    "message": "👋 **Welcome!** This is the optional, no-credit Node.js workshop series that runs alongside CS534, on Tuesdays and Thursdays from 17 November to 15 December.\n\n🗓️ Nine sessions of up to 90 minutes over this server's voice channel, one project built step by step, no grades, no effect on CS534.\n\n🎓 You were given the **Student** role automatically when you joined — it lets you post and join the voice room.\n📣 Watch **#announcements** for session times.\n💬 Chat and ask for help in **#general-chat** and the **#session-N** channels.\n📤 Submit homework in **#homework**: one post per student, and start each message with the session, e.g. \"S2 — …\".\n🏅 Badges show up as coloured roles when your homework is approved.\n\n🤖 I'm **Jessie**, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian.",
+    "collabRules": [
+      "Pair on understanding, not on copying. Everyone submits their own code.",
+      "The instructor is not in this room. You run it yourselves.",
+      "Be kind. Nobody has to share their screen, and nobody should feel slow.",
+      "If something goes wrong here, message the instructor privately."
+    ]
   },
   "emojis": {
     "thinking": ["JessieThinking", "jessie_thinking", "ThinkingPixelJessieEmoji3"],
@@ -107,21 +116,22 @@
     "bug": ["JessieBug"]
   },
   "sessions": [
-    { "number": 1, "week": 8, "title": "What Node.js Actually Is", "date": "2026-11-17", "time": "20:00" },
-    { "number": 2, "week": 9, "title": "Async, and Where It Actually Runs", "date": "2026-11-19", "time": "20:00" },
-    { "number": 3, "week": 10, "title": "Modules, npm, and the File System", "date": "2026-11-24", "time": "20:00" },
-    { "number": 4, "week": 11, "title": "HTTP From Scratch", "date": "2026-11-26", "time": "20:00" },
-    { "number": 5, "week": 12, "title": "Express", "date": "2026-12-01", "time": "20:00" },
-    { "number": 6, "week": 13, "title": "REST Design, Validation, and Errors", "date": "2026-12-03", "time": "20:00" },
-    { "number": 7, "week": 14, "title": "PostgreSQL and Real Persistence", "date": "2026-12-08", "time": "20:00" },
-    { "number": 8, "week": 15, "title": "Demonstrations and Where to Go Next", "date": "2026-12-10", "time": "20:00" }
+    { "number": 1, "title": "What Node.js Actually Is, and How a Project Is Put Together", "date": "2026-11-17", "time": "20:00" },
+    { "number": 2, "title": "Async, and Where It Actually Runs", "date": "2026-11-19", "time": "20:00" },
+    { "number": 3, "title": "Files, Configuration, and Unit Testing with Jest", "date": "2026-11-24", "time": "20:00" },
+    { "number": 4, "title": "HTTP From Scratch", "date": "2026-11-26", "time": "20:00" },
+    { "number": 5, "title": "Express", "date": "2026-12-01", "time": "20:00" },
+    { "number": 6, "title": "REST Design, Validation, Errors, and API Safety", "date": "2026-12-03", "time": "20:00" },
+    { "number": 7, "title": "PostgreSQL and Real Persistence", "date": "2026-12-08", "time": "20:00" },
+    { "number": 8, "title": "Authentication and JWT", "date": "2026-12-10", "time": "20:00" },
+    { "number": 9, "title": "Testing the Whole API, Demonstrations, and Where to Go Next", "date": "2026-12-15", "time": "20:00" }
   ],
   "_notes": [
-    "Session dates are YYYY-MM-DD in 'timezone' (Tbilisi): Tue/Thu, 17 Nov - 10 Dec 2026. Reminders, the kit auto-post and the badge date-window all read them; change a date here if a session moves. 'time' (HH:MM, Tbilisi) is each session's start; the kit posts 'kitDelayMinutes' after it.",
+    "Session dates are YYYY-MM-DD in 'timezone' (Tbilisi): Tue/Thu, 17 Nov - 15 Dec 2026, nine sessions of up to 90 minutes. Reminders, the kit auto-post and the badge date-window all read them; change a date here if a session moves. 'time' (HH:MM, Tbilisi) is each session's start; the kit posts 'kitDelayMinutes' after it (100 = 90 minutes plus ten).",
     "Names: a channel's 'name' is what the code looks up; 'emoji' is decoration shown as '📣┃announcements' (Unicode only — custom emojis can't be used in channel names). Changing an emoji RENAMES the existing channel on the next `setup --apply`; it never creates a duplicate.",
-    "Roles: 'color' is a hex colour; 'hoist' lists the role's members in their own group. Changing a colour recolours the existing role. Renaming a role creates a NEW one — rename it in Discord instead.",
+    "Roles: 'color' is a hex colour; 'hoist' lists the role's members in their own group. Changing a colour recolours the existing role. Renaming a badge here would make `setup` create a second role next to the old one; rename it in place with `bun run migrate --apply` (see src/server/migrate.ts) BEFORE `setup --apply`, so holders keep it.",
     "The server is public: everyone can read every channel except 'staffOnly' ones. Posting and voice need the Student role, which Jessie gives to everyone who joins.",
-    "'readOnly': students can read and react but not post. 'staffOnly': hidden from everyone except the Instructor and Jessie.",
+    "'readOnly': students can read and react but not post. 'staffOnly': hidden from everyone except the Instructor and Jessie. 'membersOnly': hidden from people who haven't joined; students can see it (the Collab Room, where they talk, share video and screens).",
     "emojis (the 'emojis' block): each key lists accepted APPLICATION-emoji names (Jessie's faces) in preference order. An entry matches an emoji whose name equals it or starts with it (case-insensitive). Run `bun run emojis:list` to see the real names."
   ]
 }

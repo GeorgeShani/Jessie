@@ -16,4 +16,4 @@ clicks: 1
 ---
 
 <div class="s-head"><div class="j-kicker">Session 2</div><h1 class="j-title">Coming soon</h1></div>
-<p class="s-note"><b>Today:</b> explain how a single-threaded runtime serves many users at once, and predict the output order of mixed synchronous and asynchronous code.</p>
+<p class="s-note"><b>Today:</b> explain how a single-threaded runtime serves many users at once, predict the output order of mixed synchronous and asynchronous code, and run independent async work in parallel without losing track of failures.</p>

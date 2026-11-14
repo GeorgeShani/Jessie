@@ -2,13 +2,15 @@
 import { computed, reactive, watch } from "vue";
 import { useSlideContext } from "@slidev/client";
 
-// Four myths. Each click flips the next card to the truth; you can also click a card yourself.
+// Six myths. Each click flips the next card to the truth; you can also click a card yourself.
 const { $clicks } = useSlideContext();
 const cards = [
   { myth: "“V8 is Node.”", truth: "Different things. Node contains V8, plus libuv and the APIs." },
   { myth: "“process.argv[0] is my first argument.”", truth: "[0] is the node binary, [1] your script. Yours start at [2]." },
   { myth: "“console.log is fine for errors.”", truth: "Use console.error: stdout and stderr are different pipes." },
   { myth: "“I'll just check document.title.”", truth: "There's no page. No window, no document." },
+  { myth: "“I'll commit node_modules, just in case.”", truth: "Never. npm rebuilds it. Commit package-lock.json instead." },
+  { myth: "“npm start Nino passes Nino to my script.”", truth: "npm swallows it. You need the double dash: npm start -- Nino." },
 ];
 const flipped = reactive(cards.map(() => false));
 watch(
@@ -38,12 +40,12 @@ const hint = computed(() => ($clicks.value === 0 ? "Click to flip the myths →"
 </template>
 
 <style scoped>
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 26); perspective: 1400px; }
-.card { position: relative; height: calc(var(--u) * 232); border: 0; background: none; padding: 0; cursor: pointer; transform-style: preserve-3d; transition: transform 0.7s var(--ease-pop); text-align: left; color: var(--cream); font: inherit; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 18); perspective: 1400px; }
+.card { position: relative; height: calc(var(--u) * 168); border: 0; background: none; padding: 0; cursor: pointer; transform-style: preserve-3d; transition: transform 0.7s var(--ease-pop); text-align: left; color: var(--cream); font: inherit; }
 .card.flipped { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; display: grid; align-content: center; gap: calc(var(--u) * 8); }
 .face.back { transform: rotateY(180deg); background: #1b4a35; border-color: var(--node-bright); }
-.t { font-size: calc(var(--u) * 35); font-weight: 800; line-height: 1.25; }
+.t { font-size: calc(var(--u) * 28); font-weight: 800; line-height: 1.25; }
 .j-kicker.green { color: var(--js); }
 .hint { margin: calc(var(--u) * 20) 0 0; font-size: calc(var(--u) * 29); min-height: calc(var(--u) * 34); }
 </style>

@@ -54,7 +54,7 @@ describe("display names", () => {
 
 describe("role colours in the config", () => {
   const config = loadServerConfig();
-  test("every role has a colour, and the eight badges are all different", () => {
+  test("every role has a colour, and the nine badges are all different", () => {
     const badgeColors = config.roles.badges.map((b) => b.color.toLowerCase());
     expect(new Set(badgeColors).size).toBe(badgeColors.length);
     for (const r of [config.roles.instructor, config.roles.student, config.roles.bot])

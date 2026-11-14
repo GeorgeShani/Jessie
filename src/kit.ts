@@ -12,7 +12,7 @@ export type Kit = {
   homework?: string;
   /** "You're done when…" */
   acceptance?: string;
-  /** Session 8 only: the demonstration format. */
+  /** Session 9 only: the demonstration format. */
   demo?: string;
 };
 
@@ -24,7 +24,7 @@ const line = (markdown: string, pattern: RegExp) => {
 
 /** Reads the student-facing parts of one curriculum file. */
 export function parseKit(markdown: string): Kit {
-  const head = /^# Session (\d+) \(week (\d+)\) — (.+)$/m.exec(markdown);
+  const head = /^# Session (\d+)(?: \(week (\d+)\))? — (.+)$/m.exec(markdown);
   return {
     session: Number(head?.[1] ?? 0),
     week: head?.[2] ? Number(head[2]) : undefined,

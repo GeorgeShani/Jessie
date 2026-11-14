@@ -138,7 +138,7 @@ describe("ensureServer", () => {
     expect(badge.colors.primaryColor).toBe(colorToInt(config.roles.badges[0]!.color));
   });
 
-  test("all categories and channels are public to read; only the staff channel is hidden", async () => {
+  test("all categories and channels are public to read; only the staff channel and the Collab Room are hidden", async () => {
     const { guild, channels } = fakeGuild();
     await ensureServer(guild, config, true);
     for (const cat of config.categories)
@@ -148,7 +148,7 @@ describe("ensureServer", () => {
         const ch = find(channels, cfg.name, type)!;
         const everyone = ch.permissionOverwrites.cache.get("everyone");
         const hidden = (everyone.deny.bitfield & PermissionFlagsBits.ViewChannel) !== 0n;
-        expect(hidden).toBe(Boolean(cfg.staffOnly));
+        expect(hidden).toBe(Boolean(cfg.staffOnly || cfg.membersOnly));
       }
   });
 
@@ -159,7 +159,8 @@ describe("ensureServer", () => {
     await ensureServer(guild, config, true);
     expect(channels.size).toBe(before);
     expect(before).toBe(config.categories.length + channelCount);
-    expect([...channels.values()].filter((c) => c.type === ChannelType.GuildVoice)).toHaveLength(1);
+    // Workshop Voice and the Collab Room, one of each, however many times setup runs.
+    expect([...channels.values()].filter((c) => c.type === ChannelType.GuildVoice)).toHaveLength(2);
   });
 
   test("#general-chat becomes the default (system messages) channel", async () => {

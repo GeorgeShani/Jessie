@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * One entry point for the eight decks.
+ * One entry point for the nine decks.
  *
  *   bun run list                     the sessions and where their slides are
  *   bun run dev 3                    open session 3 for editing (http://localhost:3032)
- *   bun run build                    build ALL decks into dist/<n>/ and the site around them (one URL, eight paths: /1/ … /8/)
+ *   bun run build                    build ALL decks into dist/<n>/ and the site around them (one URL, nine paths: /1/ … /9/)
  *   bun run build 3                  build only session 3
  *   bun run site                     rewrite only the site files in dist/ (times, landing page, routing)
  *   bun run export 3 [pptx|pdf|png]  export session 3 (needs `bunx playwright install chromium` once)
@@ -50,7 +50,11 @@ function runSlidev(args, { quiet = false } = {}) {
 // ───────── config → deck text ─────────
 
 const attr = (s) => String(s).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
+/** "Files, Configuration, and Unit Testing with Jest" → "files-configuration-and-unit-testing" (cut at a whole word, 40 characters at most). */
+const slug = (s) => {
+  const full = s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return full.length <= 40 ? full : full.slice(0, 41).replace(/-[^-]*$/, "");
+};
 
 function scaffold(n, force) {
   const session = config().sessions.find((s) => s.number === n);
@@ -102,7 +106,7 @@ if (cmd === "list") {
   for (const d of decks()) console.log(`${String(d.n).padStart(2)}  ${d.dir}`);
 } else if (cmd === "dev") {
   const d = deck(args[0] ?? "1");
-  const port = 3029 + d.n; // session 1 → 3030 … session 8 → 3037
+  const port = 3029 + d.n; // session 1 → 3030 … session 9 → 3038
   const child = spawn(process.execPath, [slidev, d.entry, "--port", String(port)], { cwd: root, stdio: "inherit" });
   child.on("exit", (code) => process.exit(code ?? 0));
 } else if (cmd === "build") {

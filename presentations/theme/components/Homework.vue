@@ -2,15 +2,16 @@
 import { computed } from "vue";
 import { useSlideContext } from "@slidev/client";
 
-// Clicks 1-4 tick the spec; click 5 shows what "done" looks like.
+// Clicks 1-5 tick the spec; click 6 shows what "done" looks like.
 const { $clicks } = useSlideContext();
 const c = computed(() => $clicks.value);
 
 const spec = [
+  "An npm project: type module, a start script, a .gitignore",
   "Print Node version, platform, CPU arch",
-  "Greet the name given as an argument",
+  "Greet the name from the command line, using greet.js",
   "No name? stderr message, exit code 1",
-  "Push it to your repo",
+  "Push it to your repo (no node_modules)",
 ];
 </script>
 
@@ -24,13 +25,13 @@ const spec = [
     </ul>
 
     <div class="run">
-      <div v-if="c >= 5" class="j-term j-pop">
+      <div v-if="c >= 6" class="j-term j-pop">
         <div class="j-term-bar"><i /><i /><i /><span>acceptance</span></div>
         <pre class="j-term-body">
-<span class="p">$</span> node info.js Nino
+<span class="p">$</span> npm start -- Nino
 <span class="g">Hello, Nino!
 v26.13.0 · win32 · x64</span>
-<span class="p">$</span> node info.js
+<span class="p">$</span> npm start
 <span class="r">error: name required</span>
 <span class="p">$</span> echo $?
 <span class="y">1</span></pre>

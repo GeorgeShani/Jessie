@@ -7,10 +7,10 @@ import { commands } from "../src/discord/commands.ts";
 const knowledge = join(import.meta.dir, "../knowledge");
 
 describe("system prompt", () => {
-  test("carries the persona and all eight sessions", () => {
+  test("carries the persona and all nine sessions", () => {
     const prompt = systemPrompt("tutor");
     expect(prompt).toContain("You are **Jessie**");
-    for (let n = 1; n <= 8; n++) expect(prompt).toContain(`# Session ${n} `);
+    for (let n = 1; n <= 9; n++) expect(prompt).toContain(`# Session ${n} `);
   });
 
   test("modes append their own rules without changing the shared prefix", () => {
@@ -31,8 +31,8 @@ describe("system prompt", () => {
       expect(all).not.toContain(secret);
   });
 
-  test("each session file has a pinned idea, homework acceptance and mistakes (except the demo session)", () => {
-    for (let n = 1; n <= 7; n++) {
+  test("each session file has a pinned idea, an acceptance line and mistakes (session 9 is the demonstration session)", () => {
+    for (let n = 1; n <= 9; n++) {
       const s = readFileSync(join(knowledge, "curriculum", `session-${n}.md`), "utf-8");
       expect(s).toContain("**Pinned idea:**");
       expect(s).toContain("**Acceptance:**");

@@ -16,4 +16,4 @@ clicks: 1
 ---
 
 <div class="s-head"><div class="j-kicker">Session 7</div><h1 class="j-title">Coming soon</h1></div>
-<p class="s-note"><b>Today:</b> model a small domain in tables, write the SQL, and connect it safely from Node.</p>
+<p class="s-note"><b>Today:</b> model a small domain in tables with sensible constraints, write the SQL, and connect it safely from Node.</p>

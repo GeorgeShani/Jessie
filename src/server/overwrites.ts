@@ -86,6 +86,19 @@ export function buildOverwrites(channel: ChannelConfig, ids: RoleIds): Overwrite
     ];
   }
 
+  // The Collab Room: hidden from people who haven't joined yet; students talk, share video and screens there.
+  // The instructor can join (to moderate in an emergency) but is not there as a rule.
+  if (channel.membersOnly) {
+    return channel.type === "voice"
+      ? [
+          role(ids.everyone, 0n, P.ViewChannel),
+          role(ids.student, STUDENT_VOICE),
+          role(ids.instructor, all(P.ViewChannel, P.Connect, P.Speak, P.Stream, P.SendMessages)),
+          role(ids.bot, all(P.ViewChannel, P.Connect)),
+        ]
+      : [role(ids.everyone, 0n, P.ViewChannel), role(ids.student, PARTICIPATE), instructor, bot];
+  }
+
   if (channel.type === "voice") {
     return [
       // Anyone can see the room (and who's in it); joining is for students.

@@ -1,26 +1,29 @@
-# Session 5 (week 12) — Express
+# Session 5 — Express
 
-**Pinned idea:** Express is a thin layer over what you built last week. Nothing magic happened.
+**Pinned idea:** Express is a thin layer over what you built last session. Nothing magic happened.
 
-**Objective:** build a structured Express application and explain what Express replaced.
+**Objective:** build a structured Express application, explain what Express replaced, and organise it so it can be tested.
 
 **Concepts**
-- Express is a thin layer over `http`; `app.listen()` returns the same server object as last week.
-- Routing: `app.get`, `app.post`, route parameters, query strings, `express.Router()` for splitting files.
-- Middleware is the central idea: `(req, res, next)` — a pipeline where each function can modify the request, respond, or pass along. **Order is everything.**
-- `express.json()` replaces last week's manual chunk assembly: one line instead of twenty.
-- Forget `next()` (and don't respond) and the request hangs forever with no error.
-- Project structure: routes in one place, logic in another — a handler stuffed with business logic works until the day it doesn't.
+- Express as a thin layer over `http`, and what changed in Express 5.
+- Routing: `app.get`, `app.post`, route parameters, query strings, `express.Router()`.
+- Middleware as a pipeline, and why order is everything. `express.json()`. What happens when `next()` is forgotten.
+- A structure built for testing: `app.js` exports `createApp({ store })`, and `server.js` starts it. The port comes from `process.env.PORT`.
 
-**Live build:** port session 4's raw server to Express (about 80% of the code disappears) — this becomes the project skeleton everyone builds for their own subject; a logging middleware that works, then stops working when moved below the routes; forgetting `next()` and watching the request hang.
+**Live build:** session 4's server ported to Express, with about eighty percent of the code deleted; the split into `app.js` and `server.js` (this becomes the project skeleton for everyone's own subject); a logging middleware that works, then stops working when moved below the routes; a request that hangs because `next()` was forgotten; the routes wired to `store.js` (`GET /items` reads, `POST /items` reads, pushes, writes and answers 201) and the data surviving a restart; `GET /items/:id` with a 404, then the item routes moved into an `express.Router()`; optionally `express.static("public")`.
 
-**Classwork:** start your own project skeleton: an Express app with `express.json()` registered and `GET /health` returning `{ "status": "ok" }`.
+**Classwork:** start your own project skeleton before leaving the session — `app.js` with `createApp({ store })`, `server.js`, `express.json()` registered, and a `GET /health` route returning `{ status: "ok" }` with status 200; then add `GET /items` reading from your `store.js`, and restart without losing data.
 
-**Homework:** choose a subject small enough for 2–3 tables; create the Express app; implement `GET` (list) and `POST` (create) for the main resource, storing data in an in-memory array for now.
-**Acceptance:** both endpoints work via a REST client, `express.json()` is registered before the routes, the subject is appropriately small.
+**Homework — your project skeleton:** confirm your subject from your project brief (one main resource and one related resource); `app.js` with `createApp({ store })`, `server.js`, the port from `process.env.PORT`; implement `GET` (list), `GET` (one, with a 404) and `POST` (create) for your main resource; persist data through your `store.js`. (about 1 hour)
+**Acceptance:** all three endpoints work from a REST client, `express.json()` is registered before the routes, `app.js` does not call `listen`, data survives a server restart, and the subject is appropriately small.
 
 **Common mistakes**
-- `express.json()` registered after the routes — `req.body` is `undefined`.
+- `express.json()` registered after the routes: an hour of debugging "undefined body".
 - Middleware that neither responds nor calls `next()`.
-- Business logic inside route handlers (fine for now, fix later).
-- Assuming Express does something clever; it does something convenient.
+- Forgetting `await` on `writeAll`: the response goes out before the file is written.
+- Calling `listen` inside `app.js`: it works today and blocks testing in session 9.
+- Business logic inside route handlers — fine for now, something to fix later.
+- Assuming Express does something clever. It does something convenient.
+- Copying Express 4 code from an old tutorial: if it behaves oddly, check the version first.
+
+**Optional reading:** Anatomy of an HTTP Transaction (again, now that Express sits on top of it); Node.js, the difference between development and production (nodejs.org/learn).

@@ -78,6 +78,8 @@ const channelSchema = z.object({
   type: z.enum(["text", "voice", "forum"]),
   readOnly: z.boolean().optional(),
   staffOnly: z.boolean().optional(),
+  /** Hidden from @everyone; students (everyone who has joined) and staff see it. Used for the Collab Room. */
+  membersOnly: z.boolean().optional(),
   topic: z.string().optional(),
 });
 
@@ -96,8 +98,9 @@ const roleSchema = z.object({
 });
 
 const sessionSchema = z.object({
-  number: z.number().int().min(1).max(8),
-  week: z.number().int(),
+  number: z.number().int().min(1).max(9),
+  /** Optional and unused by the bot now (sessions are twice a week); old configs may still carry it. */
+  week: z.number().int().optional(),
   title: z.string(),
   date: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "use YYYY-MM-DD or leave empty"),
   time: z
@@ -110,7 +113,7 @@ export const serverConfigSchema = z.object({
   timezone: z.string().min(1),
   reminderHour: z.number().int().min(0).max(23),
   /** The session kit posts this many minutes after the session's start `time`... */
-  kitDelayMinutes: z.number().int().min(0).max(600).default(70),
+  kitDelayMinutes: z.number().int().min(0).max(600).default(100),
   /** ...or at this local hour when the session has no `time`. */
   kitHour: z.number().int().min(0).max(23).default(20),
   roles: z.object({
@@ -118,7 +121,7 @@ export const serverConfigSchema = z.object({
     /** Given automatically to everyone who joins; it is what lets them post and speak. */
     student: roleSchema,
     bot: roleSchema,
-    badges: z.array(roleSchema.extend({ id: z.string().regex(/^s[1-8]$/) })).min(1),
+    badges: z.array(roleSchema.extend({ id: z.string().regex(/^s[1-9]$/) })).min(1),
   }),
   channels: z.object({
     announcements: z.string().min(1),
@@ -131,6 +134,8 @@ export const serverConfigSchema = z.object({
     channel: z.string().min(1),
     title: z.string(),
     message: z.string(),
+    /** Shown as a "Collab Room" field on the same embed, one bullet per rule. */
+    collabRules: z.array(z.string().min(1)).optional(),
   }),
   emojis: z.object(
     Object.fromEntries(
@@ -165,7 +170,7 @@ export function loadServerConfig(): ServerConfig {
 }
 
 const faqSchema = z.record(
-  z.string().regex(/^[1-8]$/),
+  z.string().regex(/^[1-9]$/),
   z.array(z.object({ mistake: z.string(), answer: z.string() })),
 );
 export type Faq = z.infer<typeof faqSchema>;

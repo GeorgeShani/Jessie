@@ -4,8 +4,8 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-const session = (o: import("discord.js").SlashCommandIntegerOption, text = "Session number (1-8)") =>
-  o.setName("session").setDescription(text).setMinValue(1).setMaxValue(8);
+const session = (o: import("discord.js").SlashCommandIntegerOption, text = "Session number (1-9)") =>
+  o.setName("session").setDescription(text).setMinValue(1).setMaxValue(9);
 
 /**
  * Slash commands, guild-only. The Instructor-only ones are also hidden from other

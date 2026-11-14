@@ -24,7 +24,7 @@ import { isReadablePath, parseRepoUrl } from "../src/github.ts";
 describe("config files", () => {
   test("server-config.json and faq.json are valid", () => {
     expect(() => loadServerConfig()).not.toThrow();
-    expect(Object.keys(loadFaq())).toHaveLength(8);
+    expect(Object.keys(loadFaq())).toHaveLength(9);
   });
   test("invalid config produces a readable, path-qualified error", () => {
     const raw = JSON.parse(
@@ -33,9 +33,9 @@ describe("config files", () => {
     raw.sessions[0].date = "next tuesday";
     expect(() => parseServerConfig(raw)).toThrow(/sessions\.0\.date/);
   });
-  test("every badge role maps to a session 1–8", () => {
+  test("every badge role maps to a session 1–9", () => {
     const ids = loadServerConfig().roles.badges.map((b) => b.id);
-    expect(ids).toEqual(["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]);
+    expect(ids).toEqual(["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]);
   });
 });
 
@@ -198,9 +198,10 @@ describe("emojis", () => {
       rocket: { id: "r", name: "JessieRocket" },
     });
     expect(badgeFace(3)).toBe("<:JessieTrophy:t>");
-    expect(badgeFace(8)).toBe("<:JessieRocket:r>");
+    expect(badgeFace(8)).toBe("<:JessieTrophy:t>"); // S8 · Gatekeeper
+    expect(badgeFace(9)).toBe("<:JessieRocket:r>"); // S9 · Shipped
     setEmojisForTest({});
-    expect(badgeFace(8)).toBe(FALLBACK.rocket);
+    expect(badgeFace(9)).toBe(FALLBACK.rocket);
   });
   test("the older long names still resolve", () => {
     const old = [

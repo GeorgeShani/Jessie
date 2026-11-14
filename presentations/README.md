@@ -1,6 +1,6 @@
 # Jessie's presentations
 
-The eight Node.js workshop decks, built with [Slidev](https://sli.dev). One shared theme, one install, one command per job. This folder is separate from the bot: nothing here is installed or deployed on the EC2 server.
+The nine Node.js workshop decks, built with [Slidev](https://sli.dev). One shared theme, one install, one command per job. This folder is separate from the bot: nothing here is installed or deployed on the EC2 server.
 
 ```
 presentations/
@@ -24,7 +24,7 @@ Run them from this folder. Install once with `bun install`.
 |---|---|
 | `bun run list` | Lists the sessions and their folders |
 | `bun run dev 3` | Opens session 3 for editing at `http://localhost:3032` (session N → port 3029+N) |
-| `bun run build` | Builds all eight into `dist/1 … dist/8`, each with its own base path, so they can sit under one URL |
+| `bun run build` | Builds all nine into `dist/1 … dist/9`, each with its own base path, so they can sit under one URL |
 | `bun run build 3` | Builds only session 3 |
 | `bun run export 3 pptx` | Exports session 3 as a PowerPoint file in `exports/` (also `pdf`, `png`). Run `bunx playwright install chromium` once first |
 | `bun run new 5` | Creates session 5's deck from `config/server-config.json` and `knowledge/curriculum/session-5.md` (date, time, title, pinned idea, objective). Add `--force` to overwrite |
@@ -33,7 +33,7 @@ The sessions' titles, dates and times come from `config/server-config.json`, the
 
 ## One URL, locked until each session starts
 
-`bun run build` also writes the pieces that turn the eight decks into one site: a landing page, a `sessions.json` with each session's opening time (from `config/server-config.json`), and Cloudflare Pages routing. A small Function, `functions/_middleware.js`, runs in front of every deck request:
+`bun run build` also writes the pieces that turn the nine decks into one site: a landing page, a `sessions.json` with each session's opening time (from `config/server-config.json`), and Cloudflare Pages routing. A small Function, `functions/_middleware.js`, runs in front of every deck request:
 
 - Before session N starts, **anything** under `/N/` (the page, its scripts, its images) gets a friendly "not yet" page with a countdown (HTTP 403, never cached). Guessing a file path doesn't help.
 - From the start time on, the deck is served. It stays open afterwards.

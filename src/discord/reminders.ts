@@ -41,7 +41,7 @@ export function startReminders(client: Client, ctx: Ctx): () => void {
       const embed = new EmbedBuilder()
         .setTitle(`Session ${session.number} is tomorrow`)
         .setDescription(
-          `**${session.title}** — week ${session.week}${session.time ? ` at ${session.time}` : ""}.\nSee you in the voice channel.`,
+          `**${session.title}**${session.time ? ` — at ${session.time}` : ""}.\nSee you in the voice channel.`,
         )
         .setColor(0xfee75c);
       const thumb = emojiUrl("coding");

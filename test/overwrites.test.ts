@@ -89,12 +89,12 @@ describe("public server: everyone can read, Students can take part", () => {
       for (const o of buildOverwrites(ch, ids)) expect(has(o.allow, P.Administrator)).toBe(false);
   });
 
-  test("every channel in the real config is public except the staff one", () => {
+  test("every channel in the real config is public except the staff one and the Collab Room", () => {
     const config = loadServerConfig();
     for (const cat of config.categories)
       for (const ch of cat.channels) {
         const e = forRole(buildOverwrites(ch, ids), "E");
-        expect(has(e.deny, P.ViewChannel)).toBe(Boolean(ch.staffOnly));
+        expect(has(e.deny, P.ViewChannel)).toBe(Boolean(ch.staffOnly || ch.membersOnly));
       }
   });
 });

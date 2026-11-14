@@ -6,7 +6,7 @@ mascot: none
 clicks: 1
 ---
 
-<Cover :n="5" title="Express" when="Tue 1 Dec · 20:00" pinned="Express is a thin layer over what you built last week. Nothing magic happened." />
+<Cover :n="5" title="Express" when="Tue 1 Dec · 20:00" pinned="Express is a thin layer over what you built last session. Nothing magic happened." />
 
 ---
 layout: jessie
@@ -16,4 +16,4 @@ clicks: 1
 ---
 
 <div class="s-head"><div class="j-kicker">Session 5</div><h1 class="j-title">Coming soon</h1></div>
-<p class="s-note"><b>Today:</b> build a structured Express application and explain what Express replaced.</p>
+<p class="s-note"><b>Today:</b> build a structured Express application, explain what Express replaced, and organise it so it can be tested.</p>

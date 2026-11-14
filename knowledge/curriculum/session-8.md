@@ -1,16 +1,36 @@
-# Session 8 (week 15) — Demonstrations and Where to Go Next
+# Session 8 — Authentication and JWT
 
-**Format:** about 40 minutes of demonstrations, then about 20 minutes of closing. No separate classwork — the demonstration is the hands-on work.
+**Pinned idea:** Authentication asks who you are. Authorization asks what you may do. Mixing them up is how data leaks.
 
-**Demonstrations:** each student shows their API working for about five minutes, then explains **one** design decision — why that schema, why that status code, why that structure. It is not a defense and there is no grade; explaining your own work out loud is where you find out what you actually understood. If a project isn't finished, show what you have. Everyone who demonstrates gets the closing **S8 · Shipped** badge, finished or not.
+**Objective:** register and log in users with hashed passwords, issue and verify a JWT, protect routes, and make sure one user cannot touch another user's data.
 
-**Where to go next (honest accounting of what was skipped)**
-- **TypeScript** — the highest-value next step for backend work; types are the cheapest tests you will ever write.
-- **Authentication** — deliberately excluded: doing it badly is worse than not doing it. Start with password hashing (`bcrypt` or `argon2`), then sessions versus JWT; read carefully before shipping anything real.
-- **Testing** — Vitest, unit and integration; what makes changing code safe rather than frightening.
-- **ORMs** — Prisma and Drizzle; much easier to evaluate now that you know what they hide.
-- **Deployment** — Docker basics, Railway or Render, environment configuration.
-- **Streams** — how Node handles files larger than memory.
-- **NestJS, Fastify** — structure and speed, for when Express stops being enough.
+**Concepts**
+- Authentication (who are you) vs authorization (what may you do).
+- Never store passwords: hash them with a slow, salted algorithm (argon2). Never encrypt them, never use a fast hash like SHA-256.
+- A login error that says as little as possible: the same message and status for "no such user" and "wrong password".
+- What a JWT is: header, payload, signature. Signed is not encrypted: anyone holding it can read the payload.
+- Using one safely: a secret from the environment (`JWT_SECRET`), a pinned algorithm (`HS256`), an expiry. `verify` checks the signature; `decode` does not.
+- What a JWT cannot do (for example it can't be revoked before it expires). The `Authorization: Bearer <token>` header.
+- 400, 401, 403 and 404 used precisely: 401 "I don't know who you are", 403 "I know who you are, and no", and for someone else's record 404 is often better.
+- Ownership: every query for user data includes the user, in the SQL itself.
+- Rate limiting the login route, more strictly than the rest of the API. A CORS preflight once the `Authorization` header appears.
 
-**Closing idea:** eight hours didn't teach backend development. They taught what a runtime is, where asynchronous code actually runs, how HTTP works under the framework, and how data is modeled. Those models transfer to Go, Python and whatever comes next, and make the next framework take a weekend instead of a semester. The repository stays up, the chat stays open, and questions after the series ends are welcome.
+**Live build:** a `users` table; registration with Zod and an argon2 hash, and a look at the stored hash (`$argon2id$…`); login with one generic error and a signed token, and reading the token's payload; a `requireAuth` middleware; a tampered token rejected; two users, and the second unable to read the first one's record; a stricter rate limit on login; a test for the hash.
+
+**Classwork:** protect one route in your own project and write a hash test.
+
+**Homework — authentication for your project:** a `users` table, register and login, `requireAuth` on every route that touches user data, ownership enforced in the SQL, a stricter limit on login, `JWT_SECRET` in your environment, and two tests (a hash round trip, and an expired token rejected using Jest's fake timers). (about 1 hour)
+**Acceptance:** register and login work; the stored hash starts with `$argon2id$`; no response contains a password or a hash; a protected route returns 401 without a token and with a tampered one; a second user cannot read or change the first user's record; `JWT_SECRET` is read from the environment; `npm test` passes.
+
+**Common mistakes**
+- Returning the user row, hash included.
+- Different messages for "no such user" and "wrong password".
+- A short or guessable `JWT_SECRET`, or one committed to Git.
+- `jwt.decode` where `jwt.verify` was meant (and not pinning the algorithm).
+- Checking login but not ownership: user B reads user A's records.
+- A token with no expiry.
+- Putting private data in the token.
+- Hashing passwords with SHA-256, or encrypting them.
+- 401 where 403 is meant.
+
+**Optional reading:** Security Best Practices; How to read environment variables from Node.js (nodejs.org/learn). After this session: an optional take-home guide to putting your API online.

@@ -36,6 +36,8 @@ export function fakeGuild() {
       hoist,
       position: 1,
       managed: false,
+      editable: true, // flip to false to model a role above Jessie's own
+      setName: async (n: string) => void (r.name = n),
       setColors: async (c: { primaryColor: number }) => void (r.colors = { ...r.colors, ...c }),
       setHoist: async (h: boolean) => void (r.hoist = h),
       delete: async () => void roles.delete(r.id),
@@ -103,6 +105,7 @@ export function fakeGuild() {
             title: e.data.title,
             description: e.data.description,
             thumbnail: e.data.thumbnail,
+            fields: e.data.fields ?? [],
           })),
         });
         const message: any = toMessage(payload);

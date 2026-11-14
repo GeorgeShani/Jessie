@@ -8,6 +8,7 @@
     "start": "bun run src/index.ts",
     "dev": "bun --watch run src/index.ts",
     "setup": "bun run src/setup.ts",
+    "migrate": "bun run src/migrate.ts",
     "teardown": "bun run scripts/teardown.ts",
     "invite": "bun run scripts/invite.ts",
     "recording": "bun run scripts/recording.ts",

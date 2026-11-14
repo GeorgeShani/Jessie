@@ -44,22 +44,22 @@ describe("the real curriculum files", () => {
     }
   });
 
-  test("session 8 has the demonstration format instead of homework", () => {
-    const kit = loadKit(8)!;
+  test("session 9 has the demonstration format instead of homework", () => {
+    const kit = loadKit(9)!;
     expect(kit.demo).toContain("design decision");
     expect(kit.homework).toBeUndefined();
   });
 
-  test("there is no session 9", () => {
-    expect(loadKit(9)).toBeUndefined();
+  test("there is no session 10", () => {
+    expect(loadKit(10)).toBeUndefined();
   });
 
   test("every kit fits one Discord embed and tells students how to submit", () => {
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 9; n++) {
       const data = kitEmbedData(loadKit(n)!, { homeworkChannel: "<#123>" });
       expect(data.title.length).toBeLessThanOrEqual(256);
       expect(data.description.length).toBeLessThanOrEqual(4000);
-      if (n <= 7) {
+      if (n <= 8) {
         expect(data.description).toContain(`**S${n} —**`);
         expect(data.description).toContain("<#123>");
         expect(data.description).toContain("You're done when");
@@ -68,7 +68,7 @@ describe("the real curriculum files", () => {
   });
 
   test("never leaks instructor-only playbook material", () => {
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 9; n++) {
       const { description } = kitEmbedData(loadKit(n)!);
       for (const secret of ["Miranda", "attrition", "back row", "Do not chase"]) expect(description).not.toContain(secret);
     }
