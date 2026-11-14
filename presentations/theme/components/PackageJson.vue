@@ -17,11 +17,17 @@ const notes = [
 <template>
   <div class="pj">
     <pre class="j-term-body j-term file"><span class="b">{</span>
-  <span :class="{ on: c === 1 }">"name": "info",
+<span :class="{ on: c === 1 }">  "name": "info",
   "type": "module",</span>
-  <span :class="{ on: c === 2 }">"scripts": { "start": "node info.js" },</span>
-  <span :class="{ on: c === 3 }">"dependencies": { "chalk": "^5.4.0" },</span>
-  <span :class="{ on: c === 4 }">"devDependencies": { "jest": "^30.0.0" }</span>
+<span :class="{ on: c === 2 }">  "scripts": {
+    "start": "node info.js"
+  },</span>
+<span :class="{ on: c === 3 }">  "dependencies": {
+    "chalk": "^5.4.0"
+  },</span>
+<span :class="{ on: c === 4 }">  "devDependencies": {
+    "jest": "^30.0.0"
+  }</span>
 <span class="b">}</span></pre>
 
     <div class="side">
@@ -36,8 +42,9 @@ const notes = [
 
 <style scoped>
 .pj { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: calc(var(--u) * 28); align-items: start; }
-.file { margin: 0; font-family: var(--font-code); font-size: calc(var(--u) * 27); line-height: 1.5; padding: calc(var(--u) * 20) calc(var(--u) * 24); white-space: pre-wrap; }
-.file span { opacity: 0.45; transition: opacity 0.3s, color 0.3s; }
+.file { margin: 0; font-family: var(--font-code); font-size: calc(var(--u) * 22); line-height: 1.4; padding: calc(var(--u) * 14) calc(var(--u) * 22); white-space: pre; overflow: hidden; }
+.file span {
+  display: inline; opacity: 0.45; transition: opacity 0.3s, color 0.3s; }
 .file span.on { opacity: 1; color: var(--js); }
 .file .b { opacity: 1; color: var(--cream-dim); }
 .note h3 { margin: 0 0 calc(var(--u) * 8); }

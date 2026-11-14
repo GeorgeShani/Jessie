@@ -33,8 +33,8 @@ describe("parseKit", () => {
 });
 
 describe("the real curriculum files", () => {
-  test("sessions 1–7 each have a pinned idea, a homework spec and an acceptance line", () => {
-    for (let n = 1; n <= 7; n++) {
+  test("sessions 1–9 each have a pinned idea, a homework spec and an acceptance line", () => {
+    for (let n = 1; n <= 9; n++) {
       const kit = loadKit(n)!;
       expect(kit.session).toBe(n);
       expect(kit.title.length).toBeGreaterThan(3);
@@ -44,22 +44,22 @@ describe("the real curriculum files", () => {
     }
   });
 
-  test("session 9 has the demonstration format instead of homework", () => {
-    const kit = loadKit(9)!;
+  test("session 10 has the demonstration format instead of homework", () => {
+    const kit = loadKit(10)!;
     expect(kit.demo).toContain("design decision");
     expect(kit.homework).toBeUndefined();
   });
 
-  test("there is no session 10", () => {
-    expect(loadKit(10)).toBeUndefined();
+  test("there is no session 11", () => {
+    expect(loadKit(11)).toBeUndefined();
   });
 
   test("every kit fits one Discord embed and tells students how to submit", () => {
-    for (let n = 1; n <= 9; n++) {
+    for (let n = 1; n <= 10; n++) {
       const data = kitEmbedData(loadKit(n)!, { homeworkChannel: "<#123>" });
       expect(data.title.length).toBeLessThanOrEqual(256);
       expect(data.description.length).toBeLessThanOrEqual(4000);
-      if (n <= 8) {
+      if (n <= 9) {
         expect(data.description).toContain(`**S${n} —**`);
         expect(data.description).toContain("<#123>");
         expect(data.description).toContain("You're done when");
@@ -68,7 +68,7 @@ describe("the real curriculum files", () => {
   });
 
   test("never leaks instructor-only playbook material", () => {
-    for (let n = 1; n <= 9; n++) {
+    for (let n = 1; n <= 10; n++) {
       const { description } = kitEmbedData(loadKit(n)!);
       for (const secret of ["Miranda", "attrition", "back row", "Do not chase"]) expect(description).not.toContain(secret);
     }

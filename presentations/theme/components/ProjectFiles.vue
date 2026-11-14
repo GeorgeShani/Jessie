@@ -10,9 +10,11 @@ const files = [
   { name: "info.js", git: true, at: 0, why: "your code" },
   { name: "greet.js", git: true, at: 0, why: "your code" },
   { name: "package.json", git: true, at: 0, why: "the recipe" },
-  { name: "node_modules/", git: false, at: 1, why: "thousands of files npm can rebuild: never commit" },
-  { name: "package-lock.json", git: true, at: 2, why: "the exact versions npm installed: always commit" },
-  { name: ".gitignore", git: true, at: 3, why: "contains the line node_modules" },
+  { name: "node_modules/", git: false, at: 1, why: "npm can rebuild it: never commit" },
+  { name: "package-lock.json", git: true, at: 2, why: "exact versions: always commit" },
+  { name: ".env", git: false, at: 3, why: "your secrets: never commit" },
+  { name: ".env.example", git: true, at: 3, why: "the names, no values" },
+  { name: ".gitignore", git: true, at: 3, why: "lists node_modules and .env" },
 ];
 </script>
 
@@ -28,12 +30,12 @@ const files = [
 </template>
 
 <style scoped>
-.files { list-style: none; padding: 0; margin: 0; display: grid; gap: calc(var(--u) * 12); }
-li { display: grid; grid-template-columns: calc(var(--u) * 40) calc(var(--u) * 420) 1fr; align-items: center; min-height: calc(var(--u) * 54); }
+.files { list-style: none; padding: 0; margin: 0; display: grid; gap: calc(var(--u) * 6); }
+li { display: grid; grid-template-columns: calc(var(--u) * 40) calc(var(--u) * 330) 1fr; column-gap: calc(var(--u) * 24); align-items: center; min-height: calc(var(--u) * 44); }
 .mark { font-family: var(--font-pixel); font-size: calc(var(--u) * 36); color: var(--node-bright); }
 .no .mark { color: var(--red); }
-code { font-size: calc(var(--u) * 31); }
-.why { font-size: calc(var(--u) * 27); color: var(--cream-dim); font-weight: 700; }
-.legend { margin: calc(var(--u) * 20) 0 0; font-size: calc(var(--u) * 27); }
+code { font-size: calc(var(--u) * 26); justify-self: start; white-space: nowrap; }
+.why { font-size: calc(var(--u) * 25); color: var(--cream-dim); font-weight: 700; }
+.legend { margin: calc(var(--u) * 10) 0 0; font-size: calc(var(--u) * 23); }
 .red { color: var(--red); }
 </style>

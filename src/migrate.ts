@@ -4,7 +4,7 @@
  *   bun run migrate            dry run: shows what would be renamed, writes nothing
  *   bun run migrate --apply    renames the roles
  *
- * Which roles: the badge renames of the nine-session revision (see RENAMED_BADGES in server/migrate.ts).
+ * Which roles: the badge renames of the ten-session revision (see RENAMED_BADGES in server/migrate.ts).
  * Safe to run twice: the second run finds nothing left to rename.
  */
 import { env, loadServerConfig } from "./config.ts";

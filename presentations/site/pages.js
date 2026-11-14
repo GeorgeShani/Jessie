@@ -58,7 +58,7 @@ ${countdownScript}
 </html>`;
 }
 
-/** The front page: nine cards, each locked or open. Built once; the clock only decorates it (the Function enforces the lock). */
+/** The front page: ten cards, each locked or open. Built once; the clock only decorates it (the Function enforces the lock). */
 export function landingPage(sessions) {
   const cards = sessions
     .map(

@@ -10,12 +10,15 @@ import type { ServerConfig } from "../config.ts";
 export type RoleRename = { from: string; to: string };
 
 /**
- * The badge renames of the nine-session revision (14 November 2026). Kept here, not in the config:
+ * The badge renames of the course revision (14 November 2026, ten sessions). Kept here, not in the config:
  * they're a one-off, and the config should only say what the server looks like now.
- * "S8 · Shipped" becomes "S9 · Shipped" first, so nothing is ever confused with the new "S8 · Gatekeeper".
+ * The closing badge goes first, so nothing is ever confused with the new "S8 · Gatekeeper" and "S9 · Safety Net".
+ * An earlier nine-session version of the revision named it "S9 · Shipped"; a server that got that far has that
+ * role instead of "S8 · Shipped", so both are listed (only one of them can exist).
  */
 export const RENAMED_BADGES: readonly RoleRename[] = [
-  { from: "S8 · Shipped", to: "S9 · Shipped" },
+  { from: "S9 · Shipped", to: "S10 · Shipped" },
+  { from: "S8 · Shipped", to: "S10 · Shipped" },
   { from: "S3 · Module Builder", to: "S3 · File Handler" },
 ];
 

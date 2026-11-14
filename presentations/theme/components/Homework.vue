@@ -7,11 +7,11 @@ const { $clicks } = useSlideContext();
 const c = computed(() => $clicks.value);
 
 const spec = [
-  "An npm project: type module, a start script, a .gitignore",
+  "An npm project: module type, start script, .gitignore",
   "Print Node version, platform, CPU arch",
-  "Greet the name from the command line, using greet.js",
+  "Greet the name from argv, using greet.js; the word comes from .env",
   "No name? stderr message, exit code 1",
-  "Push it to your repo (no node_modules)",
+  "Push it: no node_modules, no .env, yes .env.example",
 ];
 </script>
 

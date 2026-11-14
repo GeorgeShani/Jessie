@@ -199,7 +199,7 @@ What you get:
 - **A public server.** Everyone who joins can read every channel except `#instructor-notes`. There is no verify step.
 - **The Student role, automatically.** Jessie gives it to everyone who joins through your invite link (and catches up on anyone who joined while she was offline, each time she starts). It is what lets people post, react and join the voice room, so removing it mutes someone. You and any bots never get it.
 - **Emoji names.** Categories and channels are named like `👋 Welcome` and `📣┃announcements`. These are ordinary Unicode emojis: Discord doesn't allow custom emojis in channel names.
-- **Coloured roles.** Instructor (pink, listed separately), Student (blurple), Bot (grey) and nine different colours for the badges (`S1`…`S9`).
+- **Coloured roles.** Instructor (pink, listed separately), Student (blurple), Bot (grey) and ten different colours for the badges (`S1`…`S10`).
 
 ## 6.1 Invite Jessie
 
@@ -252,16 +252,16 @@ It only removes roles, channels and categories named in `config/server-config.js
 
 ## 6.2c Upgrading an existing server (the 14 Nov 2026 revision)
 
-The revision has nine sessions instead of eight, renames **S3 · Module Builder** to **S3 · File Handler** and **S8 · Shipped** to **S9 · Shipped**, adds a new **S8 · Gatekeeper** badge, and adds the **Collab Room** voice channel. Roles are matched by exact name, so a plain `setup` would create a second "S9 · Shipped" and leave students' earned badges on the old role. `migrate` renames the existing roles in place instead, so everyone keeps the badges they already have. Run the three steps in this order:
+The revision has ten sessions instead of eight, renames **S3 · Module Builder** to **S3 · File Handler** and **S8 · Shipped** to **S10 · Shipped**, adds new **S8 · Gatekeeper** and **S9 · Safety Net** badges, and adds the **Collab Room** voice channel. Roles are matched by exact name, so a plain `setup` would create a second "S10 · Shipped" and leave students' earned badges on the old role. If an earlier nine-session version was already applied, the closing badge is called `S9 · Shipped` on your server; `migrate` renames that one to `S10 · Shipped` instead (either way, in place). `migrate` renames the existing roles in place instead, so everyone keeps the badges they already have. Run the three steps in this order:
 
 ```powershell
 bun run migrate                # dry run: what would be renamed
 bun run migrate --apply        # rename the roles in place
 bun run setup                  # dry run: what is still missing
-bun run setup --apply          # creates S8 · Gatekeeper, #session-9, Collab Room, the Collab Room rules
+bun run setup --apply          # creates the new badges, #session-9 and #session-10, Collab Room, the Collab Room rules
 ```
 
-Then restart the bot (on the server: `sudo systemctl restart jessie`, or push the code and let auto-deploy do it) so `/faq`, `/badge` and the reminders know about session 9.
+Then restart the bot (on the server: `sudo systemctl restart jessie`, or push the code and let auto-deploy do it) so `/faq`, `/badge` and the reminders know about sessions 9 and 10.
 
 - `migrate` writes nothing without `--apply`, and never deletes. It reports each rename as `renamed`, `already` done, `missing` (nothing to rename, setup will create it), `conflict` (both the old and the new name exist: merge them by hand, then re-run) or `blocked` (Jessie's role sits below that role; see §6.3). It exits with an error code on `conflict` or `blocked`.
 - If you ran `setup --apply` first by mistake, setup refuses to create a duplicate badge and tells you to run `migrate`; if a duplicate already exists, move the students to one role and delete the other.
@@ -748,7 +748,7 @@ Jessie needs **Create Invite** (and Manage Channels, which she already has). Re-
 She hasn't been invited, or `DISCORD_GUILD_ID` is wrong. The message includes the invite link and how to copy the server ID.
 
 ## Setup warns that roles sit above Jessie's role
-Server Settings → Roles → drag Jessie's role above `Student` and the `S1…S9` badge roles. Discord won't let a bot assign roles above its own.
+Server Settings → Roles → drag Jessie's role above `Student` and the `S1…S10` badge roles. Discord won't let a bot assign roles above its own.
 
 ## Setup warns that Jessie's role is missing permissions
 Re-invite her with the link `bun run setup` prints (it adds the missing permissions to her role), or tick them on her role by hand.

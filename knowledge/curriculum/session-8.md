@@ -10,17 +10,17 @@
 - A login error that says as little as possible: the same message and status for "no such user" and "wrong password".
 - What a JWT is: header, payload, signature. Signed is not encrypted: anyone holding it can read the payload.
 - Using one safely: a secret from the environment (`JWT_SECRET`), a pinned algorithm (`HS256`), an expiry. `verify` checks the signature; `decode` does not.
-- What a JWT cannot do (for example it can't be revoked before it expires). The `Authorization: Bearer <token>` header.
+- What a JWT cannot do (for example it can't be revoked before it expires). The `Authorization: Bearer <token>` header. Where a client keeps the token has a cost either way: in `localStorage` any script on the page can read it (an XSS bug), while an `httpOnly` cookie cannot be read but then the server must deal with cross-site request forgery.
 - 400, 401, 403 and 404 used precisely: 401 "I don't know who you are", 403 "I know who you are, and no", and for someone else's record 404 is often better.
 - Ownership: every query for user data includes the user, in the SQL itself.
 - Rate limiting the login route, more strictly than the rest of the API. A CORS preflight once the `Authorization` header appears.
 
-**Live build:** a `users` table; registration with Zod and an argon2 hash, and a look at the stored hash (`$argon2id$…`); login with one generic error and a signed token, and reading the token's payload; a `requireAuth` middleware; a tampered token rejected; two users, and the second unable to read the first one's record; a stricter rate limit on login; a test for the hash.
+**Live build:** a `users` table; registration with Zod and an argon2 hash, and a look at the stored hash (`$argon2id$…`); login with one generic error and a signed token, and reading the token's payload; a `requireAuth` middleware; a tampered token rejected; two users, and the second unable to read the first one's record; a stricter rate limit on login. In TypeScript: `process.env.JWT_SECRET` is `string | undefined`, so stop at startup with a clear message if it is missing; `jwt.verify` returns `string | JwtPayload`, so narrow it instead of casting; and `req.user` needs a declaration next to `requireAuth`. Everything is checked by hand in Thunder Client; session 9 turns these checks into tests (including the hash and the expired token).
 
-**Classwork:** protect one route in your own project and write a hash test.
+**Classwork:** protect one route in your own project (no token gives 401, a valid token gives 200); then remove the `user_id` condition from one query on purpose, log in as two users, watch user B read user A's record, and restore it.
 
-**Homework — authentication for your project:** a `users` table, register and login, `requireAuth` on every route that touches user data, ownership enforced in the SQL, a stricter limit on login, `JWT_SECRET` in your environment, and two tests (a hash round trip, and an expired token rejected using Jest's fake timers). (about 1 hour)
-**Acceptance:** register and login work; the stored hash starts with `$argon2id$`; no response contains a password or a hash; a protected route returns 401 without a token and with a tampered one; a second user cannot read or change the first user's record; `JWT_SECRET` is read from the environment; `npm test` passes.
+**Homework — authentication for your project:** a `users` table, register and login, `requireAuth` on every route that touches user data, ownership enforced in the SQL, a stricter limit on login, and `JWT_SECRET` in your `.env` and `.env.example`, never committed. (about 1 hour)
+**Acceptance:** register and login work; the stored hash starts with `$argon2id$`; no response contains a password or a hash; a protected route returns 401 without a token and with a tampered one; a second user cannot read or change the first user's record; `JWT_SECRET` is read from the environment; `npm run typecheck` passes.
 
 **Common mistakes**
 - Returning the user row, hash included.
@@ -30,6 +30,7 @@
 - Checking login but not ownership: user B reads user A's records.
 - A token with no expiry.
 - Putting private data in the token.
+- `jwt.verify(...) as { id: number }`: a cast instead of narrowing; the token is untrusted until it has been verified and its shape checked.
 - Hashing passwords with SHA-256, or encrypting them.
 - 401 where 403 is meant.
 

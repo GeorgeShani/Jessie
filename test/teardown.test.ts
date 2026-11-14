@@ -22,11 +22,11 @@ describe("teardown", () => {
     const plan = planTeardown(guild, config);
     expect(plan.channels).toHaveLength([...channels.values()].filter((c) => c.type !== ChannelType.GuildCategory).length);
     expect(plan.categories).toHaveLength(config.categories.length);
-    expect(plan.roles).toHaveLength(12); // Instructor, Student, Bot + 9 badges
+    expect(plan.roles).toHaveLength(13); // Instructor, Student, Bot + 10 badges
     expect(plan.roles.some((r) => r.id === "jessie")).toBe(false); // Jessie's own managed role
     expect(plan.roles.some((r) => r.id === "everyone")).toBe(false);
     expect(plan.kept).toEqual([]);
-    expect(roles.size).toBe(14); // + @everyone and Jessie's own role
+    expect(roles.size).toBe(15); // + @everyone and Jessie's own role
   });
 
   test("a dry run (just planning) deletes nothing", async () => {

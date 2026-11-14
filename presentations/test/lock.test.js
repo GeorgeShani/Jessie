@@ -41,7 +41,7 @@ describe("paths and times", () => {
 
   test("the sessions the site publishes come from the bot's config", () => {
     const all = siteSessions();
-    expect(all).toHaveLength(9);
+    expect(all).toHaveLength(10);
     expect(all[0]).toMatchObject({ n: 1, startsAt: "2026-11-17T16:00:00.000Z", opensAt: "2026-11-17T16:00:00.000Z" });
     expect(siteSessions({ leadMinutes: 10 })[0].opensAt).toBe("2026-11-17T15:50:00.000Z");
     expect(whenText({ date: "2026-11-17", time: "20:00" })).toBe("Tue 17 Nov · 20:00");
@@ -184,7 +184,7 @@ describe("pages", () => {
   });
   test("the landing page lists every session", () => {
     const html = landingPage(siteSessions());
-    expect((html.match(/class="card j-panel"/g) ?? []).length).toBe(9);
+    expect((html.match(/class="card j-panel"/g) ?? []).length).toBe(10);
     expect(html).toContain("What Node.js Actually Is");
     expect(html).toContain("Tue 17 Nov · 20:00");
   });

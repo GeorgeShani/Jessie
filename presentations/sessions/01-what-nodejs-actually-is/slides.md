@@ -13,6 +13,7 @@ layout: jessie
 mascot: "waving|coding|coding|thinking|happy"
 say: "Hi! I am Jessie.|First: what is inside Node?|Then: what changes on a server.|Then: meet process.|Then: how a project is put together.|And your first npm project!"
 clicks: 5
+transition: jump
 ---
 
 <div class="s-head"><div class="j-kicker">Today · up to 90 minutes</div><h1 class="j-title">What we'll do</h1></div>
@@ -20,7 +21,7 @@ clicks: 5
   <div v-click class="row"><div class="num">1</div><div class="txt">Engine vs runtime<small>what V8 is, and what Node adds</small></div></div>
   <div v-click class="row"><div class="num">2</div><div class="txt">What disappears, what appears<small>no window, but a filesystem</small></div></div>
   <div v-click class="row"><div class="num">3</div><div class="txt">Meet <code>process</code><small>argv, exit codes, stdout vs stderr</small></div></div>
-  <div v-click class="row"><div class="num">4</div><div class="txt">How a project is put together<small>modules, <code>package.json</code>, <code>node_modules</code></small></div></div>
+  <div v-click class="row"><div class="num">4</div><div class="txt">How a project is put together<small>modules, <code>package.json</code>, <code>.env</code></small></div></div>
   <div v-click class="row"><div class="num">5</div><div class="txt">Homework: the <code>info</code> project<small>your first real npm project</small></div></div>
 </div>
 
@@ -29,7 +30,6 @@ layout: jessie
 mascot: "thinking|thinking|laughing"
 say: "Hmm… is it?|Nope!|Told you so!"
 clicks: 2
-transition: jump
 ---
 
 <div class="s-question">
@@ -76,6 +76,7 @@ layout: jessie
 mascot: "thinking|happy|coding"
 say: "Predict first!|A browser has a window, no process.|Node has a process, no window."
 clicks: 2
+transition: jump
 ---
 
 <div class="s-head"><div class="j-kicker">02 · Try it</div><h1 class="j-title">Predict the output</h1></div>
@@ -87,7 +88,6 @@ layout: jessie
 mascot: "coding|startled|thinking"
 say: "Run it…|Whoa!|That is the lesson."
 clicks: 2
-transition: jump
 ---
 
 <div class="s-head"><div class="j-kicker">02 · Try it</div><h1 class="j-title">Ask Node for a <span class="j-hl">document</span></h1></div>
@@ -110,6 +110,7 @@ layout: jessie
 mascot: "thinking|happy|startled|coding"
 say: "Two pipes out of a program.|console.log goes to stdout.|console.error goes to stderr.|Exit code 1 means it failed."
 clicks: 3
+transition: jump
 ---
 
 <div class="s-head"><div class="j-kicker">03 · Meet process</div><h1 class="j-title">Two pipes, one screen</h1></div>
@@ -121,7 +122,6 @@ layout: jessie
 mascot: "thinking|coding|thinking|happy"
 say: "Two ways to split code into files.|import and export: the modern way.|require: the older way.|Pick one per project!"
 clicks: 3
-transition: jump
 ---
 
 <div class="s-head"><div class="j-kicker">04 · A project</div><h1 class="j-title">Two module <span class="j-hl">styles</span></h1></div>
@@ -131,7 +131,7 @@ transition: jump
 ---
 layout: jessie
 mascot: "coding|thinking|thinking|happy|happy"
-say: "Meet package.json.|type picks the module style.|scripts are named commands.|dependencies: needed to run.|devDependencies: only while building!"
+say: "Meet package.json.|type picks the module style.|scripts are named commands.|dependencies: needed to run.|Dev ones: only while building!"
 clicks: 4
 ---
 
@@ -142,7 +142,7 @@ clicks: 4
 ---
 layout: jessie
 mascot: "thinking|startled|happy|coding"
-say: "What goes into Git?|node_modules is huge. Keep it out!|The lock file pins exact versions.|And .gitignore keeps it all tidy."
+say: "What goes into Git?|node_modules is huge. Keep it out!|The lock file pins exact versions.|Secrets stay out too. .gitignore keeps it tidy."
 clicks: 3
 ---
 
@@ -152,10 +152,21 @@ clicks: 3
 
 ---
 layout: jessie
+mascot: "thinking|startled|happy|coding"
+say: "Where do settings live?|Not in the code!|A .env file keeps them in one place.|And it never goes into Git."
+clicks: 3
+transition: jump
+---
+
+<div class="s-head"><div class="j-kicker">04 · A project</div><h1 class="j-title">Settings live in the <span class="j-hl">environment</span></h1></div>
+
+<EnvFile />
+
+---
+layout: jessie
 mascot: "thinking|startled|laughing"
 say: "A package for three lines of code?|Nope!|Every dependency is a decision."
 clicks: 2
-transition: jump
 ---
 
 <div class="s-question">
@@ -180,6 +191,7 @@ layout: jessie
 mascot: "thinking|laughing|laughing|laughing|laughing|laughing|celebrating"
 say: "Think you know?|Myth one…|Myth two…|Myth three…|Myth four…|Myth five…|Six myths, busted!"
 clicks: 6
+transition: jump
 ---
 
 <div class="s-head"><div class="j-kicker">Watch out</div><h1 class="j-title">Six myths, busted</h1></div>
@@ -190,7 +202,6 @@ clicks: 6
 layout: jessie
 mascot: none
 clicks: 1
-transition: jump
 ---
 
 <Finale>

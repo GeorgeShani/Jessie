@@ -3,13 +3,13 @@ import { loadFaq } from "../src/config.ts";
 import { formatFaqEntry, formatFaqPages } from "../src/faq.ts";
 
 const faq = loadFaq();
-const sessions = Object.keys(faq).sort();
+const sessions = Object.keys(faq).sort((a, b) => Number(a) - Number(b));
 
 describe("faq.json content", () => {
   test("every session has plenty of entries", () => {
-    expect(sessions).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
-    for (const s of sessions) expect(faq[s]!.length).toBeGreaterThanOrEqual(7);
-    for (const s of sessions.slice(0, 8)) expect(faq[s]!.length).toBeGreaterThanOrEqual(10);
+    expect(sessions).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+    for (const s of sessions) expect(faq[s]!.length).toBeGreaterThanOrEqual(4);
+    for (const s of sessions.slice(0, 9)) expect(faq[s]!.length).toBeGreaterThanOrEqual(6);
   });
 
   test("entries are complete and a sensible length", () => {

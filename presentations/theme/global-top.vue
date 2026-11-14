@@ -3,21 +3,26 @@ import { computed, ref, watch } from "vue";
 import { useNav } from "@slidev/client";
 import { mascotUrl } from "./lib/assets";
 
-const { currentPage, total } = useNav();
+const { currentPage, total, currentTransition } = useNav();
 
 // ── a pixel track along the bottom, with Jessie running along it as the session moves forward ──
 const pct = computed(() => (total.value > 1 ? ((currentPage.value - 1) / (total.value - 1)) * 100 : 0));
 
-// ── pixel dissolve: every slide change, a grid of blocks flashes in and out over the swap ──
+// ── pixel dissolve: on a "pixel" slide change, an opaque mosaic covers the new slide, then dissolves block by block ──
+// The slide itself never moves. "jump" changes skip the mosaic: there the new slide springs up on its own.
 const COLS = 16;
 const ROWS = 9;
-const cells = Array.from({ length: COLS * ROWS }, () => ({ delay: Math.random() * 0.32, tone: Math.floor(Math.random() * 4) }));
+const cells = Array.from({ length: COLS * ROWS }, () => ({ delay: Math.random() * 0.26, tone: Math.floor(Math.random() * 4) }));
 const wipe = ref(0); // bumping the key replays the animation
-watch(currentPage, () => wipe.value++);
+const show = ref(false);
+watch(currentPage, () => {
+  show.value = currentTransition.value?.name !== "jump";
+  wipe.value++;
+});
 </script>
 
 <template>
-  <div v-if="wipe" :key="wipe" class="dissolve" aria-hidden="true">
+  <div v-if="show" :key="wipe" class="dissolve" aria-hidden="true">
     <i v-for="(c, i) in cells" :key="i" :class="'t' + c.tone" :style="{ animationDelay: c.delay + 's' }" />
   </div>
 
@@ -39,10 +44,10 @@ watch(currentPage, () => wipe.value++);
 .count { font-family: var(--font-pixel); font-size: calc(var(--u) * 25); color: var(--cream-dim); }
 
 .dissolve { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(9, 1fr); z-index: 60; pointer-events: none; }
-.dissolve i { animation: blk 0.7s steps(5) both; opacity: 0; }
+.dissolve i { animation: blk 0.26s steps(3) both; }
 .t0 { background: #0a1a12; }
 .t1 { background: #1f3f35; }
 .t2 { background: #2f6b47; }
 .t3 { background: #f7df1e; }
-@keyframes blk { 0% { opacity: 0; } 38% { opacity: 1; } 62% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes blk { from { opacity: 1; } to { opacity: 0; } }
 </style>

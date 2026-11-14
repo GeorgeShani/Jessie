@@ -2,7 +2,7 @@
   "name": "jessie-presentations",
   "private": true,
   "type": "module",
-  "description": "The nine Node.js workshop decks (Slidev), one shared Jessie theme.",
+  "description": "The ten Node.js workshop decks (Slidev), one shared Jessie theme.",
   "scripts": {
     "dev": "node scripts/run.mjs dev",
     "build": "node scripts/run.mjs build",

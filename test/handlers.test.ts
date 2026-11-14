@@ -77,7 +77,7 @@ describe("session kit", () => {
 
   test("reports a missing channel or curriculum file instead of failing", async () => {
     const { guild } = await server();
-    expect(await postKit(guild, makeCtx(), 10)).toBe("no-kit"); // there is no session 10
+    expect(await postKit(guild, makeCtx(), 11)).toBe("no-kit"); // there is no session 11
     expect(await postKit(fakeGuild().guild, makeCtx(), 1)).toBe("no-channel"); // setup never ran
   });
 

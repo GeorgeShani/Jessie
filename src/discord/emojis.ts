@@ -97,8 +97,8 @@ export const e = (key: EmojiKey): string => {
   return hit ? emojiString(hit) : FALLBACK[key];
 };
 
-/** The face for a badge award: the rocket for the last session (S9 · Shipped), a trophy otherwise. */
-export const badgeFace = (session: number): string => e(session === 9 ? "rocket" : "trophy");
+/** The face for a badge award: the rocket for the last session (S10 · Shipped), a trophy otherwise. */
+export const badgeFace = (session: number): string => e(session === 10 ? "rocket" : "trophy");
 
 /** For `.setEmoji()` on buttons and `message.react()`: the ID, or the Unicode fallback. */
 export const emojiId = (key: EmojiKey): string =>

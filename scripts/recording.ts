@@ -93,10 +93,10 @@ async function main() {
 
   // 1. Which session?
   let number = pickSession(config.sessions, config.timezone, new Date(), sessionArg);
-  if (number === undefined && sessionArg !== undefined) fail("--session must be a number from 1 to 8.");
+  if (number === undefined && sessionArg !== undefined) fail("--session must be a number from 1 to 10.");
   if (number === undefined) {
-    number = Number(await ask("Which session is this recording for? (1-9) "));
-    if (!(number >= 1 && number <= 8)) fail("That isn't a session number from 1 to 8.");
+    number = Number(await ask("Which session is this recording for? (1-10) "));
+    if (!(number >= 1 && number <= 10)) fail("That isn't a session number from 1 to 10.");
   }
   const session = config.sessions.find((s) => s.number === number)!;
 

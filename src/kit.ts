@@ -12,7 +12,7 @@ export type Kit = {
   homework?: string;
   /** "You're done when…" */
   acceptance?: string;
-  /** Session 9 only: the demonstration format. */
+  /** Session 10 only: the demonstration format. */
   demo?: string;
 };
 

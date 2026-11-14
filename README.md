@@ -1,6 +1,6 @@
 # Jessie
 
-Discord assistant for the **Node.js Fundamentals and Basics of Back-End Development** workshop series (nine sessions of up to 90 minutes, Tuesdays and Thursdays, 17 November – 15 December 2026). It builds and runs the workshop server described in Part VII of the instructor playbook, and adds an AI tutor.
+Discord assistant for the **Node.js Fundamentals and Basics of Back-End Development** workshop series (ten sessions of up to 90 minutes, Tuesdays and Thursdays, 17 November – 17 December 2026). It builds and runs the workshop server described in Part VII of the instructor playbook, and adds an AI tutor.
 
 **Hosting and setup:** see [`setup.md`](setup.md).
 
@@ -9,7 +9,7 @@ Discord assistant for the **Node.js Fundamentals and Basics of Back-End Developm
 | | |
 |---|---|
 | **Server setup** | `bun run setup` builds coloured roles, emoji-named categories and channels, permissions and the welcome message from `config/server-config.json`. Public server: everyone can read everything except `#instructor-notes`. Dry run by default, idempotent; changing an emoji or colour in the config renames/recolours in place. It never deletes. It also builds the **Collab Room** voice channel (students only, the instructor is not in it) and the Collab Room rules in `#start-here`. |
-| **Upgrading a server** | When the session list changes (the 14 Nov 2026 revision: nine sessions, `S3 · File Handler`, `S9 · Shipped`), `bun run migrate` renames the existing badge roles **in place**, so students keep the badges they earned. Dry run by default, `--apply` to write; then `bun run setup --apply`, then restart the bot. See `setup.md` §6.2c. |
+| **Upgrading a server** | When the session list changes (the 14 Nov 2026 revision: ten sessions, `S3 · File Handler`, `S10 · Shipped`, and the new `S8 · Gatekeeper` and `S9 · Safety Net`), `bun run migrate` renames the existing badge roles **in place**, so students keep the badges they earned. Dry run by default, `--apply` to write; then `bun run setup --apply`, then restart the bot. See `setup.md` §6.2c. |
 | **Student role** | Everyone who joins through the invite link is given the **Student** role automatically (and anyone missed while Jessie was offline, at startup). It's what lets people post and join voice; remove it to mute someone. |
 | **Student invite** | One permanent invite link whose channel is `#general-chat`, so everyone who joins lands there. `bun run setup --apply` creates it, `bun run invite` prints it (reusing it if it exists). |
 | **Teardown** | `bun run teardown` (dry run) / `--apply --confirm=<server id>` deletes what setup created so you can rebuild; anything made by hand is kept. |
@@ -51,8 +51,9 @@ bun run typecheck && bun test
 ## Layout
 
 ```text
+docs/         nodejs-syllabus-EN.md and nodejs-workshops-EN.md: the course texts the config, FAQ and curriculum follow
 config/       server-config.json (roles, channels, sessions, emojis), faq.json
-knowledge/    persona.md and curriculum/session-1..9.md (what the AI knows)
+knowledge/    persona.md and curriculum/session-1..10.md (what the AI knows)
 src/          index.ts (bot) · setup.ts (server builder) · migrate.ts (badge-role renames) · discord/ · ai/ · server/ · github.ts
 scripts/      emojis.ts
 test/         bun test

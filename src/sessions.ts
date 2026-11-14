@@ -52,9 +52,9 @@ export function addDays(ymd: string, days: number): string {
  */
 export function parseSessionFromText(text: string): number | undefined {
   const patterns = [
-    /\bsession[\s\-_#:]*([1-9])(?!\d)/i,
-    /(?<![A-Za-z0-9])s([1-9])(?![A-Za-z0-9])/i,
-    /შეხვედრა[\s\-_#:]*([1-9])(?!\d)/,
+    /\bsession[\s\-_#:]*(10|[1-9])(?!\d)/i,
+    /(?<![A-Za-z0-9])s(10|[1-9])(?![A-Za-z0-9])/i,
+    /შეხვედრა[\s\-_#:]*(10|[1-9])(?!\d)/,
   ];
   let best: { index: number; session: number } | undefined;
   for (const pattern of patterns) {

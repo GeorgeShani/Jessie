@@ -98,7 +98,7 @@ const roleSchema = z.object({
 });
 
 const sessionSchema = z.object({
-  number: z.number().int().min(1).max(9),
+  number: z.number().int().min(1).max(10),
   /** Optional and unused by the bot now (sessions are twice a week); old configs may still carry it. */
   week: z.number().int().optional(),
   title: z.string(),
@@ -121,7 +121,7 @@ export const serverConfigSchema = z.object({
     /** Given automatically to everyone who joins; it is what lets them post and speak. */
     student: roleSchema,
     bot: roleSchema,
-    badges: z.array(roleSchema.extend({ id: z.string().regex(/^s[1-9]$/) })).min(1),
+    badges: z.array(roleSchema.extend({ id: z.string().regex(/^s(?:10|[1-9])$/) })).min(1),
   }),
   channels: z.object({
     announcements: z.string().min(1),
@@ -170,7 +170,7 @@ export function loadServerConfig(): ServerConfig {
 }
 
 const faqSchema = z.record(
-  z.string().regex(/^[1-9]$/),
+  z.string().regex(/^(?:10|[1-9])$/),
   z.array(z.object({ mistake: z.string(), answer: z.string() })),
 );
 export type Faq = z.infer<typeof faqSchema>;
