@@ -121,7 +121,7 @@ describe("a Drive folder you made by hand", () => {
 describe("embedWithRecording", () => {
   const kit = {
     title: "📘 Session 2 kit — X",
-    description: "idea…",
+    description: "idea...",
     color: 0x5865f2,
     thumbnail: { url: "https://cdn/x.png", proxy_url: "p", width: 1 } as any,
     fields: [{ name: "Other", value: "keep me" }],
@@ -132,7 +132,7 @@ describe("embedWithRecording", () => {
   test("adds the recording field and keeps everything else", () => {
     const e = embedWithRecording(kit, "https://drive/v", 2);
     expect(e.title).toBe(kit.title);
-    expect(e.description).toBe("idea…");
+    expect(e.description).toBe("idea...");
     expect(e.thumbnail).toEqual({ url: "https://cdn/x.png" }); // read-only keys dropped
     expect(e.fields!.map((f) => f.name)).toEqual(["Other", RECORDING_FIELD]);
     expect(e.fields![1]!.value).toContain("https://drive/v");

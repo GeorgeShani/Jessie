@@ -16,7 +16,7 @@ ${list}
 Never write any other emoji code, and never write \`<:name:id>\`.`;
 }
 
-const NO_FACE = "Do not use any `:jessie_…:` emoji shortcodes in this reply.";
+const NO_FACE = "Do not use any `:jessie_...:` emoji shortcodes in this reply.";
 
 const MODE_RULES: Record<Mode, string> = {
   tutor: "",

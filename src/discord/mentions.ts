@@ -71,7 +71,7 @@ export function stripAddress(content: string, botId: string, roleIds: readonly s
   for (const id of roleIds) text = text.split(`<@&${id}>`).join("");
   return text
     .replace(/(^|[\s(])@jessie\b/gi, "$1")
-    .replace(/^[\s,:;\-–—]+/, "") // "@Jessie, why…" → "why…"
+    .replace(/^[\s,:;\-–—]+/, "") // "@Jessie, why..." → "why..."
     .trim();
 }
 
@@ -83,7 +83,7 @@ export type ChainMessage = {
   author: { id: string; bot: boolean; username: string };
   member?: { displayName: string } | null;
   content: string;
-  /** `data.type` is "rich" for embeds a bot built, and "link"/"image"/… for Discord's automatic previews. */
+  /** `data.type` is "rich" for embeds a bot built, and "link"/"image"/... for Discord's automatic previews. */
   embeds?: readonly { title?: string | null; description?: string | null; data?: { type?: string } }[];
   attachments?: { values(): Iterable<{ name: string }> };
   reference?: { messageId?: string | null } | null;
@@ -126,7 +126,7 @@ export function describeMessage(m: ChainMessage): ChainLine {
 }
 
 /**
- * The messages this one replies to, following the chain upward (a reply to a reply …),
+ * The messages this one replies to, following the chain upward (a reply to a reply ...),
  * oldest first, so the LAST item is the message that was replied to directly.
  */
 export async function collectReplyChain(message: ChainMessage, depth = 4): Promise<ChainLine[]> {
@@ -235,7 +235,7 @@ export async function handleMention(ctx: Ctx, message: Message<true>) {
     const repo = place.homework ? firstRepo([question, ...newestFirst]) : undefined;
 
     if (repo) {
-      // The session can come from the message or from what it replies to ("S2 — my repo …").
+      // The session can come from the message or from what it replies to ("S2 — my repo ...").
       const session = resolveSession(
         [question, ...newestFirst].join("\n"),
         message.createdAt,

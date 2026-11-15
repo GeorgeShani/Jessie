@@ -47,7 +47,7 @@ export function lockedPage(session, now = Date.now()) {
     ${
       dated
         ? `<p class="lead">These slides open when the session starts${session.when ? `: <b>${esc(session.when)}</b>` : ""}.</p>
-    <p class="count" data-opens="${esc(session.opensAt)}">Opens in <span data-countdown>…</span></p>`
+    <p class="count" data-opens="${esc(session.opensAt)}">Opens in <span data-countdown>...</span></p>`
         : `<p class="lead">This session doesn't have a date yet. Watch <b>#announcements</b> on Discord.</p>`
     }
     <p><a class="j-btn back" href="/">← All sessions</a></p>
@@ -65,7 +65,7 @@ export function landingPage(sessions) {
       (s) => `<li class="card j-panel" data-n="${esc(s.n)}" data-opens="${esc(s.opensAt ?? "")}">
   <span class="num">${esc(s.n)}</span>
   <div class="info"><h2>${esc(s.title)}</h2><p class="when">${esc(s.when || "Date to be announced")}</p></div>
-  <span class="state j-chip">…</span>
+  <span class="state j-chip">...</span>
 </li>`,
     )
     .join("\n");

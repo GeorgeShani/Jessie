@@ -10,7 +10,7 @@ const line = computed(
   () =>
     [
       "The reader is fast. The writer is slow.",
-      "Data piles up in the buffer…",
+      "Data piles up in the buffer...",
       "write() returns false: the reader must pause.",
       "The buffer drains. A 'drain' event: the reader resumes.",
     ][c.value],

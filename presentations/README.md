@@ -6,14 +6,14 @@ The ten Node.js workshop decks, built with [Slidev](https://sli.dev). One shared
 presentations/
   theme/                 Jessie's look, shared by every deck (a Slidev theme)
     layouts/jessie.vue     slide layout: content + Jessie's column and speech bubble
-    components/            Cover, Stack, Predict, Pipes, FlipCards, Finale, Mascot …
+    components/            Cover, Stack, Predict, Pipes, FlipCards, Finale, Mascot ...
     styles/                colours, fonts, pixel-art boxes, animations
     assets/                mascot poses, TSU seal, favicon
     global-bottom.vue      drifting-pixel backdrop        global-top.vue   progress rail + slide dissolve
   sessions/
-    01-what-nodejs-actually-is/slides.md  …  08-…/slides.md
+    01-what-nodejs-actually-is/slides.md  ...  08-.../slides.md
   scripts/run.mjs        the commands below
-  dist/                  build output (git-ignored): dist/1/ … dist/8/
+  dist/                  build output (git-ignored): dist/1/ ... dist/8/
 ```
 
 ## Commands
@@ -24,7 +24,7 @@ Run them from this folder. Install once with `bun install`.
 |---|---|
 | `bun run list` | Lists the sessions and their folders |
 | `bun run dev 3` | Opens session 3 for editing at `http://localhost:3032` (session N → port 3029+N) |
-| `bun run build` | Builds all ten into `dist/1 … dist/10`, each with its own base path, so they can sit under one URL |
+| `bun run build` | Builds all ten into `dist/1 ... dist/10`, each with its own base path, so they can sit under one URL |
 | `bun run build 3` | Builds only session 3 |
 | `bun run export 3 pptx` | Exports session 3 as a PowerPoint file in `exports/` (also `pdf`, `png`). Run `bunx playwright install chromium` once first |
 | `bun run new 5` | Creates session 5's deck from `config/server-config.json` and `knowledge/curriculum/session-5.md` (date, time, title, pinned idea, objective). Add `--force` to overwrite |
@@ -38,7 +38,7 @@ The sessions' titles, dates and times come from `config/server-config.json`, the
 - Before session N starts, **anything** under `/N/` (the page, its scripts, its images) gets a friendly "not yet" page with a countdown (HTTP 403, never cached). Guessing a file path doesn't help.
 - From the start time on, the deck is served. It stays open afterwards.
 - A session with no date in the config stays locked.
-- The landing page (`/`), `/sessions.json` and `/_site/…` are always public. Titles and times aren't secret; the decks are what's locked.
+- The landing page (`/`), `/sessions.json` and `/_site/...` are always public. Titles and times aren't secret; the decks are what's locked.
 - If the session list can't be read, nothing opens (fail closed).
 
 **Your own preview.** Open `https://nodejs-workshop-presentations.pages.dev/3/?key=<PREVIEW_KEY>` once. A signed cookie, good for 12 hours, then lets you see any deck early. The key is a Cloudflare environment variable and a secret: never put it in the repo. Locally it lives in `.dev.vars` (git-ignored).
@@ -66,13 +66,13 @@ The site's clock is Cloudflare's, so the lock doesn't depend on anyone's compute
 
 ## Writing a slide
 
-A deck is Markdown. Each slide starts with a small header; `clicks` is how many times you press → before moving on, and `mascot` / `say` are what Jessie looks like and says after 0, 1, 2… clicks (the last one sticks):
+A deck is Markdown. Each slide starts with a small header; `clicks` is how many times you press → before moving on, and `mascot` / `say` are what Jessie looks like and says after 0, 1, 2... clicks (the last one sticks):
 
 ```md
 ---
 layout: jessie
 mascot: "thinking|startled|waving"
-say: "Hmm…|Whoa!|Got it."
+say: "Hmm...|Whoa!|Got it."
 clicks: 2
 ---
 
@@ -83,7 +83,7 @@ clicks: 2
 
 Poses: `waving` (also `happy`), `thinking`, `coding`, `startled`, `laughing`, `celebrating`, `js`. Use `mascot: none` for a full-width slide.
 
-Components that step with the clicks read the click number, so give the slide the `clicks` it needs. Session 1 (`sessions/01-…/slides.md`) is the reference deck: look there for every component in use.
+Components that step with the clicks read the click number, so give the slide the `clicks` it needs. Session 1 (`sessions/01-.../slides.md`) is the reference deck: look there for every component in use.
 
 ## The look
 

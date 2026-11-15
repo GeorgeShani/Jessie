@@ -65,7 +65,7 @@ started=$(date '+%Y-%m-%d %H:%M:%S')
 restarted=1
 sudo -n /usr/bin/systemctl restart "$SERVICE" || rollback "restart failed"
 
-echo "Restarted. Waiting for the bot to log in…"
+echo "Restarted. Waiting for the bot to log in..."
 for _ in $(seq 1 30); do
   sleep 2
   # A crash loop shows as "activating (auto-restart)", which is not "active".

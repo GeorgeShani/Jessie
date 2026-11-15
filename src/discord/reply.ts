@@ -69,7 +69,7 @@ export async function replyToMessage(message: Message, text: string) {
   }
   const [first, ...rest] = parts;
   await message.reply({
-    content: first ?? "…",
+    content: first ?? "...",
     allowedMentions: { ...noMentions, repliedUser: false },
   });
   for (const part of rest) {
@@ -94,7 +94,7 @@ export async function replyLong(
   }
   const [first, ...rest] = parts;
   await interaction.editReply({
-    content: first ?? "…",
+    content: first ?? "...",
     allowedMentions: noMentions,
   });
   for (const part of rest)

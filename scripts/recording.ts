@@ -149,7 +149,7 @@ async function main() {
   if (!folderExisted && (await rclone(["mkdir", remote])).code !== 0) fail("Couldn't create the Drive folder.");
 
   // 5. Upload (resumable; shows progress)
-  console.log("\n⬆️  Uploading…");
+  console.log("\n⬆️  Uploading...");
   if ((await rclone(["copyto", recording.path, dest, "--progress", "--drive-chunk-size", "64M"], true)).code !== 0)
     fail("The upload failed. Run the same command again: it picks up where it stopped.");
 

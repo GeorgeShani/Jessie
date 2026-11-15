@@ -18,8 +18,8 @@ const cases = [
       <div class="j-term-bar"><i /><i /><i /><span>store.js</span></div>
       <pre class="j-term-body"><span class="k">export function</span> createStore(<span class="h">filePath</span>) {
   <span class="k">return</span> {
-    <span class="k">async</span> readAll() {…},
-    <span class="k">async</span> writeAll(items) {…},
+    <span class="k">async</span> readAll() {...},
+    <span class="k">async</span> writeAll(items) {...},
   };
 }</pre>
     </section>

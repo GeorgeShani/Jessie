@@ -48,6 +48,6 @@ export async function runAgent(req: AgentRequest): Promise<AgentResult> {
   }
 
   // Raw `<:name:id>` codes from the model are never trusted; her own face comes from shortcodes.
-  const text = renderShortcodes(stripUnknownCustomEmoji(result.text.trim())).trim() || "…";
+  const text = renderShortcodes(stripUnknownCustomEmoji(result.text.trim())).trim() || "...";
   return { text, truncated: result.finishReason === "length", usage };
 }

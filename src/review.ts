@@ -21,7 +21,7 @@ export type Pending = {
 };
 
 /**
- * A submission is a message that says which session it is for ("S2 — …") or carries a
+ * A submission is a message that says which session it is for ("S2 — ...") or carries a
  * GitHub link. Everything else in a post ("thanks!", a question) is just conversation,
  * and must never show up as work waiting for review.
  */

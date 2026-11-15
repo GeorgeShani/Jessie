@@ -88,7 +88,7 @@ describe("the ten-session config", () => {
 });
 
 describe("session tags and date windows, 1 to 10", () => {
-  test("S1…S10 and 'Session 10:' resolve; S0, S11 and S12 do not", () => {
+  test("S1...S10 and 'Session 10:' resolve; S0, S11 and S12 do not", () => {
     for (const [text, n] of [["S1 — my repo", 1], ["s4 homework", 4], ["Session 9: tests", 9], ["session #7", 7], ["S9", 9], ["S10 done", 10], ["Session 10: demo", 10], ["შეხვედრა 10", 10], ["შეხვედრა 9", 9]] as const)
       expect(parseSessionFromText(text), text).toBe(n);
     for (const text of ["S0", "S11", "S12 — x", "session 11 notes", "Session 0"]) expect(parseSessionFromText(text), text).toBeUndefined();

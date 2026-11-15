@@ -162,7 +162,7 @@ $ echo $?
 ---
 layout: jessie
 mascot: "thinking|laughing|laughing|laughing|laughing|laughing|celebrating"
-say: "Think you know?|Myth one…|Myth two…|Myth three…|Myth four…|Myth five…|Six myths, busted!"
+say: "Think you know?|Myth one...|Myth two...|Myth three...|Myth four...|Myth five...|Six myths, busted!"
 clicks: 6
 transition: jump
 ---

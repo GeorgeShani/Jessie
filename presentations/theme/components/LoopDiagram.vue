@@ -15,7 +15,7 @@ const phases = ["timers", "I/O callbacks", "setImmediate", "close handlers"];
         <small>{{ i + 1 }}</small>{{ p }}
       </div>
     </div>
-    <p class="loop-arrow j-dim">↻ …and round again, forever</p>
+    <p class="loop-arrow j-dim">↻ ...and round again, forever</p>
     <div class="micro j-panel" :class="{ on: c >= 5 }">
       <b>microtasks</b>
       <span>Promise callbacks. The whole queue empties <u>between every step above</u>.</span>

@@ -23,7 +23,7 @@ async function main() {
   }
 
   const client = createSetupClient();
-  console.log("🤖 Logging in…");
+  console.log("🤖 Logging in...");
   await loginAndWaitUntilReady(client, env.discordToken());
   try {
     const guild = await client.guilds.fetch(env.guildId()).catch(() => null);

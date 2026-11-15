@@ -20,7 +20,7 @@ const confirm = process.argv.find((a) => a.startsWith("--confirm="))?.slice(10);
 async function main() {
   const config = loadServerConfig();
   const client = createSetupClient();
-  console.log("🤖 Logging in…");
+  console.log("🤖 Logging in...");
   await loginAndWaitUntilReady(client, env.discordToken());
 
   try {

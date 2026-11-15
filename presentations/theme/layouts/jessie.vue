@@ -4,8 +4,8 @@ import { useSlideContext } from "@slidev/client";
 import Mascot from "../components/Mascot.vue";
 
 // Jessie lives in her own column and reacts to every click.
-//   mascot: "thinking|startled|happy"   her pose after 0, 1, 2… clicks (the last one sticks)
-//   say:    "Hmm…|Whoa!|Got it."        what she says, same idea
+//   mascot: "thinking|startled|happy"   her pose after 0, 1, 2... clicks (the last one sticks)
+//   say:    "Hmm...|Whoa!|Got it."        what she says, same idea
 // Without `mascot` (or with "none") the slide gets the whole width.
 const props = defineProps<{ mascot?: string; say?: string }>();
 const { $clicks } = useSlideContext();

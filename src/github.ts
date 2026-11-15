@@ -86,6 +86,6 @@ export async function readRepoFile(
   if (!res.ok) throw new Error(`Could not read ${path} (${res.status}).`);
   const text = await res.text();
   return text.length > MAX_FILE_BYTES
-    ? `${text.slice(0, MAX_FILE_BYTES)}\n…[truncated at ${MAX_FILE_BYTES} characters]`
+    ? `${text.slice(0, MAX_FILE_BYTES)}\n...[truncated at ${MAX_FILE_BYTES} characters]`
     : text;
 }

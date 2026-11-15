@@ -3533,7 +3533,7 @@ Names below are shown without the decorative emoji prefix the live server uses (
 | | `#general-chat` | Text | Verified |
 | | `#faq` | Text | Instructor only; bot posts answers here too |
 | **Sessions** | `Workshop Voice` | Voice | Verified (speak), used for all 10 sessions |
-| | `#session-1` … `#session-10` | Text | Verified, one per session, for that session's questions and the pinned sentence |
+| | `#session-1` ... `#session-10` | Text | Verified, one per session, for that session's questions and the pinned sentence |
 | **Homework** | `#homework` | Forum | Verified, one thread per student, created on first submission, reused every session |
 | | `Collab Room` | Voice | Verified: connect, speak, video, stream. The instructor is not present |
 | **Project Showcase** | `#showcase` | Forum | Verified, one thread per student's final project, posted after session 10 |

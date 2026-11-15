@@ -4,7 +4,7 @@
  *
  *   bun run list                     the sessions and where their slides are
  *   bun run dev 3                    open session 3 for editing (http://localhost:3032)
- *   bun run build                    build ALL decks into dist/<n>/ and the site around them (one URL, ten paths: /1/ … /10/)
+ *   bun run build                    build ALL decks into dist/<n>/ and the site around them (one URL, ten paths: /1/ ... /10/)
  *   bun run build 3                  build only session 3
  *   bun run site                     rewrite only the site files in dist/ (times, landing page, routing)
  *   bun run export 3 [pptx|pdf|png]  export session 3 (needs `bunx playwright install chromium` once)
@@ -106,7 +106,7 @@ if (cmd === "list") {
   for (const d of decks()) console.log(`${String(d.n).padStart(2)}  ${d.dir}`);
 } else if (cmd === "dev") {
   const d = deck(args[0] ?? "1");
-  const port = 3029 + d.n; // session 1 → 3030 … session 10 → 3039
+  const port = 3029 + d.n; // session 1 → 3030 ... session 10 → 3039
   const child = spawn(process.execPath, [slidev, d.entry, "--port", String(port)], { cwd: root, stdio: "inherit" });
   child.on("exit", (code) => process.exit(code ?? 0));
 } else if (cmd === "build") {

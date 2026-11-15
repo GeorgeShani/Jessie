@@ -10,7 +10,7 @@ const c = computed(() => $clicks.value);
 <template>
   <div class="tg">
     <section class="j-panel">
-      <h3 class="j-kicker">for (…) await task()</h3>
+      <h3 class="j-kicker">for (...) await task()</h3>
       <div class="rows"><i v-for="n in 5" :key="n" class="bar seq" :class="{ on: c >= 1 }" :style="{ left: (n - 1) * 20 + '%', transitionDelay: (n - 1) * 0.35 + 's' }" /></div>
       <p v-if="c >= 1" class="res j-pop r">5 seconds</p>
     </section>

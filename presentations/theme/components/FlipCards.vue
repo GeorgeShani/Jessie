@@ -4,7 +4,7 @@ import { useSlideContext } from "@slidev/client";
 
 // Six myths. Each click flips the next card to the truth; you can also click a card yourself.
 const { $clicks } = useSlideContext();
-// Pass your own with :cards="[{ myth, truth }, …]"; without it the session 1 myths are shown.
+// Pass your own with :cards="[{ myth, truth }, ...]"; without it the session 1 myths are shown.
 const props = defineProps<{ cards?: { myth: string; truth: string }[] }>();
 const cards = props.cards ?? [
   { myth: "“V8 is Node.”", truth: "Different things. Node contains V8, plus libuv and the APIs." },

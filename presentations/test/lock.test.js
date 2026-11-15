@@ -14,7 +14,7 @@ const sessions = [
 const NOW = Date.UTC(2026, 10, 13, 12, 0, 0);
 
 describe("paths and times", () => {
-  test("only /N/… paths are decks", () => {
+  test("only /N/... paths are decks", () => {
     expect(sessionFromPath("/3/")).toBe(3);
     expect(sessionFromPath("/3")).toBe(3);
     expect(sessionFromPath("/3/assets/index-abc.js")).toBe(3);

@@ -36,7 +36,7 @@ const slots = [
         </template>
         <template v-else>
           <span class="idx dim">{{ i }}</span>
-          <span class="empty">…</span>
+          <span class="empty">...</span>
         </template>
       </div>
       <div class="bracket">]</div>

@@ -10,13 +10,13 @@ export type Kit = {
   /** The one sentence to remember. */
   pinned?: string;
   homework?: string;
-  /** "You're done when…" */
+  /** "You're done when..." */
   acceptance?: string;
   /** Session 10 only: the demonstration format. */
   demo?: string;
 };
 
-/** First capture of `pattern`, trimmed, with a capital first letter ("print…" → "Print…"). */
+/** First capture of `pattern`, trimmed, with a capital first letter ("print..." → "Print..."). */
 const line = (markdown: string, pattern: RegExp) => {
   const text = pattern.exec(markdown)?.[1]?.trim();
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : undefined;

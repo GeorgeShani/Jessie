@@ -1,5 +1,5 @@
-// Runs in front of every request to the site (see _routes.json). Decks under /1/ … /10/ are refused
-// until their session starts; everything else (the landing page, /_site/…, /sessions.json) passes straight through.
+// Runs in front of every request to the site (see _routes.json). Decks under /1/ ... /10/ are refused
+// until their session starts; everything else (the landing page, /_site/..., /sessions.json) passes straight through.
 import { COOKIE, decide, sessionFromPath } from "../site/lock.js";
 import { lockedPage } from "../site/pages.js";
 

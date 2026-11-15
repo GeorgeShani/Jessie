@@ -61,7 +61,7 @@ async function awardedSet(guild: Guild, ctx: Ctx, authorIds: string[]): Promise<
 /**
  * /pending — Instructor, private. Every student submission in #homework that hasn't
  * been approved yet, grouped by session. Only messages by the post's own student that
- * say which session they're for ("S2 — …") or carry a GitHub link count, so a
+ * say which session they're for ("S2 — ...") or carry a GitHub link count, so a
  * "thanks!" under your feedback never shows up as work to review.
  */
 export async function handlePending(ctx: Ctx, interaction: Interaction) {

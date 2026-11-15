@@ -21,7 +21,7 @@ const apply = process.argv.includes("--apply");
 async function main() {
   const config = loadServerConfig();
   const client = createSetupClient();
-  console.log("🤖 Logging in…");
+  console.log("🤖 Logging in...");
   await loginAndWaitUntilReady(client, env.discordToken());
 
   try {

@@ -189,7 +189,7 @@ describe("emojis", () => {
       expect(tutor).not.toContain(shortcode("trophy"));
       expect(tutor).not.toContain("Do not use any `:jessie_");
       for (const mode of ["precheck", "recap", "faqdraft", "draft"] as const)
-        expect(systemPrompt(mode).endsWith("Do not use any `:jessie_…:` emoji shortcodes in this reply.")).toBe(true);
+        expect(systemPrompt(mode).endsWith("Do not use any `:jessie_...:` emoji shortcodes in this reply.")).toBe(true);
     });
   });
   test("a badge gets the rocket for the last session and a trophy otherwise", () => {

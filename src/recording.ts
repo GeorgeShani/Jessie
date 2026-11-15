@@ -46,7 +46,7 @@ export function driveFileName(session: { number: number; title: string }, date: 
 
 /**
  * A Drive folder from its link or bare ID:
- *   https://drive.google.com/drive/u/0/folders/15FUI…?usp=sharing  →  15FUI…
+ *   https://drive.google.com/drive/u/0/folders/15FUI...?usp=sharing  →  15FUI...
  * Undefined if it isn't one.
  */
 export function parseDriveFolderId(input: string | undefined): string | undefined {

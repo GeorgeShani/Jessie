@@ -4,7 +4,7 @@
  * Only the files the decks actually use: the Latin alphabet for the three Latin fonts, and the Georgian
  * alphabet for Noto Sans Georgian (the fallback for Georgian text, since Pixelify Sans has no Georgian
  * letters). woff2 only. Importing "@fontsource/<font>/<weight>.css" instead would bundle every alphabet
- * (Cyrillic, Greek, Vietnamese…) in two formats: about 80 font files per deck, 640 across the site.
+ * (Cyrillic, Greek, Vietnamese...) in two formats: about 80 font files per deck, 640 across the site.
  */
 
 @font-face {

@@ -86,8 +86,8 @@ clicks: 2
 
 <div class="s-note" style="font-size: 31px; color: var(--cream)">
   <p>Your JavaScript runs on <b>one thread</b>.</p>
-  <p v-click>But <b>libuv</b> keeps a thread pool for file and crypto work…</p>
-  <p v-click>…and network I/O is handled by the <b>operating system</b>, not by threads. <span class="j-hl">Nobody waits for you.</span></p>
+  <p v-click>But <b>libuv</b> keeps a thread pool for file and crypto work...</p>
+  <p v-click>...and network I/O is handled by the <b>operating system</b>, not by threads. <span class="j-hl">Nobody waits for you.</span></p>
 </div>
 
 ---
@@ -133,7 +133,7 @@ transition: jump
 ---
 
 <div class="s-question">
-  <h1 class="j-title">A promise rejects and <span class="j-hl">nobody</span> catches it…</h1>
+  <h1 class="j-title">A promise rejects and <span class="j-hl">nobody</span> catches it...</h1>
   <div v-click class="answer j-glitch" style="color: var(--red)">Crash.</div>
   <div v-click class="why">Not a warning: the process exits with an error. Handle it, or decide what should happen.</div>
 </div>
@@ -166,7 +166,7 @@ FAILED: missing.txt (ENOENT)"
 ---
 layout: jessie
 mascot: "thinking|laughing|laughing|laughing|laughing|laughing|celebrating"
-say: "Think you know?|Myth one…|Myth two…|Myth three…|Myth four…|Myth five…|Six myths, busted!"
+say: "Think you know?|Myth one...|Myth two...|Myth three...|Myth four...|Myth five...|Six myths, busted!"
 clicks: 6
 ---
 
@@ -176,7 +176,7 @@ clicks: 6
   :cards="[
     { myth: '“Async makes code faster.”', truth: 'It makes it non-blocking. The work takes the same time.' },
     { myth: '“await in a loop is fine.”', truth: 'For independent work it is sequential by accident. Use Promise.all.' },
-    { myth: '“await inside forEach waits.”', truth: 'forEach does not wait for anything. Use for…of or Promise.all with map.' },
+    { myth: '“await inside forEach waits.”', truth: 'forEach does not wait for anything. Use for...of or Promise.all with map.' },
     { myth: '“setTimeout(fn, 100) runs at 100 ms.”', truth: 'No earlier than 100 ms. Never exactly.' },
     { myth: '“Promise.all keeps the other results.”', truth: 'It rejects at once. Use allSettled to get every outcome.' },
     { myth: '“A catch that logs is handling it.”', truth: 'Decide what the program does after the failure.' },

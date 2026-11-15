@@ -41,7 +41,7 @@ export function readCookie(header, name) {
   return undefined;
 }
 
-/** `/3/…` → 3. Anything else (the landing page, /_site/…, /sessions.json) is not a deck. */
+/** `/3/...` → 3. Anything else (the landing page, /_site/..., /sessions.json) is not a deck. */
 export function sessionFromPath(pathname) {
   const m = /^\/(\d{1,2})(?:\/|$)/.exec(pathname);
   return m ? Number(m[1]) : null;

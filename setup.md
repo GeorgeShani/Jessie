@@ -199,7 +199,7 @@ What you get:
 - **A public server.** Everyone who joins can read every channel except `#instructor-notes`. There is no verify step.
 - **The Student role, automatically.** Jessie gives it to everyone who joins through your invite link (and catches up on anyone who joined while she was offline, each time she starts). It is what lets people post, react and join the voice room, so removing it mutes someone. You and any bots never get it.
 - **Emoji names.** Categories and channels are named like `👋 Welcome` and `📣┃announcements`. These are ordinary Unicode emojis: Discord doesn't allow custom emojis in channel names.
-- **Coloured roles.** Instructor (pink, listed separately), Student (blurple), Bot (grey) and ten different colours for the badges (`S1`…`S10`).
+- **Coloured roles.** Instructor (pink, listed separately), Student (blurple), Bot (grey) and ten different colours for the badges (`S1`...`S10`).
 
 ## 6.1 Invite Jessie
 
@@ -214,7 +214,7 @@ If Jessie isn't in the server yet, this prints a message with the invite link. O
 `bun run setup` on its own **writes nothing**. It lists what would change:
 
 ```text
-🤖 Logging in…
+🤖 Logging in...
 🔌 Connected to "Node.js & Back-End" — 🔍 dry run, nothing will be written
 
 ➕ role "Student" (#5865F2)
@@ -453,7 +453,7 @@ chmod 600 .env
 
 ```text
 Secrets (never commit, never paste in Discord):  DISCORD_BOT_TOKEN, OPENAI_API_KEY, GITHUB_TOKEN
-Configuration (harmless):                        DISCORD_GUILD_ID, OPENAI_MODEL, AI_DAILY_LIMIT, …
+Configuration (harmless):                        DISCORD_GUILD_ID, OPENAI_MODEL, AI_DAILY_LIMIT, ...
 ```
 
 Optional settings are listed in `.env.example`. A few worth knowing:
@@ -528,7 +528,7 @@ Then in Discord:
 3. `/faq session:2` replies; `/progress` replies only to you.
 4. `/ask question: Why does Promise.then run before setTimeout?` replies in a few seconds. Try one in Georgian.
 5. @mention her in `#general-chat`: the 🤔 emoji appears while she thinks, then she replies. Then **reply to someone's code or error message** with just `@Jessie why?`: her answer should be about that message. Reply to her answer *without* mentioning her: she should carry on the conversation. Do the same with a public `/ask` answer. Also try tagging her by picking the **bot** from the autocomplete, then the **"Jessie" role**, then typing `@Jessie` by hand: all three should work.
-6. Create a post in `#homework` as a student (start it with "S1 — …"), then react ✅ as yourself → the matching badge is awarded and Jessie celebrates in the thread.
+6. Create a post in `#homework` as a student (start it with "S1 — ..."), then react ✅ as yourself → the matching badge is awarded and Jessie celebrates in the thread.
 7. `/recap session:1` posts into `#instructor-notes`.
 8. `/kit session:1` posts and pins the session 1 kit in `#session-1`; `/homework session:1` shows it privately.
 9. `/pending` lists the submission from step 6 (until you ✅ it); inside that `#homework` post, `/draft-feedback` drops a draft into `#instructor-notes` (the student needs a public GitHub link in their post).
@@ -715,15 +715,15 @@ On the OpenAI side, set a monthly usage limit at platform.openai.com → Setting
 A privileged intent is off. Developer Portal → your app → **Bot** → **Privileged Gateway Intents** → enable **Server Members Intent** *and* **Message Content Intent** → **Save Changes**. Then `sudo systemctl restart jessie`.
 
 ## `/ask` works but Jessie never answers a message, a tag or a reply (and says nothing)
-**She has lost her `Bot` role.** Every channel denies `@everyone` the right to post; the `Bot` role is what lets Jessie post. Slash commands (`/ask`, `/faq`, …) bypass channel permissions, so they keep working while every normal reply silently fails. It happens if someone deletes the role or takes it off her (re-inviting her after a kick can also do it).
+**She has lost her `Bot` role.** Every channel denies `@everyone` the right to post; the `Bot` role is what lets Jessie post. Slash commands (`/ask`, `/faq`, ...) bypass channel permissions, so they keep working while every normal reply silently fails. It happens if someone deletes the role or takes it off her (re-inviting her after a kick can also do it).
 
-- Since this version, at start-up she **puts the role back herself** if it exists, and logs `⚠️ I can't post in …` for any channel she can't use (`journalctl -u jessie -n 30`).
+- Since this version, at start-up she **puts the role back herself** if it exists, and logs `⚠️ I can't post in ...` for any channel she can't use (`journalctl -u jessie -n 30`).
 - If the role was **deleted**, run `bun run setup --apply`: it recreates the role, gives it to her, and restores her permission in every channel.
 - Two channels can't be repaired by Jessie herself, because without the role she can't even open them: **`#instructor-notes`** (she can't see it) and **`Workshop Voice`** (Discord won't let a bot edit a voice channel without Connect). Fix each once by hand: right-click the channel → Edit Channel → Permissions → **+ add the `Bot` role** → allow **View Channel** (and **Connect** for the voice room) → Save. Then run `bun run setup --apply` once more; it should report nothing to do.
 
 ## Jessie ignores my @mention or my reply to her answer
 Check, in order:
-1. **Is the server running the latest code?** Replies without a tag, the "Jessie role" tag and typed `@Jessie` only work in versions from the reply-context commit onwards. `git push`, wait up to 5 minutes, then `journalctl -u jessie-deploy -n 20` should say it deployed (and `journalctl -u jessie -n 20` should show a fresh `Logged in as …`).
+1. **Is the server running the latest code?** Replies without a tag, the "Jessie role" tag and typed `@Jessie` only work in versions from the reply-context commit onwards. `git push`, wait up to 5 minutes, then `journalctl -u jessie-deploy -n 20` should say it deployed (and `journalctl -u jessie -n 20` should show a fresh `Logged in as ...`).
 2. **Where did you write it?** She stays silent in the read-only channels (`#announcements`, `#faq`, `#start-here`) and can't reply to a *private* `/ask` answer (Discord doesn't allow replies to private messages). Everywhere else she answers.
 3. **Did you reply to one of her embeds?** Replies to reminders, kits and announcements are ignored on purpose; tag her (`@Jessie`) or reply to a plain answer instead.
 4. **Daily cap or cooldown?** She says so in the channel when a student hits it. (You are exempt.) `/usage` shows today's counts.
@@ -748,7 +748,7 @@ Jessie needs **Create Invite** (and Manage Channels, which she already has). Re-
 She hasn't been invited, or `DISCORD_GUILD_ID` is wrong. The message includes the invite link and how to copy the server ID.
 
 ## Setup warns that roles sit above Jessie's role
-Server Settings → Roles → drag Jessie's role above `Student` and the `S1…S10` badge roles. Discord won't let a bot assign roles above its own.
+Server Settings → Roles → drag Jessie's role above `Student` and the `S1...S10` badge roles. Discord won't let a bot assign roles above its own.
 
 ## Setup warns that Jessie's role is missing permissions
 Re-invite her with the link `bun run setup` prints (it adds the missing permissions to her role), or tick them on her role by hand.
@@ -788,7 +788,7 @@ Add billing at platform.openai.com → Settings → Billing, or fix `OPENAI_API_
 Re-run `bun run setup --apply`: it corrects permissions on managed roles. Posting inside a thread needs **Send Messages in Threads**, separate from Send Messages.
 
 ## ✅ doesn't award a badge
-Check, in order: you reacted with the plain ✅ emoji; on a message **inside a `#homework` post**; as the Instructor (or server owner); the student's message says which session ("S2 …") or session dates are filled in. If Jessie can't tell the session she says so in `#instructor-notes`; use `/badge` then.
+Check, in order: you reacted with the plain ✅ emoji; on a message **inside a `#homework` post**; as the Instructor (or server owner); the student's message says which session ("S2 ...") or session dates are filled in. If Jessie can't tell the session she says so in `#instructor-notes`; use `/badge` then.
 
 ## `Killed` during `bun install` or a deploy
 Out of memory. Check that swap is on (`free -h`); add it (Step 6) or use a larger instance.
@@ -844,7 +844,7 @@ Read the timer's log: `journalctl -u jessie-deploy -n 50`. A failed run shows th
 - [ ] cloned to `/home/ubuntu/jessie`, `bun install --frozen-lockfile` done
 - [ ] server `.env` created with `chmod 600`
 - [ ] local copy of the bot stopped
-- [ ] service enabled and running; log shows `Logged in as …`
+- [ ] service enabled and running; log shows `Logged in as ...`
 - [ ] a test account joining through the invite link gets the Student role, `/ask` (English and Georgian), @mention, ✅ badge and `/progress` all work
 - [ ] bot comes back after `sudo reboot`
 - [ ] automatic deploys installed: `sudo bash deploy/install-auto-deploy.sh`
@@ -878,7 +878,7 @@ When something breaks, ask in order:
 Is the instance running?             (AWS console)
 Is the service running?              systemctl status jessie
 What does the bot say?               journalctl -u jessie -n 50
-Did it log in to Discord?            "Logged in as …"
+Did it log in to Discord?            "Logged in as ..."
 Is only ONE copy running?            duplicates = two copies
 Does OpenAI accept the key?          the error Jessie shows in Discord
 Did the last deploy roll back?       journalctl -u jessie-deploy -n 50

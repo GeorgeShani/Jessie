@@ -66,7 +66,7 @@
           "name": "homework",
           "emoji": "📤",
           "type": "forum",
-          "topic": "One post per student, reused every week. Start each submission message with the session, e.g. \"S2 — here is my repo: …\", so the right badge is awarded. Mention @Jessie in your post for a quick non-binding check."
+          "topic": "One post per student, reused every week. Start each submission message with the session, e.g. \"S2 — here is my repo: ...\", so the right badge is awarded. Mention @Jessie in your post for a quick non-binding check."
         },
         { "name": "Collab Room", "emoji": "🤝", "type": "voice", "membersOnly": true }
       ]
@@ -92,7 +92,7 @@
   "startHere": {
     "channel": "start-here",
     "title": "🚀 Node.js Fundamentals and Basics of Back-End Development",
-    "message": "👋 **Welcome!** This is the optional, no-credit Node.js workshop series that runs alongside CS534, on Tuesdays and Thursdays from 17 November to 17 December.\n\n🗓️ Ten sessions of up to 90 minutes over this server's voice channel, one project built step by step, no grades, no effect on CS534.\n\n🎓 You were given the **Student** role automatically when you joined — it lets you post and join the voice room.\n📣 Watch **#announcements** for session times.\n💬 Chat and ask for help in **#general-chat** and the **#session-N** channels.\n📤 Submit homework in **#homework**: one post per student, and start each message with the session, e.g. \"S2 — …\".\n🏅 Badges show up as coloured roles when your homework is approved.\n\n🤖 I'm **Jessie**, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian.",
+    "message": "👋 **Welcome!** This is the optional, no-credit Node.js workshop series that runs alongside CS534, on Tuesdays and Thursdays from 17 November to 17 December.\n\n🗓️ Ten sessions of up to 90 minutes over this server's voice channel, one project built step by step, no grades, no effect on CS534.\n\n🎓 You were given the **Student** role automatically when you joined — it lets you post and join the voice room.\n📣 Watch **#announcements** for session times.\n💬 Chat and ask for help in **#general-chat** and the **#session-N** channels.\n📤 Submit homework in **#homework**: one post per student, and start each message with the session, e.g. \"S2 — ...\".\n🏅 Badges show up as coloured roles when your homework is approved.\n\n🤖 I'm **Jessie**, the workshop assistant. Ask me Node.js questions with `/ask` or by mentioning me — in English or Georgian.",
     "collabRules": [
       "Pair on understanding, not on copying. Everyone submits their own code.",
       "The instructor is not in this room. You run it yourselves.",

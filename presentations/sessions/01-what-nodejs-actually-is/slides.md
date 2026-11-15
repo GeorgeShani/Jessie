@@ -28,7 +28,7 @@ transition: jump
 ---
 layout: jessie
 mascot: "thinking|thinking|laughing"
-say: "Hmm… is it?|Nope!|Told you so!"
+say: "Hmm... is it?|Nope!|Told you so!"
 clicks: 2
 ---
 
@@ -52,7 +52,7 @@ clicks: 4
 ---
 layout: jessie
 mascot: "thinking|happy|happy|startled"
-say: "Engines first…|V8 runs Chrome, Node and Deno.|Firefox runs SpiderMonkey.|Bun uses JavaScriptCore!"
+say: "Engines first...|V8 runs Chrome, Node and Deno.|Firefox runs SpiderMonkey.|Bun uses JavaScriptCore!"
 clicks: 3
 ---
 
@@ -63,7 +63,7 @@ clicks: 3
 ---
 layout: jessie
 mascot: "thinking|startled|happy"
-say: "What does a server lose?|Goodbye, window!|…and gains a filesystem."
+say: "What does a server lose?|Goodbye, window!|...and gains a filesystem."
 clicks: 2
 ---
 
@@ -86,7 +86,7 @@ transition: jump
 ---
 layout: jessie
 mascot: "coding|startled|thinking"
-say: "Run it…|Whoa!|That is the lesson."
+say: "Run it...|Whoa!|That is the lesson."
 clicks: 2
 ---
 
@@ -189,7 +189,7 @@ clicks: 6
 ---
 layout: jessie
 mascot: "thinking|laughing|laughing|laughing|laughing|laughing|celebrating"
-say: "Think you know?|Myth one…|Myth two…|Myth three…|Myth four…|Myth five…|Six myths, busted!"
+say: "Think you know?|Myth one...|Myth two...|Myth three...|Myth four...|Myth five...|Six myths, busted!"
 clicks: 6
 transition: jump
 ---

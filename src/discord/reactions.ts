@@ -14,7 +14,7 @@ import { badgeFace, e } from "./emojis.ts";
 
 /**
  * The Instructor's ✅ on a student's message inside a #homework post awards that
- * session's badge. The session comes from the message itself ("S2 …", "session 3")
+ * session's badge. The session comes from the message itself ("S2 ...", "session 3")
  * and falls back to the date window. A ✅ from anyone else does nothing.
  */
 export async function handleReactionAdd(

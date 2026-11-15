@@ -5,7 +5,7 @@ import { mascotUrl } from "../lib/assets";
 import Typewriter from "./Typewriter.vue";
 
 // The title slide of every session. Give the slide `clicks: 1` so the pinned idea can appear on a click.
-//   <Cover :n="1" title="What Node.js Actually Is" when="Tue 17 Nov · 20:00" pinned="…" />
+//   <Cover :n="1" title="What Node.js Actually Is" when="Tue 17 Nov · 20:00" pinned="..." />
 defineProps<{ n: number; title: string; when?: string; pinned?: string; kicker?: string }>();
 const { $clicks } = useSlideContext();
 const shown = computed(() => $clicks.value >= 1);
