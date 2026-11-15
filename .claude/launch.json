@@ -1,11 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {
-      "name": "deck-1",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["presentations/scripts/run.mjs", "dev", "1"],
-      "port": 3030
-    }
+    { "name": "deck-1", "runtimeExecutable": "node", "runtimeArgs": ["presentations/scripts/run.mjs", "dev", "1"], "port": 3030 },
+    { "name": "deck-2", "runtimeExecutable": "node", "runtimeArgs": ["presentations/scripts/run.mjs", "dev", "2"], "port": 3031 }
   ]
 }

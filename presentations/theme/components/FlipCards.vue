@@ -4,7 +4,9 @@ import { useSlideContext } from "@slidev/client";
 
 // Six myths. Each click flips the next card to the truth; you can also click a card yourself.
 const { $clicks } = useSlideContext();
-const cards = [
+// Pass your own with :cards="[{ myth, truth }, …]"; without it the session 1 myths are shown.
+const props = defineProps<{ cards?: { myth: string; truth: string }[] }>();
+const cards = props.cards ?? [
   { myth: "“V8 is Node.”", truth: "Different things. Node contains V8, plus libuv and the APIs." },
   { myth: "“process.argv[0] is my first argument.”", truth: "[0] is the node binary, [1] your script. Yours start at [2]." },
   { myth: "“console.log is fine for errors.”", truth: "Use console.error: stdout and stderr are different pipes." },
@@ -45,7 +47,7 @@ const hint = computed(() => ($clicks.value === 0 ? "Click to flip the myths →"
 .card.flipped { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; display: grid; align-content: center; gap: calc(var(--u) * 4); padding-block: calc(var(--u) * 8); }
 .face.back { transform: rotateY(180deg); background: #1b4a35; border-color: var(--node-bright); }
-.t { font-size: calc(var(--u) * 26); font-weight: 800; line-height: 1.25; }
+.t { font-size: calc(var(--u) * 22); font-weight: 800; line-height: 1.25; }
 .j-kicker.green { color: var(--js); }
 .hint { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 26); min-height: calc(var(--u) * 30); }
 </style>
