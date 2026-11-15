@@ -10,7 +10,7 @@ const notes = [
   { key: "type", text: "Which module style: import (module) or require (the default)." },
   { key: "scripts", text: "Named commands. npm start runs the start one." },
   { key: "dependencies", text: "Code your program needs to run." },
-  { key: "devDependencies", text: "Code you only need while building and testing (Jest, from session 3)." },
+  { key: "devDependencies", text: "Code you only need while building and testing (Vitest, from session 9)." },
 ];
 </script>
 
@@ -26,7 +26,7 @@ const notes = [
     "chalk": "^6.0.1"
   },</span>
 <span :class="{ on: c === 4 }">  "devDependencies": {
-    "jest": "^30.0.0"
+    "vitest": "5.1.0"
   }</span>
 <span class="b">}</span></pre>
 

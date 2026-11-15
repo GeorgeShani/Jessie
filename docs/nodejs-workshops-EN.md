@@ -11,7 +11,7 @@
 | **Status** | Optional, no credit, no grades |
 | **Semester** | Autumn 2026–2027 |
 | **Cohort size** | 5–15 students |
-| **Revision** | 14 November 2026: Miranda's validation (nine sessions, 90 minutes, authentication and JWT, unit testing with Jest, extended session 6, collaboration voice channel), then the instructor's changes: streams in session 3, TypeScript from session 5 with Express (run with `tsx`, checked with `tsc`), testing moved to its own session 9 after authentication, and a tenth session for demonstrations (ten sessions in all) |
+| **Revision** | 14 November 2026: Miranda's validation (nine sessions, 90 minutes, authentication and JWT, unit testing, extended session 6, collaboration voice channel), then the instructor's changes: streams in session 3, TypeScript from session 5 with Express (run with `tsx`, checked with `tsc`), testing moved to its own session 9 after authentication, and a tenth session for demonstrations (ten sessions in all) |
 
 ---
 
@@ -92,7 +92,7 @@ Everything in this document follows from that constraint.
 
 **TypeScript starts with Express, in session 5.** Sessions 1 to 4 are plain JavaScript. In session 5 the project turns into TypeScript and Express is written in it from the first line. That is two new things in one session, so the session is built to carry it: five TypeScript ideas in the first ten minutes, the first live step converts a file students wrote themselves (`store.js`), and the extras of Express are the first thing to cut. `tsx` runs the code, `tsc --noEmit` checks it, and `ts-node` is not used.
 
-**Testing comes after the code it protects.** Jest arrives in session 9, once authentication exists, because by then there is something worth protecting: a login that must keep working and rules about who may see what. Until then students check their work by hand in Thunder Client and with `npm run typecheck`, and the code is written to be testable (a store passed in, `listen` kept out of `app.ts`) so that session 9 is quick. Session 9 teaches unit tests and integration tests together, on the student's own API.
+**Testing comes after the code it protects.** Vitest arrives in session 9, once authentication exists, because by then there is something worth protecting: a login that must keep working and rules about who may see what. Until then students check their work by hand in Thunder Client and with `npm run typecheck`, and the code is written to be testable (a store passed in, `listen` kept out of `app.ts`) so that session 9 is quick. Session 9 teaches unit tests and integration tests together, on the student's own API.
 
 **nodejs.org/learn is the reading list.** The official Node.js Learn site is maintained by the Node.js project, it is free, and it covers the runtime topics of sessions 1 to 5 well. Each chapter in Part IV ends with the pages that match it. Nothing is homework and no textbook is needed. Where this playbook and the official pages differ, the official pages win, and Part IV already follows them (for example on `NODE_ENV`, in session 6).
 
@@ -110,7 +110,7 @@ Everything in this document follows from that constraint.
 | 6 | Thu 3 Dec | REST Design, Validation, Errors, and API Safety (Zod, regex, CORS, rate limiting) |
 | 7 | Tue 8 Dec | PostgreSQL and Real Persistence |
 | 8 | Thu 10 Dec | Authentication and JWT |
-| 9 | Tue 15 Dec | Testing with Jest |
+| 9 | Tue 15 Dec | Testing with Vitest |
 | 10 | Thu 17 Dec | Demonstrations |
 | — | Sat 19 Dec | CS534 project submission (not part of this series) |
 
@@ -205,7 +205,7 @@ Not from the system package manager. Version managers avoid the permission probl
 - macOS/Linux: `fnm` or `nvm`
 - Windows: `fnm` or `nvm-windows`
 
-Then install the current LTS release (Node 24 or 26; Jest needs a version that can strip TypeScript types, which every release from 22.18 on can) and confirm:
+Then install the current LTS release (Node 24 or 26 for this workshop) and confirm:
 
 ```
 node -v
@@ -238,7 +238,7 @@ Send a short message after session 4 (Thursday 26 November): "In your project fo
 
 Send a short message after session 7 (Tuesday 8 December): "In your project folder, run `npm install argon2 jsonwebtoken` and `npm install -D @types/jsonwebtoken` once, today. If it prints an error, post it in the text channel." `argon2` ships prebuilt binaries for the usual platforms, but a native package is the one thing that can fail on a laptop, and you want to find out two days early. The fallback is `bcryptjs`, which is pure JavaScript and installs everywhere; the lesson is identical.
 
-Nothing needs installing for Jest in advance. It arrives through `npm install` in session 9.
+Nothing needs installing for Vitest in advance. It arrives through `npm install` in session 9.
 
 **8. Hosting accounts — optional, after session 8**
 
@@ -264,11 +264,11 @@ These were installed and exercised in a throwaway project on 14 November 2026. U
 |---|---|---|
 | Express | 5.x | `npm install express` now gives Express 5. A rejected promise or an error thrown inside an `async` handler reaches the error middleware by itself. Many tutorials still show Express 4, where it did not, and teach a wrapper function for it |
 | Zod | 4.x | `z.flattenError(error).fieldErrors` gives field-level messages; a regex rule takes a custom message as its second argument |
-| Jest | 30.x | Works with ES modules only through `node --experimental-vm-modules node_modules/jest/bin/jest.js`. It prints an `ExperimentalWarning`; tell students that is normal. TypeScript tests run with no `ts-jest` and no Babel: with `transform: {}` and `extensionsToTreatAsEsm: [".ts"]` in `jest.config.js`, Jest uses Node's own type stripping (checked on Node 22.23 with Jest 30.5) |
+| Vitest and @vitest/coverage-v8 | 5.1.0 | Runs TypeScript and ES modules through Vite. The matching V8 coverage package is installed separately. |
 | TypeScript | 7.x (checked with 7.0.2) | Used only as `tsc --noEmit`, the checker. Node's TypeScript page recommends TypeScript 5.8 or newer for the options used here |
 | `tsx` | 4.x | Runs and watches `.ts` files (`tsx src/server.ts`, `tsx watch ...`), and forwards Node flags such as `--env-file`. It does **not** type-check; nodejs.org's own page says to check with `tsc` first |
 | `@types/express`, `@types/node`, `@types/cors`, `@types/pg`, `@types/jsonwebtoken`, `@types/supertest` | current | Dev dependencies. `zod` and `express-rate-limit` ship their own types |
-| `supertest` | 7.x | Lets tests call an Express app without opening a port |
+| `supertest` | 7.x | Manages a temporary listener for an Express app during an HTTP test |
 | `express-rate-limit` | 8.x | Sends `RateLimit` and `Retry-After` headers and a `429` status once the limit is hit |
 | `cors` | 2.x | Replies with the one allowed origin you configure; the browser does the comparing |
 | `jsonwebtoken` | 9.x | Pin `algorithms: ["HS256"]` on `verify` |
@@ -277,7 +277,7 @@ These were installed and exercised in a throwaway project on 14 November 2026. U
 
 ## The TypeScript files the shared repository carries
 
-Put `tsconfig.json` and the scripts in the repository before session 5, and `jest.config.js` and the `test` script before session 9; say where they are in the announcement.
+Put `tsconfig.json` and the scripts in the repository before session 5, and the Vitest scripts before session 9; say where they are in the announcement.
 
 `tsconfig.json`:
 
@@ -298,14 +298,7 @@ Put `tsconfig.json` and the scripts in the repository before session 5, and `jes
 }
 ```
 
-`jest.config.js`:
-
-```js
-export default {
-  transform: {},
-  extensionsToTreatAsEsm: [".ts"],
-};
-```
+The starter separates `src/app.ts` from the entry point and puts its tests in `tests/`. The Books API demo puts tests next to the code in `src/`. Vitest discovers both layouts by default. The demo's `vitest.config.ts` adds text and HTML coverage reports for application modules. In the demo, also list this config in `tsconfig.json`'s `include`.
 
 The `scripts` in `package.json`:
 
@@ -314,9 +307,11 @@ The `scripts` in `package.json`:
 | `dev` | `tsx watch --env-file=.env src/server.ts` | Working on the API |
 | `start` | `tsx src/server.ts` | The host (Part VIII) |
 | `typecheck` | `tsc --noEmit` | The check `tsx` does not do |
-| `test` | `node --experimental-vm-modules node_modules/jest/bin/jest.js` | Jest (added in session 9) |
+| `test` | `vitest run` | One test run (added in session 9) |
+| `test:watch` | `vitest` | Rerun affected tests as you edit |
+| `test:coverage` | `vitest run --coverage` | Terminal and HTML V8 reports |
 
-I ran this exact combination on 14 November 2026 against a small Express 5 app with Zod, supertest and a fake store: `tsx` started it and watched it, `--env-file` was honoured, `tsc --noEmit` passed and caught a deliberate type error, and Jest ran the `.ts` tests. `erasableSyntaxOnly` is there from session 5 because Jest, in session 9, strips types the way Node does and Node refuses `enum`, `namespace` and parameter properties; with the option on, `tsc` flags them before a test does. `verbatimModuleSyntax` is there for the same reason: type-only imports must say `import type`.
+Vite transforms the TypeScript for Vitest. Keep `npm run typecheck` as a separate check. The demo includes `src` (including the colocated tests) and the Vitest config in its compiler check. Node types are listed in `types` and the tests import their Vitest functions directly. Keep `erasableSyntaxOnly` to teach a subset that Node can strip on its own. The enum experiment ran in Vitest 5.1.0 on Vite 8.3.8 while TypeScript 7.0.2 rejected it with TS1294. Vitest can transform syntax outside that subset. Keep `verbatimModuleSyntax` so the compiler checks that type imports say `import type`.
 
 ## Expect failures anyway
 
@@ -344,7 +339,7 @@ Suggested subjects: a book tracker (books, authors), a workout log (workouts, ex
 - Rate limiting, and CORS for the origin of the student's frontend
 - Persistence: a JSON file through session 6, PostgreSQL from session 7 (parameterized queries only)
 - Registration, login with a hashed password, JWT-protected writes, and a rule that users change only their own records (session 8)
-- Jest tests, from session 9: for the validation, the auth helpers, and a few requests to the whole API
+- Vitest tests, from session 9: for the validation, the auth helpers, and a few requests to the whole API
 - A README with an endpoint table and instructions to run it
 
 **The frontend is the student's CS534 project.** Connecting the two is the student's own work. Session 6 covers the thing that blocks almost everyone the first time a browser talks to their API (CORS), session 8 covers sending the token from the frontend, and the days between sessions, plus 18–19 December, are for the rest. A student with no frontend yet tests with Thunder Client (or `curl`).
@@ -360,7 +355,7 @@ Suggested subjects: a book tracker (books, authors), a workout log (workouts, ex
 | 6 | Thu 3 Dec | Validation with Zod (the schema also gives the type) and a regex, error handling, correct status codes, CORS, rate limiting |
 | 7 | Tue 8 Dec | PostgreSQL replaces the JSON file — real schema, safe concurrent writes |
 | 8 | Thu 10 Dec | Users, login, JWT, ownership rules |
-| 9 | Tue 15 Dec | Jest tests for the validation, the auth helpers and the whole API |
+| 9 | Tue 15 Dec | Vitest tests for the validation, the auth helpers and the whole API |
 | 10 | Thu 17 Dec | Demonstration |
 | — | 18–19 Dec | Final integration with the CS534 frontend, in the students' own time |
 
@@ -1511,7 +1506,7 @@ Passing the store in, instead of importing it inside the routes, is what makes t
 
 ### Live build (30 min)
 
-1. **Set TypeScript up.** `npm install -D typescript tsx @types/node @types/express`. Add the `tsconfig.json` from the shared repository (it is in Part II) and read the five lines that matter: `strict`, `noEmit`, `moduleResolution: "bundler"` (imports need no extension), `erasableSyntaxOnly` and `verbatimModuleSyntax` (say only that they keep the code inside what Node itself can run by stripping types, which is how Jest will run the tests in session 9). Add the scripts: `dev` is `tsx watch src/server.ts`, `start` is `tsx src/server.ts` and `typecheck` is `tsc --noEmit`.
+1. **Set TypeScript up.** `npm install -D typescript tsx @types/node @types/express`. Add the `tsconfig.json` from the shared repository (it is in Part II) and read the five lines that matter: `strict`, `noEmit`, `moduleResolution: "bundler"` (imports need no extension), `erasableSyntaxOnly` and `verbatimModuleSyntax` (keep to the syntax Node can strip and make type-only imports explicit). Add the scripts: `dev` is `tsx watch src/server.ts`, `start` is `tsx src/server.ts` and `typecheck` is `tsc --noEmit`.
 2. **Convert `store.js` to `store.ts`.** Rename it and `try-store.js` from session 3. Add `interface Item` and `interface Store` with `readAll(): Promise<Item[]>` and `writeAll(items: Item[]): Promise<void>`. Run `tsx src/try-store.ts` and `npm run typecheck`. **Scripted failure:** pass a number where an `Item` is expected. The editor underlines it and `typecheck` prints the error; read it out loud and fix it. Then point out that `tsx` would have run the broken line anyway: only `tsc` checks.
 3. **Port session 4's raw server to Express**, in `src/app.ts`. `npm install express`. Delete the manual code out loud, line by line. Roughly eighty percent goes. Students feel the difference physically.
 4. **Split it into `app.ts` and `server.ts`.** `createApp({ store }: { store: Store })` returns the app; `server.ts` listens. Say why in one sentence and move on; session 9 collects the payoff. **This becomes the project skeleton.** Announce it clearly: from now on, everyone builds their own version of this structure for their chosen subject.
@@ -1831,7 +1826,7 @@ Finishing this live means homework starts from a working file, not a blank one.
 - **Silencing the compiler with `any` or `as`.** That removes the red line, not the bug. `const item = req.body as Item` is a promise the compiler believes and nothing verifies; session 6 replaces it with validation.
 - **Typing a handler as `(req: any, res: any)`.** It compiles and protects nothing. Import `Request` and `Response`.
 - **A half-converted project.** A `.ts` file importing a `.js` file with no type declarations produces an error about missing types. Convert the folder, not one file.
-- **A plain `import` of a type** (`import { Item } from "./store"`). `tsc` flags it under `verbatimModuleSyntax`, and Jest, in session 9, fails at runtime with an error that no export has that name. The fix is `import type`.
+- **A plain `import` of a type** (`import { Item } from "./store"`). `tsc` flags it under `verbatimModuleSyntax`. The fix is `import type`.
 - **Forgetting `@types/express`, or installing it without `-D`.** Without it, `tsc` reports a module with no type declarations. As a regular dependency, the types ship to the host for nothing.
 
 ### Official reading
@@ -2918,15 +2913,15 @@ Optional, from the official Node.js Learn site. Post the links in the session's 
 
 ---
 
-## Session 9 (Tue 15 Dec) — Testing with Jest
+## Session 9 (Tue 15 Dec) — Testing with Vitest
 
 **One sentence to pin in the text channel:** *Tests are what let you change code without being afraid of it.*
 
-> **Why testing comes here.** Testing is taught once, after authentication, because by now there is something worth protecting: a login that must keep working, rules about who may see what, and a database behind it. Until this session students checked their work by hand in Thunder Client and with `npm run typecheck`. Say so at the start: they have felt the cost of checking by hand eight times, which is exactly why the next ninety minutes will not feel like a chore. The code was written to be testable from the start (`createApp({ store })`, a store passed in, `listen` kept out of `app.ts`), so this session collects the payoff of decisions made in sessions 3 and 5.
+> **Why testing comes here.** Testing is taught once, after authentication, because by now there is something worth protecting: a login that must keep working, rules about who may see what, and a database behind it. Until this session students checked their work by hand in Thunder Client and with `npm run typecheck`. Say so at the start: they have felt the cost of checking by hand eight times, which is exactly why the next ninety minutes will not feel like a chore. The code was written to be testable from the start (`createApp({ store, users, secret })`, a store passed in, `listen` kept out of `app.ts`), so this session collects the payoff of decisions made in sessions 3 and 5.
 
 **Format:** a short review, a twenty-minute concept block, a thirty-five-minute live build, a twenty-minute classwork block, five minutes of closing.
 
-**Objective.** Students can write unit tests with Jest for their own pure logic, test an Express API through its HTTP interface without starting a server, and keep tests away from real data.
+**Objective.** Students can write unit tests with Vitest for their own pure logic, test an Express API through its HTTP interface without starting the development server, and keep tests away from real data.
 
 | Minutes | Block |
 |---|---|
@@ -2944,42 +2939,47 @@ One or two mistakes from the session 8 submissions, usually ownership or a missi
 
 **Why test at all.** A test is a small program that runs your code and checks the answer. It is the cheapest way to find out that a change broke something, and the only way to find out quickly. It also forces one useful design question: *how do I call this without side effects?*
 
-**Jest in five lines of vocabulary.** `test("name", fn)` (or `it`), `describe` to group, `expect(value).toBe(...)` for primitives and `.toEqual(...)` for objects and arrays, `.toThrow(...)` for errors, `await expect(promise).rejects.toThrow(...)` for async errors. `beforeEach` and `afterEach` for setup and cleanup. `test.each` for a table of inputs and expected outputs, which is the shortest way to cover a validation schema.
+**Vitest in five lines of vocabulary.** `test("name", fn)` (or `it`), `describe` to group, `expect(value).toBe(...)` for primitives and `.toEqual(...)` for objects and arrays, `.toThrow(...)` for errors, `await expect(promise).rejects.toThrow(...)` for async errors. `beforeEach` and `afterEach` for setup and cleanup. `test.each` for a table of inputs and expected outputs, which is the shortest way to cover a validation schema.
 
-**Two kinds of test.** *Unit* tests run one function with no server and no database: a Zod schema, a password hash, a token check. *Integration* tests run the whole app, called the way a client would call it, through HTTP. `supertest` does this without opening a port, which is why `createApp` never calls `listen`. Session 5's decision pays off here.
+**Two kinds of test.** *Unit* tests run one function with no server and no database: a Zod schema, a password hash, a token check. *Integration* tests run the whole app, called the way a client would call it, through HTTP. `supertest` does this without starting the development server, by binding the app to a temporary ephemeral port. Keep `listen` out of `createApp` so Supertest manages the server's lifetime. Session 5's decision pays off here.
 
 **Isolation is the rule.** A test that reads or writes your real data is a bug waiting to happen. Tests get their own state: a fake store backed by an array for the routes, a temporary folder for anything that touches files, and a separate test database (`DATABASE_URL_TEST`, never the development one, because tests wipe tables) for the one test that proves the SQL.
 
-**The TypeScript side.** Jest runs `.ts` files by using Node's own type stripping, so it needs no `ts-jest` and no Babel; the two options in `tsconfig.json` that kept the code inside that subset since session 5 are why this works. Tests import their vocabulary explicitly: `import { describe, expect, test } from "@jest/globals"`, which also keeps `tsc` quiet without extra type packages. Jest and ES modules need `node --experimental-vm-modules node_modules/jest/bin/jest.js`, put in the `test` script so nobody types it. It prints an `ExperimentalWarning`. Tell them that is expected and not their fault.
+**The TypeScript side.** Vite runs the TypeScript and ES module imports. Write `import { describe, expect, test } from "vitest"` and check types with `npm run typecheck`. The starter has a separate `tsconfig.test.json` for tests. The Books API demo includes tests under `src/` in its single TypeScript config.
 
-**`devDependencies`.** Jest, `supertest` and their types are dev dependencies because the running server never needs them. This answers a question session 1 raised.
+**`devDependencies`.** Vitest, `supertest` and their types are dev dependencies because the running server never needs them. This answers a question session 1 raised.
 
-**Node has its own test runner** (`node:test`, covered on nodejs.org/learn). The series uses Jest because Miranda asked for it and because it is what most teams use; the ideas (`describe`, `test`, assertions, isolation) transfer one to one.
+**Choosing a runner.** The [comparison in English](vitest-vs-jest-EN.md) and the [Georgian translation](vitest-vs-jest-KA.md) include runnable examples for both tools. Vitest fits our TypeScript and ES module setup with a short npm script. Jest is common on existing teams and has a React Native preset. Node also ships `node:test`. Assertions, isolation, and the HTTP tests transfer across runners.
+
+| In the workshop | In an existing test suite |
+|---|---|
+| Vitest with Vite and explicit imports | Follow the repository’s runner, module setup and mocks |
+| Supertest and a fake store | Reuse the same HTTP assertions and isolate test data |
 
 ### Live build (35 min)
 
-1. **Install and run.** `npm install -D jest @jest/globals supertest @types/supertest`. Add the `jest.config.js` from the shared repository and the `test` script. Create one trivial test, run `npm test`, and look at the output.
-2. **A unit test with `test.each`.** The Zod schema from session 6: a table of valid and invalid inputs, including the regex field. Run it. Then change the schema so one row fails and read the diff.
-3. **Scripted failure:** change an expected value so a test fails. Read Jest's diff out loud: expected, received, the line. Then fix the test, not the code, and say why you checked which one was wrong first.
+1. **Install and run.** `npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest`. Set the `test` script to `vitest run`. The student starter already has Vitest and Supertest. Create one trivial test, run `npm test`, and look at the output.
+2. **A unit test with `test.each`.** The Zod schema from session 6: a table of valid and invalid inputs, including the regex field. Run it. Keep the schema intact for the scripted failure in step 3.
+3. **Scripted failure:** change an expected value so a test fails. Read the assertion diff and line number aloud. Decide whether the schema or the expectation is wrong, then restore the correct expectation.
 4. **The hash test.** Hash a password, check that the right one verifies and the wrong one does not, in a test that takes about a second (hashing is slow by design).
-5. **An expired token.** Sign a token, move the clock with `jest.useFakeTimers({ now })` past its expiry, and expect `verify` to throw. No waiting.
-6. **The first integration test, in five lines.** `request(createApp({ store })).get("/health")`, expect 200 and the body. This is the smallest integration test there is.
+5. **An expired token.** Sign a token, enable `vi.useFakeTimers()` and move the clock past its expiry with `vi.setSystemTime()`, and expect `verify` to throw. Restore the clock in `afterEach`. The JWT test passed with default fake timers. An isolated Argon2 hash/verify probe also completed with fake timers, but keep hash tests on real time so the clock change stays local to expiry.
+6. **The first integration test, in five lines.** `request(createApp({ store, users, secret })).get("/health")`, expect 200 and the body. This is the smallest integration test there is.
 7. **A fake store.** The routes never import the real store; they receive it. Pass an object with the same methods backed by a plain array, typed as `Store`, so the compiler checks the fake against the real contract and the two cannot drift apart. The tests run in milliseconds, need no database, and cannot damage anything. This is the only place in the series where data lives in memory, and only inside tests. Say so: it is a test double, not a storage design.
 8. **The authentication flow, end to end.** Register, log in, take the token, call a protected route with it, expect 200. Then call it with no token (401), with a tampered token (401), and as a second user for the first user's record (404 or 403, whichever you chose).
 9. **Validation.** Send a bad body to `POST`, expect 400 and the field message.
 10. **One test against the real database.** The test database, the schema applied, one registration and one create/read round trip. A fake store proves the routes are right; only the real database proves the SQL is right.
-11. **Coverage, honestly.** `jest --coverage` prints a table of which lines ran. It shows what is *not* tested; it does not show that what is tested is correct. Aim at the paths that matter, not at the number.
+11. **Coverage, honestly.** `npm run test:coverage` prints a table of which lines ran. It shows what is *not* tested; it does not show that what is tested is correct. Aim at the paths that matter, not at the number.
 
 If time runs short, say steps 10 and 11 instead of showing them. Do not cut steps 6 to 8: they are the point of the session.
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s09`; **all 16 tests in it passed on Node 26.13 with Jest 30.5, including the one that talks to a real PostgreSQL 18**, and every failure shown below was run to get its real message. Type everything; do not paste. Start from session 8's project: `createApp({ store, users, secret })` is what makes the tests below possible, and you collect the payoff of decisions made in sessions 3 and 5.
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s09`, which contains the schema, auth, HTTP and PostgreSQL suites. Type everything; do not paste. Start from session 8's project: `createApp({ store, users, secret })` is what makes the tests below possible, and you collect the payoff of decisions made in sessions 3 and 5.
 
 | Minutes | You do | Talk | VS Code |
 |---|---|---|---|
 | 0–10 | Review session 8 (usually ownership or a missing expiry). Say that nothing in the room has ever been tested automatically | | the student's repo |
-| 10–30 | Concept | why test, the Jest vocabulary, unit against integration, `supertest` without a port, isolation, the TypeScript side, `devDependencies`, Node's own runner | none |
+| 10–30 | Concept | why test, the Vitest vocabulary, unit against integration, `supertest` with a temporary server, isolation, the TypeScript side, `devDependencies`, Node's own runner | none |
 | 30–34 | Install and run | | V1 |
 | 34–39 | A unit test with `test.each` | | V2 |
 | 39–42 | The scripted failure: a red test | fix the test or the code? check which is wrong first | V3 |
@@ -2992,29 +2992,22 @@ The deck for this session is still a stub, so the "Talk" column says what a slid
 | 61–62 | A bad body | | V9 |
 | 62–65 | One test on the real database, and coverage | | V10, V11 |
 | 65–85 | **Classwork** | | none |
-| 85–90 | Wrap-up: homework, acceptance, **post the demonstration checklist**, `git tag session-09` | | push |
+| 85–90 | Wrap-up: homework, acceptance, **post the demonstration checklist**, `git tag session-09` | | shared repository |
 
 If you fall behind, say V10 and V11 instead of showing them. **Do not cut V6 to V8: they are the point of the session.**
 
 **V1. Install and run (4 min).**
 
 ```
-npm install -D jest @jest/globals supertest @types/supertest
+npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest
 ```
 
-`jest.config.js` (it is in the shared repository):
+The runner discovers `src/*.test.ts`. The starter uses `tests/` and initially has `GET /api/health`. The Books API below uses `GET /health`.
 
-```js
-export default {
-  transform: {},
-  extensionsToTreatAsEsm: [".ts"],
-};
-```
-
-Add the script `"test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"`. Write one trivial test, `src/hello.test.ts`:
+Add the script `"test": "vitest run"`. Write one trivial test, `src/hello.test.ts`:
 
 ```ts
-import { expect, test } from "@jest/globals";
+import { expect, test } from "vitest";
 
 test("one plus one", () => {
   expect(1 + 1).toBe(2);
@@ -3026,7 +3019,7 @@ test("one plus one", () => {
 **V2. A unit test with `test.each` (5 min).** `src/schema.test.ts`:
 
 ```ts
-import { describe, expect, test } from "@jest/globals";
+import { describe, expect, test } from "vitest";
 import { NewBook } from "./schema";
 
 describe("NewBook", () => {
@@ -3053,14 +3046,14 @@ describe("NewBook", () => {
 });
 ```
 
-Say: this is session 6's printed table, now a test. Run it: seven tests pass. Test files import `describe`, `expect` and `test` from `@jest/globals` explicitly, which also keeps `tsc` happy with no extra type package.
+Say: this is session 6's printed table, now a test. Run it: seven tests pass. Test files import `describe`, `expect` and `test` from `vitest` explicitly, which also keeps `tsc` happy with no extra type package.
 
-**V3. The scripted failure: a red test (3 min).** Change `"Bad Slug", false` to `"Bad Slug", true` and run it. Jest prints the test name, `Expected: true`, `Received: false`, and an arrow at the exact line. (For objects and arrays it prints a `- Expected / + Received` diff; `toEqual([{ id: 1, title: "Dune Messiah" }])` against `[{ id: 1, title: "Dune" }]` shows the one line that differs.) Read it aloud, then **fix the test, not the code**, and say why you checked which one was wrong first.
+**V3. The scripted failure (3 min).** Change the expected value for `"Bad Slug"` to `true` and run `npm test`. Vitest prints `AssertionError: expected false to be true // Object.is equality` and labels the diff `- Expected` / `+ Received`. In an object diff, a changed title appears on the removed and added lines. Have the class read the row before restoring the expectation.
 
 **V4. The hash test (2 min).** `src/auth.test.ts`, first part:
 
 ```ts
-import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import { afterEach, describe, expect, vi, test } from "vitest";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { signToken } from "./auth";
@@ -3082,15 +3075,16 @@ It takes a fraction of a second, because hashing is slow by design.
 ```ts
 describe("tokens", () => {
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("a token stops working after it expires", () => {
-    jest.useFakeTimers({ now: new Date("2026-12-15T10:00:00Z") });
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-15T10:00:00Z"));
     const token = signToken(7, "test-secret");
     expect(jwt.verify(token, "test-secret", { algorithms: ["HS256"] })).toMatchObject({ sub: "7" });
 
-    jest.setSystemTime(new Date("2026-12-15T11:00:01Z")); // one second past the hour
+    vi.setSystemTime(new Date("2026-12-15T11:00:01Z")); // one second past the hour
     expect(() => jwt.verify(token, "test-secret", { algorithms: ["HS256"] })).toThrow("jwt expired");
   });
 });
@@ -3101,7 +3095,7 @@ The clock moves; nobody waits an hour. The `afterEach` puts the real clock back 
 **V6. The first integration test, in five lines (2 min).** `src/app.test.ts`, to begin with:
 
 ```ts
-import { expect, test } from "@jest/globals";
+import { expect, test } from "vitest";
 import request from "supertest";
 import { createApp } from "./app";
 
@@ -3229,7 +3223,7 @@ describe("the API", () => {
 **V10. One test on the real database (2 min).** The fake store proves the routes are right; only the real database proves the SQL is right. `src/pg-store.test.ts`:
 
 ```ts
-import { afterAll, beforeAll, describe, expect, test } from "@jest/globals";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import pg from "pg";
@@ -3264,17 +3258,16 @@ maybe("the PostgreSQL store (test database)", () => {
 });
 ```
 
-Say loudly: **`DATABASE_URL_TEST`, a separate database, never the development one: the first thing the file does is drop and recreate every table.** Without the variable the whole block is skipped (checked: `1 skipped, 15 passed`); with it (`DATABASE_URL_TEST=postgres://... npm test`) all 16 pass. If a student has no database ready, this is the test they skip.
+Use a dedicated `DATABASE_URL_TEST` database. Applying `schema.sql` in the suite drops and recreates the workshop tables. Leave the variable unset to skip the database suite. On PowerShell set `$env:DATABASE_URL_TEST` in the terminal before `npm test`. Close the pool in `afterAll`.
 
-**V11. Coverage, honestly (1 min).** `npm test -- --coverage` prints a table of which lines ran (checked: it works with the default provider and with `--coverageProvider=v8`). In the demo `app.ts` is at about 98% of lines and `pg-store.ts` at about 20%, because the fakes never touch it. It shows what is **not** tested; it does not show that what is tested is correct. Aim at the paths that matter, not at the number.
+**V11. Coverage (1 min).** Run `npm run test:coverage` with the demo config and the matching `@vitest/coverage-v8` package. Inspect statements, branches, functions, lines and their uncovered ranges in the terminal. Open `coverage/index.html` for the report by file. With PostgreSQL skipped, the run reported 67.44% of lines overall and 97.5% in `app.ts`. Use the uncovered lines to discuss which behavior students still need to test. The HTML report shows which lines each file covered.
 
-**Failures you can show, with the real messages.**
+**Failures you can show.**
 
-- **A test with no `await`, which stays green.** `request(app).get("/health").expect(404)` inside a test that is not `async` and does not `await` or `return` it: Jest prints `Tests: 1 passed` while `/health` answers `200` (checked). A floating `expect(promise).resolves.toBe(2)` is worse: the summary says it passed, and a stack trace crashes the process a moment later. Show one, then fix it with `await`.
-- **A plain `import` of a type.** `import { Book } from "./store"` in a test file: `tsc` flags it (`'Book' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled`), and Jest fails at runtime with `SyntaxError: The requested module './store' does not provide an export named 'Book'`. The fix is `import type { Book } from "./store"`.
-- **Forgetting `--experimental-vm-modules`.** `npx jest` instead of `npm test` fails with `Must use import to load ES Module` and a long explanation. Use the `test` script.
-
-**Checked:** `npm run typecheck` is clean with the tests included; `npm test` ran 4 suites, 16 tests (15 without a test database).
+- **Wrong expectation.** Vitest reports `expected false to be true // Object.is equality` with the test name, diff and line number.
+- **Floating async work.** A bare `request(app).get("/health").expect(404)` passed without sending a request. A bare `expect(Promise.resolve(1)).resolves.toBe(1)` failed with `Promise returned by ... was not awaited`. Await both forms.
+- **Missing module.** A typo in the path produced `Error: Cannot find module './does-not-exist' imported from …` with `ERR_MODULE_NOT_FOUND`.
+- **Plain type import.** `import { Book } from "./store"` used only as a type was erased in this Vite transform and its Vitest test passed. TypeScript raised TS1484 under `verbatimModuleSyntax`. Using `Book` as a runtime value gave `undefined` in this experiment, and TypeScript also raised TS2693. Use `import type` and run both checks.
 
 ### Classwork (20 min)
 
@@ -3295,25 +3288,25 @@ Add tests to your own project:
 
 Also, **make the project demonstration-ready** (the checklist is posted in the text channel, see "Before the demonstration" below), because the demonstration is on Thursday.
 
-**Acceptance:** `npm test` passes with a schema table, one auth unit test (hash or expiry), and integration tests covering at least one 401 and one ownership check; no test touches your development database; `npm run typecheck` passes.
+**Acceptance:** `npm test` passes with the Vitest schema table, one auth unit test (hash or expiry), and integration tests covering at least one 401 and one ownership check; no test touches your development database; `npm run typecheck` passes.
 
 ### Common mistakes, and what to say
 
-- **An async test with no `await`.** It finishes before the assertion runs and passes without checking anything. Show it once: break the code on purpose and watch the test stay green. The same applies to a `supertest` call that is not awaited.
+- **A floating request or matcher.** Await or return the Supertest chain. Await assertions using `resolves` or `rejects`.
 - **A test that touches the real data or the development database.** Run it twice; the second run fails or, worse, passes for the wrong reason. Tests wipe tables.
 - **Tests that depend on each other's order.** Each test builds its own state, for example in `beforeEach`.
 - **A fake store that drifts from the real one.** Typing it as `Store` is the defence: leave out a method and `npm run typecheck` says so.
 - **Testing what the library does** rather than what your code promises. Do not test that Zod rejects a string; test that *your schema* rejects a bad slug.
-- **A plain `import` of a type** (`import { Item } from "./store"`). `tsc` flags it under `verbatimModuleSyntax`, and Jest fails at runtime with an error that no export has that name. The fix is `import type`.
-- **Forgetting `--experimental-vm-modules`.** Jest then refuses the test file with `Must use import to load ES Module` and a long explanation (checked on Node 26.13 with Jest 30.5). Use the `test` script, not `npx jest`.
+- **A plain import of a type.** Use `import type`. `npm run typecheck` catches this with `verbatimModuleSyntax` enabled.
+- **Leaking fake timers.** Restore them with `afterEach(() => vi.useRealTimers())`. When testing JWT expiry, set the initial clock before signing the token and move it past expiry before verifying.
 - **Chasing the coverage number.** One hundred percent means every line ran, not that anything was checked.
 
 ### Official reading
 
 Optional. Post the links in the session's text channel; nobody is required to read them.
 
-- [Discovering Node.js's test runner (the built-in alternative to Jest)](https://nodejs.org/learn/test-runner/introduction)
-- [Jest documentation](https://jestjs.io/docs/getting-started)
+- [Node.js test runner](https://nodejs.org/api/test.html)
+- [Vitest documentation](https://vitest.dev/guide/)
 - [supertest on GitHub](https://github.com/forwardemail/supertest)
 
 ### Before the demonstration
@@ -3457,9 +3450,9 @@ On 14 November Miranda validated the plan and proposed five changes. All five ar
 
 | # | What she proposed | Where it lives |
 |---|---|---|
-| 1 | Add authentication and JWT, and unit testing with Jest | Session 8 (authentication and JWT); Jest and integration tests together in session 9 |
+| 1 | Add authentication and JWT, and unit testing | Session 8 (authentication and JWT); Vitest and integration tests together in session 9 |
 | 2 | Session length of at most 90 minutes | Every session, with the fixed shape in Part I |
-| 3 | Extend established sessions, for example regex, CORS and rate limiting in session 6 | Session 6 now carries Zod, regex, error handling, CORS and rate limiting; session 1 adds environment variables; session 3 adds streams; session 4 adds query strings; session 9 adds Jest |
+| 3 | Extend established sessions, for example regex, CORS and rate limiting in session 6 | Session 6 now carries Zod, regex, error handling, CORS and rate limiting; session 1 adds environment variables; session 3 adds streams; session 4 adds query strings; session 9 adds Vitest |
 | 4 | Nine sessions in total | **Now ten**, 17 November to 17 December, Tuesdays and Thursdays: nine teaching sessions and a tenth that is demonstrations only (see below) |
 | 5 | A separate voice channel for collaborative work | `Collab Room`, Part V and Part VII |
 
@@ -3471,7 +3464,7 @@ On 14 November Miranda validated the plan and proposed five changes. All five ar
 4. **Workload.** About 15 hours in the room plus about 9 hours of homework over a little more than four weeks, roughly five and a half hours a week. This is heavy for an optional course next to CS534 deadlines, and the announcement says so plainly.
 5. **The unsupervised room.** `Collab Room` has no instructor in it. If she prefers a moderated arrangement, the rules in Part V are the place to change.
 
-**Four changes made after her validation,** which she has not seen: **streams** in session 3; **TypeScript** from session 5, running through `tsx` and checked with `tsc`; **testing moved** from session 3 to its own session 9 after authentication (she asked for Jest and unit testing, which are all still there); and a **tenth session**, demonstrations only, on 17 December, which departs from her proposal of nine. The first two add no session or minute, and both replace material (the directory-scanner homework, the `fetch` script, the static-folder demonstration); session 5 is now the heaviest first half in the series, and the extras of Express are what gives way, but they do change what students submit, since their CS534 back-end is now TypeScript. Tell her in the same message as the open items above, and ask whether she is comfortable with it. If she is not, the fallback is to keep JavaScript and move `tsx` and the types to the "where to go next" list; the other sessions are written so that the change is small.
+**Four changes made after her validation,** which she has not seen: **streams** in session 3; **TypeScript** from session 5, running through `tsx` and checked with `tsc`; **testing moved** from session 3 to its own session 9 after authentication (she asked for unit testing, which remains part of the course); and a **tenth session**, demonstrations only, on 17 December, which departs from her proposal of nine. The first two add no session or minute, and both replace material (the directory-scanner homework, the `fetch` script, the static-folder demonstration); session 5 is now the heaviest first half in the series, and the extras of Express are what gives way, but they do change what students submit, since their CS534 back-end is now TypeScript. Tell her in the same message as the open items above, and ask whether she is comfortable with it. If she is not, the fallback is to keep JavaScript and move `tsx` and the types to the "where to go next" list; the other sessions are written so that the change is small.
 
 **Two overlaps with CS534**, unchanged. Session 1 covers modules, which CS534 reaches in lectures 14–15. Session 2 recaps `async`/`await` around the same time as lectures 12–13. Both are forced by Node, since a multi-file asynchronous program cannot be built without them. Neither is taught as new material and both can be trimmed to a recap.
 
@@ -3564,7 +3557,7 @@ In outline: it reads `config/server-config.json`, then for the target guild —
 ## What the assistant bot does, day to day
 
 - **Verification.** A button in `#verify`; clicking it grants **Verified** and removes nothing.
-- **`/faq`** answers from `config/faq.json`, which is the "Common mistakes, and what to say" section of each session, keyed by session number 1–10. New entries cover streams, TypeScript, Jest, regex, rate limiting, CORS, JWT and hosting.
+- **`/faq`** answers from `config/faq.json`, which is the "Common mistakes, and what to say" section of each session, keyed by session number 1–10. New entries cover streams, TypeScript, Vitest, regex, rate limiting, CORS, JWT and hosting.
 - **Submission and badge approval.** A student posts in their `#homework` forum thread and starts the message with the session number (`S4 ...`, a number from 1 to 10). The instructor reacts with ✅ on the message that meets that session's acceptance line, and the bot assigns the matching badge role. If a message carries no session number, the bot uses the session whose homework window it was posted in, meaning from that session's start until the next one begins. The reaction is the only grading action that exists. `/badge` stays available for corrections.
 - **`/progress`.** A student can check their own badge list privately. Nobody else's.
 - **Session reminders.** A scheduled message in `#announcements` a day before each session, pulled from the config so dates only need to be entered once at the start of the series. The dates are now 17, 19, 24, 26 November, 1, 3, 8, 10, 15 and 17 December.

@@ -32,7 +32,7 @@
 - Silencing the compiler with `any` or `as`: that removes the red line, not the bug. `const item = req.body as Item` is a promise nothing verifies; session 6 replaces it with validation.
 - Typing a handler as `(req: any, res: any)`: it compiles and protects nothing. Import `Request` and `Response`.
 - A half-converted project: a `.ts` file importing a `.js` file with no types gives a missing-types error. Convert the folder, not one file.
-- A plain `import` of a type (`import { Item } from "./store"`): use `import type`; under `verbatimModuleSyntax` `tsc` flags it, and in session 9 Jest fails with an error about a missing export.
+- A plain `import` of a type (`import { Item } from "./store"`): use `import type`; with verbatimModuleSyntax, npm run typecheck flags it. The runner and the compiler check different things.
 - Forgetting `@types/express`, or installing it without `-D`.
 
 **Optional reading:** Introduction to TypeScript; Running TypeScript code with a runner; Anatomy of an HTTP Transaction (again, now that Express sits on top of it); Node.js, the difference between development and production (nodejs.org/learn).

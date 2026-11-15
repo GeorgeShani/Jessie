@@ -166,7 +166,7 @@
     },
     {
       "mistake": "A plain import of a type",
-      "answer": "Write import type { Item } from \"./store\". With verbatimModuleSyntax a plain import is flagged by tsc, and in session 9 it also fails in Jest with an error about a missing export."
+      "answer": "Write import type { Item } from \"./store\". With verbatimModuleSyntax, tsc flags a plain import of a type. Run npm run typecheck alongside npm test."
     },
     {
       "mistake": "A half-converted project",
@@ -314,11 +314,11 @@
   "9": [
     {
       "mistake": "How do I test my API without a database?",
-      "answer": "createApp({ store }) takes the store as an argument. In tests, pass a fake store backed by an array, typed as Store, and call the app with supertest. No port, no database."
+      "answer": "Pass fake book and user stores to createApp({ store, users, secret }). Give the app to supertest, which manages its own temporary server. You can keep the development server and database off."
     },
     {
       "mistake": "An async test with no await",
-      "answer": "The test finishes before the assertion runs and passes without checking anything. await the promise (or return it), and await the supertest call."
+      "answer": "A Supertest chain may never run if you leave it floating. Await or return the request and await async matchers such as resolves and rejects."
     },
     {
       "mistake": "Running tests against my development database",
@@ -337,8 +337,12 @@
       "answer": "Do not test that Zod rejects a string. Test that your schema rejects a bad slug."
     },
     {
-      "mistake": "Jest and ES modules",
-      "answer": "Run Jest through node --experimental-vm-modules node_modules/jest/bin/jest.js (put it in the test script, and use it instead of npx jest). The ExperimentalWarning is expected."
+      "mistake": "Should npm test also type-check my code?",
+      "answer": "Run npm run typecheck separately. Vitest runs the TypeScript tests through Vite, and tsc checks the source and test types."
+    },
+    {
+      "mistake": "Fake timers leaked into another test",
+      "answer": "Restore real timers in afterEach with vi.useRealTimers(). In the expiry test, use vi.setSystemTime to move the JWT clock without waiting."
     },
     {
       "mistake": "Does 100% coverage mean my code is correct?",

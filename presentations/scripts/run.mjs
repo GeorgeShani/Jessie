@@ -50,7 +50,7 @@ function runSlidev(args, { quiet = false } = {}) {
 // ───────── config → deck text ─────────
 
 const attr = (s) => String(s).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
-/** "Files, Configuration, and Unit Testing with Jest" → "files-configuration-and-unit-testing" (cut at a whole word, 40 characters at most). */
+/** "Files, Configuration, and Unit Testing with Vitest" → "files-configuration-and-unit-testing" (cut at a whole word, 40 characters at most). */
 const slug = (s) => {
   const full = s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return full.length <= 40 ? full : full.slice(0, 41).replace(/-[^-]*$/, "");

@@ -30,7 +30,7 @@ describe("the ten-session config", () => {
     expect(t(5)).toBe("Express, in TypeScript");
     expect(t(6)).toBe("REST Design, Validation, Errors, and API Safety");
     expect(t(8)).toBe("Authentication and JWT");
-    expect(t(9)).toBe("Testing with Jest");
+    expect(t(9)).toBe("Testing with Vitest");
     expect(t(10)).toBe("Demonstrations");
   });
 

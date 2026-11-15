@@ -64,7 +64,7 @@
 *Skills*
 - split a program into modules, install a package and judge whether it is worth installing
 - read and write files with `fs/promises` and `path`, process a file larger than memory as a stream, and keep configuration in environment variables
-- write unit tests with Jest, and test a whole API through HTTP with `supertest`
+- write unit tests with Vitest, and test a whole API through HTTP with `supertest`
 - build an HTTP server with no framework, then an Express application with routes and middleware, written in TypeScript and checked with `tsc`
 - design REST routes, validate input with Zod (including a regular expression), and return consistent errors with correct status codes
 - let a browser frontend on another origin read the API's responses (CORS), and slow down abuse with rate limiting
@@ -103,7 +103,7 @@ git --version
 - **Before session 8:** a one-line check, sent after session 7, that the packages for passwords and tokens install on your machine.
 - **After session 8, optional:** an account with a hosting provider, if you want to put your API online (section 10).
 
-Jest needs no preparation: you install it in session 9. TypeScript needs none before session 5, and you do not need to know it: it is taught in session 5, starting from a file you wrote yourself.
+You do not need to install Vitest in advance. We use it in session 9. TypeScript needs none before session 5, and you do not need to know it: it is taught in session 5, starting from a file you wrote yourself.
 
 ---
 
@@ -119,7 +119,7 @@ Jest needs no preparation: you install it in session 9. TypeScript needs none be
 | 6 | Thu 3 Dec | REST Design, Validation, Errors, and API Safety | A validated, documented API a browser can call, with a rate limit |
 | 7 | Tue 8 Dec | PostgreSQL and Real Persistence | Real tables behind the same API |
 | 8 | Thu 10 Dec | Authentication and JWT | Registration, login, and records only their owner can change |
-| 9 | Tue 15 Dec | Testing with Jest | Unit and integration tests for your own API |
+| 9 | Tue 15 Dec | Testing with Vitest | Unit and integration tests for your own API |
 | 10 | Thu 17 Dec | Demonstrations | Your API shown and explained |
 | — | 18–19 Dec | Final integration with your CS534 frontend | Your own time; not part of the sessions |
 
@@ -223,17 +223,17 @@ Jest needs no preparation: you install it in session 9. TypeScript needs none be
 
 **Optional reading.** Security Best Practices; How to read environment variables from Node.js.
 
-### Session 9 — Tue 15 Dec — Testing with Jest
+### Session 9 — Tue 15 Dec — Testing with Vitest
 
-**Topics.** Why test, and why testing comes after authentication: now there is something worth protecting. Jest: `test`, `describe`, `expect`, matchers, async tests, `beforeEach`, and `test.each` for a table of inputs. Unit tests versus integration tests. Testing an Express app through HTTP with `supertest`, without opening a port, using a fake store, typed as the same `Store` interface, passed to `createApp`. Testing the whole authentication flow, and a hash and an expired token. Isolation: tests never touch your real data. One test against a real, separate test database. What coverage does and does not tell you.
+**Topics.** Why test, and why testing comes after authentication: now there is something worth protecting. Vitest: `test`, `describe`, `expect`, matchers, async tests, `beforeEach`, and `test.each` for a table of inputs. Unit tests versus integration tests. Testing an Express app through HTTP with `supertest`, without starting the development server, using a fake store, typed as the same `Store` interface, passed to `createApp` along with a fake user store. Testing the whole authentication flow, and a hash and an expired token. Isolation: tests never touch your real data. One test against a real, separate test database. What coverage does and does not tell you.
 
-**The session.** Jest installed as a dev dependency. A table-driven test of your Zod schema, one row made to fail and the diff read aloud. A hash test, and an expired token tested by moving the clock instead of waiting. A first request in five lines, a fake store, the full register–login–protected-call flow, a missing token, a tampered token, a second user, a bad body, one test on the real database, and a look at coverage. Classwork: a schema table and one integration test in your own project.
+**The session.** Vitest is a dev dependency and is already in the student starter. A table-driven test of your Zod schema, one row made to fail and the diff read aloud. A hash test, and an expired token tested by moving the clock instead of waiting. A first request in five lines, a fake store, the full register–login–protected-call flow, a missing token, a tampered token, a second user, a bad body, one test on the real database, and a look at coverage. Classwork: a schema table and one integration test in your own project.
 
-**Homework (~1 hr).** Add tests to your own project: a `test.each` table for your schema (including the regex field), a hash test and an expired-token test, integration tests with a fake store (register, login, a protected call, no token, a tampered token, a second user asking for the first user's record, a bad body), and, if your database is ready, one round trip on a test database. Run through the checklist posted after the session, because the demonstration is on Thursday.
+**Homework (~1 hr).** Add Vitest tests to your own project: a `test.each` table for your schema (including the regex field), a hash test and an expired-token test, integration tests with a fake store (register, login, a protected call, no token, a tampered token, a second user asking for the first user's record, a bad body), and, if your database is ready, one round trip on a test database. Run through the checklist posted after the session, because the demonstration is on Thursday.
 
-**Badge: S9 · Safety Net.** `npm test` passes with a schema table, one authentication unit test, and integration tests covering at least one 401 and one ownership check; no test touches your development database; `npm run typecheck` passes.
+**Badge: S9 · Safety Net.** The Vitest suite passes with `npm test` with a schema table, one authentication unit test, and integration tests covering at least one 401 and one ownership check; no test touches your development database; `npm run typecheck` passes.
 
-**Optional reading.** Discovering Node.js's test runner (the built-in alternative to Jest); the Jest documentation; the supertest repository.
+**Optional reading.** [Vitest's guide](https://vitest.dev/guide/), the [Vitest vs Jest comparison](vitest-vs-jest-EN.md), and [Node's built-in test runner](https://nodejs.org/api/test.html).
 
 ### Session 10 — Thu 17 Dec — Demonstrations
 
@@ -263,7 +263,7 @@ If your CS534 project has no natural data to store, pick any small subject: a bo
 - rate limiting, and CORS for your frontend's origin
 - a JSON file as storage through session 6, PostgreSQL from session 7, with parameterized queries only
 - registration, login with a hashed password, JWT-protected routes, and a rule that you change only your own records
-- Jest tests, from session 9, for the validation, the authentication helpers and the whole API
+- Vitest tests, from session 9, for the validation, the authentication helpers and the whole API
 - a README with an endpoint table and instructions to run it
 
 **How it grows**
@@ -277,7 +277,7 @@ If your CS534 project has no natural data to store, pick any small subject: a bo
 | 6 | Validation with Zod (the schema gives the type) and a regex, error handling, correct status codes, CORS, rate limiting |
 | 7 | PostgreSQL replaces the file |
 | 8 | Users, login, JWT, ownership |
-| 9 | Jest tests for the validation, the authentication helpers and the whole API |
+| 9 | Vitest tests for the validation, the authentication helpers and the whole API |
 | 10 | Demonstration |
 | 18–19 Dec | Final integration with your CS534 frontend, in your own time |
 
@@ -306,7 +306,7 @@ There is a two-minute pause at about the 45-minute mark. Session 10 is different
 
 - Code is typed live, never pasted, and the reasoning is spoken out loud.
 - Every session contains one deliberate failure, read and diagnosed in front of everyone.
-- Testing comes after the code it protects: until session 9 you check your work by hand and with `npm run typecheck`, and the code is written so that testing it is quick.
+- Testing comes after the code it protects: before Vitest arrives in session 9, you check your work by hand and with `npm run typecheck`, and the code is written so that testing it is quick.
 - Homework is short on purpose, because there are only two days between sessions.
 - Every session's code is pushed to a shared repository, tagged by session, so anyone who falls behind can restart from a known-good state.
 - Common mistakes are discussed without naming whose they were.
@@ -359,7 +359,7 @@ What was left out on purpose, and where to go next:
 
 - **TypeScript, further.** You have used the part that pays most: interfaces, `unknown`, narrowing and a schema that gives a type. Next are generics, discriminated unions, `satisfies`, and building to plain JavaScript with `tsc` instead of running through `tsx`.
 - **Authentication, further.** Session 8 gives you the correct foundation, not a complete system: refresh tokens, logout and revocation, password reset by email, OAuth ("sign in with Google"), and security headers with `helmet`. Read carefully before shipping anything real.
-- **Testing, further.** Mocking, test databases in continuous integration, and deciding what is worth testing.
+- **Testing, further.** Mocking, test databases in continuous integration, and deciding what is worth testing. Jest is another widely used runner. Start with the [Vitest vs Jest comparison](vitest-vs-jest-EN.md) and try the same test in both tools.
 - **ORMs.** Prisma and Drizzle, easier to judge now that you know what they hide.
 - **Deployment.** Docker, continuous integration, logging and monitoring.
 - **Streams, further.** Object mode, web streams, and streaming API responses and uploads.

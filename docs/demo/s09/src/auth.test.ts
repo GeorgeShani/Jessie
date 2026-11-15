@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import { afterEach, describe, expect, vi, test } from "vitest";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { signToken } from "./auth";
@@ -14,15 +14,16 @@ describe("password hashing", () => {
 
 describe("tokens", () => {
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("a token stops working after it expires", () => {
-    jest.useFakeTimers({ now: new Date("2026-12-15T10:00:00Z") });
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-15T10:00:00Z"));
     const token = signToken(7, "test-secret");
     expect(jwt.verify(token, "test-secret", { algorithms: ["HS256"] })).toMatchObject({ sub: "7" });
 
-    jest.setSystemTime(new Date("2026-12-15T11:00:01Z")); // one second past the hour
+    vi.setSystemTime(new Date("2026-12-15T11:00:01Z")); // one second past the hour
     expect(() => jwt.verify(token, "test-secret", { algorithms: ["HS256"] })).toThrow("jwt expired");
   });
 });
