@@ -23,7 +23,7 @@ const notes = [
     "start": "node info.js"
   },</span>
 <span :class="{ on: c === 3 }">  "dependencies": {
-    "chalk": "^5.4.0"
+    "chalk": "^6.0.1"
   },</span>
 <span :class="{ on: c === 4 }">  "devDependencies": {
     "jest": "^30.0.0"

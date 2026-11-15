@@ -29,7 +29,7 @@ module.exports = { greet };</pre>
   </div>
 
   <div v-if="c >= 3" class="j-term j-pop clash">
-    <div class="j-term-bar"><i /><i /><i /><span>no "type": "module"</span></div>
+    <div class="j-term-bar"><i /><i /><i /><span>"type": "commonjs"</span></div>
     <pre class="j-term-body small"><span class="p">$</span> node info.js
 <span class="err">SyntaxError: Cannot use import statement outside a module</span></pre>
   </div>

@@ -459,11 +459,115 @@ The runtimes: **Node.js** (V8 + libuv, the incumbent, enormous ecosystem). **Den
 4. **The REPL.** Open `node`, do arithmetic, define a function. Then move the same code into a file and run it. The point: a file, not a page.
 5. **`process` in practice.** `process.argv` (index 0 is the Node binary, 1 is the script, user arguments start at 2), `process.exit(1)`, and `console.error` writing to a different pipe than `console.log`. Then `process.env.GREETING`: show `undefined` when it is missing, put it in a `.env` file, and run with `node --env-file=.env`.
 6. **Make it a project.** `npm init -y`, set `"type": "module"`, add a `start` script, split a `greet` function into its own file with `export`, import it. Run with `npm start -- Nino`, and with `node --watch` so it restarts on save.
-7. **Scripted failure:** remove `"type": "module"` and run again. Read `Cannot use import statement outside a module` out loud. Put it back. This is the error every student meets in their first week.
+7. **Scripted failure:** change `"type": "module"` to `"type": "commonjs"` and run again. Read `SyntaxError: Cannot use import statement outside a module` out loud, then put it back. Two things to say about it. First, on the current LTS releases (Node 24 and 26) a `package.json` with **no** `"type"` field no longer fails: Node notices the `import` and runs the file anyway, with a `MODULE_TYPELESS_PACKAGE_JSON` warning (checked on 26.13), so a student who forgot the field sees a warning, not an error, and you have to write `"commonjs"` yourself to show the error. Second, the mistake students really make is the opposite one: `require` inside a `"type": "module"` project gives `ReferenceError: require is not defined in ES module scope`. Show it in a scratch file, thirty seconds.
 8. **Install one small package** and look at what appears: `node_modules`, the lock file, the new line in `package.json`. Then write `.gitignore` with `node_modules` and `.env`, explain each line, and commit a `.env.example` that lists `GREETING` with no value.
 9. **Scripted failure:** `console.log(document)`. Let the `ReferenceError` appear. Read it out loud. Say: *this error is the whole lesson.* If time is short, do this one earlier, right after step 1.
 
 If time runs out, say step 8's package install instead of showing it, and write `.gitignore` only.
+
+#### Run sheet: the deck and VS Code, minute by minute
+
+**The deck is the Concept block, not the session.** The 18 slides take about 20 minutes of talking in all. The rest of the 90 minutes is you typing in VS Code (about 35 minutes), students working on their own (20 minutes), the review at the start (10) and the wrap-up (5). The homework slide appears once, near the end, for about two minutes. So the deck never has to fill the time: it appears in short bursts, each one followed by something typed.
+
+| Minutes | You do | Deck slides | VS Code |
+|---|---|---|---|
+| 0–10 | Welcome, "CS534 comes first", the two voice channels, environment check | 1 Cover, 2 Agenda | Terminal: `node -v`, `npm -v`, `git --version`. Pair up anyone who is broken |
+| 10–20 | Engine versus runtime | 3 Is JavaScript a browser feature?, 4 What's inside Node?, 5 Engines and runtimes, 6 What changes on a server | Nothing yet: talk and draw |
+| 20–30 | The same code in two places | 7 Predict the output, 8 Ask Node for a document | V1, V2, V3 below |
+| 30–43 | `process` | 9 Arguments live in `argv`, 10 Two pipes | V4, V5, V6 |
+| 43–45 | **Pause**, two minutes, questions in the text channel | stay on slide 10 | none |
+| 45–63 | Make it a project | 11 Two module styles, 12 What's in `package.json`, 13 What goes into Git, 14 Settings live in the environment, 15 Is a package for three lines a good trade? | V7, V8, V9, V10 |
+| 63–65 | Set the classwork | 16 Homework (leave it on screen) | none |
+| 65–85 | **Classwork**, students type, you watch the text channel | 16 stays up | none |
+| 85–90 | Wrap-up: say the homework and acceptance once, name next session | 17 Six myths (skip if short), 18 Checkpoint | `git tag session-01`, push |
+
+If you fall behind, drop slide 17 and V9 first, never V1 to V6.
+
+**What to type, in order.** Make a folder `session-01` and open it in VS Code. Type everything; do not paste. Keep a finished copy in the shared repository under the `session-01` tag for anyone who gets lost. On Windows PowerShell the exit code is `$LASTEXITCODE`; on macOS and Linux it is `echo $?`. Say both once.
+
+**V1. Three lines, two places (3 min).** `three.js`:
+
+```js
+console.log(typeof window);
+console.log(typeof document);
+console.log(typeof process);
+```
+
+Run it in the browser console first (`object`, `object`, `undefined`), then `node three.js` (`undefined`, `undefined`, `object`). Leave both outputs on screen. Slide 7 is the moment to ask for predictions before you press Enter.
+
+**V2. The whole stack (1 min).** In the terminal: `node -p "process.versions"`. Point at `v8` and `uv`.
+
+**V3. The error that is the lesson (1 min).** `oops.js` containing `console.log(document)`, then `node oops.js`. Read `ReferenceError: document is not defined` out loud. This is slide 8, so do it right after it.
+
+**V4. The REPL, then a file (3 min).** Type `node`, then `2 + 2`, then `const add = (a, b) => a + b`, then `add(2, 3)`, then Ctrl+C twice. Now the same thing in a file, `add.js`:
+
+```js
+const add = (a, b) => a + b;
+console.log(add(2, 3));
+```
+
+`node add.js`. Say: a file, not a page. While you are here, say that Node came from a version manager (`fnm install --lts`), not from the system package manager.
+
+**V5. `process.argv` (3 min).** `info.js`, first line only:
+
+```js
+console.log(process.argv);
+```
+
+`node info.js Nino` prints an array of three strings. Point at index 0, 1 and 2. This is slide 9.
+
+**V6. Exit codes and the two pipes (6 min).** Grow `info.js` to:
+
+```js
+const name = process.argv[2];
+
+if (!name) {
+  console.error("error: name required");
+  process.exit(1);
+}
+
+console.log(`Hello, ${name}!`);
+```
+
+Run `node info.js Nino`, then `node info.js` and check the exit code (`1`). Then redirect the normal output into a file: `node info.js Nino > out.txt` prints nothing on screen and `out.txt` holds the greeting, but `node info.js > out.txt` still prints the error on screen and leaves the file empty, because the message went down the other pipe. (Use `>` only: `2>` behaves differently in Windows PowerShell.) This is slide 10.
+
+**V7. Make it a project (8 min).** Terminal: `npm init -y`. In `package.json` add `"type": "module"` and a start script, so it contains:
+
+```json
+{
+  "name": "session-01",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node info.js"
+  }
+}
+```
+
+New file `greet.js`:
+
+```js
+export function greet(name, word = "Hello") {
+  return `${word}, ${name}!`;
+}
+```
+
+In `info.js`, add `import { greet } from "./greet.js";` at the top and replace the last line with:
+
+```js
+console.log(greet(name));
+console.log(`Node ${process.version} · ${process.platform} · ${process.arch}`);
+```
+
+Run `npm start -- Nino`, then `node --watch info.js Nino`, change the greeting word in `greet.js`, save, and watch it restart. Ctrl+C. Say what the `--` is for: without it npm swallows the argument.
+
+**V8. The scripted failure (3 min).** Change `"type": "module"` to `"type": "commonjs"`, run `npm start -- Nino`, read `SyntaxError: Cannot use import statement outside a module`, and put the field back. Then make a scratch file `cjs.js` containing `const { greet } = require("./greet.js");` and run `node cjs.js` to show `ReferenceError: require is not defined in ES module scope`, and delete it. Slide 11 is the picture of this.
+
+**V9. A package, and what appears (4 min).** `npm install chalk`. Open `node_modules` (look how big it is), open `package-lock.json` for ten seconds, and point at the new `dependencies` line in `package.json`. Then `npm uninstall chalk`, so the project stays clean. This is slides 12 and 13.
+
+**V10. Settings, and what stays out of Git (6 min).** In `info.js` change the greeting line to `console.log(greet(name, process.env.GREETING));`. Run `node info.js Nino` (still `Hello`, because `GREETING` is missing; `node -p "process.env.GREETING"` shows `undefined`). Create `.env` with one line, `GREETING=Hi`, then run `node --env-file=.env info.js Nino` (`Hi, Nino!`). Change the start script to `"start": "node --env-file=.env info.js"` and run `npm start -- Nino`. Then create `.gitignore` containing the two lines `node_modules` and `.env`, and `.env.example` containing `GREETING=`. Finish with `git init` and `git status` (or `git add -n .`): `node_modules` and `.env` are not in the list, `.env.example` and `package-lock.json` are. This is slide 14. A missing file stops `--env-file` with `not found`; newer Node versions also have `--env-file-if-exists`, which carries on without it. Mention it once and move on.
+
+At the end of V10 the folder holds `info.js`, `greet.js`, `package.json`, `package-lock.json`, `.gitignore`, `.env.example` (and your own `.env`). That is exactly the homework project, so tell the class that.
 
 ### Classwork (20 min)
 
@@ -495,7 +599,7 @@ Push it to a repository. That repository is used for the rest of the series.
 - **Committing `node_modules`.** Happens every single time. Check repositories after this session and message anyone who did.
 - **Committing `.env`.** The same check, and a more serious mistake; if a real secret was in it, say that it has to be treated as leaked, even in a private repository.
 - **Not committing `package-lock.json`** — the opposite error, equally common.
-- **`import` without `"type": "module"`.** The error from the scripted failure, in the wild.
+- **Mixing the two module styles.** `require` in a `"type": "module"` project (`require is not defined in ES module scope`), or `import` in a project that says `"commonjs"` (the scripted failure). A missing `"type"` field only prints a warning on Node 24 and 26, but older Node versions fail on it, so tell students to set the field.
 - **Forgetting the `--` in `npm start -- Nino`.** Without it, npm swallows the argument.
 
 
@@ -558,6 +662,190 @@ Homework review. Expect: `process.argv` index confusion, missing error handling 
 5. **When one of them fails.** Make one task reject. `Promise.all` rejects immediately and the other four results are lost. `Promise.allSettled` reports all five. Ask the room which one they want and why.
 6. **A timeout with `Promise.race`.** Race a slow task against a rejecting timer. About five lines.
 7. **Scripted failure:** a promise that rejects with no handler. Watch the process exit with an error. Say: *no `catch` is not "ignore it", it is "crash".* If time is short, say this step instead of showing it.
+
+#### Run sheet: minute by minute
+
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s02`. Type everything; do not paste. Make a folder `session-02` with a `package.json` that has `"type": "module"`, and open it in VS Code.
+
+| Minutes | You do | Talk | VS Code |
+|---|---|---|---|
+| 0–10 | Review: put one anonymised broken homework on screen and fix it together. Check repositories for `node_modules` and `.env` | the common mistakes from session 1 | the student's repo |
+| 10–30 | Concept | the recap in five minutes (V0), why I/O is the problem, the event loop diagram, microtasks, the thread pool, blocking, `all`/`allSettled`/`race` | V0 only |
+| 30–36 | The ordering puzzle | collect predictions first | V1 |
+| 36–43 | Two handlers | | V2 |
+| 43–45 | **Pause**, two minutes | | none |
+| 45–49 | The loop poisoned | | V3 |
+| 49–54 | Sequential by accident | | V4 |
+| 54–59 | When one of them fails | | V5 |
+| 59–62 | A timeout with `race` | | V6 |
+| 62–65 | A promise nobody catches | | V7 |
+| 65–85 | **Classwork**, you do not demonstrate | | none |
+| 85–90 | Wrap-up: push the starter script, say the homework and acceptance once | | `docs/demo/s02/starter` |
+
+If you fall behind, say V7 instead of showing it, then shorten V6. Never cut V1 or V2.
+
+**V0. The same job three ways (5 min).** `recap.js`:
+
+```js
+import { readFile } from "node:fs";
+import { readFile as readFileAsync } from "node:fs/promises";
+
+// The same job, three ways.
+readFile("package.json", "utf-8", (err, text) => {
+  if (err) throw err;
+  console.log("callback:", text.length, "characters");
+});
+
+readFileAsync("package.json", "utf-8").then((text) => console.log("promise: ", text.length, "characters"));
+
+const text = await readFileAsync("package.json", "utf-8");
+console.log("await:   ", text.length, "characters");
+```
+
+Run it. All three print the same number, but the lines do not come out in the order they are written (on the machine this was checked on: callback, await, promise). That is a first hint of what today is about.
+
+**V1. The ordering puzzle (6 min).** `order.js`:
+
+```js
+console.log("1. sync");
+setTimeout(() => console.log("2. setTimeout 0"), 0);
+Promise.resolve().then(() => console.log("3. promise"));
+console.log("4. sync, end of file");
+```
+
+Ask for predictions before you run it. The answer is `1`, `4`, `3`, `2`. Then add one more line and run it again:
+
+```js
+process.nextTick(() => console.log("5. nextTick"));
+```
+
+In a `"type": "module"` project (which is what every student has) this prints `5. nextTick` **after** `3. promise`, because the file itself is running inside a promise job. In a CommonJS file the order is the reverse, which is what most tutorials show. Say that once, say that you will rarely need `nextTick`, and move on. Do not make it a prediction question: you will lose the room.
+
+**V2. Two handlers, one blocking (7 min).** `server.js`:
+
+```js
+import http from "node:http";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function blockFor(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {} // a busy loop: nothing else can run
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.url === "/async") {
+    await sleep(2000); // waiting: the loop is free
+    res.end("async done\n");
+  } else if (req.url === "/blocking") {
+    blockFor(2000); // working: the loop is stuck
+    res.end("blocking done\n");
+  } else {
+    res.end("ok\n");
+  }
+});
+
+server.listen(3000, () => console.log("http://localhost:3000"));
+```
+
+Do not explain the server: say that on Thursday they build one from nothing. Start it in one terminal. In a second terminal, `hit.js` sends two requests at the same moment and prints how long both took:
+
+```js
+// Sends two requests at the same time and prints how long both took.
+const path = process.argv[2] ?? "async";
+const url = `http://localhost:3000/${path}`;
+console.time(`two requests to /${path}`);
+await Promise.all([fetch(url).then((r) => r.text()), fetch(url).then((r) => r.text())]);
+console.timeEnd(`two requests to /${path}`);
+```
+
+`node hit.js async` takes about 2 seconds for both. `node hit.js blocking` takes about 4: the second request waited for the first. (Measured: 2.07 s and 4.05 s.)
+
+**V3. The scripted failure: one blocking request poisons everyone (4 min).** `poison.js` starts a blocking request, then times a request that should be instant:
+
+```js
+// Starts a request that blocks the server, then times a request that should be instant.
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const slow = fetch("http://localhost:3000/blocking").then((r) => r.text());
+await sleep(200);
+console.time("GET / (should be instant)");
+await fetch("http://localhost:3000/").then((r) => r.text());
+console.timeEnd("GET / (should be instant)");
+await slow;
+```
+
+The "instant" request takes about 1.8 seconds. Say: this is how a Node server dies in production. Stop the server (Ctrl+C).
+
+**V4. Sequential by accident (5 min).** `tasks.js`:
+
+```js
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const task = async (n) => {
+  await sleep(1000);
+  return `task ${n}`;
+};
+
+console.time("one after another");
+for (const n of [1, 2, 3, 4, 5]) {
+  await task(n);
+}
+console.timeEnd("one after another");
+
+console.time("together");
+const results = await Promise.all([1, 2, 3, 4, 5].map(task));
+console.timeEnd("together");
+console.log(results);
+```
+
+About 5 seconds, then about 1.
+
+**V5. When one of them fails (5 min).** `fail.js`:
+
+```js
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const task = async (n) => {
+  await sleep(300 * n);
+  if (n === 3) throw new Error(`task ${n} failed`);
+  return `task ${n}`;
+};
+
+try {
+  console.log(await Promise.all([1, 2, 3, 4, 5].map(task)));
+} catch (err) {
+  console.log("Promise.all rejected:", err.message);
+}
+
+const settled = await Promise.allSettled([1, 2, 3, 4, 5].map(task));
+console.log(settled.map((s) => (s.status === "fulfilled" ? s.value : `FAILED (${s.reason.message})`)));
+```
+
+`Promise.all` loses the other four results; `allSettled` reports all five. Ask which one they want and why.
+
+**V6. A timeout with `race` (3 min).** `race.js`:
+
+```js
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error("timed out")), ms));
+
+try {
+  console.log(await Promise.race([sleep(2000).then(() => "slow result"), timeout(500)]));
+} catch (err) {
+  console.log(err.message);
+}
+```
+
+Prints `timed out` after half a second.
+
+**V7. A promise nobody catches (2 min).** `unhandled.js`:
+
+```js
+Promise.reject(new Error("nobody catches me"));
+setTimeout(() => console.log("this line never prints"), 1000);
+```
+
+The process dies with the error and exit code 1; the second line never prints. Say: no `catch` is not "ignore it", it is "crash".
+
+**The homework starter.** Push `docs/demo/s02/starter` to the shared repository before you end the session. It is `process-files.js` plus a `data/` folder with four small files. The script lists five files, one of which (`missing.txt`) does not exist, and waits 1.6 seconds per file, so five files take about eight seconds. As provided it crashes at the missing file after about five seconds, so students will see the crash first and the slowness second; both are part of the task.
 
 ### Classwork (20 min)
 
@@ -626,6 +914,218 @@ Expect the homework fix to be `Promise.all` and `allSettled`. Ask *why* it works
 7. **Check it by hand.** A short `src/try-store.js`: write an array to a temporary path (`os.tmpdir()`), read it back and print both; read a path that does not exist and print the result; write a file containing broken JSON and show that `readAll()` fails with a readable message rather than a bare `SyntaxError`. Run it and read the output together. This is the manual version of what session 9 automates; say so.
 
 Both `store.js` and `try-store.js` live in a `src/` folder from now on, so that session 5 can convert the whole folder at once.
+
+#### Run sheet: minute by minute
+
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s03`. Type everything; do not paste. Make a folder `session-03` with a `package.json` that has `"type": "module"`.
+
+**The demo subject from here on is a book tracker.** The playbook's steps say "items" because students pick their own subject; the demo uses `books` and, from session 7, `authors`, so that a `JOIN` has something real to join. Say this once.
+
+| Minutes | You do | Talk | VS Code |
+|---|---|---|---|
+| 0–10 | Review: `Promise.all` and `allSettled`; ask *why* before accepting a fix | the one parallelised thing that had to stay sequential | the student's repo |
+| 10–30 | Concept | `fs/promises`, `path`, JSON as storage (8 min); streams, the four kinds, backpressure, `pipeline` against `.pipe()`, when not to stream (12 min) | none, or draw the pipe |
+| 30–36 | A directory scanner | | V1 |
+| 36–42 | A big file, written by a stream | | V2 |
+| 42–45 | Count its lines two ways | the sentence: *a stream's memory does not depend on the file's size* | V3 (**pause at 45**) |
+| 45–50 | A Transform | | V4 |
+| 50–56 | A stream that errors | | V5 |
+| 56–65 | `store.js`, checked by hand | build things so they can be checked | V6, V7 |
+| 65–85 | **Classwork** | | none |
+| 85–90 | Wrap-up: homework, acceptance, the project brief, `git tag session-03` | | push |
+
+If you fall behind, say V1 instead of showing it, and write V6 and V7 but skip the broken-JSON case. Do not cut V3 or V5.
+
+**V1. A directory scanner, and the path failure (6 min).** `scan.js`:
+
+```js
+import { readdir, stat } from "node:fs/promises";
+import path from "node:path";
+
+const dir = process.argv[2] ?? ".";
+const names = await readdir(dir);
+
+const rows = await Promise.all(
+  names.map(async (name) => {
+    const info = await stat(path.join(dir, name));
+    return { name, type: info.isDirectory() ? "folder" : "file", bytes: info.size };
+  }),
+);
+
+rows.sort((a, b) => a.name.localeCompare(b.name));
+console.table(rows);
+```
+
+Run `node scan.js` and `node scan.js ..`. For the scripted failure replace `path.join(dir, name)` with `dir + "/" + name`: it works on your machine today, and the playbook's point is that it is a Windows bug waiting for someone else. Put `path.join` back.
+
+**V2. Make a big file with a stream (6 min).** `make-big.js`:
+
+```js
+import { createWriteStream } from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+async function* lines() {
+  for (let i = 1; i <= 3_000_000; i++) {
+    yield `line ${i}: the quick brown fox jumps over the lazy dog\n`;
+  }
+}
+
+await pipeline(Readable.from(lines()), createWriteStream("big.txt"));
+console.log("written");
+```
+
+It takes a couple of seconds and writes about 165 MB. Say that the script never holds the file: it makes one line at a time. Add `big.txt` to `.gitignore` now, before anyone commits it.
+
+**V3. Count its lines two ways, and print the memory (3 min).** `count.js`:
+
+```js
+import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
+
+const mb = () => `${Math.round(process.memoryUsage().rss / 1024 / 1024)} MB in memory`;
+const mode = process.argv[2];
+
+if (mode === "whole") {
+  const text = await readFile("big.txt", "utf-8");
+  console.log(`${text.split("\n").length - 1} lines, ${mb()}`);
+} else if (mode === "stream") {
+  let lines = 0;
+  for await (const chunk of createReadStream("big.txt")) {
+    for (const byte of chunk) {
+      if (byte === 10) lines++;
+    }
+  }
+  console.log(`${lines} lines, ${mb()}`);
+} else {
+  console.error("usage: node count.js whole|stream");
+  process.exit(1);
+}
+```
+
+Run `node count.js whole`, then `node count.js stream`, as two separate processes so the numbers are clean. On the machine this was checked on (Node 26.13): **about 520 MB for the whole file, about 60 MB for the stream**, for a 165 MB file. Your numbers will differ; the shape will not. Say the sentence.
+
+**V4. A Transform (5 min).** `upper.js`:
+
+```js
+import { createReadStream, createWriteStream } from "node:fs";
+import { Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const upper = new Transform({
+  transform(chunk, _encoding, callback) {
+    callback(null, chunk.toString().toUpperCase());
+  },
+});
+
+const source = process.argv[2] ?? "big.txt";
+
+try {
+  await pipeline(createReadStream(source), upper, createWriteStream("big-upper.txt"));
+  console.log("done");
+} catch (err) {
+  console.log(`pipeline failed: ${err.code}`);
+}
+```
+
+Run `node upper.js` and look at the first lines of `big-upper.txt`. (`chunk.toString()` is fine for this ASCII file; say that a real Transform over text has to care about characters split across chunks, and leave it there.)
+
+**V5. The scripted failure: a stream that errors (6 min).** `node upper.js nope.txt` prints `pipeline failed: ENOENT`: the error was caught with an ordinary `try`/`catch`, and every stream in the chain was closed. Now `pipe-crash.js`:
+
+```js
+import { createReadStream, createWriteStream } from "node:fs";
+
+// No error handler anywhere: the missing file kills the process.
+createReadStream("nope.txt").pipe(createWriteStream("out.txt"));
+```
+
+`node pipe-crash.js` dies with `Unhandled 'error' event`. That is the whole argument for `pipeline`. Delete `out.txt`.
+
+**V6. `store.js` (6 min).** Make a folder `src` and put it in `src/store.js`:
+
+```js
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+export function createStore(filePath) {
+  return {
+    async readAll() {
+      try {
+        return JSON.parse(await readFile(filePath, "utf-8"));
+      } catch (err) {
+        if (err.code === "ENOENT") return [];
+        if (err instanceof SyntaxError) throw new Error(`${filePath} does not contain valid JSON`);
+        throw err;
+      }
+    },
+    async writeAll(items) {
+      await mkdir(path.dirname(filePath), { recursive: true });
+      await writeFile(filePath, JSON.stringify(items, null, 2));
+    },
+  };
+}
+```
+
+Point at the three things: the path comes in as an argument, a missing file is an empty list, and broken JSON becomes a readable message instead of a bare `SyntaxError`. Say it is whole-file on purpose, and that it is their project's storage until session 7.
+
+**V7. Check it by hand (3 min).** `src/try-store.js`:
+
+```js
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createStore } from "./store.js";
+
+const dir = await mkdtemp(path.join(tmpdir(), "try-store-"));
+
+// 1. A round trip.
+const store = createStore(path.join(dir, "books.json"));
+await store.writeAll([{ id: 1, title: "Dune" }]);
+console.log("round trip:", await store.readAll());
+
+// 2. A file that does not exist yet.
+console.log("missing file:", await createStore(path.join(dir, "nope.json")).readAll());
+
+// 3. A file with broken JSON.
+await writeFile(path.join(dir, "broken.json"), "{ not json");
+try {
+  await createStore(path.join(dir, "broken.json")).readAll();
+} catch (err) {
+  console.log("broken JSON:", err.message);
+}
+```
+
+Run it and read the three lines. Say: this is the manual version of what session 9 automates. Everything lives in a temporary folder, so running it twice gives the same answer.
+
+**The homework utility, for your own reference.** `linecount.js` (it is in `docs/demo/s03`; do not show it before the students have tried):
+
+```js
+import { createReadStream } from "node:fs";
+import readline from "node:readline";
+
+const [file, word] = process.argv.slice(2);
+
+if (!file) {
+  console.error("usage: node linecount.js <file> [word]");
+  process.exit(1);
+}
+
+try {
+  const lines = readline.createInterface({ input: createReadStream(file), crlfDelay: Infinity });
+  let total = 0;
+  let matching = 0;
+  for await (const line of lines) {
+    total++;
+    if (word && line.includes(word)) matching++;
+  }
+  console.log(word ? `${total} lines, ${matching} contain "${word}"` : `${total} lines`);
+} catch (err) {
+  console.error(`cannot read ${file}: ${err.code ?? err.message}`);
+  process.exit(1);
+}
+```
+
+Checked: a missing path prints `cannot read nope.txt: ENOENT` and exits with code 1.
 
 ### Classwork (20 min)
 
@@ -707,6 +1207,228 @@ Check repositories for `node_modules` and `.env`. Expect path handling errors, t
 7. **Pull the routing out.** Extract a pure function `matchRoute(method, path)` that returns a route name or `null`, and print a `console.table` of a dozen method and path pairs with what it returns, including an unknown path and a wrong method. It is a small step, and it shows that logic separated from the server is logic you can check without starting anything. Say that in session 9 this table becomes a real test.
 
 If time runs short, say step 6 instead of showing it.
+
+#### Run sheet: minute by minute
+
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s04`. Type everything; do not paste. Work in a folder `session-04` with `"type": "module"` and copy your own `store.js` from session 3 into `src/` (the demo does the same). Put `data/books.json` next to it with three books:
+
+```json
+[
+  { "id": 1, "title": "Dune", "author": "Frank Herbert" },
+  { "id": 2, "title": "Neuromancer", "author": "William Gibson" },
+  { "id": 3, "title": "Solaris", "author": "Stanislaw Lem" }
+]
+```
+
+On Windows PowerShell, `curl` is an alias for something else: type `curl.exe`. Thunder Client does the same job and is what students use.
+
+| Minutes | You do | Talk | VS Code |
+|---|---|---|---|
+| 0–10 | Review: check repositories for `node_modules` and `.env`; show a path-handling mistake and a `linecount.js` that reads the whole file | | the student's repo |
+| 10–30 | Concept | a raw request on screen, methods and status codes, headers, the parts of a URL, `req` and `res` are streams, no `req.body`, manual routing, how `fetch()` becomes this request | a raw request in `curl -v` |
+| 30–36 | A server in eight lines | read every response header aloud | V1 |
+| 36–44 | Routes by hand, a 404 and a 405 | let the `if`-chain become ugly on purpose | V2 |
+| 44–45 | **Pause** at 45 | | none |
+| 45–49 | A query string | decide what `?limit=abc` should do | V3 |
+| 49–54 | Reading a JSON body | how much code for something so basic | V4 |
+| 54–57 | The scripted failure | | V5 |
+| 57–61 | Stream a file as the response | session 3, the other end | V6 |
+| 61–65 | Pull the routing out | | V7 |
+| 65–85 | **Classwork** | | none |
+| 85–90 | Wrap-up: homework, "the annoying list is next session's agenda", the TypeScript pre-flight message, `git tag session-04` | | push |
+
+If you fall behind, say V6 instead of showing it.
+
+**V1. A server in eight lines (6 min).** `src/server.js`:
+
+```js
+import http from "node:http";
+
+const server = http.createServer((req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.end(JSON.stringify({ hello: "world" }));
+});
+
+server.listen(3000, () => console.log("http://localhost:3000"));
+```
+
+Open it in Thunder Client and read every response header aloud. Then `curl -v http://localhost:3000`: the lines starting with `>` are the request the client sent, the lines starting with `<` are the response. It is the closest view of the wire you can give them.
+
+**V2. Routes by hand (8 min).** Grow the same file. Start with a small helper and the store:
+
+```js
+import { createStore } from "./store.js";
+import path from "node:path";
+
+const store = createStore(path.join(import.meta.dirname, "..", "data", "books.json"));
+
+function send(res, status, body) {
+  res.writeHead(status, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(body));
+}
+```
+
+and make the handler an `if`-chain on `req.method` and `req.url`: `GET /health` returns `{ status: "ok" }`, `GET /books` returns `await store.readAll()`, anything else on a known path returns 405, an unknown path returns 404. Let it get ugly and point at it: that is next session's problem. (The final shape of the file is at the end of this run sheet.) Check it with Thunder Client: `GET /health`, `GET /books`, `DELETE /books` (405), `GET /nope` (404).
+
+**V3. A query string (4 min).** Replace `req.url` with a parsed URL at the top of the handler, then add the `limit` handling to `GET /books`:
+
+```js
+const url = new URL(req.url, "http://localhost");
+// ...
+const limit = url.searchParams.get("limit");
+if (limit !== null) {
+  const n = Number(limit);
+  if (!Number.isInteger(n) || n < 0) return send(res, 400, { error: "limit must be a whole number" });
+  books = books.slice(0, n);
+}
+```
+
+`?limit=2` returns two books, no parameter returns all of them. Try `?limit=abc` and decide out loud what the server should do; here it answers 400.
+
+**V4. Read a JSON body (5 min).** There is no `req.body`:
+
+```js
+async function readJson(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  return JSON.parse(Buffer.concat(chunks).toString());
+}
+```
+
+Add `POST /books`: read the body inside a `try`/`catch` (malformed JSON answers 400), read the list, push `{ id: books.length + 1, title: body.title, author: body.author }`, write the list, answer 201. Say how much code that took for something so basic.
+
+**V5. The scripted failure: a response sent twice (3 min).** In `GET /health`, write `send(...)` twice in a row. The first call answers the client normally, then the server process **dies** with `Error [ERR_HTTP_HEADERS_SENT]: Cannot write headers after they are sent to the client`. So the client sees success while the server is gone. Say that, and remove the second call.
+
+**V6. Stream a file as the response (4 min).** Add `GET /export`:
+
+```js
+if (match.route === "GET /export") {
+  try {
+    await stat(dataFile);
+  } catch {
+    return send(res, 404, { error: "nothing to export yet" });
+  }
+  res.writeHead(200, { "Content-Type": "application/json" });
+  return pipeline(createReadStream(dataFile), res);
+}
+```
+
+with `stat` from `node:fs/promises`, `createReadStream` from `node:fs` and `pipeline` from `node:stream/promises`. Same stream as session 3, the other end.
+
+**V7. Pull the routing out (4 min).** `src/routes.js`:
+
+```js
+const ROUTES = {
+  "/health": ["GET"],
+  "/books": ["GET", "POST"],
+  "/export": ["GET"],
+};
+
+export function matchRoute(method, path) {
+  const allowed = ROUTES[path];
+  if (!allowed) return { status: 404 };
+  if (!allowed.includes(method)) return { status: 405 };
+  return { status: 200, route: `${method} ${path}` };
+}
+```
+
+and `src/routes-table.js`, which prints what it returns for a dozen method and path pairs, an unknown path and a wrong method included:
+
+```js
+import { matchRoute } from "./routes.js";
+
+const cases = [
+  ["GET", "/health"],
+  ["GET", "/books"],
+  ["POST", "/books"],
+  ["DELETE", "/books"],
+  ["GET", "/export"],
+  ["POST", "/export"],
+  ["GET", "/nope"],
+  ["PUT", "/health"],
+];
+
+console.table(cases.map(([method, path]) => ({ method, path, ...matchRoute(method, path) })));
+```
+
+Say that this is logic separated from the server, so you can check it without starting anything, and that in session 9 this table becomes a real test. The server then does `const match = matchRoute(req.method, url.pathname)` and branches on `match.status` and `match.route`.
+
+**The finished `src/server.js`** (what V2 to V7 add up to; the file is in `docs/demo/s04/src/server.js`):
+
+```js
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import http from "node:http";
+import path from "node:path";
+import { pipeline } from "node:stream/promises";
+import { matchRoute } from "./routes.js";
+import { createStore } from "./store.js";
+
+const dataFile = path.join(import.meta.dirname, "..", "data", "books.json");
+const store = createStore(dataFile);
+
+function send(res, status, body) {
+  res.writeHead(status, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(body));
+}
+
+async function readJson(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  return JSON.parse(Buffer.concat(chunks).toString());
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  const match = matchRoute(req.method, url.pathname);
+
+  if (match.status === 404) return send(res, 404, { error: "not found" });
+  if (match.status === 405) return send(res, 405, { error: "method not allowed" });
+
+  if (match.route === "GET /health") {
+    return send(res, 200, { status: "ok" });
+  }
+
+  if (match.route === "GET /books") {
+    let books = await store.readAll();
+    const limit = url.searchParams.get("limit");
+    if (limit !== null) {
+      const n = Number(limit);
+      if (!Number.isInteger(n) || n < 0) return send(res, 400, { error: "limit must be a whole number" });
+      books = books.slice(0, n);
+    }
+    return send(res, 200, books);
+  }
+
+  if (match.route === "POST /books") {
+    let body;
+    try {
+      body = await readJson(req);
+    } catch {
+      return send(res, 400, { error: "body must be valid JSON" });
+    }
+    const books = await store.readAll();
+    const book = { id: books.length + 1, title: body.title, author: body.author };
+    books.push(book);
+    await store.writeAll(books);
+    return send(res, 201, book);
+  }
+
+  if (match.route === "GET /export") {
+    try {
+      await stat(dataFile);
+    } catch {
+      return send(res, 404, { error: "nothing to export yet" });
+    }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return pipeline(createReadStream(dataFile), res);
+  }
+});
+
+server.listen(3000, () => console.log("http://localhost:3000"));
+```
+
+Checked against this exact file: `GET /health` 200, `GET /books?limit=2` two books, `?limit=abc` 400, `DELETE /books` 405, `GET /nope` 404, a good `POST` 201, a malformed body 400, `GET /export` the file.
 
 ### Classwork (20 min)
 
@@ -800,6 +1522,282 @@ Passing the store in, instead of importing it inside the routes, is what makes t
 
 If time runs short, say the `express.Router()` split and `express.static` instead of showing them. Mention that a static folder makes a page and the API share an origin, which sidesteps the browser problem session 6 is about, and that it is not an option for everyone's frontend.
 
+#### Run sheet: minute by minute
+
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s05`. Type everything; do not paste. This is the heaviest first half of the series, so keep to the clock: if you run long, cut the `express.Router()` split, never the TypeScript set-up.
+
+**A design note, because it changes a line of the playbook.** The steps above say the `Store` interface is `readAll()` and `writeAll(items)`. A database cannot honestly implement `writeAll(items)`, and session 7 says "the routes do not change, only the store does". So the demo makes `Store` the domain-shaped interface below (`list`, `get`, `create`), and keeps `readAll` and `writeAll` as private helpers inside the file store. The routes then call `store.create(...)` instead of reading, pushing and writing back, and session 7's PostgreSQL store implements the same three methods. Students who keep `readAll`/`writeAll` in their own interface will have to change their routes in session 7; that is fine, and the compiler will list every place.
+
+| Minutes | You do | Talk | VS Code |
+|---|---|---|---|
+| 0–10 | Review: read out the "most annoying things" lists; say *that is exactly today* | | none |
+| 10–20 | TypeScript in ten minutes | tsx runs it, tsc checks it; annotations, `interface`, unions and narrowing, `unknown` against `any`, reading generics | none |
+| 20–35 | Express | a thin layer over `http`, Express 5, routing, middleware and order, `express.json()`, Express's types, the three-file structure, `PORT` | none |
+| 35–41 | Set TypeScript up | | V1 |
+| 41–46 | Convert the store | `tsx` would have run the broken line anyway | V2 (**pause at 45**) |
+| 46–51 | Port session 4 to Express, split the files | eighty percent of the code is gone | V3, V4 |
+| 51–57 | Middleware, and the failure | order, and `next()` | V5, V6 |
+| 57–65 | Routes wired to the store, a parameter, a compiler failure | | V7, V8 |
+| 65–85 | **Classwork** | | none |
+| 85–90 | Wrap-up: homework (two parts), acceptance, `git tag session-05` | | push |
+
+**V1. Set TypeScript up (6 min).** In a new folder `session-05` (or your own project):
+
+```
+npm init -y
+npm pkg set type=module
+npm install express
+npm install -D typescript tsx @types/node @types/express
+```
+
+Add the three scripts to `package.json` (`npm pkg set` does it, or type them): `"dev": "tsx watch --env-file=.env src/server.ts"`, `"start": "tsx src/server.ts"`, `"typecheck": "tsc --noEmit"`. Then `tsconfig.json`, which is also in the shared repository:
+
+```json
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
+```
+
+Read the five lines that matter: `strict`, `noEmit`, `moduleResolution: "bundler"` (imports need no `.js` extension), and `erasableSyntaxOnly` with `verbatimModuleSyntax` (say only that they keep the code to what Node can run by simply deleting the types). npm 11 may print `install-scripts` warnings; nothing is broken, say so.
+
+**V2. Convert `store.js` to `store.ts` (5 min).** Rename it, and `try-store.js` to `try-store.ts`, and move both into `src/`. The new `src/store.ts`:
+
+```ts
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+export interface Book {
+  id: number;
+  title: string;
+  author: string;
+}
+
+export interface NewBook {
+  title: string;
+  author: string;
+}
+
+// What the routes need from storage. A file today, PostgreSQL in session 7.
+export interface Store {
+  list(): Promise<Book[]>;
+  get(id: number): Promise<Book | undefined>;
+  create(input: NewBook): Promise<Book>;
+}
+
+export function createStore(filePath: string): Store {
+  async function readAll(): Promise<Book[]> {
+    try {
+      return JSON.parse(await readFile(filePath, "utf-8"));
+    } catch (err) {
+      if (err instanceof Error && "code" in err && err.code === "ENOENT") return [];
+      if (err instanceof SyntaxError) throw new Error(`${filePath} does not contain valid JSON`);
+      throw err;
+    }
+  }
+
+  async function writeAll(books: Book[]): Promise<void> {
+    await mkdir(path.dirname(filePath), { recursive: true });
+    await writeFile(filePath, JSON.stringify(books, null, 2));
+  }
+
+  return {
+    list: readAll,
+    async get(id) {
+      return (await readAll()).find((book) => book.id === id);
+    },
+    async create(input) {
+      const books = await readAll();
+      const book: Book = { id: Math.max(0, ...books.map((b) => b.id)) + 1, ...input };
+      books.push(book);
+      await writeAll(books);
+      return book;
+    },
+  };
+}
+```
+
+and `src/try-store.ts` (the same three cases as before, through the new methods):
+
+```ts
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createStore } from "./store";
+
+const dir = await mkdtemp(path.join(tmpdir(), "try-store-"));
+
+const store = createStore(path.join(dir, "books.json"));
+const created = await store.create({ title: "Dune", author: "Frank Herbert" });
+console.log("round trip:", created, await store.list());
+
+console.log("missing file:", await createStore(path.join(dir, "nope.json")).list());
+
+await writeFile(path.join(dir, "broken.json"), "{ not json");
+try {
+  await createStore(path.join(dir, "broken.json")).list();
+} catch (err) {
+  console.log("broken JSON:", err instanceof Error ? err.message : err);
+}
+```
+
+Run `npx tsx src/try-store.ts` and `npm run typecheck` (no output means no errors). **Scripted failure:** add a file `src/oops.ts` with `await createStore("x.json").create(42);` and run `npm run typecheck`. It prints `Argument of type 'number' is not assignable to parameter of type 'NewBook'.` Read it aloud and fix it. Then run `npx tsx src/oops.ts`: `tsx` happily starts running the broken line (and writes an `x.json`). Only `tsc` checks. Delete both files.
+
+**V3. Port session 4's server to Express (3 min).** `src/app.ts`, first version:
+
+```ts
+import express from "express";
+import type { Store } from "./store";
+
+export function createApp({ store }: { store: Store }) {
+  const app = express();
+  app.use(express.json());
+
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  return app;
+}
+```
+
+Delete the manual code out loud, line by line; about eighty percent goes. Mention that `import type` is required for a type-only import (`verbatimModuleSyntax`), and show the error you get if you forget: `'Book' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.`
+
+**V4. Split it: `app.ts` and `server.ts` (3 min).** `src/server.ts`:
+
+```ts
+import path from "node:path";
+import { createApp } from "./app";
+import { createStore } from "./store";
+
+const store = createStore(path.join(import.meta.dirname, "..", "data", "books.json"));
+const app = createApp({ store });
+
+const port = Number(process.env.PORT ?? 3000);
+app.listen(port, () => console.log(`http://localhost:${port}`));
+```
+
+Say why in one sentence (`app.ts` never calls `listen`, so session 9 can test it without a port) and announce that this is the project skeleton everyone builds their own version of. Run `npm run dev`, open `/health`.
+
+**V5. A logging middleware (3 min).** In `app.ts`, above `createApp`:
+
+```ts
+import type { NextFunction, Request, Response } from "express";
+
+function logger(req: Request, _res: Response, next: NextFunction) {
+  console.log(`${req.method} ${req.url}`);
+  next();
+}
+```
+
+Register it with `app.use(logger);` as the first line inside `createApp`, and watch it log. Then move that line below the routes and watch it stop logging. Order.
+
+**V6. The scripted failure: forget `next()` (3 min).** Delete `next();` from `logger`, save, and open `/health`. The request hangs until the client gives up (checked: no answer, no error anywhere). `tsc` cannot see this one; say so. Put `next()` back.
+
+**V7. Wire the routes to the store (7 min).** Replace the body of `createApp` after `express.json()` with:
+
+```ts
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  app.get("/books", async (req, res) => {
+    const books = await store.list();
+    const limit = typeof req.query.limit === "string" ? Number(req.query.limit) : books.length;
+    res.json(books.slice(0, limit));
+  });
+
+  app.get("/books/:id", async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      res.status(400).json({ error: "id must be a whole number" });
+      return;
+    }
+    const book = await store.get(id);
+    if (!book) {
+      res.status(404).json({ error: "book not found" });
+      return;
+    }
+    res.json(book);
+  });
+
+  app.post("/books", async (req, res) => {
+    const book = await store.create({ title: req.body.title, author: req.body.author });
+    res.status(201).json(book);
+  });
+```
+
+`req.params.id` is a `string`, which is why the `Number(...)` and the check. `req.body` is `any`, so nothing checks that `title` exists: say that session 6 closes this. Create a book in Thunder Client, restart the server (Ctrl+C, `npm run dev`), list again: the data survived. Point at the shape: route, then store. Session 7 replaces only the store.
+
+**V8. A route parameter, and a compiler failure (2 min).** In the `GET /books` handler temporarily write `const limit: number = req.query.limit;`. The editor underlines it and `npm run typecheck` prints `Type 'string | (string | ParsedQs)[] | ParsedQs | undefined' is not assignable to type 'number'.` Read the long union aloud: a client can send `?limit=1&limit=2`, so it is not a string. Then restore the narrowing with `typeof` that is already there. The compiler has just found the bug that session 4's `?limit=abc` exposed.
+
+If time runs short, say the `express.Router()` split and `express.static` instead of showing them.
+
+**The finished `src/app.ts`** (session 5 state; `docs/demo/s05/src/app.ts`):
+
+```ts
+import express from "express";
+import type { NextFunction, Request, Response } from "express";
+import type { Store } from "./store";
+
+function logger(req: Request, _res: Response, next: NextFunction) {
+  console.log(`${req.method} ${req.url}`);
+  next();
+}
+
+export function createApp({ store }: { store: Store }) {
+  const app = express();
+
+  app.use(logger);
+  app.use(express.json());
+
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  app.get("/books", async (req, res) => {
+    const books = await store.list();
+    const limit = typeof req.query.limit === "string" ? Number(req.query.limit) : books.length;
+    res.json(books.slice(0, limit));
+  });
+
+  app.get("/books/:id", async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      res.status(400).json({ error: "id must be a whole number" });
+      return;
+    }
+    const book = await store.get(id);
+    if (!book) {
+      res.status(404).json({ error: "book not found" });
+      return;
+    }
+    res.json(book);
+  });
+
+  app.post("/books", async (req, res) => {
+    const book = await store.create({ title: req.body.title, author: req.body.author });
+    res.status(201).json(book);
+  });
+
+  return app;
+}
+```
+
+Checked: `typecheck` is clean; `/health` 200, `/books?limit=1` one book, `/books/2` the second, `/books/99` 404, `/books/abc` 400, a `POST` 201.
+
+**Other errors you can show, all with the real messages.** A class with `constructor(public value: number)` or an `enum` gives `This syntax is not allowed when 'erasableSyntaxOnly' is enabled.` A store missing a method gives `Property 'create' is missing in type ... but required in type 'Store'.`: that one is the payoff of the `Store` interface, and you will use it again in session 7.
+
 ### Classwork (20 min)
 
 1. **Start your own project skeleton** right now, before leaving the session, on top of the converted store (the one built live is in the shared repository if yours is not converted yet): create `src/app.ts` with `createApp({ store })` and `src/server.ts`, register `express.json()`, and add a single `GET /health` route that returns `{ status: "ok" }`. Acceptance: hitting `/health` with an API client returns that object with status 200, `express.json()` is registered above it in the file, and `npm run typecheck` reports no errors.
@@ -892,6 +1890,248 @@ Expect subjects that are too large — negotiate them down individually, kindly 
 7. **Scripted failure, from the browser side.** A plain HTML page on a different port calls `fetch('http://localhost:3000/...')`. Read the CORS error in the browser console. Add the `cors` middleware with an explicit origin and watch it work. Open the Network tab and find the `OPTIONS` preflight that appears when the request carries a JSON body. Say what CORS does not do: it is not security for your API, it only tells browsers which pages may read the responses. Do not drop this step.
 8. **Rate limiting.** Add `rateLimit` with a limit of 3 per minute, send the request four times from Thunder Client (or `curl`) and read the `429` and the headers. Then raise the limit to a realistic one (for instance 100 per minute for the whole API). Register it before the routes.
 
+#### Run sheet: minute by minute
+
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s06`. Type everything; do not paste. Start from session 5's project. This is the heaviest session: each step is short and ends in something running.
+
+| Minutes | You do | Talk | VS Code |
+|---|---|---|---|
+| 0–10 | Review: negotiate subjects that are too large, `express.json()` ordering, `listen` inside `app.ts`, data kept in a global variable | | the student's repo |
+| 10–35 | Concept | REST honestly, URL design, validation as a perimeter and the schema as the type, the five regex ideas and ReDoS, one error class, operational against programmer errors, CORS and the preflight, rate limiting, the README table | none |
+| 35–39 | Scattered checks become one Zod schema | | V1 |
+| 39–44 | A regex rule, and the anchors | | V2 |
+| 44–46 | **Pause** | | none |
+| 46–48 | The scripted failure: ReDoS | session 2's blocked loop | V3 |
+| 48–52 | `AppError` and the error middleware | the signature is the registration | V4 |
+| 52–56 | Two scripted failures, and where the trace goes | | V5, V6 |
+| 56–61 | CORS, from the browser side | | V7 |
+| 61–65 | Rate limiting | | V8 |
+| 65–85 | **Classwork** | | none |
+| 85–90 | Wrap-up: homework, acceptance, `git tag session-06` | | push |
+
+If you fall behind, say V6 instead of showing it. Do not drop V7.
+
+**V1. Scattered checks become one schema (4 min).** First show the problem. Replace the body of `POST /books` with four separate checks and run it with an empty body:
+
+```ts
+app.post("/books", async (req, res) => {
+  if (!req.body?.title) { res.status(400).json({ error: "title is required" }); return; }
+  if (typeof req.body.title !== "string") { res.status(400).json({ error: "title must be text" }); return; }
+  if (req.body.title.length > 100) { res.status(400).json({ error: "title is too long" }); return; }
+  if (!req.body?.author) { res.status(400).json({ error: "author is required" }); return; }
+  // ...
+});
+```
+
+Then install the packages: `npm install zod cors express-rate-limit` and `npm install -D @types/cors` (Zod and the rate limiter ship their own types). `src/schema.ts`:
+
+```ts
+import { z } from "zod";
+
+export const NewBook = z.object({
+  title: z.string().min(1, "title is required").max(100, "title is too long"),
+  author: z.string().min(1, "author is required"),
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase letters, digits and hyphens"),
+});
+
+export type NewBook = z.infer<typeof NewBook>;
+```
+
+Say the line that matters: **one definition that checks at runtime and types at compile time.** `req.body` was `any`; it becomes a `NewBook` only after `safeParse` succeeds.
+
+The `Book` type and `NewBook` in `src/store.ts` can now follow the schema: add `slug: string;` to `Book` and replace `NewBook` there with `export type NewBook = Omit<Book, "id">;` (the schema file keeps its own `NewBook`; routes use the schema's). Run `npm run typecheck`: it flags `try-store.ts`, because `create` now needs a `slug`. That is the compiler doing its job. Add `slug: "dune"` to the call in `try-store.ts`.
+
+**V2. A regex rule, and the anchors (5 min).** The `slug` rule above is the regex. Print a table of what it accepts, `src/slug-table.ts`:
+
+```ts
+import { NewBook } from "./schema";
+
+const values = ["dune", "dune-messiah", "dune2", "Bad Slug", "trailing-", "-leading", "double--dash", ""];
+
+console.table(
+  values.map((value) => ({
+    value,
+    valid: NewBook.shape.slug.safeParse(value).success,
+  })),
+);
+```
+
+`npx tsx src/slug-table.ts`: the first three are `true`, the rest `false`. Now delete the `^` and `$` from the pattern and run it again: `Bad Slug` passes, because a pattern without anchors matches a piece of the input. Put them back. Say: in session 9 this table becomes a real test.
+
+**V3. The scripted failure: a regex that freezes the server (2 min).** In a scratch file `redos.js`:
+
+```js
+for (const n of [22, 24, 26, 28]) {
+  const start = Date.now();
+  /^(a+)+$/.test("a".repeat(n) + "!");
+  console.log(n, `${Date.now() - start} ms`);
+}
+
+const start = Date.now();
+/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test("a".repeat(28) + "!");
+console.log("the anchored slug pattern:", `${Date.now() - start} ms`);
+```
+
+On the machine this was checked on, 28 characters took about 1.6 seconds, and the curve is jagged but climbing; the slug pattern took 0 ms. Say: this is session 2's blocked loop, caused by a regex. Delete the file.
+
+**V4. `AppError` and the error middleware (4 min).** `src/errors.ts`:
+
+```ts
+import type { NextFunction, Request, Response } from "express";
+
+export class AppError extends Error {
+  status: number;
+  details?: unknown;
+
+  constructor(status: number, message: string, details?: unknown) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
+  if (err instanceof AppError) {
+    res.status(err.status).json({ error: err.message, details: err.details });
+    return;
+  }
+  console.error(err); // the full error stays on the server
+  res.status(500).json({ error: "Something went wrong" });
+}
+```
+
+If anyone asks why the fields are written out instead of `constructor(public status: number, ...)`: `erasableSyntaxOnly` forbids parameter properties, and `tsc` says so. Point at the four parameters: the signature *is* the registration. Use it in `app.ts`: add `import { z } from "zod";`, `import { AppError, errorHandler } from "./errors";` and `import { NewBook } from "./schema";`, replace the body of `POST /books` with
+
+```ts
+    const parsed = NewBook.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(400, "invalid book", z.flattenError(parsed.error).fieldErrors);
+    }
+    const book = await store.create(parsed.data);
+    res.status(201).json(book);
+```
+
+change the two early returns in `GET /books/:id` to `throw new AppError(400, "id must be a whole number")` and `throw new AppError(404, "book not found")`, and register `app.use(errorHandler);` as the **last** line before `return app;`. Post a bad book: `{ "error": "invalid book", "details": { "title": ["title is required"], ... } }`, one field message per field.
+
+**V5. Two scripted failures with the error handler (4 min).** First, make the handler take **three** arguments (delete `_next: NextFunction`) and request a route that throws. Express treats it as ordinary middleware and ignores it: the client gets Express's own HTML error page (`500 Internal Server Error`, a page with `<title>Error</title>`). `tsc` does **not** flag it; say so. Put the fourth parameter back. Second, add a route that throws inside an `async` handler, with no wrapper:
+
+```ts
+  app.get("/boom", () => {
+    throw new Error("a bug: this stack trace must stay on the server");
+  });
+```
+
+and register it before `app.use(errorHandler)`. Request `/boom`: the client gets `{"error":"Something went wrong"}`, the terminal shows the full stack. In Express 5 an error thrown in an `async` handler reaches the error middleware by itself; say what Express 4 tutorials taught, and that it is no longer needed.
+
+**V6. Where the trace goes (2 min).** Temporarily change the last line of `errorHandler` to `res.status(500).json({ error: String(err instanceof Error ? err.stack : err) });`, request `/boom`, and show the stack trace reaching the client, with file paths from your machine in it. Put the generic message back. No environment check is needed: the full error is always logged on the server and the client always gets the generic message.
+
+**V7. CORS, from the browser side (5 min).** A plain page on a different port. `cors-demo.html`, in a folder outside the API:
+
+```html
+<!doctype html>
+<meta charset="utf-8" />
+<title>CORS demo</title>
+<button id="get">GET /books</button>
+<button id="post">POST /books</button>
+<pre id="out">press a button</pre>
+<script>
+  const api = "http://localhost:3000";
+  const out = document.getElementById("out");
+
+  async function call(path, options) {
+    try {
+      const res = await fetch(api + path, options);
+      out.textContent = res.status + " " + (await res.text());
+    } catch (err) {
+      out.textContent = "blocked by the browser: " + err.message + " (open the console)";
+    }
+  }
+
+  document.getElementById("get").onclick = () => call("/books");
+  document.getElementById("post").onclick = () =>
+    call("/books", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "From the browser", author: "Nino", slug: "from-the-browser" }),
+    });
+</script>
+```
+
+Open it with the VS Code Live Server extension (it serves on port 5500), with the API on 3000. Press GET: the console shows the CORS error, and the Network tab shows that the request **did reach the server**; the browser refused to hand the answer to the page. Now add CORS to `app.ts`: `import cors from "cors";` and, right after the logger, `app.use(cors({ origin: "http://localhost:5500" }));`. Press GET again: it works. Press POST: open the Network tab and find the `OPTIONS` request that appeared first, the preflight, because the request carries a JSON `Content-Type`. Say what CORS is not: security for your API. Thunder Client and `curl` ignore it, which is why only a browser can show you this error. (Checked with `curl`: the server answers the preflight with `204` and `Access-Control-Allow-Origin: http://localhost:5500`, and for any other `Origin` it still answers with that one allowed origin, so the browser does the comparing. The page itself was not run in a browser for this sheet.)
+
+**V8. Rate limiting (3 min).** In `app.ts`: `import { rateLimit } from "express-rate-limit";` and, **before the routes**, after the CORS line:
+
+```ts
+  app.use(rateLimit({ windowMs: 60_000, limit: 3, standardHeaders: "draft-7", legacyHeaders: false }));
+```
+
+Send `GET /health` four times from Thunder Client or `curl -i`. The fourth answers `429 Too Many Requests` with `RateLimit-Policy: 3;w=60`, `RateLimit: limit=3, remaining=0, reset=60` and `Retry-After: 60`. Then change the limit to `100` and say it out loud: **a limit of 3 is for the demo; leaving it there in development is how you lock yourself out.** Register the limiter before the routes: ask what happens if it comes after.
+
+**The finished `src/app.ts`** (session 6 state; the demo reads the origin and the limit from `createApp`'s options, which session 9's tests use):
+
+```ts
+import cors from "cors";
+import express from "express";
+import type { NextFunction, Request, Response } from "express";
+import { rateLimit } from "express-rate-limit";
+import { z } from "zod";
+import { AppError, errorHandler } from "./errors";
+import { NewBook } from "./schema";
+import type { Store } from "./store";
+
+function logger(req: Request, _res: Response, next: NextFunction) {
+  console.log(`${req.method} ${req.url}`);
+  next();
+}
+
+export function createApp({ store, corsOrigin = "http://localhost:5500", limit = 100 }: { store: Store; corsOrigin?: string; limit?: number }) {
+  const app = express();
+
+  app.use(logger);
+  app.use(cors({ origin: corsOrigin }));
+  app.use(rateLimit({ windowMs: 60_000, limit, standardHeaders: "draft-7", legacyHeaders: false }));
+  app.use(express.json());
+
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  app.get("/books", async (req, res) => {
+    const books = await store.list();
+    const max = typeof req.query.limit === "string" ? Number(req.query.limit) : books.length;
+    res.json(books.slice(0, max));
+  });
+
+  app.get("/books/:id", async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) throw new AppError(400, "id must be a whole number");
+    const book = await store.get(id);
+    if (!book) throw new AppError(404, "book not found");
+    res.json(book);
+  });
+
+  app.post("/books", async (req, res) => {
+    const parsed = NewBook.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(400, "invalid book", z.flattenError(parsed.error).fieldErrors);
+    }
+    const book = await store.create(parsed.data);
+    res.status(201).json(book);
+  });
+
+  app.get("/boom", () => {
+    throw new Error("a bug: this stack trace must stay on the server");
+  });
+
+  app.use(errorHandler);
+  return app;
+}
+```
+
+Remove the `/boom` route before the end of the session; it is a demo of a bug.
+
+**Checked against this exact code:** a bad `POST` returns 400 with `title`, `author` and `slug` messages; `/books/99` returns 404; `/boom` returns 500 with the generic message and logs the stack; the fourth request at a limit of 3 returns 429 with `Retry-After`.
+
 ### Classwork (20 min)
 
 1. **Validation with a regex.** Everyone picks one field in their own project and writes a Zod rule for it that includes a regex, with a custom message. Acceptance: the same bad input that used to pass now returns 400 through the schema, and a value in the right shape still passes.
@@ -980,6 +2220,214 @@ Send the PostgreSQL setup instructions **before this session**, not during. Expe
 7. **A transaction.** Insert two related rows in one transaction, make the second fail on purpose, and show that the first is gone too. Release the client in a `finally` block.
 
 If time runs short, say step 7 instead of showing it.
+
+#### Run sheet: minute by minute
+
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s07`; **the SQL and the `pg` store in it were run against a real PostgreSQL 18** (and the twenty-request test, the injection demo and the rollback demo gave the results quoted below). Type everything; do not paste. Before the session you need a database of your own and a `.env` that points at it:
+
+```
+DATABASE_URL=postgres://user:password@localhost:5432/books
+```
+
+Create an empty database called `books` first (`createdb books`, or the host's web page). Students with `psql` can run SQL there; everyone can run it through the small Node script in V2.
+
+| Minutes | You do | Talk | VS Code |
+|---|---|---|---|
+| 0–10 | Review session 6: unanchored regexes, limiters registered late. Pair anyone without a working database | | the student's repo |
+| 10–30 | Concept | why a database (the file's limits), tables and types, keys, constraints, one-to-many and many-to-many, the SQL essentials, indexes and transactions in a paragraph each, the pool, parameterized queries | none |
+| 30–37 | Design the schema on a shared screen | let two students disagree; include a `UNIQUE` or a `CHECK` | V1 |
+| 37–41 | Create the tables, insert, `JOIN` | | V2 |
+| 41–43 | The scripted failure: a foreign key refuses | a refusal is a feature | V3 |
+| 43–45 | **Pause** | | none |
+| 45–50 | Break the file | session 2's event loop, again | V4 |
+| 50–59 | Replace the store with real queries | the routes do not change | V5 |
+| 59–63 | SQL injection, then the fix | slightly alarming, because it is | V6 |
+| 63–65 | A transaction | | V7 |
+| 65–85 | **Classwork** | | none |
+| 85–90 | Wrap-up: homework, acceptance, `git tag session-07` | | push |
+
+If you fall behind, say V7 instead of showing it.
+
+**V1. Design the schema (7 min).** Screen-share a blank file and sketch it with the room. For the demo: a book has a title, a slug and one author; an author has a name and can have many books. When you are done, `schema.sql`:
+
+```sql
+DROP TABLE IF EXISTS books;
+DROP TABLE IF EXISTS authors;
+
+CREATE TABLE authors (
+  id   integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name text NOT NULL UNIQUE
+);
+
+CREATE TABLE books (
+  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title      text NOT NULL CHECK (length(title) > 0),
+  slug       text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  author_id  integer NOT NULL REFERENCES authors (id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+```
+
+Read it out: the foreign key lives on the "many" side, `timestamptz` and never text for a time, the database repeats the slug rule so it refuses bad data even when the code forgets. The `DROP TABLE` lines are there because in development the data is fake; real data would need a migration, say so.
+
+**V2. Create the tables, insert, `JOIN` (4 min).** Install the driver: `npm install pg` and `npm install -D @types/pg`. `src/db.ts`:
+
+```ts
+import pg from "pg";
+
+// One pool for the whole program, not one connection per request.
+export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+```
+
+and `src/init-db.ts`, which applies the schema without needing `psql`:
+
+```ts
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { pool } from "./db";
+
+const sql = await readFile(path.join(import.meta.dirname, "..", "schema.sql"), "utf-8");
+await pool.query(sql);
+console.log("schema applied");
+await pool.end();
+```
+
+Add the script `"db:init": "tsx --env-file=.env src/init-db.ts"` and run `npm run db:init`. Then, in `psql` (or any SQL client):
+
+```sql
+INSERT INTO authors (name) VALUES ('Frank Herbert'), ('Stanislaw Lem');
+INSERT INTO books (title, slug, author_id) VALUES ('Dune', 'dune', 1), ('Dune Messiah', 'dune-messiah', 1), ('Solaris', 'solaris', 2);
+
+SELECT b.title, a.name
+FROM books b
+JOIN authors a ON a.id = b.author_id
+ORDER BY b.title;
+```
+
+Three rows, each book next to its author's name.
+
+**V3. The scripted failure: the foreign key refuses (2 min).** `DELETE FROM authors WHERE id = 1;` answers `update or delete on table "authors" violates foreign key constraint "books_author_id_fkey" on table "books"`. Say why that refusal is a feature: no book is left pointing at an author who is gone.
+
+**V4. Break the file (5 min).** With session 6's file-backed server still running (`npm run dev`), run `scripts/twenty.ts`, which sends twenty `POST` requests in the same moment:
+
+```ts
+// Sends twenty POST requests at the same moment and counts how many were stored.
+const base = process.env.BASE ?? "http://localhost:3000";
+
+const statuses = await Promise.all(
+  Array.from({ length: 20 }, (_, i) =>
+    fetch(`${base}/books`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: `Book ${i + 1}`, author: "Test Author", slug: `book-${i + 1}` }),
+    }).then((res) => res.status),
+  ),
+);
+
+const books = (await (await fetch(`${base}/books`)).json()) as { slug: string }[];
+console.log("statuses:", [...new Set(statuses)].join(", "));
+console.log(`stored: ${books.filter((b) => b.slug.startsWith("book-")).length} of 20`);
+```
+
+Run `npx tsx scripts/twenty.ts`. Every request answered `201`, and **one** book was stored (checked). The file holds one row, because all twenty handlers read the same old file, each added one book, and the last write wiped out the rest. Connect it to session 2: this is the event loop, interleaving real work. Stop the server.
+
+**V5. Replace the store (9 min).** The routes do not change; only the store passed to `createApp` does. `src/pg-store.ts`:
+
+```ts
+import type { Pool } from "pg";
+import type { Book, Store } from "./store";
+
+const SELECT_BOOKS = `
+  SELECT b.id, b.title, b.slug, a.name AS author
+  FROM books b
+  JOIN authors a ON a.id = b.author_id`;
+
+export function createPgStore(pool: Pool): Store {
+  return {
+    async list() {
+      const { rows } = await pool.query<Book>(`${SELECT_BOOKS} ORDER BY b.id`);
+      return rows;
+    },
+
+    async get(id) {
+      const { rows } = await pool.query<Book>(`${SELECT_BOOKS} WHERE b.id = $1`, [id]);
+      return rows[0];
+    },
+
+    async create(input) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const author = await client.query<{ id: number }>(
+          `INSERT INTO authors (name) VALUES ($1)
+           ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+           RETURNING id`,
+          [input.author],
+        );
+        const book = await client.query<{ id: number }>(
+          `INSERT INTO books (title, slug, author_id) VALUES ($1, $2, $3) RETURNING id`,
+          [input.title, input.slug, author.rows[0]!.id],
+        );
+        await client.query("COMMIT");
+        return { id: book.rows[0]!.id, ...input };
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
+  };
+}
+```
+
+Say what is new: the API still takes and returns an `author` string, but underneath it is now a row in `authors`, found or created by name; `list` and `get` use the `JOIN` from V2; every value goes in through `$1`, `$2`, never into the string. `create` uses a transaction because it does two inserts (V7). Two TypeScript points: `pool.query<Book>(...)` tells the compiler what to expect but is **not a check** (the database knows nothing about `Book`: a column renamed in `schema.sql` would still compile), and if you leave one method out of `createPgStore` the compiler refuses at once, which is what the `Store` interface was for.
+
+Swap it in, `src/server.ts`:
+
+```ts
+import { createApp } from "./app";
+import { pool } from "./db";
+import { createPgStore } from "./pg-store";
+
+const app = createApp({
+  store: createPgStore(pool),
+  corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5500",
+  limit: Number(process.env.RATE_LIMIT ?? 100),
+});
+
+const port = Number(process.env.PORT ?? 3000);
+app.listen(port, () => console.log(`http://localhost:${port}`));
+```
+
+Run `npm run db:init` once more (it drops the tables, so the twenty-request test starts clean), `npm run dev`, and run `scripts/twenty.ts` again: **twenty of twenty stored** (checked). That moment is the point of the session. Put `.env.example` in the repository with `DATABASE_URL=postgres://user:password@localhost:5432/books` and no real password.
+
+**V6. SQL injection, then the fix (4 min).** `scripts/sql-demo.ts` has the whole sequence; the part to show is two lines:
+
+```ts
+const evil = "nope' OR '1'='1";
+await run("injection: string concatenation", `SELECT title FROM books WHERE slug = '${evil}'`);
+await run("injection: parameterized", "SELECT title FROM books WHERE slug = $1", [evil]);
+```
+
+with `run` as a small helper that calls `pool.query` and prints the rows. The concatenated version returns **every book**; the parameterized one returns none. The same demo script also shows the constraints refusing bad data, with the real messages: an empty title (`books_title_check`), a bad slug (`books_slug_check`), a duplicate slug (`books_slug_key`), a book for an author that does not exist (`books_author_id_fkey`).
+
+**V7. A transaction (2 min).** `scripts/transaction-demo.ts` creates a book with a brand-new author but a slug that is already taken, so the second insert fails after the first:
+
+```ts
+console.log("authors before:", await authors());
+try {
+  // 'dune' is already taken, so the book insert fails AFTER the new author was inserted.
+  await store.create({ title: "Another Dune", slug: "dune", author: "Brand New Author" });
+} catch (err) {
+  console.log("create failed:", err instanceof Error ? err.message : err);
+}
+console.log("authors after: ", await authors(), "(Brand New Author is gone: the transaction rolled back)");
+```
+
+The new author is gone. Point at the `finally` block that releases the client: if you forget it, the pool runs dry after a few requests and everything hangs.
+
+**Things to say that you will be asked.** A duplicate slug through the API currently comes back as `500 Something went wrong`, because the error handler does not know about PostgreSQL's unique-violation code (`23505`). Session 8 handles it for email addresses; students may want it for slugs. A failed insert also uses up an identity number, so ids can have gaps: that is normal.
 
 ### Classwork (20 min)
 
@@ -1073,6 +2521,359 @@ Check the session 7 homework: schema file present, parameterized queries, `DATAB
 8. **Ownership.** Add `user_id` to the insert and to every select, update and delete on the main resource. Log in as two users. User B asks for user A's item by id and gets a 404. Show what happens without the `user_id` check first, and let it land that user B can read user A's data.
 9. **Login rate limit.** A second `rateLimit` on `/auth/login` only, with a low limit. Hit it with Thunder Client (or `curl`) until the 429.
 If time runs short, say step 9 instead of showing it; the homework covers it. Everything in this session was checked by hand in Thunder Client. Say that session 9 turns these checks into tests that run in a second, including the hash and the expired token.
+
+#### Run sheet: minute by minute
+
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s08`; **it was run against a real PostgreSQL 18**, and `scripts/auth-check.ts` there runs the whole story below (registration, login, tampering, ownership, the rate limit) and printed what is quoted here. Type everything; do not paste. Everything in this session is checked by hand in Thunder Client; session 9 turns it into tests.
+
+Before the session: confirm everyone ran `npm install argon2 jsonwebtoken` (the pre-flight). npm 11 prints `install-scripts` warnings for some packages; checked: `argon2` loads and hashes anyway, so tell people the warning is not an error. Anyone whose `argon2` fails switches to `bcryptjs`.
+
+| Minutes | You do | Talk | VS Code |
+|---|---|---|---|
+| 0–10 | Review session 7: schema file, parameterized queries, `DATABASE_URL`. Show the injection demo again in thirty seconds | | the student's repo |
+| 10–35 | Concept | authentication against authorization, never store passwords, not a fast hash, the generic login error, what a JWT is and is not, the safe-use rules, what it cannot do, where the client keeps it, 400/401/403/404, ownership, the login rate limit | none |
+| 35–40 | The `users` table, and registration | | V1, V2 |
+| 40–44 | Look at what was stored | | V3 |
+| 44–46 | **Pause** | | none |
+| 46–51 | Login, and reading the token | | V4, V5 |
+| 51–55 | `requireAuth` | | V6 |
+| 55–58 | The scripted failure: a tampered token | | V7 |
+| 58–63 | Ownership | the part beginners forget | V8 |
+| 63–65 | A stricter limit on login | | V9 |
+| 65–85 | **Classwork** | | none |
+| 85–90 | Wrap-up: homework, acceptance, the hosting guide, `git tag session-08` | | push |
+
+If you fall behind, say V9 instead of showing it. Do not cut V7 or V8.
+
+**V1. The `users` table (3 min).** In `schema.sql` add the table and a `user_id` on `books`, and drop in the right order (children first):
+
+```sql
+DROP TABLE IF EXISTS books;
+DROP TABLE IF EXISTS authors;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
+  id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email         text NOT NULL UNIQUE,
+  password_hash text NOT NULL,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- authors is unchanged
+
+CREATE TABLE books (
+  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id    integer NOT NULL REFERENCES users (id),
+  title      text NOT NULL CHECK (length(title) > 0),
+  slug       text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  author_id  integer NOT NULL REFERENCES authors (id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+```
+
+Run `npm run db:init` (it drops and recreates; in development the data is fake, and real data would need a migration).
+
+**The `Store` changes shape here.** Every method now takes the user, so a user can only ever see their own books, and the routes will pass `req.user.id`. `src/store.ts` becomes:
+
+```ts
+export interface Book {
+  id: number;
+  title: string;
+  author: string;
+  slug: string;
+}
+
+export type NewBook = Omit<Book, "id">;
+
+// What the routes need from storage. Every method takes the user: a user only ever sees their own books.
+export interface Store {
+  list(userId: number): Promise<Book[]>;
+  get(userId: number, id: number): Promise<Book | undefined>;
+  create(userId: number, input: NewBook): Promise<Book>;
+}
+```
+
+(The JSON file store and `try-store.ts` were retired in the session 7 homework.) In `src/pg-store.ts` the three queries gain the user: `list` is `... WHERE b.user_id = $1 ORDER BY b.id`, `get` is `... WHERE b.id = $1 AND b.user_id = $2` with `[id, userId]`, and `create` inserts `user_id` as the first column: `INSERT INTO books (user_id, title, slug, author_id) VALUES ($1, $2, $3, $4)`. Run `npm run typecheck`: it now lists every route that must change. That is the interface doing its job.
+
+**V2. Registration (5 min).** Install `npm install argon2 jsonwebtoken` and `npm install -D @types/jsonwebtoken` if they have not. In `src/schema.ts` add:
+
+```ts
+export const Credentials = z.object({
+  email: z.email("enter a valid email"),
+  password: z.string().min(10, "use at least 10 characters"),
+});
+```
+
+`src/users.ts`, the second store, for people:
+
+```ts
+import type { Pool } from "pg";
+
+export interface User {
+  id: number;
+  email: string;
+  passwordHash: string;
+}
+
+export interface UserStore {
+  findByEmail(email: string): Promise<User | undefined>;
+  // Returns undefined when the email is already taken.
+  create(email: string, passwordHash: string): Promise<{ id: number; email: string } | undefined>;
+}
+
+export function createPgUserStore(pool: Pool): UserStore {
+  return {
+    async findByEmail(email) {
+      const { rows } = await pool.query<{ id: number; email: string; password_hash: string }>(
+        "SELECT id, email, password_hash FROM users WHERE email = $1",
+        [email],
+      );
+      const row = rows[0];
+      return row && { id: row.id, email: row.email, passwordHash: row.password_hash };
+    },
+
+    async create(email, passwordHash) {
+      try {
+        const { rows } = await pool.query<{ id: number; email: string }>(
+          "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
+          [email, passwordHash],
+        );
+        return rows[0];
+      } catch (err) {
+        if (err instanceof Error && "code" in err && err.code === "23505") return undefined; // unique_violation
+        throw err;
+      }
+    },
+  };
+}
+```
+
+The `UNIQUE` constraint from V1 does the work: a duplicate email raises PostgreSQL error `23505`, and the store turns it into `undefined`. In `app.ts`, `createApp` now takes `users` and `secret` as well as `store` (the finished file is at the end of this run sheet). The registration route:
+
+```ts
+  app.post("/auth/register", async (req, res) => {
+    const parsed = Credentials.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
+
+    const user = await users.create(parsed.data.email, await argon2.hash(parsed.data.password));
+    if (!user) throw new AppError(409, "that email is already registered");
+    res.status(201).json({ id: user.id, email: user.email }); // never the hash
+  });
+```
+
+(`import argon2 from "argon2";` at the top.) Say what the response object is: built by hand, never the row. Register a user in Thunder Client: `201 {"id":1,"email":"nino@example.com"}`. Register it again: `409`. Send `{ "email": "nope", "password": "short" }`: `400`, one message per field.
+
+**V3. Look at what was stored (4 min).** In `psql`: `SELECT email, password_hash FROM users;`. The hash starts `$argon2id$v=19$m=65536,t=3,p=4$`: the algorithm, its settings, the random salt, then the hash. Register a second user with the same password and show that the hashes are different. Say that one hash takes about a tenth of a second and that cost is the feature.
+
+**V4. Login (5 min).** `src/auth.ts`, first the signing:
+
+```ts
+import jwt from "jsonwebtoken";
+
+export function signToken(userId: number, secret: string): string {
+  return jwt.sign({}, secret, { subject: String(userId), expiresIn: "1h", algorithm: "HS256" });
+}
+```
+
+and the route, in `app.ts`:
+
+```ts
+  app.post("/auth/login", async (req, res) => {
+    const parsed = Credentials.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
+
+    const user = await users.findByEmail(parsed.data.email);
+    const ok = user !== undefined && (await argon2.verify(user.passwordHash, parsed.data.password));
+    if (!user || !ok) throw new AppError(401, "wrong email or password"); // the same answer for both
+    res.json({ token: signToken(user.id, secret) });
+  });
+```
+
+Show that an unknown email and a wrong password get the same `401` and the same message (checked). Generate a real secret live and put it in `.env`, with a placeholder in `.env.example`:
+
+```
+node -e "console.log('JWT_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
+```
+
+`process.env.JWT_SECRET` is `string | undefined`, so the compiler asks what happens when it is missing. The answer is to stop at startup with a clear message, not to sign tokens with `undefined`. `src/server.ts`:
+
+```ts
+import { createApp } from "./app";
+import { pool } from "./db";
+import { createPgStore } from "./pg-store";
+import { createPgUserStore } from "./users";
+
+const secret = process.env.JWT_SECRET;
+if (!secret) {
+  console.error("JWT_SECRET is not set. Add it to .env (see .env.example).");
+  process.exit(1);
+}
+
+const app = createApp({
+  store: createPgStore(pool),
+  users: createPgUserStore(pool),
+  secret,
+  corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5500",
+  limit: Number(process.env.RATE_LIMIT ?? 100),
+});
+
+const port = Number(process.env.PORT ?? 3000);
+app.listen(port, () => console.log(`http://localhost:${port}`));
+```
+
+**V5. Read the token (1 min).** Log in, copy the token, and in a terminal:
+
+```
+node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toString())" PASTE_THE_TOKEN_HERE
+```
+
+It prints `{"iat":...,"exp":...,"sub":"1"}`: the user's id in plain text, with no secret needed. This is the clearest way to fix "signed is not encrypted" in memory.
+
+**V6. `requireAuth` (4 min).** Complete `src/auth.ts`:
+
+```ts
+import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import { AppError } from "./errors";
+
+// Adds req.user to Express's Request type. It is only a type: it disappears before the code runs.
+declare global {
+  namespace Express {
+    interface Request {
+      user?: { id: number };
+    }
+  }
+}
+
+export function signToken(userId: number, secret: string): string {
+  return jwt.sign({}, secret, { subject: String(userId), expiresIn: "1h", algorithm: "HS256" });
+}
+
+export function requireAuth(secret: string) {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    const header = req.headers.authorization;
+    if (!header?.startsWith("Bearer ")) throw new AppError(401, "login required");
+
+    try {
+      const payload = jwt.verify(header.slice("Bearer ".length), secret, { algorithms: ["HS256"] });
+      if (typeof payload === "string" || typeof payload.sub !== "string") throw new Error("unexpected payload");
+      req.user = { id: Number(payload.sub) };
+      next();
+    } catch {
+      throw new AppError(401, "invalid or expired token");
+    }
+  };
+}
+```
+
+Two TypeScript points to say aloud. `jwt.verify` returns `string | JwtPayload`, so the token is untrusted until it has been verified **and** its shape checked: a string payload is a 401. And `req.user` needs the `declare global` block (checked: it passes `tsc` with `erasableSyntaxOnly` on, because it is only a type). In `app.ts` write `const authenticated = requireAuth(secret);` and put it in front of the three book routes: `app.get("/books", authenticated, ...)`. With no token: `401 {"error":"login required"}`; with the token in an `Authorization: Bearer ...` header in Thunder Client: `200`.
+
+**V7. The scripted failure: a tampered token (3 min).** Take a valid token, decode the middle part, change `"sub":"1"` to `"sub":"2"`, encode it back, and keep the old signature. Call a protected route: `401 {"error":"invalid or expired token"}`, from `JsonWebTokenError: invalid signature`. The script that does it is in `scripts/auth-check.ts` (it builds the forged token in six lines). Then show a token whose header says `alg: none` (header `{"alg":"none","typ":"JWT"}`, the real payload, an empty signature): rejected too, because `verify` pins `algorithms: ["HS256"]`.
+
+**V8. Ownership (5 min).** First show the problem. Create a book as user A (`POST /books`, `201`). Log in as user B and ask for A's book by id: **with the `user_id` condition removed from the `get` query, B reads A's book.** Let that land. Put the condition back (it is in the store from V1): B now gets `404 {"error":"book not found"}`, which does not even confirm the book exists, and B's own list is empty. Say the pinned sentence again: *authentication asks who you are; authorization asks what you may do; mixing them up is how data leaks.*
+
+**V9. A stricter limit on login (2 min).** A second limiter on the login route only:
+
+```ts
+  const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
+
+  app.post("/auth/login", loginLimiter, async (req, res) => { /* as before */ });
+```
+
+Send wrong passwords until it answers `429` (checked: the twelfth attempt does). Say that the whole-API limiter and this one both apply, and that the browser now preflights every request because of the `Authorization` header, which is what session 6 prepared for.
+
+**The finished `src/app.ts`** (session 8 state; `docs/demo/s08/src/app.ts`):
+
+```ts
+import argon2 from "argon2";
+import cors from "cors";
+import express from "express";
+import type { NextFunction, Request, Response } from "express";
+import { rateLimit } from "express-rate-limit";
+import { z } from "zod";
+import { requireAuth, signToken } from "./auth";
+import { AppError, errorHandler } from "./errors";
+import { Credentials, NewBook } from "./schema";
+import type { Store } from "./store";
+import type { UserStore } from "./users";
+
+function logger(req: Request, _res: Response, next: NextFunction) {
+  console.log(`${req.method} ${req.url}`);
+  next();
+}
+
+interface AppOptions {
+  store: Store;
+  users: UserStore;
+  secret: string;
+  corsOrigin?: string;
+  limit?: number;
+  loginLimit?: number;
+}
+
+export function createApp({ store, users, secret, corsOrigin = "http://localhost:5500", limit = 100, loginLimit = 10 }: AppOptions) {
+  const app = express();
+
+  app.use(logger);
+  app.use(cors({ origin: corsOrigin }));
+  app.use(rateLimit({ windowMs: 60_000, limit, standardHeaders: "draft-7", legacyHeaders: false }));
+  app.use(express.json());
+
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: loginLimit, standardHeaders: "draft-7", legacyHeaders: false });
+
+  app.post("/auth/register", async (req, res) => {
+    const parsed = Credentials.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
+
+    const user = await users.create(parsed.data.email, await argon2.hash(parsed.data.password));
+    if (!user) throw new AppError(409, "that email is already registered");
+    res.status(201).json({ id: user.id, email: user.email }); // never the hash
+  });
+
+  app.post("/auth/login", loginLimiter, async (req, res) => {
+    const parsed = Credentials.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
+
+    const user = await users.findByEmail(parsed.data.email);
+    const ok = user !== undefined && (await argon2.verify(user.passwordHash, parsed.data.password));
+    if (!user || !ok) throw new AppError(401, "wrong email or password"); // the same answer for both
+    res.json({ token: signToken(user.id, secret) });
+  });
+
+  const authenticated = requireAuth(secret);
+
+  app.get("/books", authenticated, async (req, res) => {
+    const books = await store.list(req.user!.id);
+    const max = typeof req.query.limit === "string" ? Number(req.query.limit) : books.length;
+    res.json(books.slice(0, max));
+  });
+
+  app.get("/books/:id", authenticated, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) throw new AppError(400, "id must be a whole number");
+    const book = await store.get(req.user!.id, id);
+    if (!book) throw new AppError(404, "book not found"); // also what someone else's book looks like
+    res.json(book);
+  });
+
+  app.post("/books", authenticated, async (req, res) => {
+    const parsed = NewBook.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, "invalid book", z.flattenError(parsed.error).fieldErrors);
+    res.status(201).json(await store.create(req.user!.id, parsed.data));
+  });
+
+  app.use(errorHandler);
+  return app;
+}
+```
+
+The `/boom` route is gone; `createApp` now takes `users` and `secret` as arguments, so session 9's tests can pass fakes and a test secret.
+
+**Checked end to end** (`scripts/auth-check.ts`, real PostgreSQL): register `201`, the same email again `409`, bad input `400`, hashes start `$argon2id`, the same password gives two different hashes, wrong password and unknown email both `401` with the same message, no token `401`, a tampered token `401`, an `alg: none` token `401`, user B reading user A's book `404`, B's own list empty, and the twelfth wrong login `429`.
 
 ### Classwork (20 min)
 
@@ -1171,6 +2972,310 @@ One or two mistakes from the session 8 submissions, usually ownership or a missi
 
 If time runs short, say steps 10 and 11 instead of showing them. Do not cut steps 6 to 8: they are the point of the session.
 
+#### Run sheet: minute by minute
+
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s09`; **all 16 tests in it passed on Node 26.13 with Jest 30.5, including the one that talks to a real PostgreSQL 18**, and every failure shown below was run to get its real message. Type everything; do not paste. Start from session 8's project: `createApp({ store, users, secret })` is what makes the tests below possible, and you collect the payoff of decisions made in sessions 3 and 5.
+
+| Minutes | You do | Talk | VS Code |
+|---|---|---|---|
+| 0–10 | Review session 8 (usually ownership or a missing expiry). Say that nothing in the room has ever been tested automatically | | the student's repo |
+| 10–30 | Concept | why test, the Jest vocabulary, unit against integration, `supertest` without a port, isolation, the TypeScript side, `devDependencies`, Node's own runner | none |
+| 30–34 | Install and run | | V1 |
+| 34–39 | A unit test with `test.each` | | V2 |
+| 39–42 | The scripted failure: a red test | fix the test or the code? check which is wrong first | V3 |
+| 42–44 | The hash test | | V4 |
+| 44–46 | **Pause** | | none |
+| 46–50 | An expired token, with no waiting | | V5 |
+| 50–52 | The first integration test, five lines | | V6 |
+| 52–56 | A fake store | a test double, not a storage design | V7 |
+| 56–61 | The authentication flow, end to end | | V8 |
+| 61–62 | A bad body | | V9 |
+| 62–65 | One test on the real database, and coverage | | V10, V11 |
+| 65–85 | **Classwork** | | none |
+| 85–90 | Wrap-up: homework, acceptance, **post the demonstration checklist**, `git tag session-09` | | push |
+
+If you fall behind, say V10 and V11 instead of showing them. **Do not cut V6 to V8: they are the point of the session.**
+
+**V1. Install and run (4 min).**
+
+```
+npm install -D jest @jest/globals supertest @types/supertest
+```
+
+`jest.config.js` (it is in the shared repository):
+
+```js
+export default {
+  transform: {},
+  extensionsToTreatAsEsm: [".ts"],
+};
+```
+
+Add the script `"test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"`. Write one trivial test, `src/hello.test.ts`:
+
+```ts
+import { expect, test } from "@jest/globals";
+
+test("one plus one", () => {
+  expect(1 + 1).toBe(2);
+});
+```
+
+`npm test`. Look at the output, including the `ExperimentalWarning: VM Modules is an experimental feature`: tell them that is expected and not their fault (it prints once per test worker, so you may see it several times later). Delete the trivial test. Also add `coverage` to `.gitignore` now.
+
+**V2. A unit test with `test.each` (5 min).** `src/schema.test.ts`:
+
+```ts
+import { describe, expect, test } from "@jest/globals";
+import { NewBook } from "./schema";
+
+describe("NewBook", () => {
+  const good = { title: "Dune", author: "Frank Herbert", slug: "dune" };
+
+  test.each([
+    ["a plain slug", "dune", true],
+    ["with a hyphen", "dune-messiah", true],
+    ["with a digit", "dune2", true],
+    ["capitals and a space", "Bad Slug", false],
+    ["a trailing hyphen", "trailing-", false],
+    ["empty", "", false],
+  ])("slug: %s", (_label, slug, valid) => {
+    expect(NewBook.safeParse({ ...good, slug }).success).toBe(valid);
+  });
+
+  test("a missing title is reported on the title field", () => {
+    const result = NewBook.safeParse({ ...good, title: "" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe("title is required");
+    }
+  });
+});
+```
+
+Say: this is session 6's printed table, now a test. Run it: seven tests pass. Test files import `describe`, `expect` and `test` from `@jest/globals` explicitly, which also keeps `tsc` happy with no extra type package.
+
+**V3. The scripted failure: a red test (3 min).** Change `"Bad Slug", false` to `"Bad Slug", true` and run it. Jest prints the test name, `Expected: true`, `Received: false`, and an arrow at the exact line. (For objects and arrays it prints a `- Expected / + Received` diff; `toEqual([{ id: 1, title: "Dune Messiah" }])` against `[{ id: 1, title: "Dune" }]` shows the one line that differs.) Read it aloud, then **fix the test, not the code**, and say why you checked which one was wrong first.
+
+**V4. The hash test (2 min).** `src/auth.test.ts`, first part:
+
+```ts
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import argon2 from "argon2";
+import jwt from "jsonwebtoken";
+import { signToken } from "./auth";
+
+describe("password hashing", () => {
+  test("the right password verifies and the wrong one does not", async () => {
+    const hash = await argon2.hash("correct horse battery");
+    expect(hash.startsWith("$argon2id$")).toBe(true);
+    expect(await argon2.verify(hash, "correct horse battery")).toBe(true);
+    expect(await argon2.verify(hash, "wrong password")).toBe(false);
+  });
+});
+```
+
+It takes a fraction of a second, because hashing is slow by design.
+
+**V5. An expired token, with no waiting (4 min).** Add to the same file:
+
+```ts
+describe("tokens", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test("a token stops working after it expires", () => {
+    jest.useFakeTimers({ now: new Date("2026-12-15T10:00:00Z") });
+    const token = signToken(7, "test-secret");
+    expect(jwt.verify(token, "test-secret", { algorithms: ["HS256"] })).toMatchObject({ sub: "7" });
+
+    jest.setSystemTime(new Date("2026-12-15T11:00:01Z")); // one second past the hour
+    expect(() => jwt.verify(token, "test-secret", { algorithms: ["HS256"] })).toThrow("jwt expired");
+  });
+});
+```
+
+The clock moves; nobody waits an hour. The `afterEach` puts the real clock back so one test cannot disturb another.
+
+**V6. The first integration test, in five lines (2 min).** `src/app.test.ts`, to begin with:
+
+```ts
+import { expect, test } from "@jest/globals";
+import request from "supertest";
+import { createApp } from "./app";
+
+test("GET /health answers ok", async () => {
+  const res = await request(createApp({ store: {} as never, users: {} as never, secret: "test-secret" })).get("/health");
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual({ status: "ok" });
+});
+```
+
+This is the smallest integration test there is: the whole app, called the way a client would call it, with **no port opened**, which is why `createApp` never calls `listen`. Say: session 5's decision pays off here. (`{} as never` is a placeholder for a store that `/health` never touches; the next step builds real fakes.)
+
+**V7. A fake store (4 min).** Replace that file's start with the fakes. They have the same interfaces as the real stores and are backed by arrays:
+
+```ts
+import type { Book, Store } from "./store";
+import type { User, UserStore } from "./users";
+
+function createFakeStore(): Store {
+  const rows: { userId: number; book: Book }[] = [];
+  return {
+    async list(userId) {
+      return rows.filter((r) => r.userId === userId).map((r) => r.book);
+    },
+    async get(userId, id) {
+      return rows.find((r) => r.userId === userId && r.book.id === id)?.book;
+    },
+    async create(userId, input) {
+      const book = { id: rows.length + 1, ...input };
+      rows.push({ userId, book });
+      return book;
+    },
+  };
+}
+
+function createFakeUsers(): UserStore {
+  const users: User[] = [];
+  return {
+    async findByEmail(email) {
+      return users.find((u) => u.email === email);
+    },
+    async create(email, passwordHash) {
+      if (users.some((u) => u.email === email)) return undefined;
+      const user = { id: users.length + 1, email, passwordHash };
+      users.push(user);
+      return { id: user.id, email };
+    },
+  };
+}
+
+function makeApp() {
+  return createApp({ store: createFakeStore(), users: createFakeUsers(), secret: "test-secret" });
+}
+```
+
+Say what they are: the routes never import the real store, they **receive** it. The fakes are typed as `Store` and `UserStore`, so `npm run typecheck` fails the moment a fake drifts from the real contract (leave out `get` and see). The tests run in milliseconds and need no database. This is the only place in the series where data lives in memory, and only inside tests: a test double, not a storage design.
+
+**V8. The authentication flow, end to end (5 min).** Add a helper and the tests:
+
+```ts
+async function registerAndLogin(app: ReturnType<typeof makeApp>, email: string) {
+  const credentials = { email, password: "a long enough password" };
+  await request(app).post("/auth/register").send(credentials).expect(201);
+  const login = await request(app).post("/auth/login").send(credentials).expect(200);
+  return login.body.token as string;
+}
+
+const dune = { title: "Dune", author: "Frank Herbert", slug: "dune" };
+
+describe("the API", () => {
+  test("register, log in, and call a protected route", async () => {
+    const app = makeApp();
+    const token = await registerAndLogin(app, "nino@example.com");
+
+    const created = await request(app).post("/books").set("Authorization", `Bearer ${token}`).send(dune);
+    expect(created.status).toBe(201);
+
+    const list = await request(app).get("/books").set("Authorization", `Bearer ${token}`);
+    expect(list.status).toBe(200);
+    expect(list.body).toEqual([{ id: 1, ...dune }]);
+  });
+
+  test("no token gives 401", async () => {
+    const res = await request(makeApp()).get("/books");
+    expect(res.status).toBe(401);
+  });
+
+  test("a tampered token gives 401", async () => {
+    const app = makeApp();
+    const token = await registerAndLogin(app, "nino@example.com");
+    const [header, payload, signature] = token.split(".");
+    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(payload!, "base64url").toString()), sub: "2" })).toString("base64url");
+
+    const res = await request(app).get("/books").set("Authorization", `Bearer ${header}.${forged}.${signature}`);
+    expect(res.status).toBe(401);
+  });
+
+  test("a second user cannot read the first user's book", async () => {
+    const app = makeApp();
+    const tokenA = await registerAndLogin(app, "nino@example.com");
+    const tokenB = await registerAndLogin(app, "luka@example.com");
+    const created = await request(app).post("/books").set("Authorization", `Bearer ${tokenA}`).send(dune);
+
+    const res = await request(app).get(`/books/${created.body.id}`).set("Authorization", `Bearer ${tokenB}`);
+    expect(res.status).toBe(404);
+  });
+});
+```
+
+(Put the `/health` test from V6 inside the same `describe`, and add `beforeEach`-style isolation by creating a fresh `makeApp()` in each test, as above: no test depends on another's order.) Run it: register, log in, create and list; no token; a tampered token; a second user. This turns session 8's by-hand checks into a second of automatic work.
+
+**V9. A bad body (1 min).** One more test inside the same `describe`:
+
+```ts
+  test("a bad body gives 400 and the field message", async () => {
+    const app = makeApp();
+    const token = await registerAndLogin(app, "nino@example.com");
+
+    const res = await request(app).post("/books").set("Authorization", `Bearer ${token}`).send({ ...dune, slug: "Bad Slug" });
+    expect(res.status).toBe(400);
+    expect(res.body.details.slug).toEqual(["use lowercase letters, digits and hyphens"]);
+  });
+```
+
+**V10. One test on the real database (2 min).** The fake store proves the routes are right; only the real database proves the SQL is right. `src/pg-store.test.ts`:
+
+```ts
+import { afterAll, beforeAll, describe, expect, test } from "@jest/globals";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import pg from "pg";
+import { createPgStore } from "./pg-store";
+import { createPgUserStore } from "./users";
+
+// Runs only when a separate TEST database is configured. Tests wipe tables: never point this at your real data.
+const url = process.env.DATABASE_URL_TEST;
+const maybe = url ? describe : describe.skip;
+
+maybe("the PostgreSQL store (test database)", () => {
+  const pool = new pg.Pool({ connectionString: url });
+
+  beforeAll(async () => {
+    await pool.query(await readFile(path.join(import.meta.dirname, "..", "schema.sql"), "utf-8"));
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
+
+  test("a created book comes back from list, with its author", async () => {
+    const user = await createPgUserStore(pool).create("nino@example.com", "hash");
+    const store = createPgStore(pool);
+
+    await store.create(user!.id, { title: "Dune", author: "Frank Herbert", slug: "dune" });
+
+    const books = await store.list(user!.id);
+    expect(books).toHaveLength(1);
+    expect(books[0]).toMatchObject({ title: "Dune", author: "Frank Herbert", slug: "dune" });
+  });
+});
+```
+
+Say loudly: **`DATABASE_URL_TEST`, a separate database, never the development one: the first thing the file does is drop and recreate every table.** Without the variable the whole block is skipped (checked: `1 skipped, 15 passed`); with it (`DATABASE_URL_TEST=postgres://... npm test`) all 16 pass. If a student has no database ready, this is the test they skip.
+
+**V11. Coverage, honestly (1 min).** `npm test -- --coverage` prints a table of which lines ran (checked: it works with the default provider and with `--coverageProvider=v8`). In the demo `app.ts` is at about 98% of lines and `pg-store.ts` at about 20%, because the fakes never touch it. It shows what is **not** tested; it does not show that what is tested is correct. Aim at the paths that matter, not at the number.
+
+**Failures you can show, with the real messages.**
+
+- **A test with no `await`, which stays green.** `request(app).get("/health").expect(404)` inside a test that is not `async` and does not `await` or `return` it: Jest prints `Tests: 1 passed` while `/health` answers `200` (checked). A floating `expect(promise).resolves.toBe(2)` is worse: the summary says it passed, and a stack trace crashes the process a moment later. Show one, then fix it with `await`.
+- **A plain `import` of a type.** `import { Book } from "./store"` in a test file: `tsc` flags it (`'Book' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled`), and Jest fails at runtime with `SyntaxError: The requested module './store' does not provide an export named 'Book'`. The fix is `import type { Book } from "./store"`.
+- **Forgetting `--experimental-vm-modules`.** `npx jest` instead of `npm test` fails with `Must use import to load ES Module` and a long explanation. Use the `test` script.
+
+**Checked:** `npm run typecheck` is clean with the tests included; `npm test` ran 4 suites, 16 tests (15 without a test database).
+
 ### Classwork (20 min)
 
 1. **A schema table in your own project.** Write a `test.each` for your own validation schema with at least two valid and three invalid inputs, including the regex field. Acceptance: `npm test` prints the table passing.
@@ -1200,7 +3305,7 @@ Also, **make the project demonstration-ready** (the checklist is posted in the t
 - **A fake store that drifts from the real one.** Typing it as `Store` is the defence: leave out a method and `npm run typecheck` says so.
 - **Testing what the library does** rather than what your code promises. Do not test that Zod rejects a string; test that *your schema* rejects a bad slug.
 - **A plain `import` of a type** (`import { Item } from "./store"`). `tsc` flags it under `verbatimModuleSyntax`, and Jest fails at runtime with an error that no export has that name. The fix is `import type`.
-- **Forgetting `--experimental-vm-modules`.** Jest then fails on `import` with a syntax error. Use the `test` script, not `npx jest`.
+- **Forgetting `--experimental-vm-modules`.** Jest then refuses the test file with `Must use import to load ES Module` and a long explanation (checked on Node 26.13 with Jest 30.5). Use the `test` script, not `npx jest`.
 - **Chasing the coverage number.** One hundred percent means every line ran, not that anything was checked.
 
 ### Official reading
@@ -1276,6 +3381,48 @@ Then post the next-steps list in the text channel instead of talking through it,
 ### The two days after (18–19 December)
 
 The series ends on the 17th and the CS534 submission is on the 19th. Be honest that this is short: the checklist posted after session 9 is the work, and most of it should be done before the demonstration.
+
+#### Run sheet: minute by minute
+
+This session has no code to type. The work is running the room, so this sheet is a checklist and a script. A reference API you can start if nobody volunteers first is `docs/demo/s08` (it needs a database and a `JWT_SECRET`; see `docs/demo/README.md`).
+
+| Minutes | You do |
+|---|---|
+| 0–5 | Say the rules once (below), put the timer on the screen, ask for volunteers |
+| 5–80 | Demonstrations, volunteers first, then in the order people ask |
+| 80–90 | Closing, then post the next-steps list in the text channel |
+
+**Before the session.** Have these open and ready:
+
+- a visible timer (a browser tab with a countdown is enough) that you can start and stop with one click;
+- Discord's voice channel with screen sharing allowed for students, and a test that a student's share works;
+- the list of who is in the room, to tick off as they demonstrate;
+- the `/badge` command (below), and the text channel for the closing list.
+
+**The rules, said once (5 min).** About five minutes each (four, if more than twelve people stay). Show the API working, then explain **one** design decision: why that schema, why that status code, why that structure. Volunteers go first. It is not a defense and nothing is graded. An unfinished project may be shown as it is. No homework.
+
+**What a demonstration can look like.** Nobody needs a frontend. A student can run this in Thunder Client against their own API in about two minutes (the examples use the demo's `/books`; their routes will differ):
+
+| # | Request | What it shows |
+|---|---|---|
+| 1 | `GET /health` | it is running |
+| 2 | `POST /auth/register` with `{ "email": "demo@example.com", "password": "a long enough password" }` | registration, and that no response contains a hash |
+| 3 | `POST /auth/login` with the same body | a token comes back |
+| 4 | `GET /books` with **no** token | `401` |
+| 5 | `POST /books` with the header `Authorization: Bearer <token>` and a valid body | `201` |
+| 6 | `GET /books` with the token | the book is there |
+| 7 | `POST /books` with a bad body | `400` and a useful message |
+| 8 | `GET /books/999` with the token | `404` |
+
+A student with a frontend shows the page doing the same things, and the Network tab for the one request they want to talk about. A student without a login yet still shows the first-six-sessions API: that is a real API and a real demonstration.
+
+**How to ask.** Gently, and curious. Good questions: "why did you split those into two tables?", "what happens if someone posts an empty title?", "how does the second user get blocked from the first user's data?", "what would you change if you rebuilt it?" Never anything that sounds like an exam, and never anything that compares one student with another. If someone did not finish, let them show what they have.
+
+**The badge.** **S10 · Shipped** goes to everyone who demonstrates, finished or not. Keep the list as you go. Afterwards, for each person on it, use Jessie's `/badge` command (pick the student and session 10), or tell them to post `S10 ...` in their `#homework` thread and react with ✅ yourself. Jessie never awards it by herself.
+
+**The closing (10 min).** Say the closing from the playbook above: you did not learn backend development in fifteen hours; you learned what a runtime is, where asynchronous code runs, how HTTP works under the framework, how data is modelled, how a login is built without fooling yourself, and how to tell that it still works. Say that the repository stays up and the chat stays open. Thank them. Say that the CS534 submission is on Saturday and that connecting the frontend is theirs to do. Then post the next-steps list in the text channel instead of reading it out, so nobody is taught anything new on the last day.
+
+**After the session.** `git tag session-10` and push; post the recording; remind people the checklist from session 9 is the work for 18 and 19 December.
 
 ---
 

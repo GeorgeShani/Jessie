@@ -1,0 +1,5 @@
+node_modules
+.env
+coverage
+data/*.json
+!s04/data/books.json

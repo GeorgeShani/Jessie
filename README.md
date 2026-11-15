@@ -51,7 +51,7 @@ bun run typecheck && bun test
 ## Layout
 
 ```text
-docs/         nodejs-syllabus-EN.md and nodejs-workshops-EN.md: the course texts the config, FAQ and curriculum follow
+docs/         nodejs-syllabus-EN.md and nodejs-workshops-EN.md: the course texts the config, FAQ and curriculum follow; demo/ is tested reference code for the live builds
 config/       server-config.json (roles, channels, sessions, emojis), faq.json
 knowledge/    persona.md and curriculum/session-1..10.md (what the AI knows)
 src/          index.ts (bot) · setup.ts (server builder) · migrate.ts (badge-role renames) · discord/ · ai/ · server/ · github.ts

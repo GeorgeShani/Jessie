@@ -33,12 +33,16 @@
       "answer": "The opposite mistake, just as common. Commit package-lock.json so everyone installs the same versions."
     },
     {
-      "mistake": "import without \"type\": \"module\"",
-      "answer": "Node treats files as CommonJS unless package.json says \"type\": \"module\". You'll see 'Cannot use import statement outside a module'."
+      "mistake": "Cannot use import statement outside a module",
+      "answer": "Your package.json says \"type\": \"commonjs\" (or the file is .cjs), so Node reads the file as CommonJS. Set \"type\": \"module\" to use import. On Node 24 and 26 a missing \"type\" field only prints a warning (MODULE_TYPELESS_PACKAGE_JSON), but set it anyway."
     },
     {
       "mistake": "Forgetting the -- in npm start -- Nino",
       "answer": "Without the --, npm swallows the argument instead of passing it to your script."
+    },
+    {
+      "mistake": "require is not defined in ES module scope",
+      "answer": "With \"type\": \"module\" you must use import and export. require only exists in CommonJS. Do not mix the two styles in one file."
     }
   ],
   "2": [
