@@ -126,21 +126,40 @@ export function dueKit(opts: {
     });
 }
 
-/**
- * The session to remind about right now, if any: its date is tomorrow (local),
- * it is past the reminder hour, and no reminder was recorded for it. Checking
- * "past the hour" (not "exactly 09:00") means a restart later that day still
- * catches up, and the DB marker prevents a double post.
- */
+export type ReminderKind = "day-before" | "four-hours-before";
+
+/** Finds an unsent reminder whose window is open, allowing catch-up after a restart. */
 export function dueReminder(opts: {
   now: Date;
   sessions: SessionInfo[];
   timeZone: string;
   hour: number;
-  alreadySent: ReadonlySet<number>;
-}): SessionInfo | undefined {
-  const { now, sessions, timeZone, hour, alreadySent } = opts;
-  if (localHour(now, timeZone) < hour) return undefined;
-  const tomorrow = addDays(localDate(now, timeZone), 1);
-  return sessions.find((s) => s.date === tomorrow && !alreadySent.has(s.number));
+  wasSent: (session: number, kind: ReminderKind) => boolean;
+}): { session: SessionInfo; kind: ReminderKind } | undefined {
+  const { now, sessions, timeZone, hour, wasSent } = opts;
+  const today = localDate(now, timeZone);
+  const tomorrow = addDays(today, 1);
+  const minutes = localMinutes(now, timeZone);
+  const cutoff = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+  const cutoffDate = localDate(cutoff, timeZone);
+  const cutoffMinutes = localMinutes(cutoff, timeZone);
+
+  for (const session of sessions) {
+    if (session.date !== today && session.date !== tomorrow) continue;
+    const start = session.time ? toMinutes(session.time) : undefined;
+    if (session.date === today && (start === undefined || minutes >= start)) continue;
+
+    const startsWithinFourHours = start !== undefined &&
+      (session.date < cutoffDate || (session.date === cutoffDate && start <= cutoffMinutes));
+    let kind: ReminderKind;
+    if (startsWithinFourHours) {
+      kind = "four-hours-before";
+    } else if (session.date === tomorrow && minutes >= hour * 60) {
+      kind = "day-before";
+    } else {
+      continue;
+    }
+
+    if (!wasSent(session.number, kind)) return { session, kind };
+  }
 }

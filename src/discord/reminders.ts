@@ -1,13 +1,17 @@
 import { EmbedBuilder, type Client } from "discord.js";
 import { env } from "../config.ts";
 import { findTextChannel, type Ctx } from "../context.ts";
-import { dueReminder } from "../sessions.ts";
+import { dueReminder, type ReminderKind } from "../sessions.ts";
 import { emojiUrl } from "./emojis.ts";
 
+const reminderTables: Record<ReminderKind, string> = {
+  "day-before": "reminders_sent",
+  "four-hours-before": "session_start_reminders_sent",
+};
+
 /**
- * Posts "session N is tomorrow" in #announcements. Checked every minute: it fires
- * once the local reminder hour has passed, and a row in `reminders_sent` makes it
- * idempotent across restarts and deploys.
+ * Checks every minute for reminders to post in #announcements. SQLite tracks
+ * each reminder separately so restarting Jessie preserves both send records.
  */
 export function startReminders(client: Client, ctx: Ctx): () => void {
   let running = false;
@@ -16,20 +20,17 @@ export function startReminders(client: Client, ctx: Ctx): () => void {
     if (running) return;
     running = true;
     try {
-      const sent = new Set(
-        ctx.db
-          .query<{ session: number }, []>("SELECT session FROM reminders_sent")
-          .all()
-          .map((r) => r.session),
-      );
-      const session = dueReminder({
+      const reminder = dueReminder({
         now: new Date(),
         sessions: ctx.config.sessions,
         timeZone: ctx.config.timezone,
         hour: ctx.config.reminderHour,
-        alreadySent: sent,
+        wasSent: (session, kind) => Boolean(ctx.db
+          .query(`SELECT 1 FROM ${reminderTables[kind]} WHERE session = ?`)
+          .get(session)),
       });
-      if (!session) return;
+      if (!reminder) return;
+      const { session, kind } = reminder;
 
       const guild = client.guilds.cache.get(env.guildId());
       const channel = guild && findTextChannel(guild, ctx.config.channels.announcements);
@@ -39,7 +40,9 @@ export function startReminders(client: Client, ctx: Ctx): () => void {
       }
 
       const embed = new EmbedBuilder()
-        .setTitle(`Session ${session.number} is tomorrow`)
+        .setTitle(kind === "day-before"
+          ? `Session ${session.number} is tomorrow`
+          : `Session ${session.number} starts soon`)
         .setDescription(
           `**${session.title}**${session.time ? ` — at ${session.time}` : ""}.\nSee you in the voice channel.`,
         )
@@ -49,9 +52,9 @@ export function startReminders(client: Client, ctx: Ctx): () => void {
 
       await channel.send({ embeds: [embed] });
       ctx.db
-        .query("INSERT OR IGNORE INTO reminders_sent (session, sent_at) VALUES (?, ?)")
+        .query(`INSERT OR IGNORE INTO ${reminderTables[kind]} (session, sent_at) VALUES (?, ?)`)
         .run(session.number, new Date().toISOString());
-      console.log(`📅 Posted the reminder for session ${session.number}.`);
+      console.log(`📅 Posted the ${kind} reminder for session ${session.number}.`);
     } catch (error) {
       console.error("Reminder check failed:", (error as Error).message);
     } finally {

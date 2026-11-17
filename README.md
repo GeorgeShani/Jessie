@@ -24,7 +24,7 @@ Discord assistant for the **Node.js Fundamentals and Basics of Back-End Developm
 | **`/draft-feedback`** | Instructor-only, run inside a student's `#homework` post. Reads their latest GitHub link and drafts the "one thing right, one thing to fix" comment into `#instructor-notes`, in the student's language, plus a private note on the acceptance line. You edit and post it yourself. |
 | **`/usage`** | Instructor-only. AI requests and tokens today, per day, per feature and per person; an optional cost estimate if you set `AI_PRICE_INPUT_PER_M` / `AI_PRICE_OUTPUT_PER_M`. |
 | **Session recordings** | `bun run recording` (on your PC) picks a recording from your OBS folder, uploads it to a Google Drive folder via rclone, and adds a "🎥 Recording" line to the session's kit message plus one post in `#announcements`. Re-running updates the link. See `setup.md` §16b. |
-| **Reminders** | Posts "session N is tomorrow" in `#announcements` once, at 09:00 Tbilisi time the day before (needs session dates in the config). |
+| **Reminders** | Posts in `#announcements` at 20:00 Tbilisi time the day before each session and four hours before its configured start time. |
 
 ## Design rules
 

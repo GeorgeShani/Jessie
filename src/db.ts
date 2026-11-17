@@ -22,6 +22,10 @@ export function openDb(path: string): Database {
     session INTEGER PRIMARY KEY,
     sent_at TEXT NOT NULL
   )`);
+  db.run(`CREATE TABLE IF NOT EXISTS session_start_reminders_sent (
+    session INTEGER PRIMARY KEY,
+    sent_at TEXT NOT NULL
+  )`);
   db.run(`CREATE TABLE IF NOT EXISTS kits_sent (
     session INTEGER PRIMARY KEY,
     sent_at TEXT NOT NULL

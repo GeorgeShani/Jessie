@@ -7,6 +7,7 @@ import {
   parseSessionFromText,
   resolveSession,
   sessionByDate,
+  type ReminderKind,
 } from "../src/sessions.ts";
 import type { SessionInfo } from "../src/config.ts";
 
@@ -76,24 +77,47 @@ describe("sessionByDate / resolveSession", () => {
 });
 
 describe("dueReminder", () => {
-  const base = { sessions, timeZone: TZ, hour: 9, alreadySent: new Set<number>() };
-  test("fires the day before, after the reminder hour", () => {
-    const now = new Date("2026-11-09T06:00:00Z"); // 10:00 Tbilisi on the 9th; session 1 is the 10th
-    expect(dueReminder({ ...base, now })?.number).toBe(1);
+  const session = { ...sessions[0]!, time: "20:00" };
+  const base = { sessions: [session], timeZone: TZ, hour: 20, wasSent: () => false };
+  const at = (local: string) => new Date(`${local}:00+04:00`);
+
+  test("opens the day-before window at 20:00 Tbilisi time", () => {
+    expect(dueReminder({ ...base, now: at("2026-11-09T19:59") })).toBeUndefined();
+    expect(dueReminder({ ...base, now: at("2026-11-09T20:00") }))
+      .toEqual({ session, kind: "day-before" });
+    expect(dueReminder({ ...base, now: at("2026-11-09T23:30") })?.kind).toBe("day-before");
   });
-  test("not before the reminder hour", () => {
-    const now = new Date("2026-11-09T04:00:00Z"); // 08:00 Tbilisi
-    expect(dueReminder({ ...base, now })).toBeUndefined();
+
+  test("opens the four-hour window at 16:00 and closes it when the session starts", () => {
+    expect(dueReminder({ ...base, now: at("2026-11-10T15:59") })).toBeUndefined();
+    expect(dueReminder({ ...base, now: at("2026-11-10T16:00") }))
+      .toEqual({ session, kind: "four-hours-before" });
+    expect(dueReminder({ ...base, now: at("2026-11-10T18:00") })?.kind).toBe("four-hours-before");
+    expect(dueReminder({ ...base, now: at("2026-11-10T20:00") })).toBeUndefined();
   });
-  test("a restart later the same day still catches up", () => {
-    const now = new Date("2026-11-09T15:00:00Z"); // 19:00 Tbilisi
-    expect(dueReminder({ ...base, now })?.number).toBe(1);
+
+  test("sending the day-before reminder still allows the four-hour reminder", () => {
+    const sent = new Set<ReminderKind>(["day-before"]);
+    const wasSent = (number: number, kind: ReminderKind) => number === session.number && sent.has(kind);
+    expect(dueReminder({ ...base, wasSent, now: at("2026-11-09T21:00") })).toBeUndefined();
+    expect(dueReminder({ ...base, wasSent, now: at("2026-11-10T17:00") })?.kind).toBe("four-hours-before");
+    sent.add("four-hours-before");
+    expect(dueReminder({ ...base, wasSent, now: at("2026-11-10T17:01") })).toBeUndefined();
   });
-  test("never twice", () => {
-    const now = new Date("2026-11-09T06:00:00Z");
-    expect(dueReminder({ ...base, now, alreadySent: new Set([1]) })).toBeUndefined();
+
+  test("uses the configured start time even if four hours earlier falls on the previous date", () => {
+    const early = { ...base, sessions: [{ ...session, time: "01:30" }] };
+    expect(dueReminder({ ...early, now: at("2026-11-09T21:29") })?.kind).toBe("day-before");
+    expect(dueReminder({ ...early, now: at("2026-11-09T21:30") })?.kind).toBe("four-hours-before");
   });
-  test("not on unrelated days", () => {
-    expect(dueReminder({ ...base, now: new Date("2026-11-12T06:00:00Z") })).toBeUndefined();
+
+  test("a session with a date but no start time still gets the day-before reminder", () => {
+    expect(dueReminder({ ...base, sessions, now: at("2026-11-09T20:00") })?.kind).toBe("day-before");
+    expect(dueReminder({ ...base, sessions, now: at("2026-11-10T16:00") })).toBeUndefined();
+  });
+
+  test("skips undated sessions and unrelated dates", () => {
+    expect(dueReminder({ ...base, sessions: [{ ...session, date: "" }], now: at("2026-11-09T20:00") })).toBeUndefined();
+    expect(dueReminder({ ...base, now: at("2026-11-12T20:00") })).toBeUndefined();
   });
 });
