@@ -1,6 +1,6 @@
 {
   "timezone": "Asia/Tbilisi",
-  "reminderHour": 9,
+  "reminderHour": 20,
   "kitDelayMinutes": 100,
   "kitHour": 20,
   "roles": {
@@ -38,7 +38,14 @@
       "channels": [
         { "name": "announcements", "emoji": "📣", "type": "text", "readOnly": true },
         { "name": "general-chat", "emoji": "💬", "type": "text" },
-        { "name": "faq", "emoji": "❓", "type": "text", "readOnly": true }
+        { "name": "faq", "emoji": "❓", "type": "text", "readOnly": true },
+        {
+          "name": "resources",
+          "emoji": "📚",
+          "type": "text",
+          "readOnly": true,
+          "topic": "Workshop slides, starter code, documentation, and recommended reading."
+        }
       ]
     },
     {
