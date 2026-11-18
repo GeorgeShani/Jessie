@@ -415,7 +415,7 @@ No homework yet. Use this time for:
 
 - Who you are, briefly. Your actual company experience is the credential that matters here, not your year of study.
 - What this is: ten optional sessions of up to ninety minutes, no grades, no attendance, no effect on CS534.
-- **Say plainly that CS534 comes first.** If they have to choose, they choose CS534. Meaning it makes the rest of the series easier.
+- **Say plainly that their university courses come first.** CS534 has no homework, so the homework in this series is extra work on top of it, and their other subjects do have deadlines and exams. If they have to choose, they choose the university courses. Meaning it makes the rest of the series easier.
 - What they will have by session 10: a working, tested API with login that they can explain and put on GitHub.
 - The two voice channels: this one for sessions, and the collaboration room for working together any time. Say that you are not in the collaboration room.
 - Environment check — who is broken, pair them up.
@@ -466,7 +466,7 @@ If time runs out, say step 8's package install instead of showing it, and write 
 
 | Minutes | You do | Deck slides | VS Code |
 |---|---|---|---|
-| 0–10 | Welcome, "CS534 comes first", the two voice channels, environment check | 1 Cover, 2 Agenda | Terminal: `node -v`, `npm -v`, `git --version`. Pair up anyone who is broken |
+| 0–10 | Welcome, "university courses come first", the two voice channels, environment check | 1 Cover, 2 Agenda | Terminal: `node -v`, `npm -v`, `git --version`. Pair up anyone who is broken |
 | 10–20 | Engine versus runtime | 3 Is JavaScript a browser feature?, 4 What's inside Node?, 5 Engines and runtimes, 6 What changes on a server | Nothing yet: talk and draw |
 | 20–30 | The same code in two places | 7 Predict the output, 8 Ask Node for a document | V1, V2, V3 below |
 | 30–43 | `process` | 9 Arguments live in `argv`, 10 Two pipes | V4, V5, V6 |
@@ -3436,7 +3436,7 @@ A student with a frontend shows the page doing the same things, and the Network 
 
 It carries no badge, no record, and no recording. If it turns out empty, that is fine.
 
-**CS534 has priority, always.** State it in session 1 and mean it. Around the CS534 final exam, pause. A student who skips your homework for a CS534 colloquium is making the correct decision and should be told so.
+**University courses have priority, always.** State it in session 1 and mean it. CS534 has no homework of its own, so the homework here is extra; other subjects have deadlines and exams, and the series pauses around the CS534 final exam. A student who skips your homework for a deadline or colloquium in any course is making the correct decision and should be told so.
 
 **Where the line is.** The API is the student's own work. You do not grade it, rank it, or tell anyone what CS534 will reward, and you do not give feedback on the CS534 presentation. Your job is to make the API work and to help students understand it.
 

@@ -41,7 +41,7 @@ clicks: 2
 
 </div>
 
-<div v-click class="rule"><b>CS534 comes first.</b> If you have to choose, choose CS534. Skipping homework for a CS534 deadline is the correct decision.</div>
+<div v-click class="rule"><b>Your university courses come first.</b> CS534 has no homework, so the homework here is <b>extra</b> work on top. Your other subjects do have deadlines and exams: if you have to choose, choose them.</div>
 
 <div v-click class="note">Environment check right now: <code>node -v</code>, <code>npm -v</code>, <code>git --version</code>. Anyone broken gets paired up.</div>
 
