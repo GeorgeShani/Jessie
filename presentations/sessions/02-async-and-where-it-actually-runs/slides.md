@@ -27,6 +27,28 @@ transition: jump
 
 ---
 layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">Review · 10 minutes</div><h1 class="j-title">Session 1, <span class="j-hl">the common slips</span></h1></div>
+
+<div class="tbl sm">
+
+| You see | Why | Fix |
+|---|---|---|
+| wrong argument read | `process.argv[0]` is node, `[1]` is the script, `[2]` is your first argument | read `process.argv[2]` |
+| crash with no argument | nobody handled the empty case | check, print usage, `process.exit(1)` |
+| `Cannot use import statement` | no `"type": "module"` in `package.json` | add it |
+| `node_modules` or `.env` in the repo | not in `.gitignore` | ignore both, remove from Git |
+
+</div>
+
+<div v-click class="rule">One anonymised homework goes on screen and we fix it together. Check your own repository for <code>node_modules</code> and <code>.env</code> now.</div>
+
+
+---
+layout: jessie
 mascot: "thinking|thinking|laughing"
 say: "Does async make code faster?|Nope!|It makes it non-blocking."
 clicks: 2
@@ -40,6 +62,37 @@ clicks: 2
 
 ---
 layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">Recap · 5 minutes</div><h1 class="j-title">The same job, <span class="j-hl">three ways</span></h1></div>
+
+<div class="tight">
+
+```js
+// 1. callback
+readFile("package.json", "utf-8", (err, text) => {
+  if (err) throw err;
+  console.log("callback:", text.length, "characters");
+});
+
+// 2. promise
+readFileAsync("package.json", "utf-8")
+  .then((text) => console.log("promise: ", text.length, "characters"));
+
+// 3. await
+const text = await readFileAsync("package.json", "utf-8");
+console.log("await:   ", text.length, "characters");
+```
+
+</div>
+
+<div v-click class="rule">All three print the same number, but <b>not in the order they are written</b>: on the checked machine it was callback, await, promise. That is a first hint of what today is about. Callbacks, then promises, then <code>async</code>/<code>await</code>: you are confirming this, not learning it.</div>
+
+
+---
+layout: jessie
 mascot: "thinking|startled|thinking|laughing|celebrating"
 say: "Predict first!|Sync code goes first.|Still sync.|The promise beats the timer!|Written second, printed last."
 clicks: 4
@@ -48,6 +101,35 @@ clicks: 4
 <div class="s-head"><div class="j-kicker">01 · Predict</div><h1 class="j-title">What prints, <span class="j-hl">in what order</span>?</h1></div>
 
 <OrderPuzzle />
+
+---
+layout: jessie
+mascot: none
+clicks: 2
+---
+
+<div class="s-head"><div class="j-kicker">01 · Predict</div><h1 class="j-title">The <span class="j-hl">answer</span>, and why</h1></div>
+
+```js
+console.log("1. sync");
+setTimeout(() => console.log("2. setTimeout 0"), 0);
+Promise.resolve().then(() => console.log("3. promise"));
+console.log("4. sync, end of file");
+```
+
+<div v-click class="j-term">
+
+```text
+1. sync
+4. sync, end of file
+3. promise
+2. setTimeout 0
+```
+
+</div>
+
+<div v-click class="rule">Sync code first. Then <b>microtasks</b> (promise callbacks). Then the timer. A timer of 0 ms still waits for the next trip around the loop.</div>
+
 
 ---
 layout: jessie
@@ -74,6 +156,47 @@ clicks: 5
 <div class="s-head"><div class="j-kicker">02 · The event loop</div><h1 class="j-title">One thread, <span class="j-hl">one loop</span></h1></div>
 
 <LoopDiagram />
+
+---
+layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">02 · The event loop</div><h1 class="j-title">Microtasks <span class="j-hl">jump the queue</span></h1></div>
+
+<div class="pts">
+
+- The loop takes callbacks from queues and runs them, forever: **timers**, then **I/O callbacks**, then **`setImmediate`**, then **close handlers**.
+- Promise callbacks (**microtasks**) drain *completely* **between every phase**.
+- That is why `Promise.resolve().then()` always beats `setTimeout(fn, 0)`, whichever was scheduled first.
+
+</div>
+
+<div v-click class="note">Keep this at a useful level of detail. You need the order of phases to predict output, not to memorise libuv.</div>
+
+
+---
+layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">02 · The event loop</div><h1 class="j-title"><span class="j-hl">process.nextTick</span>: name it, move on</h1></div>
+
+```js
+process.nextTick(() => console.log("5. nextTick"));
+```
+
+<div class="pts sm">
+
+- In a **`"type": "module"`** project (every student's), `5. nextTick` prints **after** `3. promise`: the file itself runs inside a promise job.
+- In a **CommonJS** file the order is the reverse, which is what most tutorials show.
+
+</div>
+
+<div v-click class="rule"><code>nextTick</code> jumps even further ahead of the queue. You will rarely need it. Do not use it to settle a bet about ordering.</div>
+
 
 ---
 layout: jessie
@@ -104,6 +227,101 @@ transition: jump
 
 ---
 layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">03 · Blocking</div><h1 class="j-title">Two handlers: <span class="j-hl">wait</span> and <span class="j-hl">work</span></h1></div>
+
+<div class="tight">
+
+```js
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function blockFor(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {}        // a busy loop: nothing else can run
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.url === "/async") {
+    await sleep(2000);               // waiting: the loop is free
+    res.end("async done\n");
+  } else if (req.url === "/blocking") {
+    blockFor(2000);                  // working: the loop is stuck
+    res.end("blocking done\n");
+  } else {
+    res.end("ok\n");
+  }
+});
+```
+
+</div>
+
+<div v-click class="note">Do not explain the server. On Thursday you build one from nothing.</div>
+
+
+---
+layout: jessie
+mascot: none
+clicks: 2
+---
+
+<div class="s-head"><div class="j-kicker">03 · Blocking</div><h1 class="j-title">Two requests, <span class="j-hl">same moment</span></h1></div>
+
+```js
+// hit.js: send two requests at once, time both
+const path = process.argv[2] ?? "async";
+const url = `http://localhost:3000/${path}`;
+console.time(`two requests to /${path}`);
+await Promise.all([fetch(url).then((r) => r.text()),
+                   fetch(url).then((r) => r.text())]);
+console.timeEnd(`two requests to /${path}`);
+```
+
+<div v-click class="j-term">
+
+```text
+$ node hit.js async       two requests to /async: 2.07s
+$ node hit.js blocking    two requests to /blocking: 4.05s
+```
+
+</div>
+
+<div v-click class="rule">Async: both done in 2 seconds, they interleaved. Blocking: <b>the second request waited for the first</b>.</div>
+
+
+---
+layout: jessie
+mascot: none
+clicks: 2
+---
+
+<div class="s-head"><div class="j-kicker">03 · Blocking</div><h1 class="j-title">One request <span class="j-hl">poisons</span> everyone</h1></div>
+
+```js
+// poison.js: start a blocking request, then time one that should be instant
+const slow = fetch("http://localhost:3000/blocking").then((r) => r.text());
+await sleep(200);
+console.time("GET / (should be instant)");
+await fetch("http://localhost:3000/").then((r) => r.text());
+console.timeEnd("GET / (should be instant)");
+await slow;
+```
+
+<div v-click class="j-term">
+
+```text
+GET / (should be instant): 1.8s
+```
+
+</div>
+
+<div v-click class="rule bad">An instant request took almost two seconds, because another user's request was <b>working</b>. This is how a Node server dies in production. <code>await</code> was never the problem. <b>CPU work is.</b></div>
+
+
+---
+layout: jessie
 mascot: "thinking|coding|thinking|happy"
 say: "Five tasks, one second each.|One after another: 5 seconds.|Together: 1 second.|Independent work should start together!"
 clicks: 2
@@ -112,6 +330,37 @@ clicks: 2
 <div class="s-head"><div class="j-kicker">04 · Together</div><h1 class="j-title">Sequential <span class="j-hl">by accident</span></h1></div>
 
 <Together />
+
+---
+layout: jessie
+mascot: none
+clicks: 2
+---
+
+<div class="s-head"><div class="j-kicker">04 · Together</div><h1 class="j-title">Five seconds or <span class="j-hl">one</span></h1></div>
+
+<div class="tight">
+
+```js
+const task = async (n) => { await sleep(1000); return `task ${n}`; };
+
+console.time("one after another");
+for (const n of [1, 2, 3, 4, 5]) {
+  await task(n);                                   // waits before starting the next
+}
+console.timeEnd("one after another");              // about 5 s
+
+console.time("together");
+const results = await Promise.all([1, 2, 3, 4, 5].map(task));
+console.timeEnd("together");                       // about 1 s
+```
+
+</div>
+
+<div v-click class="rule"><code>await</code> in a loop over <b>independent</b> work is sequential by accident: the most common backend performance bug there is.</div>
+
+<div v-click class="note"><code>await</code> inside <code>forEach</code> does not wait at all: <code>forEach</code> ignores the promises. Use <code>for...of</code> or <code>Promise.all</code> with <code>map</code>.</div>
+
 
 ---
 layout: jessie
@@ -126,6 +375,73 @@ clicks: 3
 
 ---
 layout: jessie
+mascot: none
+clicks: 3
+---
+
+<div class="s-head"><div class="j-kicker">04 · Failing together</div><h1 class="j-title">When one of them <span class="j-hl">fails</span></h1></div>
+
+<div class="tighter">
+
+```js
+const task = async (n) => {
+  await sleep(300 * n);
+  if (n === 3) throw new Error(`task ${n} failed`);
+  return `task ${n}`;
+};
+
+try {
+  console.log(await Promise.all([1, 2, 3, 4, 5].map(task)));
+} catch (err) {
+  console.log("Promise.all rejected:", err.message);
+}
+
+const settled = await Promise.allSettled([1, 2, 3, 4, 5].map(task));
+console.log(settled.map((s) =>
+  s.status === "fulfilled" ? s.value : `FAILED (${s.reason.message})`));
+```
+
+</div>
+
+<div v-click class="j-term">
+
+```text
+Promise.all rejected: task 3 failed
+[ 'task 1', 'task 2', 'FAILED (task 3 failed)', 'task 4', 'task 5' ]
+```
+
+</div>
+
+<div v-click class="rule"><code>all</code> loses the other four results. <code>allSettled</code> reports all five. Which do you want? That depends on what a failure should <b>mean</b> for your program.</div>
+
+
+---
+layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">04 · Failing together</div><h1 class="j-title">A timeout with <span class="j-hl">race</span></h1></div>
+
+```js
+const timeout = (ms) =>
+  new Promise((_, reject) => setTimeout(() => reject(new Error("timed out")), ms));
+
+try {
+  console.log(await Promise.race([
+    sleep(2000).then(() => "slow result"),
+    timeout(500),
+  ]));
+} catch (err) {
+  console.log(err.message);                 // timed out, after half a second
+}
+```
+
+<div v-click class="rule"><code>race</code> takes the <b>first to finish</b>, win or lose. Race the real work against a rejecting timer and you have a timeout in about five lines.</div>
+
+
+---
+layout: jessie
 mascot: "thinking|startled|startled"
 say: "No catch is not 'ignore it'.|It is 'crash'.|An unhandled rejection kills the process."
 clicks: 2
@@ -137,6 +453,108 @@ transition: jump
   <div v-click class="answer j-glitch" style="color: var(--red)">Crash.</div>
   <div v-click class="why">Not a warning: the process exits with an error. Handle it, or decide what should happen.</div>
 </div>
+
+---
+layout: jessie
+mascot: none
+clicks: 2
+---
+
+<div class="s-head"><div class="j-kicker">04 · Failing together</div><h1 class="j-title">The promise <span class="j-hl">nobody catches</span></h1></div>
+
+```js
+Promise.reject(new Error("nobody catches me"));
+setTimeout(() => console.log("this line never prints"), 1000);
+```
+
+<div v-click class="j-term">
+
+```text
+Error: nobody catches me
+$ echo $?
+1
+```
+
+</div>
+
+<div v-click class="rule bad">The process exits with an error and <b>exit code 1</b>; the second line never prints. <code>try</code>/<code>catch</code> works around <code>await</code>. No <code>catch</code> is not "ignore it". It is "crash".</div>
+
+
+---
+layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">Watch out</div><h1 class="j-title">The usual <span class="j-hl">mistakes</span></h1></div>
+
+<div class="tbl sm">
+
+| Mistake | Why it hurts | Fix |
+|---|---|---|
+| "async makes code faster" | it only makes it non-blocking | say which one you mean |
+| `await` in a loop over independent work | sequential by accident | `Promise.all` |
+| `await` inside `forEach` | does not wait at all | `for...of`, or `map` + `Promise.all` |
+| `setTimeout(fn, 100)` expected at exactly 100 ms | it is *no earlier than* 100 ms | never rely on exact timing |
+| `Promise.all` where one failure should not cancel the rest | the other results are lost | `allSettled` |
+| a `catch` that only logs | the program carries on as if nothing happened | decide what happens next |
+
+</div>
+
+
+---
+layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">Classwork · 20 minutes</div><h1 class="j-title">Two <span class="j-hl">exercises</span></h1></div>
+
+<div class="cols">
+<div class="pn">
+
+#### In pairs, over voice
+
+Write three lines: a `console.log`, a `setTimeout(fn, 0)`, a `Promise.resolve().then(fn)`.
+
+Predict the order **out loud**, run it, swap the lines, predict again.
+
+*Done when both of you can explain why the microtask beat the timer.*
+
+</div>
+<div class="pn">
+
+#### Alone
+
+Take the five-second sequential script and make it take one second with `Promise.all`, timed with `console.time`.
+
+Then make one task fail and switch to `Promise.allSettled`.
+
+*Done when it prints about one second and a failure does not hide the other four.*
+
+</div>
+</div>
+
+
+---
+layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">Homework</div><h1 class="j-title">The <span class="j-hl">starter</span> script</h1></div>
+
+<div class="pts">
+
+- `process-files.js` plus a `data/` folder with four small files.
+- It lists **five** files; `missing.txt` does not exist.
+- It waits 1.6 seconds per file: five files take about **eight seconds**.
+- As provided it **crashes** at the missing file after about five seconds. You see the crash first and the slowness second. Both are the task.
+
+</div>
+
+<div v-click class="rule">In three README sentences, explain <b>why it was slow</b>. "It wasn't async" is not an answer: name the mechanism.</div>
+
 
 ---
 layout: jessie

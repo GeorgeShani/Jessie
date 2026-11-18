@@ -106,3 +106,63 @@ html, body { background: #0a1a12; }
 .s-finale ul { list-style: none; padding: 0; margin: calc(var(--u) * 28) 0 0; display: grid; gap: calc(var(--u) * 12); font-size: calc(var(--u) * 32); }
 .s-finale li::before { content: "▸ "; color: var(--js); }
 .s-finale img { width: calc(var(--u) * 440); justify-self: center; }
+
+/* ───────── fenced code blocks in slides ─────────
+   ```ts {1|2-3|all}  highlights lines one click at a time. Framed like the terminals. */
+.j-root .slidev-code-wrapper { margin: calc(var(--u) * 8) 0; }
+.j-root pre.slidev-code, .j-root .slidev-code-wrapper pre {
+  font-family: var(--font-code) !important;
+  font-size: calc(var(--u) * 21) !important;
+  line-height: 1.5 !important;
+  background: #07130c !important;
+  border: calc(var(--u) * 3) solid var(--line);
+  padding: calc(var(--u) * 12) calc(var(--u) * 18) !important;
+  margin: 0;
+}
+.j-root .slidev-code-wrapper.small pre { font-size: calc(var(--u) * 18) !important; }
+.j-root .slidev-code-wrapper.big pre { font-size: calc(var(--u) * 24) !important; }
+
+/* ───────── deep-dive helpers (opt in with a wrapper class, so no component's own styles are touched) ─────────
+   <div class="pts">…markdown list…</div>   bullet points     <div class="tbl">…markdown table…</div>   a table
+   <div class="cols">  <div class="pn bad">…</div> <div class="pn good">…</div>  </div>   two panels
+   <div class="rule">one sentence to remember</div>                                      */
+.j-root .pts ul, .j-root .pts ol { list-style: none; padding: 0; margin: calc(var(--u) * 6) 0; display: grid; gap: calc(var(--u) * 9); font-size: calc(var(--u) * 26); line-height: 1.35; counter-reset: n; }
+.j-root .pts li { padding-left: calc(var(--u) * 30); position: relative; }
+.j-root .pts ul > li::before { content: "▸"; position: absolute; left: 0; color: var(--js); }
+.j-root .pts ol > li { counter-increment: n; }
+.j-root .pts ol > li::before { content: counter(n) "."; position: absolute; left: 0; color: var(--js); font-family: var(--font-pixel); }
+.j-root .pts li p { margin: 0; }
+.j-root .pts code, .j-root .cols code, .j-root .rule code { font-size: 0.86em; }
+.j-root .pts.sm ul, .j-root .pts.sm ol { font-size: calc(var(--u) * 22); gap: calc(var(--u) * 6); }
+.j-root .tbl table { border-collapse: collapse; width: 100%; font-size: calc(var(--u) * 21); margin: calc(var(--u) * 6) 0; }
+.j-root .tbl th, .j-root .tbl td { border: calc(var(--u) * 2) solid var(--line); padding: calc(var(--u) * 5) calc(var(--u) * 12); text-align: left; vertical-align: top; }
+.j-root .tbl th { background: var(--panel-2); color: var(--js); font-weight: 800; }
+.j-root .tbl td { background: var(--bg-deep); }
+.j-root .tbl.sm table { font-size: calc(var(--u) * 18); }
+.j-root .cols { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 16); align-items: start; margin: calc(var(--u) * 6) 0; }
+.j-root .cols.three { grid-template-columns: 1fr 1fr 1fr; }
+.j-root .cols .pn { background: var(--panel); border: calc(var(--u) * 3) solid var(--line); padding: calc(var(--u) * 10) calc(var(--u) * 16); font-size: calc(var(--u) * 22); line-height: 1.4; }
+.j-root .cols .pn h4 { margin: 0 0 calc(var(--u) * 6); font-family: var(--font-pixel); font-size: calc(var(--u) * 24); color: var(--js); }
+.j-root .cols .pn.bad { border-color: var(--red); } .j-root .cols .pn.bad h4 { color: var(--red); }
+.j-root .cols .pn.good { border-color: var(--node-bright); } .j-root .cols .pn.good h4 { color: var(--node-bright); }
+.j-root .cols .pn p { margin: calc(var(--u) * 4) 0; }
+.j-root .cols .slidev-code-wrapper { margin: calc(var(--u) * 4) 0; }
+.j-root .cols pre.slidev-code, .j-root .cols .slidev-code-wrapper pre { font-size: calc(var(--u) * 17) !important; padding: calc(var(--u) * 8) calc(var(--u) * 12) !important; border-width: calc(var(--u) * 2); }
+.j-root .rule { margin: calc(var(--u) * 10) 0 0; padding: calc(var(--u) * 8) calc(var(--u) * 16); border-left: calc(var(--u) * 6) solid var(--js); background: var(--panel); font-size: calc(var(--u) * 25); font-weight: 800; line-height: 1.35; }
+.j-root .rule.bad { border-left-color: var(--red); }
+.j-root .note { font-size: calc(var(--u) * 22); color: var(--cream-dim); margin: calc(var(--u) * 6) 0; line-height: 1.4; }
+
+.j-root .tight .slidev-code-wrapper pre, .j-root .tight pre.slidev-code { font-size: calc(var(--u) * 17) !important; line-height: 1.35 !important; }
+
+/* six-row agendas: tighter so the last row clears the progress bar, and wide enough for the subtitle */
+.s-agenda:has(.row:nth-child(6)) { gap: calc(var(--u) * 10); max-width: calc(var(--u) * 940); }
+.s-agenda:has(.row:nth-child(6)) .num { width: calc(var(--u) * 54); height: calc(var(--u) * 54); font-size: calc(var(--u) * 36); }
+.s-agenda:has(.row:nth-child(6)) .txt { font-size: calc(var(--u) * 31); line-height: 1.15; }
+.s-agenda:has(.row:nth-child(6)) .txt small { font-size: calc(var(--u) * 22); }
+.j-root .tighter .slidev-code-wrapper pre, .j-root .tighter pre.slidev-code { font-size: calc(var(--u) * 15) !important; line-height: 1.25 !important; }
+
+/* code inside fenced blocks must not pick up the inline-code pill (padding and background made line 1 look indented) */
+.j-root pre code, .j-root .slidev-code-wrapper code, .j-root pre.slidev-code code, .j-root pre .line {
+  padding: 0 !important; margin: 0 !important; background: transparent !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}

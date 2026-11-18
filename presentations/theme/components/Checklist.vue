@@ -10,7 +10,7 @@ const c = computed(() => $clicks.value);
 
 <template>
   <div class="hw">
-    <ul class="spec">
+    <ul class="spec" :class="{ dense: props.items.length > 6 }">
       <li v-for="(s, i) in props.items" :key="i" :class="{ done: c > i }">
         <span class="box"><b v-if="c > i" class="j-pop">✓</b></span><span>{{ s }}</span>
       </li>
@@ -28,6 +28,8 @@ const c = computed(() => $clicks.value);
 <style scoped>
 .hw { display: grid; grid-template-columns: 1fr 0.95fr; gap: calc(var(--u) * 36); align-items: start; }
 .spec { list-style: none; padding: 0; margin: 0; display: grid; gap: calc(var(--u) * 16); }
+.spec.dense { gap: calc(var(--u) * 9); }
+.spec.dense li { font-size: calc(var(--u) * 25); }
 .spec li { display: flex; gap: calc(var(--u) * 16); align-items: flex-start; font-size: calc(var(--u) * 29); font-weight: 700; opacity: 0.6; transition: opacity 0.3s; }
 .spec li.done { opacity: 1; }
 .box { flex: none; width: calc(var(--u) * 36); height: calc(var(--u) * 36); border: calc(var(--u) * 3) solid var(--line); background: var(--bg-deep); display: grid; place-items: center; margin-top: calc(var(--u) * 2); }
