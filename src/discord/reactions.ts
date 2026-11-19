@@ -7,6 +7,7 @@ import {
 } from "discord.js";
 import { awardBadge } from "../badges.ts";
 import { APPROVE_EMOJI } from "../constants.ts";
+import { announceGraduation } from "../graduate.ts";
 import { isInstructor, notifyInstructor, type Ctx } from "../context.ts";
 import { normalizeName } from "../server/names.ts";
 import { resolveSession } from "../sessions.ts";
@@ -93,4 +94,15 @@ export async function handleReactionAdd(
     default:
       break; // already awarded, student left, or no badge configured: nothing to say
   }
+
+  // After the badge line, so the thread reads "badge awarded", then "🎓 graduate". A badge that was
+  // already held can still complete the set (one added by hand), so it is checked too.
+  if (result.status === "awarded" || result.status === "already")
+    await announceGraduation({
+      guild,
+      config: ctx.config,
+      outcome: result.graduate,
+      studentId: author.id,
+      thread: channel,
+    });
 }

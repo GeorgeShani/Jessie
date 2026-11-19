@@ -199,7 +199,7 @@ What you get:
 - **A public server.** Everyone who joins can read every channel except `#instructor-notes`. There is no verify step.
 - **The Student role, automatically.** Jessie gives it to everyone who joins through your invite link (and catches up on anyone who joined while she was offline, each time she starts). It is what lets people post, react and join the voice room, so removing it mutes someone. You and any bots never get it.
 - **Emoji names.** Categories and channels are named like `👋 Welcome` and `📣┃announcements`. These are ordinary Unicode emojis: Discord doesn't allow custom emojis in channel names.
-- **Coloured roles.** Instructor (pink, listed separately), Student (blurple), Bot (grey) and ten different colours for the badges (`S1`...`S10`).
+- **Coloured roles.** Instructor (pink, listed separately), Student (blurple), Bot (grey) ten different colours for the badges (`S1`...`S10`), and **Graduate** (green, listed separately), which Jessie gives automatically to a student who holds all ten badges.
 
 ## 6.1 Invite Jessie
 
@@ -269,7 +269,7 @@ Then restart the bot (on the server: `sudo systemctl restart jessie`, or push th
 
 ## 6.3 Two things only you can do
 
-1. **Role order.** Server Settings → Roles → drag **Jessie's role above `Student` and the badge roles**. Discord won't let a bot assign roles that sit above its own, and without this she can't give joiners the Student role. Setup warns about it (`⚠️` lines) if it's wrong.
+1. **Role order.** Server Settings → Roles → drag **Jessie's role above `Student`, the badge roles and `Graduate`**. Discord won't let a bot assign roles that sit above its own, and without this she can't give joiners the Student role. Setup warns about it (`⚠️` lines) if it's wrong.
 2. **Give yourself the Instructor role.** You are the owner, so Jessie already treats you as the Instructor, but the role is what shows next to your name and what other teaching staff would get.
 
 ## 6.4 Session dates
@@ -748,7 +748,7 @@ Jessie needs **Create Invite** (and Manage Channels, which she already has). Re-
 She hasn't been invited, or `DISCORD_GUILD_ID` is wrong. The message includes the invite link and how to copy the server ID.
 
 ## Setup warns that roles sit above Jessie's role
-Server Settings → Roles → drag Jessie's role above `Student` and the `S1...S10` badge roles. Discord won't let a bot assign roles above its own.
+Server Settings → Roles → drag Jessie's role above `Student`, the `S1...S10` badge roles and `Graduate`. Discord won't let a bot assign roles above its own.
 
 ## Setup warns that Jessie's role is missing permissions
 Re-invite her with the link `bun run setup` prints (it adds the missing permissions to her role), or tick them on her role by hand.
@@ -833,7 +833,7 @@ Read the timer's log: `journalctl -u jessie-deploy -n 50`. A failed run shows th
 - [ ] `bun run typecheck` and `bun test` pass on your PC
 - [ ] repo created and confirmed **private**; `.env` and `data/` **not** in it
 - [ ] `bun run setup` (dry run) reviewed, then `--apply`; a second run says "Nothing to do"
-- [ ] Jessie's role is above `Student` and the badge roles; you have the Instructor role
+- [ ] Jessie's role is above `Student`, the badge roles and `Graduate`; you have the Instructor role
 - [ ] session dates filled in (`config/server-config.json`)
 - [ ] instance: Ubuntu LTS arm64, `t4g.small`, 16 GiB gp3, public IP enabled
 - [ ] security group: **only** SSH from your IP

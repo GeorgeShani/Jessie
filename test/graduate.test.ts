@@ -49,6 +49,15 @@ describe("grantGraduateIfComplete", () => {
     expect(await grantGraduateIfComplete(guild, config, member)).toBe("no-role");
   });
 
+  test("any other error while giving the role → error (the caller decides what to say)", async () => {
+    const { guild } = await server();
+    const member = fakeMember(guild, { id: "nino", roleNames: badgeNames });
+    member.roles.add = async () => {
+      throw new Error("network down");
+    };
+    expect(await grantGraduateIfComplete(guild, config, member)).toBe("error");
+  });
+
   test("Discord refusing the role (50013, Jessie's role is too low) → forbidden", async () => {
     const { guild } = await server();
     const member = fakeMember(guild, { id: "nino", roleNames: badgeNames });
@@ -73,12 +82,30 @@ describe("awardBadge and graduation", () => {
     });
   }
 
-  test("the tenth badge awards Graduate; repeating it reports already", async () => {
+  test("the tenth badge awards Graduate even though discord.js leaves the original member's roles stale", async () => {
+    const { guild } = await server();
+    const member = fakeMember(guild, { id: "nino", roleNames: badgeNames.slice(0, 9), staleCache: true });
+    expect(await award(guild, member, 10)).toMatchObject({ status: "awarded", graduate: "granted" });
+    expect(member.added).toEqual([badgeNames[9], GRADUATE]);
+  });
+
+  test("repeating the tenth badge reports already", async () => {
+    const { guild } = await server();
+    const member = fakeMember(guild, { id: "nino", roleNames: badgeNames });
+    expect(await award(guild, member, 10)).toMatchObject({ status: "already", graduate: "granted" });
+    expect(await award(guild, member, 10)).toMatchObject({ status: "already", graduate: "already" });
+  });
+
+  test("a failure while giving Graduate doesn't undo or hide the badge", async () => {
     const { guild } = await server();
     const member = fakeMember(guild, { id: "nino", roleNames: badgeNames.slice(0, 9) });
-    expect(await award(guild, member, 10)).toMatchObject({ status: "awarded", graduate: "granted" });
-    expect(holds(member, GRADUATE)).toBe(true);
-    expect(await award(guild, member, 10)).toMatchObject({ status: "already", graduate: "already" });
+    const addBadge = member.roles.add;
+    member.roles.add = async (role: any, reason?: string) => {
+      if (role.name === GRADUATE) throw new Error("network down");
+      return addBadge(role, reason);
+    };
+    expect(await award(guild, member, 10)).toMatchObject({ status: "awarded", graduate: "error" });
+    expect(holds(member, badgeNames[9]!)).toBe(true);
   });
 
   test("an earlier badge does not graduate a student who still lacks others", async () => {

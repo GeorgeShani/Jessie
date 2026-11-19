@@ -7,6 +7,7 @@ import {
 import { awardBadge } from "../badges.ts";
 import { isInstructor, type Ctx } from "../context.ts";
 import { formatFaqPages } from "../faq.ts";
+import { announceGraduation } from "../graduate.ts";
 import { handleAsk, handlePrecheck } from "./ai-interactions.ts";
 import { badgeFace, e } from "./emojis.ts";
 import { handleInstructorTool } from "./instructor.ts";
@@ -43,18 +44,21 @@ async function handleFaq(ctx: Ctx, interaction: ChatInputCommandInteraction<"cac
   for (const embed of rest) await interaction.followUp({ embeds: [embed] });
 }
 
-async function handleProgress(ctx: Ctx, interaction: ChatInputCommandInteraction<"cached">) {
-  const held = ctx.config.roles.badges.filter((b) => {
-    const role = interaction.guild.roles.cache.find((r) => r.name === b.name);
-    return role && interaction.member.roles.cache.has(role.id);
-  });
-  const content = held.length
-    ? `${e("happy")} You've earned:\n${held.map((b) => `• ${b.name}`).join("\n")}`
+export async function handleProgress(ctx: Ctx, interaction: ChatInputCommandInteraction<"cached">) {
+  const holds = (name: string) => {
+    const role = interaction.guild.roles.cache.find((r) => r.name === name);
+    return !!role && interaction.member.roles.cache.has(role.id);
+  };
+  const held = ctx.config.roles.badges.filter((b) => holds(b.name));
+  const graduated = holds(ctx.config.roles.graduate.name);
+  const lines = [...(graduated ? [`🎓 ${ctx.config.roles.graduate.name}`] : []), ...held.map((b) => b.name)];
+  const content = lines.length
+    ? `${e("happy")} You've earned:\n${lines.map((l) => `• ${l}`).join("\n")}`
     : `${e("thinking")} No badges yet — that's completely normal early in the series. They appear here as soon as George approves a homework submission.`;
   await interaction.reply({ content, ...ephemeral });
 }
 
-async function handleBadge(ctx: Ctx, interaction: ChatInputCommandInteraction<"cached">) {
+export async function handleBadge(ctx: Ctx, interaction: ChatInputCommandInteraction<"cached">) {
   if (!isInstructor(interaction.member, ctx.config)) {
     await interaction.reply({ content: "Only the Instructor can award badges.", ...ephemeral });
     return;
@@ -79,7 +83,15 @@ async function handleBadge(ctx: Ctx, interaction: ChatInputCommandInteraction<"c
     "no-member": `${e("error")} ${student} isn't in the server.`,
     forbidden: `${e("error")} That badge sits above my role. Server Settings → Roles → drag my role above the badge roles.`,
   };
-  await interaction.reply({ content: messages[result.status], ...ephemeral, allowedMentions: { parse: [] } });
+  const graduate = "graduate" in result ? result.graduate : "not-yet";
+  await announceGraduation({
+    guild: interaction.guild,
+    config: ctx.config,
+    outcome: graduate,
+    studentId: student.id,
+  });
+  const graduated = graduate === "granted" ? `\n🎓 ${student} now has every badge and is a **${ctx.config.roles.graduate.name}**.` : "";
+  await interaction.reply({ content: messages[result.status] + graduated, ...ephemeral, allowedMentions: { parse: [] } });
 }
 
 /** Routes every interaction; any failure becomes a friendly message, never a crash. */

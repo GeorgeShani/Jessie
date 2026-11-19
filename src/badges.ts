@@ -1,4 +1,4 @@
-import { DiscordAPIError, type Guild } from "discord.js";
+import { DiscordAPIError, type Guild, type GuildMember } from "discord.js";
 import { badgeNameFor, type ServerConfig } from "./config.ts";
 import type { Db } from "./db.ts";
 import { grantGraduateIfComplete, type GraduateOutcome } from "./graduate.ts";
@@ -40,8 +40,10 @@ export async function awardBadge(opts: {
   if (member.roles.cache.has(role.id))
     return { status: "already", badge, graduate: await grantGraduateIfComplete(guild, config, member) };
 
+  let updated: GuildMember;
   try {
-    await member.roles.add(role, `Session ${session} homework approved`);
+    // discord.js leaves `member` untouched and returns a copy that has the new role.
+    updated = await member.roles.add(role, `Session ${session} homework approved`);
   } catch (error) {
     if (error instanceof DiscordAPIError && error.code === 50013)
       return { status: "forbidden", badge };
@@ -60,5 +62,5 @@ export async function awardBadge(opts: {
     opts.messageId ?? null,
     new Date().toISOString(),
   );
-  return { status: "awarded", badge, graduate: await grantGraduateIfComplete(guild, config, member) };
+  return { status: "awarded", badge, graduate: await grantGraduateIfComplete(guild, config, updated) };
 }

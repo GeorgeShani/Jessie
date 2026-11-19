@@ -25,7 +25,7 @@ and role icons need Boost Level 2, so the decision was: a plain **Graduate** rol
 - Config: `roles.graduate` `{ name: "Graduate", color: "#68A063", hoist: true }`.
 - `setup` creates the role; `teardown` removes it; it joins the roles Jessie may assign (permissions check in `server/ensure.ts`).
 - `awardBadge` (src/badges.ts): after a badge is added **or** when the student already has it, if the member holds every configured badge role, add Graduate. Result gains `graduated: boolean` (true only when Graduate was newly granted).
-- `reactions.ts` and `/badge` post a 🎓 line when `graduated` is true.
+- `reactions.ts` posts a 🎓 line in the homework thread when Graduate is newly granted; `/badge` has no thread, so it tells the Instructor privately (ruling after final review). A missing role, a too-low Jessie role, or a Discord error is reported to `#instructor-notes`. A Graduate failure never affects the badge.
 - `/progress` shows "🎓 Graduate" when held.
 - Role order: Jessie's role must be above Graduate (same message as for badges on a 50013 error).
 - Docs: README and `setup.md`. Tests for the all-ten rule.

@@ -165,21 +165,39 @@ export function fakeGuild() {
 /** A fake guild member, for the join / sweep handlers. */
 export function fakeMember(
   guild: Guild,
-  opts: { id: string; bot?: boolean; roleNames?: string[]; owner?: boolean } & Record<string, unknown>,
+  opts: { id: string; bot?: boolean; roleNames?: string[]; owner?: boolean; staleCache?: boolean } & Record<string, unknown>,
 ) {
-  const roleCache = new Collection<string, any>();
+  const initial = new Collection<string, any>();
   for (const name of opts.roleNames ?? []) {
     const r = (guild.roles.cache as Collection<string, any>).find((x) => x.name === name);
-    if (r) roleCache.set(r.id, r);
+    if (r) initial.set(r.id, r);
   }
-  const member: any = {
-    id: opts.id,
-    user: { bot: opts.bot ?? false, tag: `user${opts.id}#0` },
-    guild: { ...(guild as any), ownerId: opts.owner ? opts.id : "someone-else", roles: guild.roles },
-    roles: {
-      cache: roleCache,
-      add: async (role: any) => void roleCache.set(role.id, role),
-    },
+  // Every role added through any copy of this member, by name (for tests that can't see a stale cache).
+  const added: string[] = [];
+  /**
+   * `staleCache` mimics discord.js 14: `roles.add()` leaves the member it is called on untouched and
+   * RETURNS a copy that has the new role. (In production the original catches up only when the gateway's
+   * member-update event arrives.) The default keeps the older, simpler behaviour: mutate in place.
+   */
+  const make = (roleCache: Collection<string, any>): any => {
+    const member: any = {
+      id: opts.id,
+      user: { bot: opts.bot ?? false, tag: `user${opts.id}#0` },
+      guild: { ...(guild as any), ownerId: opts.owner ? opts.id : "someone-else", roles: guild.roles },
+      added,
+      roles: {
+        cache: roleCache,
+        add: async (role: any) => {
+          added.push(role.name);
+          if (!opts.staleCache) {
+            roleCache.set(role.id, role);
+            return member;
+          }
+          return make(new Collection(roleCache).set(role.id, role));
+        },
+      },
+    };
+    return member;
   };
-  return member;
+  return make(initial);
 }
