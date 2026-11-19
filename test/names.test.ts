@@ -60,6 +60,12 @@ describe("role colours in the config", () => {
     for (const r of [config.roles.instructor, config.roles.student, config.roles.bot])
       expect(r.color).toMatch(/^#[0-9a-f]{6}$/i);
   });
+  test("the Graduate role has a valid colour that no badge shares", () => {
+    const { graduate } = config.roles;
+    expect(graduate.name).toBe("Graduate");
+    expect(graduate.color).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(config.roles.badges.map((b) => b.color.toLowerCase())).not.toContain(graduate.color.toLowerCase());
+  });
   test("colorToInt", () => {
     expect(colorToInt("#3498DB")).toBe(0x3498db);
     expect(colorToInt("#000000")).toBe(0);

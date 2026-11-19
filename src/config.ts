@@ -122,6 +122,8 @@ export const serverConfigSchema = z.object({
     student: roleSchema,
     bot: roleSchema,
     badges: z.array(roleSchema.extend({ id: z.string().regex(/^s(?:10|[1-9])$/) })).min(1),
+    /** Given automatically to a student who holds every badge above. */
+    graduate: roleSchema,
   }),
   channels: z.object({
     announcements: z.string().min(1),

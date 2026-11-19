@@ -18,7 +18,8 @@
       { "id": "s8", "name": "S8 · Gatekeeper", "color": "#00BCD4" },
       { "id": "s9", "name": "S9 · Safety Net", "color": "#3F51B5" },
       { "id": "s10", "name": "S10 · Shipped", "color": "#FFC107" }
-    ]
+    ],
+    "graduate": { "name": "Graduate", "color": "#68A063", "hoist": true }
   },
   "channels": {
     "announcements": "announcements",

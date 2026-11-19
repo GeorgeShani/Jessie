@@ -30,17 +30,26 @@ describe("ensureServer", () => {
     expect(sent).toHaveLength(0);
   });
 
+  test("warns when Graduate sits at or above Jessie's role, so she couldn't assign it", async () => {
+    const { guild, roles } = fakeGuild();
+    await ensureServer(guild, config, true);
+    [...roles.values()].find((r) => r.name === "Graduate").position = 100; // Jessie's role is at 100
+    const lines = await ensureServer(guild, config, false);
+    expect(lines.some((l) => l.startsWith("!") && l.includes("Graduate"))).toBe(true);
+  });
+
   test("apply builds coloured roles, emoji-named categories and channels, and the welcome message", async () => {
     const { guild, roles, channels, sent } = fakeGuild();
     await ensureServer(guild, config, true);
 
-    const specs = [config.roles.instructor, config.roles.student, config.roles.bot, ...config.roles.badges];
+    const specs = [config.roles.instructor, config.roles.student, config.roles.bot, ...config.roles.badges, config.roles.graduate];
     for (const spec of specs) {
       const role = [...roles.values()].find((r) => r.name === spec.name);
       expect(role).toBeDefined();
       expect(role.colors.primaryColor).toBe(colorToInt(spec.color));
     }
     expect([...roles.values()].find((r) => r.name === "Instructor").hoist).toBe(true);
+    expect([...roles.values()].find((r) => r.name === "Graduate").hoist).toBe(true);
     expect([...roles.values()].some((r) => r.name === "Verified")).toBe(false);
 
     const names = [...channels.values()].map((c) => c.name);

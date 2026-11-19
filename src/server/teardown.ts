@@ -35,6 +35,7 @@ export function planTeardown(guild: Guild, config: ServerConfig): TeardownPlan {
     config.roles.student.name,
     config.roles.bot.name,
     ...config.roles.badges.map((b) => b.name),
+    config.roles.graduate.name,
     ...LEGACY_ROLES,
   ]);
   for (const role of guild.roles.cache.values())

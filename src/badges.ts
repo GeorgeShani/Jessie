@@ -1,10 +1,11 @@
 import { DiscordAPIError, type Guild } from "discord.js";
 import { badgeNameFor, type ServerConfig } from "./config.ts";
 import type { Db } from "./db.ts";
+import { grantGraduateIfComplete, type GraduateOutcome } from "./graduate.ts";
 
 export type AwardResult =
-  | { status: "awarded"; badge: string }
-  | { status: "already"; badge: string }
+  | { status: "awarded"; badge: string; graduate: GraduateOutcome }
+  | { status: "already"; badge: string; graduate: GraduateOutcome }
   | { status: "no-badge" } // nothing configured for that session number
   | { status: "no-role"; badge: string } // setup hasn't created the role yet
   | { status: "no-member" } // the student left the server
@@ -35,7 +36,9 @@ export async function awardBadge(opts: {
 
   const member = await guild.members.fetch(studentId).catch(() => null);
   if (!member) return { status: "no-member" };
-  if (member.roles.cache.has(role.id)) return { status: "already", badge };
+  // A badge added by hand in Discord leaves Graduate unchecked, so a re-run catches up here too.
+  if (member.roles.cache.has(role.id))
+    return { status: "already", badge, graduate: await grantGraduateIfComplete(guild, config, member) };
 
   try {
     await member.roles.add(role, `Session ${session} homework approved`);
@@ -57,5 +60,5 @@ export async function awardBadge(opts: {
     opts.messageId ?? null,
     new Date().toISOString(),
   );
-  return { status: "awarded", badge };
+  return { status: "awarded", badge, graduate: await grantGraduateIfComplete(guild, config, member) };
 }

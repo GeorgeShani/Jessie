@@ -5,6 +5,8 @@ import { loadFaq, loadServerConfig } from "../src/config.ts";
 import type { Ctx } from "../src/context.ts";
 import { openDb } from "../src/db.ts";
 import { handleHomework, handleKit, postKit } from "../src/discord/kits.ts";
+import { handleBadge, handleProgress } from "../src/discord/interactions.ts";
+import { announceGraduation } from "../src/graduate.ts";
 import { handleDraftFeedback, handlePending } from "../src/discord/review.ts";
 import { handleUsage } from "../src/discord/usage.ts";
 import { ensureServer } from "../src/server/ensure.ts";
@@ -36,7 +38,7 @@ function interaction(guild: any, member: any, opts: { options?: Record<string, u
   const get = (n: string) => (opts.options?.[n] ?? null) as any;
   return {
     guild, member, user: { id: member.id }, channel: opts.channel,
-    options: { getInteger: get, getString: get, getBoolean: get },
+    options: { getInteger: get, getString: get, getBoolean: get, getUser: get },
     reply: async (p: any) => void calls.push({ kind: "reply", payload: p }),
     deferReply: async (p: any) => void calls.push({ kind: "defer", payload: p }),
     editReply: async (p: any) => void calls.push({ kind: "edit", payload: p }),
@@ -106,6 +108,68 @@ describe("session kit", () => {
     expect(find("session-4").posted.size).toBe(1);
     expect(ctx.db.query("SELECT session FROM kits_sent").all()).toEqual([{ session: 4 }]);
     expect(i.text()).toContain("Posted the session 4 kit");
+  });
+});
+
+describe("graduation", () => {
+  const badgeNames = config.roles.badges.map((b) => b.name);
+  const GRADUATE = config.roles.graduate.name;
+  const fakeThread = () => {
+    const posts: any[] = [];
+    return { posts, send: async (p: unknown) => void posts.push(p) };
+  };
+
+  test("a new graduate is congratulated in their thread, pinging only them", async () => {
+    const { guild } = await server();
+    const thread = fakeThread();
+    await announceGraduation({ guild, config, outcome: "granted", studentId: "nino", thread });
+    expect(thread.posts).toHaveLength(1);
+    expect(thread.posts[0].content).toContain("🎓");
+    expect(thread.posts[0].content).toContain("<@nino>");
+    expect(thread.posts[0].allowedMentions.users).toEqual(["nino"]);
+  });
+
+  test("nothing is said when they were already a graduate, or aren't one yet", async () => {
+    const { guild, sent } = await server();
+    const thread = fakeThread();
+    for (const outcome of ["already", "not-yet"] as const)
+      await announceGraduation({ guild, config, outcome, studentId: "nino", thread });
+    expect(thread.posts).toHaveLength(0);
+    expect(sent.filter((s) => s.channel.includes("instructor-notes"))).toHaveLength(0);
+  });
+
+  test("a missing role or a too-low Jessie role is reported to #instructor-notes", async () => {
+    const { guild, sent } = await server();
+    await announceGraduation({ guild, config, outcome: "no-role", studentId: "nino" });
+    await announceGraduation({ guild, config, outcome: "forbidden", studentId: "nino" });
+    const notes = sent.filter((s) => s.channel.includes("instructor-notes")).map((s: any) => s.payload.content);
+    expect(notes).toHaveLength(2);
+    expect(notes[0]).toContain("setup");
+    expect(notes[1]).toContain(GRADUATE);
+  });
+
+  test("/progress lists Graduate for a graduate and not for anyone else", async () => {
+    const { guild } = await server();
+    const grad = fakeMember(guild, { id: "nino", roleNames: ["Student", ...badgeNames, GRADUATE] });
+    const other = fakeMember(guild, { id: "gio", roleNames: ["Student", badgeNames[0]!] });
+    const a = interaction(guild, grad);
+    const b = interaction(guild, other);
+    await handleProgress(makeCtx(), a);
+    await handleProgress(makeCtx(), b);
+    expect(a.text()).toContain(GRADUATE);
+    expect(b.text()).not.toContain(GRADUATE);
+  });
+
+  test("/badge for the last session tells the Instructor the student graduated", async () => {
+    const { guild } = await server();
+    const nino = fakeMember(guild, { id: "nino", roleNames: ["Student", ...badgeNames.slice(0, 9)] });
+    (guild as any).members.fetch = async () => nino;
+    const i = interaction(guild, teacher(guild), {
+      options: { student: { id: "nino", toString: () => "<@nino>" }, session: 10 },
+    });
+    await handleBadge(makeCtx(), i);
+    expect(i.text()).toContain(badgeNames[9]!);
+    expect(i.text()).toContain(GRADUATE);
   });
 });
 

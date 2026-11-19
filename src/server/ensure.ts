@@ -90,6 +90,7 @@ export async function ensureServer(
   await ensureRole(config.roles.student);
   await ensureRole(config.roles.bot);
   for (const badge of config.roles.badges) await ensureRole(badge);
+  await ensureRole(config.roles.graduate);
 
   const ids: RoleIds = {
     everyone: guild.roles.everyone.id,
@@ -116,7 +117,11 @@ export async function ensureServer(
         `! Jessie's role is missing permissions: ${missing.join(", ")}. Re-invite her with the link printed below (or tick them on her role).`,
       );
     const top = me.roles.highest.position;
-    const assignable = [config.roles.student.name, ...config.roles.badges.map((b) => b.name)];
+    const assignable = [
+      config.roles.student.name,
+      ...config.roles.badges.map((b) => b.name),
+      config.roles.graduate.name,
+    ];
     const tooHigh = assignable.filter((n) => {
       const r = roles.get(n);
       return r && r.position >= top;
