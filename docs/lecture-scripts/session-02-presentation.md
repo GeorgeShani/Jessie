@@ -126,6 +126,24 @@
 
 ## SLIDE 5 · The same job, three ways
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+// 1. callback
+readFile("package.json", "utf-8", (err, text) => {
+  if (err) throw err;
+  console.log("callback:", text.length, "characters");
+});
+
+// 2. promise
+readFileAsync("package.json", "utf-8")
+  .then((text) => console.log("promise: ", text.length, "characters"));
+
+// 3. await
+const text = await readFileAsync("package.json", "utf-8");
+console.log("await:   ", text.length, "characters");
+```
+
 *A five-minute recap. Not more. You have probably seen this in CS534. I am only confirming it.*
 
 *The same job, reading a file, written three ways.*
@@ -134,22 +152,6 @@
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```js
-import { readFile } from "node:fs";
-import { readFile as readFileAsync } from "node:fs/promises";
-
-readFile("package.json", "utf-8", (err, text) => {
-  if (err) throw err;
-  console.log("callback:", text.length, "characters");
-});
-
-readFileAsync("package.json", "utf-8").then((text) => console.log("promise: ", text.length, "characters"));
-
-const text = await readFileAsync("package.json", "utf-8");
-console.log("await:   ", text.length, "characters");
-```
 
 *First two lines: two imports. Both come from node colon fs, which is the file system module. The first is the old callback version of read file. The second, from fs slash promises, is the promise version. I rename it with the word "as", to read file async, so the two names do not clash.*
 
@@ -172,8 +174,6 @@ console.log("await:   ", text.length, "characters");
 *Await is only a nicer way to write then. It makes asynchronous code read from top to bottom, like normal code. But under the hood it is still promises, and still the event loop.*
 
 ## SLIDE 6 · What prints, in what order?
-
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 *(this code is on slide 7 of the deck)*
 
@@ -331,8 +331,6 @@ process.nextTick(() => console.log("5. nextTick"));
 
 ## SLIDE 13 · Waiting is fine. Working blocks.
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
-
 *(this code is on slide 14 of the deck)*
 
 ```js
@@ -374,36 +372,8 @@ console.timeEnd(`two requests to /${path}`);
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```js
-import http from "node:http";
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function blockFor(ms) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {}
-}
-
-const server = http.createServer(async (req, res) => {
-  if (req.url === "/async") {
-    await sleep(2000);
-    res.end("async done\n");
-  } else if (req.url === "/blocking") {
-    blockFor(2000);
-    res.end("blocking done\n");
-  } else {
-    res.end("ok\n");
-  }
-});
-
-server.listen(3000, () => console.log("http://localhost:3000"));
-```
 
 *Do not worry about the server part. Thursday, in session four, we build one from nothing. Today, I want you to see two handlers.*
-
-*Line one imports the http module. It is Node's built-in tool for web servers.*
 
 *The sleep function. It returns a new promise. A promise is created with a function that receives resolve. Inside, I call set timeout, and I give it resolve as the function to run after ms milliseconds. So sleep of two thousand gives me a promise that becomes fulfilled after two seconds. And while the timer is waiting, the thread is free. This is waiting, done the right way.*
 
@@ -423,18 +393,6 @@ server.listen(3000, () => console.log("http://localhost:3000"));
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```js
-const path = process.argv[2] ?? "async";
-const url = `http://localhost:3000/${path}`;
-console.time(`two requests to /${path}`);
-await Promise.all([
-  fetch(url).then((r) => r.text()),
-  fetch(url).then((r) => r.text()),
-]);
-console.timeEnd(`two requests to /${path}`);
-```
 
 *Line one reads the first argument, from process dot argv at index two. The two question marks are the nullish coalescing operator. It means: if the value on the left is undefined or null, use the value on the right. So if I give no argument, the path is "async".*
 
@@ -489,17 +447,6 @@ await slow;
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```js
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const slow = fetch("http://localhost:3000/blocking").then((r) => r.text());
-await sleep(200);
-console.time("GET / (should be instant)");
-await fetch("http://localhost:3000/").then((r) => r.text());
-console.timeEnd("GET / (should be instant)");
-await slow;
-```
 
 *First, the same sleep helper. Then I start a request to slash blocking, and I store the promise in a variable called slow. I do not await it yet. So the request is in flight, and my script continues.*
 
@@ -535,26 +482,6 @@ GET / (should be instant): 1.8s
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const task = async (n) => {
-  await sleep(1000);
-  return `task ${n}`;
-};
-
-console.time("one after another");
-for (const n of [1, 2, 3, 4, 5]) {
-  await task(n);
-}
-console.timeEnd("one after another");
-
-console.time("together");
-const results = await Promise.all([1, 2, 3, 4, 5].map(task));
-console.timeEnd("together");
-console.log(results);
-```
 
 *The sleep helper again. Then task. It is an async function that takes a number n. It waits one second, and then returns a string, "task", and the number. So each task simulates one second of waiting, like a database call.*
 
@@ -610,29 +537,12 @@ console.timeEnd("together");                       // about 1 s
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const task = async (n) => {
-  await sleep(300 * n);
-  if (n === 3) throw new Error(`task ${n} failed`);
-  return `task ${n}`;
-};
-
-try {
-  console.log(await Promise.all([1, 2, 3, 4, 5].map(task)));
-} catch (err) {
-  console.log("Promise.all rejected:", err.message);
-}
-
-const settled = await Promise.allSettled([1, 2, 3, 4, 5].map(task));
-console.log(settled.map((s) => (s.status === "fulfilled" ? s.value : `FAILED (${s.reason.message})`)));
-```
 
 *Task now waits three hundred milliseconds times n, so the tasks finish at different times: task one after a short time, task five after one and a half seconds. And if n equals three, it throws an error. In an async function, a thrown error turns the promise into a rejected promise.*
 
 *The first block. I wrap the call in try and catch. I run the five tasks together with Promise dot all. Promise dot all has one rule: if any promise rejects, the whole thing rejects immediately, with that error. So the await throws, and control goes to catch, which prints "Promise dot all rejected" and the error message. What about the other four results? They are lost. Even the ones that succeeded. You never see them.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *The second block. Promise dot all settled is different. It never rejects. It waits until every promise is finished, successful or not. It returns an array with one object per promise. Each object has a status, which is either "fulfilled" or "rejected". A fulfilled one has a value. A rejected one has a reason, which is the error.*
 
@@ -719,18 +629,6 @@ try {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error("timed out")), ms));
-
-try {
-  console.log(await Promise.race([sleep(2000).then(() => "slow result"), timeout(500)]));
-} catch (err) {
-  console.log(err.message);
-}
-```
 
 *Sleep as before. Then a new helper, timeout. It also returns a new promise, but this time the function receives two things: the first one I do not need, so I name it with an underscore, which is a convention for "ignored". The second is reject. Inside, I set a timer. When the time comes, I call reject with a new error whose message is "timed out". So this promise does nothing for ms milliseconds, and then fails.*
 
@@ -765,12 +663,6 @@ setTimeout(() => console.log("this line never prints"), 1000);
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```js
-Promise.reject(new Error("nobody catches me"));
-setTimeout(() => console.log("this line never prints"), 1000);
-```
 
 *Line one creates a promise that is already rejected, with an error. And I do not attach any catch, or any then with a failure handler. Nobody is listening for the failure.*
 

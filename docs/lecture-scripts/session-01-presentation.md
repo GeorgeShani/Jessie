@@ -122,13 +122,6 @@
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-node -v
-npm -v
-git --version
-```
 
 *Three commands, one idea: ask each tool for its version.*
 
@@ -286,13 +279,6 @@ git --version
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-console.log(typeof window);
-console.log(typeof document);
-console.log(typeof process);
-```
 
 *Console dot log prints something to the terminal, or to the browser console. Whatever is inside the brackets is printed.*
 
@@ -331,11 +317,6 @@ console.log(typeof process);
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-console.log(document);
-```
 
 *This is one line. It tries to print the document.*
 
@@ -383,13 +364,6 @@ $ node                              # the REPL
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-2 + 2
-const add = (a, b) => a + b
-add(2, 3)
-```
 
 *First line: two plus two. The REPL prints the result, four.*
 
@@ -401,12 +375,6 @@ add(2, 3)
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-const add = (a, b) => a + b;
-console.log(add(2, 3));
-```
 
 *The first line defines add as an arrow function. The part before the arrow, a and b, is the list of inputs. The part after the arrow is the result: a plus b.*
 
@@ -426,25 +394,11 @@ console.log(add(2, 3));
 
 **ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
 
-```text
-$ node -p "process.versions"        # point at v8 and uv
-$ node                              # the REPL
-> 2 + 2
-4
-> const add = (a, b) => a + b
-> add(2, 3)
-5
-```
 
 ## SLIDE 14 · Arguments live in argv
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-console.log(process.argv);
-```
 
 *One line. Process dot argv.*
 
@@ -516,11 +470,11 @@ $ node info.js Nino
 const name = process.argv[2];
 
 if (!name) {
-  console.error("error: name required");
-  process.exit(1);
+  console.error("error: name required");     // stderr
+  process.exit(1);                            // a non-zero code means failure
 }
 
-console.log(`Hello, ${name}!`);
+console.log(`Hello, ${name}!`);               // stdout
 ```
 
 *Line one. Const name equals process dot argv at index two. I take the third entry of the array, the first real argument, and store it in a variable called name. If the user typed no argument, there is no entry at index two, and the value is undefined.*
@@ -590,28 +544,11 @@ export function greet(name, word = "Hello") {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-npm init -y
-```
 
 *Npm init creates a package dot json file for the project. The dash y flag means: answer yes to every question, so it uses the defaults. You can always edit the file afterwards.*
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```json
-{
-  "name": "session-01",
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "start": "node info.js"
-  }
-  }
-```
 
 *This is JSON, a text format for data. Keys in double quotes, then a colon, then a value. Curly brackets hold an object.*
 
@@ -625,13 +562,6 @@ npm init -y
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```js
-export function greet(name, word = "Hello") {
-  return `${word}, ${name}!`;
-}
-```
 
 *This is a function in its own file. The word export in front makes it available to other files. Without export, it would stay private to this file.*
 
@@ -643,11 +573,6 @@ export function greet(name, word = "Hello") {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-import { greet } from "./greet.js";
-```
 
 *Import, in curly brackets, the name greet, from a path. The curly brackets mean: take this specific named export.*
 
@@ -655,12 +580,6 @@ import { greet } from "./greet.js";
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-console.log(greet(name));
-console.log(`Node ${process.version} · ${process.platform} · ${process.arch}`);
-```
 
 *The first line calls greet with the name, and prints the result. So the greeting text is now built in greet dot js, not here.*
 
@@ -693,10 +612,6 @@ $ node --watch info.js Nino      (edit greet.js, save: it restarts)
 
 **ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
 
-```text
-$ npm start -- Nino
-$ node --watch info.js Nino      (edit greet.js, save: it restarts)
-```
 
 ## SLIDE 20 · What's in package.json
 
@@ -722,11 +637,6 @@ $ node --watch info.js Nino      (edit greet.js, save: it restarts)
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-const { greet } = require("./greet.js");
-```
 
 *This line uses require, the CommonJS way. But our project is an import project. In an import project, require does not exist. So Node says: require is not defined in ES module scope.*
 
@@ -763,7 +673,7 @@ const { greet } = require("./greet.js");
 **The code to explain:**
 
 ```
-npm install chalk
+$ npm install chalk
 ```
 
 *Npm install, and a package name, downloads that package from the npm registry. The registry is a giant public store of JavaScript packages. Chalk is a small package for coloring terminal text.*
@@ -804,11 +714,6 @@ console.log(greet(name, process.env.GREETING));
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```js
-console.log(greet(name, process.env.GREETING));
-```
 
 *I pass a second argument to greet: the value of process dot env dot GREETING. If the variable exists, greet uses it as the word. If it does not exist, the value is undefined, and the default Hello takes over. Remember: a default only applies when the argument is undefined.*
 
@@ -824,12 +729,6 @@ GREETING=Hi
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-node_modules
-.env
-```
 
 *A dot gitignore file lists names that Git must ignore. One per line. Node modules, so Git never tracks the packages. Dot env, so Git never tracks my secrets.*
 
@@ -839,9 +738,6 @@ node_modules
 
 **ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
 
-```text
-GREETING=Hi
-```
 
 ```text
 $ node --env-file=.env info.js Nino

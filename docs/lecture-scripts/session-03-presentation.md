@@ -333,31 +333,6 @@ if (mode === "whole") {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```js
-import { createReadStream } from "node:fs";
-import { readFile } from "node:fs/promises";
-
-const mb = () => `${Math.round(process.memoryUsage().rss / 1024 / 1024)} MB in memory`;
-const mode = process.argv[2];
-
-if (mode === "whole") {
-  const text = await readFile("big.txt", "utf-8");
-  console.log(`${text.split("\n").length - 1} lines, ${mb()}`);
-} else if (mode === "stream") {
-  let lines = 0;
-  for await (const chunk of createReadStream("big.txt")) {
-    for (const byte of chunk) {
-      if (byte === 10) lines++;
-    }
-  }
-  console.log(`${lines} lines, ${mb()}`);
-} else {
-  console.error("usage: node count.js whole|stream");
-  process.exit(1);
-}
-```
 
 *The two imports are the stream version of reading, create read stream, and the normal read file.*
 
@@ -485,28 +460,6 @@ try {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```js
-import { createReadStream, createWriteStream } from "node:fs";
-import { Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
-
-const upper = new Transform({
-  transform(chunk, _encoding, callback) {
-    callback(null, chunk.toString().toUpperCase());
-  },
-});
-
-const source = process.argv[2] ?? "big.txt";
-
-try {
-  await pipeline(createReadStream(source), upper, createWriteStream("big-upper.txt"));
-  console.log("done");
-} catch (err) {
-  console.log(`pipeline failed: ${err.code}`);
-}
-```
 
 *I import the two file stream creators, the Transform class, and pipeline.*
 
@@ -544,13 +497,6 @@ createReadStream("nope.txt").pipe(createWriteStream("out.txt"));
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```js
-import { createReadStream, createWriteStream } from "node:fs";
-
-createReadStream("nope.txt").pipe(createWriteStream("out.txt"));
-```
 
 *One line. Create a read stream for a file that does not exist. Connect it with dot pipe to a write stream for out dot txt. No try and catch. No error handler. This is exactly what beginner tutorials show.*
 
@@ -607,14 +553,9 @@ pipeline failed: ENOENT
 
 ## SLIDE 23 · store.js
 
-**EXPLAIN THE CODE**
-
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```js
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 export function createStore(filePath) {
   return {
     async readAll() {
@@ -622,7 +563,8 @@ export function createStore(filePath) {
         return JSON.parse(await readFile(filePath, "utf-8"));
       } catch (err) {
         if (err.code === "ENOENT") return [];
-        if (err instanceof SyntaxError) throw new Error(`${filePath} does not contain valid JSON`);
+        if (err instanceof SyntaxError)
+          throw new Error(`${filePath} does not contain valid JSON`);
         throw err;
       }
     },
@@ -633,6 +575,9 @@ export function createStore(filePath) {
   };
 }
 ```
+
+**EXPLAIN THE CODE**
+
 
 *Imports: make dir, read file, write file, and path.*
 
@@ -658,16 +603,9 @@ export function createStore(filePath) {
 
 ## SLIDE 24 · Check it by hand
 
-**EXPLAIN THE CODE**
-
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```js
-import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { createStore } from "./store.js";
-
 const dir = await mkdtemp(path.join(tmpdir(), "try-store-"));
 
 // 1. A round trip.
@@ -680,12 +618,12 @@ console.log("missing file:", await createStore(path.join(dir, "nope.json")).read
 
 // 3. A file with broken JSON.
 await writeFile(path.join(dir, "broken.json"), "{ not json");
-try {
-  await createStore(path.join(dir, "broken.json")).readAll();
-} catch (err) {
-  console.log("broken JSON:", err.message);
-}
+try { await createStore(path.join(dir, "broken.json")).readAll(); }
+catch (err) { console.log("broken JSON:", err.message); }
 ```
+
+**EXPLAIN THE CODE**
+
 
 *New things at the top: tmpdir from node colon os. It returns the path of the operating system's temporary folder, a place for files that can be thrown away. And mkdtemp, which creates a brand new folder with a random name, starting with the prefix I give. So I get a unique temporary folder every time I run the check. Nothing from a previous run is left in it.*
 
@@ -702,8 +640,6 @@ try {
 *This is the manual version of what session nine automates.*
 
 ## SLIDE 25 · linecount.js (for your reference)
-
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 *(this code is on slide 25 of the deck)*
 

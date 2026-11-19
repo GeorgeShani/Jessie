@@ -135,26 +135,6 @@ const statuses = await Promise.all(
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-// Sends twenty POST requests at the same moment and counts how many were stored.
-const base = process.env.BASE ?? "http://localhost:3000";
-
-const statuses = await Promise.all(
-  Array.from({ length: 20 }, (_, i) =>
-    fetch(`${base}/books`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: `Book ${i + 1}`, author: "Test Author", slug: `book-${i + 1}` }),
-    }).then((res) => res.status),
-  ),
-);
-
-const books = (await (await fetch(`${base}/books`)).json()) as { slug: string }[];
-console.log("statuses:", [...new Set(statuses)].join(", "));
-console.log(`stored: ${books.filter((b) => b.slug.startsWith("book-")).length} of 20`);
-```
 
 *Base is the address of the server. It can be overridden by an environment variable, otherwise localhost three thousand.*
 
@@ -451,14 +431,6 @@ DELETE FROM books WHERE id = 1;       -- without WHERE: every row
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import pg from "pg";
-
-// One pool for the whole program, not one connection per request.
-export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-```
 
 *Import pg. Then I create a new pool, with one option: the connection string, read from the environment. The pool is exported, so other files can import it. This is the only place where connections are created.*
 
@@ -466,18 +438,6 @@ export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { pool } from "./db";
-
-const sql = await readFile(path.join(import.meta.dirname, "..", "schema.sql"), "utf-8");
-await pool.query(sql);
-console.log("schema applied");
-await pool.end();
-```
 
 *This script applies the schema without needing the psql program.*
 
@@ -485,12 +445,6 @@ await pool.end();
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```sql
-INSERT INTO authors (name) VALUES ('Frank Herbert'), ('Stanislaw Lem');
-INSERT INTO books (title, slug, author_id) VALUES ('Dune', 'dune', 1), ('Dune Messiah', 'dune-messiah', 1), ('Solaris', 'solaris', 2);
-```
 
 *The first statement adds two authors. I name the column, name, and give two rows of values, separated by a comma. The id is not written: the database generates it, so Frank Herbert is one, and Stanislaw Lem is two.*
 
@@ -581,18 +535,6 @@ ROLLBACK;                         -- the new author is gone too
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-console.log("authors before:", await authors());
-try {
-  // 'dune' is already taken, so the book insert fails AFTER the new author was inserted.
-  await store.create({ title: "Another Dune", slug: "dune", author: "Brand New Author" });
-} catch (err) {
-  console.log("create failed:", err instanceof Error ? err.message : err);
-}
-console.log("authors after: ", await authors(), "(Brand New Author is gone: the transaction rolled back)");
-```
 
 *First I print the list of authors. Then I try to create a book with a brand new author, Brand New Author, but with a slug that already exists, dune. The first insert, the author, will succeed. The second insert, the book, will fail, because the slug must be unique.*
 
@@ -670,13 +612,6 @@ pool.query(
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-const evil = "nope' OR '1'='1";
-await run("injection: string concatenation", `SELECT title FROM books WHERE slug = '${evil}'`);
-await run("injection: parameterized", "SELECT title FROM books WHERE slug = $1", [evil]);
-```
 
 *Evil is a text that an attacker could type into a form field. Look at it: nope, then a single quote, then OR, then a quote, one, a quote, equals, a quote, one. The attacker wrote it to break out of the quotes in my query.*
 
@@ -730,55 +665,6 @@ async get(id) {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-import type { Pool } from "pg";
-import type { Book, Store } from "./store";
-
-const SELECT_BOOKS = `
-  SELECT b.id, b.title, b.slug, a.name AS author
-  FROM books b
-  JOIN authors a ON a.id = b.author_id`;
-
-export function createPgStore(pool: Pool): Store {
-  return {
-    async list() {
-      const { rows } = await pool.query<Book>(`${SELECT_BOOKS} ORDER BY b.id`);
-      return rows;
-    },
-
-    async get(id) {
-      const { rows } = await pool.query<Book>(`${SELECT_BOOKS} WHERE b.id = $1`, [id]);
-      return rows[0];
-    },
-
-    async create(input) {
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
-        const author = await client.query<{ id: number }>(
-          `INSERT INTO authors (name) VALUES ($1)
-           ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
-           RETURNING id`,
-          [input.author],
-        );
-        const book = await client.query<{ id: number }>(
-          `INSERT INTO books (title, slug, author_id) VALUES ($1, $2, $3) RETURNING id`,
-          [input.title, input.slug, author.rows[0]!.id],
-        );
-        await client.query("COMMIT");
-        return { id: book.rows[0]!.id, ...input };
-      } catch (err) {
-        await client.query("ROLLBACK");
-        throw err;
-      } finally {
-        client.release();
-      }
-    },
-  };
-}
-```
 
 *First the types. I import the type Pool from pg, and Book and Store from my store file. This function must return a Store, with the same three methods as the file store.*
 
@@ -864,22 +750,6 @@ const app = createApp({ store: createPgStore(pool) });
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import { createApp } from "./app";
-import { pool } from "./db";
-import { createPgStore } from "./pg-store";
-
-const app = createApp({
-  store: createPgStore(pool),
-  corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5500",
-  limit: Number(process.env.RATE_LIMIT ?? 100),
-});
-
-const port = Number(process.env.PORT ?? 3000);
-app.listen(port, () => console.log(`http://localhost:${port}`));
-```
 
 *The imports: the app, the pool, and the new store. The old file store import is gone.*
 

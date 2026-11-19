@@ -395,24 +395,6 @@ npm install -D typescript tsx @types/node @types/express
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```json
-{
-  "compilerOptions": {
-    "target": "es2022",
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
-    "types": ["node"]
-  },
-  "include": ["src"]
-}
-```
 
 *Tsconfig dot json is the settings file for the compiler. Each line is one setting.*
 
@@ -423,6 +405,8 @@ npm install -D typescript tsx @types/node @types/express
 *Strict true: the big switch. It turns on the full set of safety checks, including the check for undefined and null, and the rule that every parameter needs a type. Always leave it on.*
 
 *No emit true: the compiler only checks and writes no files.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *Skip lib check: do not check the type files inside node modules. Saves time, avoids errors that are not yours.*
 
@@ -440,63 +424,10 @@ npm install -D typescript tsx @types/node @types/express
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-
-export interface Book {
-  id: number;
-  title: string;
-  author: string;
-}
-
-export interface NewBook {
-  title: string;
-  author: string;
-}
-
-// What the routes need from storage. A file today, PostgreSQL in session 7.
-export interface Store {
-  list(): Promise<Book[]>;
-  get(id: number): Promise<Book | undefined>;
-  create(input: NewBook): Promise<Book>;
-}
-
-export function createStore(filePath: string): Store {
-  async function readAll(): Promise<Book[]> {
-    try {
-      return JSON.parse(await readFile(filePath, "utf-8"));
-    } catch (err) {
-      if (err instanceof Error && "code" in err && err.code === "ENOENT") return [];
-      if (err instanceof SyntaxError) throw new Error(`${filePath} does not contain valid JSON`);
-      throw err;
-    }
-  }
-
-  async function writeAll(books: Book[]): Promise<void> {
-    await mkdir(path.dirname(filePath), { recursive: true });
-    await writeFile(filePath, JSON.stringify(books, null, 2));
-  }
-
-  return {
-    list: readAll,
-    async get(id) {
-      return (await readAll()).find((book) => book.id === id);
-    },
-    async create(input) {
-      const books = await readAll();
-      const book: Book = { id: Math.max(0, ...books.map((b) => b.id)) + 1, ...input };
-      books.push(book);
-      await writeAll(books);
-      return book;
-    },
-  };
-}
-```
 
 *Same store as session three, with types. Let us go through what is new.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *The three interfaces. Book: id, title, author. New book: the same without the id, because the store creates the id. Store: the three methods, with promises, since file access is async. Notice get returns a promise of Book or undefined: it may find nothing.*
 
@@ -515,6 +446,7 @@ export function createStore(filePath: string): Store {
 **The code to explain:**
 
 ```ts
+// src/oops.ts
 import { createStore } from "./store";
 await createStore("x.json").create(42);
 ```
@@ -620,38 +552,6 @@ app.get("/books", async (req, res) => {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
-
-app.get("/books", async (req, res) => {
-  const books = await store.list();
-  const limit = typeof req.query.limit === "string" ? Number(req.query.limit) : books.length;
-  res.json(books.slice(0, limit));
-});
-
-app.get("/books/:id", async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id)) {
-    res.status(400).json({ error: "id must be a whole number" });
-    return;
-  }
-  const book = await store.get(id);
-  if (!book) {
-    res.status(404).json({ error: "book not found" });
-    return;
-  }
-  res.json(book);
-});
-
-app.post("/books", async (req, res) => {
-  const book = await store.create({ title: req.body.title, author: req.body.author });
-  res.status(201).json(book);
-});
-```
 
 *Health. As before.*
 
@@ -667,15 +567,6 @@ app.post("/books", async (req, res) => {
 
 *Remember: req dot params dot id is a string, which is why Number and the check. Route, then store. Session seven replaces only the store.*
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-GET  http://localhost:3000/books          -> the books
-GET  http://localhost:3000/books?limit=1  -> one book
-GET  http://localhost:3000/books/99       -> 404
-GET  http://localhost:3000/books/abc      -> 400
-POST http://localhost:3000/books  { "title": "Hyperion", "author": "Dan Simmons" } -> 201
-```
 
 ## SLIDE 17 · A pipeline, and order
 
@@ -723,16 +614,6 @@ app.use(errorHandler);       // last (session 6)
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-import type { NextFunction, Request, Response } from "express";
-
-function logger(req: Request, _res: Response, next: NextFunction) {
-  console.log(`${req.method} ${req.url}`);
-  next();
-}
-```
 
 *I import three types from Express, with import type: the request, the response, and the next function. They are only for the compiler.*
 
@@ -844,6 +725,8 @@ import { Book } from "./store";
 
 *Store dot ts: the Book and Store types, and the only code that touches data. It knows nothing about HTTP.*
 
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
+
 *App dot ts: create app with a store. It builds and returns the Express app. It does not call listen.*
 
 *Server dot ts: creates the real store, calls create app, calls listen. No routes.*
@@ -860,23 +743,6 @@ import { Book } from "./store";
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import express from "express";
-import type { Store } from "./store";
-
-export function createApp({ store }: { store: Store }) {
-  const app = express();
-  app.use(express.json());
-
-  app.get("/health", (_req, res) => {
-    res.json({ status: "ok" });
-  });
-
-  return app;
-}
-```
 
 *Line one imports Express, a normal import. Line two imports only the type Store, with import type, because it is only a type.*
 
@@ -923,19 +789,6 @@ app.listen(port, () => console.log(`http://localhost:${port}`));
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import path from "node:path";
-import { createApp } from "./app";
-import { createStore } from "./store";
-
-const store = createStore(path.join(import.meta.dirname, "..", "data", "books.json"));
-const app = createApp({ store });
-
-const port = Number(process.env.PORT ?? 3000);
-app.listen(port, () => console.log(`http://localhost:${port}`));
-```
 
 *This file builds the real pieces and connects them.*
 

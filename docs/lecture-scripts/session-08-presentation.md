@@ -322,11 +322,6 @@ login  nino@example.com    / wrong-one-12
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toString())" PASTE_THE_TOKEN_HERE
-```
 
 *Process dot argv at one is the token I pasted at the end of the command. Split on a dot cuts it into three parts. Index one is the middle part, the payload. Buffer dot from with the encoding base64url decodes it into bytes. To string turns the bytes into text. I print it.*
 
@@ -518,20 +513,6 @@ CREATE TABLE users (
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```sql
-DROP TABLE IF EXISTS books;
-DROP TABLE IF EXISTS authors;
-DROP TABLE IF EXISTS users;
-
-CREATE TABLE users (
-  id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  email         text NOT NULL UNIQUE,
-  password_hash text NOT NULL,
-  created_at    timestamptz NOT NULL DEFAULT now()
-);
-```
 
 *The drops. Three tables now. The order matters: books depends on authors and now on users, so books goes first. Then authors, then users.*
 
@@ -585,22 +566,6 @@ export interface UserStore {
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```ts
-// schema.ts
-export const Credentials = z.object({
-  email: z.email("enter a valid email"),
-  password: z.string().min(10, "use at least 10 characters"),
-});
-
-// users.ts: a second store, for people
-export interface UserStore {
-  findByEmail(email: string): Promise<User | undefined>;
-  create(email: string, passwordHash: string):
-    Promise<{ id: number; email: string } | undefined>;
-}
-```
 
 *A new Zod schema for registration and login. Credentials is an object with two fields.*
 
@@ -610,51 +575,10 @@ export interface UserStore {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import type { Pool } from "pg";
-
-export interface User {
-  id: number;
-  email: string;
-  passwordHash: string;
-}
-
-export interface UserStore {
-  findByEmail(email: string): Promise<User | undefined>;
-  // Returns undefined when the email is already taken.
-  create(email: string, passwordHash: string): Promise<{ id: number; email: string } | undefined>;
-}
-
-export function createPgUserStore(pool: Pool): UserStore {
-  return {
-    async findByEmail(email) {
-      const { rows } = await pool.query<{ id: number; email: string; password_hash: string }>(
-        "SELECT id, email, password_hash FROM users WHERE email = $1",
-        [email],
-      );
-      const row = rows[0];
-      return row && { id: row.id, email: row.email, passwordHash: row.password_hash };
-    },
-
-    async create(email, passwordHash) {
-      try {
-        const { rows } = await pool.query<{ id: number; email: string }>(
-          "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
-          [email, passwordHash],
-        );
-        return rows[0];
-      } catch (err) {
-        if (err instanceof Error && "code" in err && err.code === "23505") return undefined; // unique_violation
-        throw err;
-      }
-    },
-  };
-}
-```
 
 *This is a second store, for people. The same idea as the book store: an interface, and a function that builds a PostgreSQL version.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *User is what the rest of the code sees: id, email, password hash, with a camelCase name.*
 
@@ -704,9 +628,12 @@ async create(email, passwordHash) {
 ```ts
 app.post("/auth/register", async (req, res) => {
   const parsed = Credentials.safeParse(req.body);
-  if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
+  if (!parsed.success)
+    throw new AppError(400, "invalid input",
+      z.flattenError(parsed.error).fieldErrors);
 
-  const user = await users.create(parsed.data.email, await argon2.hash(parsed.data.password));
+  const user = await users.create(
+    parsed.data.email, await argon2.hash(parsed.data.password));
   if (!user) throw new AppError(409, "that email is already registered");
   res.status(201).json({ id: user.id, email: user.email }); // never the hash
 });
@@ -724,13 +651,6 @@ app.post("/auth/register", async (req, res) => {
 
 *Say what the response object is: built by hand, never the row.*
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-POST /auth/register  { "email": "nino@example.com", "password": "a long enough password" }  -> 201 {"id":1,"email":"nino@example.com"}
-POST /auth/register  (the same again)                                                       -> 409
-POST /auth/register  { "email": "nope", "password": "short" }                               -> 400, one message per field
-```
 
 **CLICK** *The response object is built by hand, never the database row. Valid: two oh one. Same email again: four oh nine. Bad input: four hundred, one message per field.*
 
@@ -771,15 +691,6 @@ res.json({ token: signToken(user.id, secret) });
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import jwt from "jsonwebtoken";
-
-export function signToken(userId: number, secret: string): string {
-  return jwt.sign({}, secret, { subject: String(userId), expiresIn: "1h", algorithm: "HS256" });
-}
-```
 
 *I import the jsonwebtoken library as jwt.*
 
@@ -791,19 +702,6 @@ export function signToken(userId: number, secret: string): string {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-app.post("/auth/login", async (req, res) => {
-  const parsed = Credentials.safeParse(req.body);
-  if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
-
-  const user = await users.findByEmail(parsed.data.email);
-  const ok = user !== undefined && (await argon2.verify(user.passwordHash, parsed.data.password));
-  if (!user || !ok) throw new AppError(401, "wrong email or password"); // the same answer for both
-  res.json({ token: signToken(user.id, secret) });
-});
-```
 
 *As in register, I validate the body first.*
 
@@ -851,17 +749,6 @@ JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```ts
-import { createPgUserStore } from "./users";
-
-const secret = process.env.JWT_SECRET;   // string | undefined
-if (!secret) {
-  console.error("JWT_SECRET is not set. Add it to .env (see .env.example).");
-  process.exit(1);
-}
-```
 
 *Read the secret from the environment. Its type is string or undefined. If it is missing, I print a clear message on the error channel and exit with code one. Remember exit codes from session one. The server refuses to start without the secret.*
 
@@ -871,44 +758,22 @@ if (!secret) {
 
 **ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
 
-```text
-$ node -e "console.log('JWT_SECRET=' +
-    require('crypto').randomBytes(32).toString('hex'))"
-JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
-```
 
 ## SLIDE 29 · requireAuth
 
-**EXPLAIN THE CODE**
-
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```ts
-import type { NextFunction, Request, Response } from "express";
-import jwt from "jsonwebtoken";
-import { AppError } from "./errors";
-
-// Adds req.user to Express's Request type. It is only a type: it disappears before the code runs.
-declare global {
-  namespace Express {
-    interface Request {
-      user?: { id: number };
-    }
-  }
-}
-
-export function signToken(userId: number, secret: string): string {
-  return jwt.sign({}, secret, { subject: String(userId), expiresIn: "1h", algorithm: "HS256" });
-}
-
 export function requireAuth(secret: string) {
   return (req: Request, _res: Response, next: NextFunction) => {
     const header = req.headers.authorization;
-    if (!header?.startsWith("Bearer ")) throw new AppError(401, "login required");
-
+    if (!header?.startsWith("Bearer "))
+      throw new AppError(401, "login required");
     try {
-      const payload = jwt.verify(header.slice("Bearer ".length), secret, { algorithms: ["HS256"] });
-      if (typeof payload === "string" || typeof payload.sub !== "string") throw new Error("unexpected payload");
+      const payload = jwt.verify(header.slice("Bearer ".length),
+        secret, { algorithms: ["HS256"] });
+      if (typeof payload === "string" || typeof payload.sub !== "string")
+        throw new Error("unexpected payload");
       req.user = { id: Number(payload.sub) };
       next();
     } catch {
@@ -918,9 +783,14 @@ export function requireAuth(secret: string) {
 }
 ```
 
+**EXPLAIN THE CODE**
+
+
 *Imports. The Express types, the jwt library, and our app error class.*
 
 *The declare global block I explain in a moment. Skip it for now.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *Sign token is as before.*
 
@@ -991,12 +861,6 @@ app.get("/books", authenticated, async (req, res) => {
 
 *Do the same for the `GET /books/:id` and `POST /books` routes, passing `req.user!.id` to the store.*
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-GET /books  (no Authorization header)                      -> 401 {"error":"login required"}
-GET /books  (Authorization: Bearer <token>)                -> 200
-```
 
 **CLICK** *No header: four oh one, login required. With the token: two hundred, and the user's own books.*
 
@@ -1048,13 +912,6 @@ GET /books     (as B)
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
-
-app.post("/auth/login", loginLimiter, async (req, res) => { /* as before */ });
-```
 
 *A second rate limiter, as in session six, with different numbers. The window is fifteen times sixty thousand milliseconds: fifteen minutes. The limit is ten.*
 

@@ -226,20 +226,10 @@
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-import http from "node:http";
-
-const server = http.createServer((req, res) => {
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify({ hello: "world" }));
-});
-
-server.listen(3000, () => console.log("http://localhost:3000"));
-```
 
 *Line one imports the http module from Node. It is built in. You do not install it.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *Line three. Http dot create server creates a server object. I give it a function, called the request listener. Node calls this function once for every request that arrives. It gives the function two objects.*
 
@@ -297,31 +287,12 @@ $ curl -v http://localhost:3000
 
 **ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
 
-```text
-$ curl -v http://localhost:3000
-> GET / HTTP/1.1
-> Host: localhost:3000
->
-< HTTP/1.1 200 OK
-< Content-Type: application/json
-< Content-Length: 17
-<
-{"hello":"world"}
-```
 
 ## SLIDE 12 · Routes by hand, on purpose
 
-*Now I grow the same file into routes. On purpose, the hard way.*
-
-**EXPLAIN THE CODE**
-
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```js
-import http from "node:http";
-import path from "node:path";
-import { createStore } from "./store.js";
-
 const store = createStore(path.join(import.meta.dirname, "..", "data", "books.json"));
 
 function send(res, status, body) {
@@ -329,21 +300,17 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-const server = http.createServer(async (req, res) => {
-  if (req.method === "GET" && req.url === "/health") {
-    return send(res, 200, { status: "ok" });
-  }
-  if (req.method === "GET" && req.url === "/books") {
-    return send(res, 200, await store.readAll());
-  }
-  if (req.url === "/health" || req.url === "/books") {
-    return send(res, 405, { error: "method not allowed" });
-  }
-  return send(res, 404, { error: "not found" });
-});
-
-server.listen(3000, () => console.log("http://localhost:3000"));
+// inside the handler: an if-chain on req.method and req.url
+//   GET  /health -> 200 { status: "ok" }
+//   GET  /books  -> 200 await store.readAll()
+//   a known path, the wrong method -> 405
+//   anything else -> 404
 ```
+
+*Now I grow the same file into routes. On purpose, the hard way.*
+
+**EXPLAIN THE CODE**
+
 
 *The imports. Http and path, and my own store from session three, with its full file name.*
 
@@ -365,14 +332,6 @@ server.listen(3000, () => console.log("http://localhost:3000"));
 
 *Why restart? Node reads the file once at the start. If I change the file, the running server still has the old code. I must stop and start it. Later we will use watch mode.*
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-GET    http://localhost:3000/health     -> 200
-GET    http://localhost:3000/books      -> 200, three books
-DELETE http://localhost:3000/books      -> 405
-GET    http://localhost:3000/nope       -> 404
-```
 
 **CLICK** *Let the if-chain get ugly. Point at the ugliness.*
 
@@ -416,19 +375,6 @@ if (limit !== null) {
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```js
-const url = new URL(req.url, "http://localhost");
-let books = await store.readAll();
-const limit = url.searchParams.get("limit");
-if (limit !== null) {
-  const n = Number(limit);
-  if (!Number.isInteger(n) || n < 0)
-    return send(res, 400, { error: "limit must be a whole number" });
-  books = books.slice(0, n);
-}
-```
 
 *New URL is a built-in class, available everywhere, also in the browser. It takes the text of the address and a base. It gives back an object with ready-made parts.*
 
@@ -438,22 +384,6 @@ if (limit !== null) {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```js
-if (req.method === "GET" && url.pathname === "/books") {
-  let books = await store.readAll();
-  const limit = url.searchParams.get("limit");
-  if (limit !== null) {
-    const n = Number(limit);
-    if (!Number.isInteger(n) || n < 0) {
-      return send(res, 400, { error: "limit must be a whole number" });
-    }
-    books = books.slice(0, n);
-  }
-  return send(res, 200, books);
-}
-```
 
 *I read all the books into a variable, with let, because I may change it.*
 
@@ -465,13 +395,6 @@ if (req.method === "GET" && url.pathname === "/books") {
 
 *Then I send the books. If no limit was given, I send all of them.*
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-GET http://localhost:3000/books?limit=2     -> two books
-GET http://localhost:3000/books             -> all of them
-GET http://localhost:3000/books?limit=abc   -> 400
-```
 
 **CLICK** *Number of abc is NaN, and NaN flows on into the code as if it were a number. That is an unchecked input. It is a preview of session six.*
 
@@ -550,15 +473,6 @@ if (match.route === "POST /books") {
 
 **EXPLAIN THE CODE**
 
-**This part of the code, now:**
-
-```js
-async function readJson(req) {
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  return JSON.parse(Buffer.concat(chunks).toString());
-}
-```
 
 *Read JSON is an async function that takes the request. It returns the parsed body.*
 
@@ -574,23 +488,6 @@ async function readJson(req) {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```js
-if (req.method === "POST" && url.pathname === "/books") {
-  let body;
-  try {
-    body = await readJson(req);
-  } catch {
-    return send(res, 400, { error: "body must be valid JSON" });
-  }
-  const books = await store.readAll();
-  const book = { id: books.length + 1, title: body.title, author: body.author };
-  books.push(book);
-  await store.writeAll(books);
-  return send(res, 201, book);
-}
-```
 
 *Let body, with no value yet. Then a try block. I await read JSON, and store the result. If it fails, because the body was broken JSON, the catch block runs. A catch without a variable is allowed when I do not need the error. I answer four hundred, with a clear message, and return.*
 
@@ -598,14 +495,6 @@ if (req.method === "POST" && url.pathname === "/books") {
 
 *Be honest with the class: this code has problems. It does not check that title and author exist. And the id calculation breaks if you delete a book. We fix those in the next sessions. Today the point is the mechanics.*
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```
-POST http://localhost:3000/books
-Body (JSON): { "title": "Hyperion", "author": "Dan Simmons" }    -> 201
-POST http://localhost:3000/books
-Body (text):  { not json                                         -> 400
-```
 
 **CLICK** *Say how much code that took, for something so basic.*
 
@@ -617,12 +506,6 @@ Body (text):  { not json                                         -> 400
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-send(res, 200, { status: "ok" });
-return send(res, 200, { status: "again" });
-```
 
 *I answer twice. The first send answers the client. The second send tries to answer again, to the same request. That is impossible, because a response has already been sent.*
 
@@ -667,6 +550,7 @@ Error [ERR_HTTP_HEADERS_SENT]: Cannot write headers after they are sent to the c
 **The code to explain:**
 
 ```js
+// src/routes.js
 const ROUTES = {
   "/health": ["GET"],
   "/books": ["GET", "POST"],
@@ -697,26 +581,19 @@ export function matchRoute(method, path) {
 
 ## SLIDE 22 · The table that checks it
 
-**EXPLAIN THE CODE**
-
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```js
-import { matchRoute } from "./routes.js";
-
 const cases = [
-  ["GET", "/health"],
-  ["GET", "/books"],
-  ["POST", "/books"],
-  ["DELETE", "/books"],
-  ["GET", "/export"],
-  ["POST", "/export"],
-  ["GET", "/nope"],
-  ["PUT", "/health"],
+  ["GET", "/health"], ["GET", "/books"], ["POST", "/books"], ["DELETE", "/books"],
+  ["GET", "/export"], ["POST", "/export"], ["GET", "/nope"], ["PUT", "/health"],
 ];
 
 console.table(cases.map(([method, path]) => ({ method, path, ...matchRoute(method, path) })));
 ```
+
+**EXPLAIN THE CODE**
+
 
 *I import match route. Then a list of cases, each one a small array of a method and a path. I include the happy ones, and also a wrong method, and an unknown path.*
 
@@ -750,19 +627,6 @@ if (match.route === "GET /export") {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```js
-if (req.method === "GET" && url.pathname === "/export") {
-  try {
-    await stat(dataFile);
-  } catch {
-    return send(res, 404, { error: "nothing to export yet" });
-  }
-  res.writeHead(200, { "Content-Type": "application/json" });
-  return pipeline(createReadStream(dataFile), res);
-}
-```
 
 *New imports: the stream tools from last session. And a constant with the path of the data file.*
 

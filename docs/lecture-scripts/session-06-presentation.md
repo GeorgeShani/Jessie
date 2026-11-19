@@ -235,19 +235,6 @@ const NewBook = z.object({
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-app.post("/books", async (req, res) => {
-  if (!req.body?.title) { res.status(400).json({ error: "title is required" }); return; }
-  if (typeof req.body.title !== "string") { res.status(400).json({ error: "title must be text" }); return; }
-  if (req.body.title.length > 100) { res.status(400).json({ error: "title is too long" }); return; }
-  if (!req.body?.author) { res.status(400).json({ error: "author is required" }); return; }
-
-  const book = await store.create(req.body);
-  res.status(201).json(book);
-});
-```
 
 *Look at how this works. First: is there a title? Req dot body with a question mark and dot title. The question mark protects against a missing body: if req dot body is undefined, it stops and gives undefined instead of crashing. If there is no title, answer four hundred.*
 
@@ -279,19 +266,6 @@ const book = await store.create(parsed.data);    // parsed.data: NewBook
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import { z } from "zod";
-
-export const NewBook = z.object({
-  title: z.string().min(1, "title is required").max(100, "title is too long"),
-  author: z.string().min(1, "author is required"),
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase letters, digits and hyphens"),
-});
-
-export type NewBook = z.infer<typeof NewBook>;
-```
 
 *Line one imports z from Zod. Z is the object that holds all the tools.*
 
@@ -383,22 +357,10 @@ if (!parsed.success) {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import { NewBook } from "./schema";
-
-const values = ["dune", "dune-messiah", "dune2", "Bad Slug", "trailing-", "-leading", "double--dash", ""];
-
-console.table(
-  values.map((value) => ({
-    value,
-    valid: NewBook.shape.slug.safeParse(value).success,
-  })),
-);
-```
 
 *I import the schema. Then a list of test values: three good ones, and five bad ones, including a space, a trailing hyphen, a leading hyphen, a double hyphen, and an empty text.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *Then the table. For each value, I create an object with two properties: the value, and valid. New book dot shape gives access to the schemas of the individual fields. So new book dot shape dot slug is just the slug rule by itself. Safe parse of the value returns an object, and I read its success property: true or false.*
 
@@ -426,19 +388,6 @@ console.table(
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```js
-for (const n of [22, 24, 26, 28]) {
-  const start = Date.now();
-  /^(a+)+$/.test("a".repeat(n) + "!");
-  console.log(n, `${Date.now() - start} ms`);
-}
-
-const start = Date.now();
-/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test("a".repeat(28) + "!");
-console.log("the anchored slug pattern:", `${Date.now() - start} ms`);
-```
 
 *Inside the loop, for the numbers twenty-two, twenty-four, twenty-six and twenty-eight: I note the time. Then I test the pattern caret, open paren, a plus, close paren, plus, dollar, against a text made of n letters a, followed by an exclamation mark. A repeat of n gives a string with the letter a, n times. Then I print n and how many milliseconds the test took.*
 
@@ -499,31 +448,6 @@ throw new AppError(404, "book not found");
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-import type { NextFunction, Request, Response } from "express";
-
-export class AppError extends Error {
-  status: number;
-  details?: unknown;
-
-  constructor(status: number, message: string, details?: unknown) {
-    super(message);
-    this.status = status;
-    this.details = details;
-  }
-}
-
-export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
-  if (err instanceof AppError) {
-    res.status(err.status).json({ error: err.message, details: err.details });
-    return;
-  }
-  console.error(err); // the full error stays on the server
-  res.status(500).json({ error: "Something went wrong" });
-}
-```
 
 *Let us start with the class. App error extends Error. Extends means: it is a special kind of Error. It has everything an Error has, like a message and a stack trace, and I add things.*
 
@@ -532,6 +456,8 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 *The constructor runs when you create one with new. It receives the status, a message, and optional details. The first line must be super of message, which calls the Error constructor and sets the message. Then I store the status and the details.*
 
 *So now I can write: throw new app error four oh four, book not found. One line, with a status and a message.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *Now the error handler. It is a normal function with four parameters. Error of the unknown type, because anything can be thrown. Then request, response, next.*
 
@@ -568,16 +494,6 @@ function errorHandler(
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-const parsed = NewBook.safeParse(req.body);
-if (!parsed.success) {
-  throw new AppError(400, "invalid book", z.flattenError(parsed.error).fieldErrors);
-}
-const book = await store.create(parsed.data);
-res.status(201).json(book);
-```
 
 *Safe parse checks the body. If it did not succeed, I throw an app error with status four hundred, the message invalid book, and the details: the field errors from Zod. I do not answer myself. I throw. The error goes to the error handler, which builds the response.*
 
@@ -635,13 +551,6 @@ app.get("/books/:id", async (req, res) => {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-app.get("/boom", () => {
-  throw new Error("a bug: this stack trace must stay on the server");
-});
-```
 
 *A route that does nothing but throw a normal Error. Not an app error. It simulates a bug in my own code.*
 
@@ -697,37 +606,6 @@ app.get("/boom", () => {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```html
-<!doctype html>
-<meta charset="utf-8" />
-<title>CORS demo</title>
-<button id="get">GET /books</button>
-<button id="post">POST /books</button>
-<pre id="out">press a button</pre>
-<script>
-  const api = "http://localhost:3000";
-  const out = document.getElementById("out");
-
-  async function call(path, options) {
-    try {
-      const res = await fetch(api + path, options);
-      out.textContent = res.status + " " + (await res.text());
-    } catch (err) {
-      out.textContent = "blocked by the browser: " + err.message + " (open the console)";
-    }
-  }
-
-  document.getElementById("get").onclick = () => call("/books");
-  document.getElementById("post").onclick = () =>
-    call("/books", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: "From the browser", author: "Nino", slug: "from-the-browser" }),
-    });
-</script>
-```
 
 *This is a small web page. Two buttons and a text area.*
 
@@ -739,11 +617,6 @@ app.get("/boom", () => {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-app.use(cors({ origin: "http://localhost:5500" }));
-```
 
 *Cors is a middleware, from the cors package. I call it with an options object. Origin is the one address that is allowed to read my answers: the page's address, localhost five five zero zero. The middleware adds the allow origin header to every response, and it also answers the preflight requests for me.*
 
@@ -809,17 +682,14 @@ app.use(rateLimit({ windowMs: 60_000, limit: 100 }));  // 100 per minute
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-app.use(rateLimit({ windowMs: 60_000, limit: 3, standardHeaders: "draft-7", legacyHeaders: false }));
-```
 
 *Rate limit is a middleware. I call it with options.*
 
 *Window ms is the length of the time window, in milliseconds. Sixty thousand milliseconds is one minute. The underscore is just a digit separator for readability.*
 
 *Limit is how many requests one client may make in that window. For the demo I use three. A normal value would be a hundred.*
+
+**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
 
 *Standard headers draft seven tells it to add the modern rate limit headers to responses. Legacy headers false turns off the old style ones.*
 

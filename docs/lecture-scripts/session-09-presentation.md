@@ -354,7 +354,7 @@ expect(res.status).toBe(200);
 **The code to explain:**
 
 ```
-npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest
+$ npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest
 ```
 
 *Four packages, all dev dependencies. Vitest is the test runner. At vitest slash coverage dash v8 is the plugin that measures which lines ran, we use it at the end. Supertest sends requests to the app. And types supertest gives it types. I pin Vitest and its coverage plugin to the same exact version, five point one point zero: they must match.*
@@ -376,15 +376,6 @@ npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-import { expect, test } from "vitest";
-
-test("one plus one", () => {
-  expect(1 + 1).toBe(2);
-});
-```
 
 *I import test and expect from vitest.*
 
@@ -425,35 +416,6 @@ describe("NewBook", () => {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-import { describe, expect, test } from "vitest";
-import { NewBook } from "./schema";
-
-describe("NewBook", () => {
-  const good = { title: "Dune", author: "Frank Herbert", slug: "dune" };
-
-  test.each([
-    ["a plain slug", "dune", true],
-    ["with a hyphen", "dune-messiah", true],
-    ["with a digit", "dune2", true],
-    ["capitals and a space", "Bad Slug", false],
-    ["a trailing hyphen", "trailing-", false],
-    ["empty", "", false],
-  ])("slug: %s", (_label, slug, valid) => {
-    expect(NewBook.safeParse({ ...good, slug }).success).toBe(valid);
-  });
-
-  test("a missing title is reported on the title field", () => {
-    const result = NewBook.safeParse({ ...good, title: "" });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toBe("title is required");
-    }
-  });
-});
-```
 
 *I import describe, expect, and test, and the schema I want to test, the same one from session six.*
 
@@ -521,23 +483,6 @@ describe("password hashing", () => {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-import { afterEach, describe, expect, vi, test } from "vitest";
-import argon2 from "argon2";
-import jwt from "jsonwebtoken";
-import { signToken } from "./auth";
-
-describe("password hashing", () => {
-  test("the right password verifies and the wrong one does not", async () => {
-    const hash = await argon2.hash("correct horse battery");
-    expect(hash.startsWith("$argon2id$")).toBe(true);
-    expect(await argon2.verify(hash, "correct horse battery")).toBe(true);
-    expect(await argon2.verify(hash, "wrong password")).toBe(false);
-  });
-});
-```
 
 *The imports. After each, vi, and the others from vitest: I will use after each and vi in the next test. The argon2 and jsonwebtoken libraries, and my sign token function.*
 
@@ -557,27 +502,26 @@ describe("password hashing", () => {
 
 ## SLIDE 20 · An expired token, no waiting
 
-**EXPLAIN THE CODE**
-
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```ts
-describe("tokens", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+afterEach(() => { vi.useRealTimers(); });
 
-  test("a token stops working after it expires", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-15T10:00:00Z"));
-    const token = signToken(7, "test-secret");
-    expect(jwt.verify(token, "test-secret", { algorithms: ["HS256"] })).toMatchObject({ sub: "7" });
+test("a token stops working after it expires", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-15T10:00:00Z"));
+  const token = signToken(7, "test-secret");
+  expect(jwt.verify(token, "test-secret", { algorithms: ["HS256"] }))
+    .toMatchObject({ sub: "7" });
 
-    vi.setSystemTime(new Date("2026-12-15T11:00:01Z")); // one second past the hour
-    expect(() => jwt.verify(token, "test-secret", { algorithms: ["HS256"] })).toThrow("jwt expired");
-  });
+  vi.setSystemTime(new Date("2026-12-15T11:00:01Z"));   // one second past
+  expect(() => jwt.verify(token, "test-secret", { algorithms: ["HS256"] }))
+    .toThrow("jwt expired");
 });
 ```
+
+**EXPLAIN THE CODE**
+
 
 *A new group, tokens. First, after each: after every test in this group, call vi dot use real timers. That puts the real clock back. I will explain why in a moment.*
 
@@ -632,19 +576,6 @@ test("GET /health answers ok", async () => {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-import { expect, test } from "vitest";
-import request from "supertest";
-import { createApp } from "./app";
-
-test("GET /health answers ok", async () => {
-  const res = await request(createApp({ store: {} as never, users: {} as never, secret: "test-secret" })).get("/health");
-  expect(res.status).toBe(200);
-  expect(res.body).toEqual({ status: "ok" });
-});
-```
 
 *Imports: test and expect, supertest as request, and my create app.*
 
@@ -662,17 +593,9 @@ test("GET /health answers ok", async () => {
 
 ## SLIDE 23 · A fake store
 
-**EXPLAIN THE CODE**
-
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```ts
-import { describe, expect, test } from "vitest";
-import request from "supertest";
-import { createApp } from "./app";
-import type { Book, Store } from "./store";
-import type { User, UserStore } from "./users";
-
 function createFakeStore(): Store {
   const rows: { userId: number; book: Book }[] = [];
   return {
@@ -690,6 +613,9 @@ function createFakeStore(): Store {
   };
 }
 ```
+
+**EXPLAIN THE CODE**
+
 
 *The imports now include the types Book and Store, User and UserStore, as import type.*
 
@@ -734,28 +660,6 @@ function makeApp() {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-function createFakeUsers(): UserStore {
-  const users: User[] = [];
-  return {
-    async findByEmail(email) {
-      return users.find((u) => u.email === email);
-    },
-    async create(email, passwordHash) {
-      if (users.some((u) => u.email === email)) return undefined;
-      const user = { id: users.length + 1, email, passwordHash };
-      users.push(user);
-      return { id: user.id, email };
-    },
-  };
-}
-
-function makeApp() {
-  return createApp({ store: createFakeStore(), users: createFakeUsers(), secret: "test-secret" });
-}
-```
 
 *Create fake users, typed as UserStore. An array of users inside.*
 
@@ -819,38 +723,6 @@ test("register, log in, and call a protected route", async () => {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-async function registerAndLogin(app: ReturnType<typeof makeApp>, email: string) {
-  const credentials = { email, password: "a long enough password" };
-  await request(app).post("/auth/register").send(credentials).expect(201);
-  const login = await request(app).post("/auth/login").send(credentials).expect(200);
-  return login.body.token as string;
-}
-
-const dune = { title: "Dune", author: "Frank Herbert", slug: "dune" };
-
-describe("the API", () => {
-  test("GET /health answers ok", async () => {
-    const res = await request(makeApp()).get("/health");
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: "ok" });
-  });
-
-  test("register, log in, and call a protected route", async () => {
-    const app = makeApp();
-    const token = await registerAndLogin(app, "nino@example.com");
-
-    const created = await request(app).post("/books").set("Authorization", `Bearer ${token}`).send(dune);
-    expect(created.status).toBe(201);
-
-    const list = await request(app).get("/books").set("Authorization", `Bearer ${token}`);
-    expect(list.status).toBe(200);
-    expect(list.body).toEqual([{ id: 1, ...dune }]);
-  });
-});
-```
 
 *The helper first. Register and login takes the app and an email, and returns a token. It is a helper because I need it in many tests.*
 
@@ -880,24 +752,6 @@ describe("the API", () => {
 
 **EXPLAIN THE CODE**
 
-**NOT ON THE SLIDE.** Type it live, or just say it.
-
-```ts
-test("no token gives 401", async () => {
-  const res = await request(makeApp()).get("/books");
-  expect(res.status).toBe(401);
-});
-
-test("a second user cannot read the first user's book", async () => {
-  const app = makeApp();
-  const tokenA = await registerAndLogin(app, "nino@example.com");
-  const tokenB = await registerAndLogin(app, "luka@example.com");
-  const created = await request(app).post("/books").set("Authorization", `Bearer ${tokenA}`).send(dune);
-
-  const res = await request(app).get(`/books/${created.body.id}`).set("Authorization", `Bearer ${tokenB}`);
-  expect(res.status).toBe(404);
-});
-```
 
 *No token: a fresh app, a get of slash books, with no Authorization header. I expect four oh one. This proves the route is protected.*
 
@@ -927,19 +781,6 @@ test("a tampered token gives 401", async () => {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-test("a tampered token gives 401", async () => {
-  const app = makeApp();
-  const token = await registerAndLogin(app, "nino@example.com");
-  const [header, payload, signature] = token.split(".");
-  const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(payload!, "base64url").toString()), sub: "2" })).toString("base64url");
-
-  const res = await request(app).get("/books").set("Authorization", `Bearer ${header}.${forged}.${signature}`);
-  expect(res.status).toBe(401);
-});
-```
 
 *I get a real token. Token dot split on a dot gives three parts, and I take them apart into header, payload, and signature, with destructuring.*
 
@@ -958,9 +799,13 @@ test("a bad body gives 400 and the field message", async () => {
   const app = makeApp();
   const token = await registerAndLogin(app, "nino@example.com");
 
-  const res = await request(app).post("/books").set("Authorization", `Bearer ${token}`).send({ ...dune, slug: "Bad Slug" });
+  const res = await request(app)
+    .post("/books")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ ...dune, slug: "Bad Slug" });
   expect(res.status).toBe(400);
-  expect(res.body.details.slug).toEqual(["use lowercase letters, digits and hyphens"]);
+  expect(res.body.details.slug)
+    .toEqual(["use lowercase letters, digits and hyphens"]);
 });
 ```
 
@@ -1001,43 +846,6 @@ maybe("the PostgreSQL store (test database)", () => {
 
 **EXPLAIN THE CODE**
 
-**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
-
-```ts
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import pg from "pg";
-import { createPgStore } from "./pg-store";
-import { createPgUserStore } from "./users";
-
-// Runs only when a separate TEST database is configured. Tests wipe tables: never point this at your real data.
-const url = process.env.DATABASE_URL_TEST;
-const maybe = url ? describe : describe.skip;
-
-maybe("the PostgreSQL store (test database)", () => {
-  const pool = new pg.Pool({ connectionString: url });
-
-  beforeAll(async () => {
-    await pool.query(await readFile(path.join(import.meta.dirname, "..", "schema.sql"), "utf-8"));
-  });
-
-  afterAll(async () => {
-    await pool.end();
-  });
-
-  test("a created book comes back from list, with its author", async () => {
-    const user = await createPgUserStore(pool).create("nino@example.com", "hash");
-    const store = createPgStore(pool);
-
-    await store.create(user!.id, { title: "Dune", author: "Frank Herbert", slug: "dune" });
-
-    const books = await store.list(user!.id);
-    expect(books).toHaveLength(1);
-    expect(books[0]).toMatchObject({ title: "Dune", author: "Frank Herbert", slug: "dune" });
-  });
-});
-```
 
 *New imports: before all and after all, and the real stores.*
 
