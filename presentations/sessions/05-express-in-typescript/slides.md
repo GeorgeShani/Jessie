@@ -705,7 +705,7 @@ transition: jump
 ---
 layout: jessie
 mascot: none
-clicks: 0
+clicks: 1
 ---
 
 <Finale>

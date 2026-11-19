@@ -458,7 +458,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: none
-clicks: 0
+clicks: 1
 ---
 
 <Finale>

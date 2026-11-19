@@ -572,7 +572,7 @@ clicks: 6
 ---
 layout: jessie
 mascot: none
-clicks: 0
+clicks: 1
 transition: jump
 ---
 
