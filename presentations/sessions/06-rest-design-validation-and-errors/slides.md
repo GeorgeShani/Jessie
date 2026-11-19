@@ -107,7 +107,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">01 · REST</div><h1 class="j-title">Lists: never return <span class="j-hl">a million rows</span></h1></div>
@@ -273,7 +273,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 1
 ---
 
 <div class="s-head"><div class="j-kicker">02 · Regular expressions</div><h1 class="j-title">Always <span class="j-hl">anchor</span></h1></div>
@@ -539,7 +539,7 @@ transition: jump
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 1
 ---
 
 <div class="s-head"><div class="j-kicker">04 · CORS</div><h1 class="j-title">Simple requests <span class="j-hl">and preflights</span></h1></div>
@@ -726,7 +726,7 @@ transition: jump
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <Finale>

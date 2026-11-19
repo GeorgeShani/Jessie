@@ -530,7 +530,7 @@ function createFakeStore(): Store {
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">05 · Build · 7</div><h1 class="j-title">Fake users, and <span class="j-hl">makeApp</span></h1></div>
@@ -593,7 +593,7 @@ but required in type 'Store'.
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">05 · Build · 8</div><h1 class="j-title">The auth flow, <span class="j-hl">end to end</span></h1></div>
@@ -647,7 +647,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">05 · Build · 8</div><h1 class="j-title">The <span class="j-hl">tampered token</span> test</h1></div>
@@ -700,7 +700,7 @@ test("a bad body gives 400 and the field message", async () => {
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">05 · Build · 10</div><h1 class="j-title">One test on the <span class="j-hl">real database</span></h1></div>
@@ -783,7 +783,7 @@ All files    |   63.54 |    57.89 |      65 |   67.44 |
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">Watch out</div><h1 class="j-title">Failures you <span class="j-hl">can show</span></h1></div>
@@ -802,7 +802,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">Watch out</div><h1 class="j-title">The usual <span class="j-hl">mistakes</span></h1></div>
@@ -893,7 +893,7 @@ transition: jump
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <Finale>

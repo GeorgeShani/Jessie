@@ -149,7 +149,7 @@ function show(value: string | number) {
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 1
 ---
 
 <div class="s-head"><div class="j-kicker">01 · TypeScript</div><h1 class="j-title">Idea 4: <span class="j-hl">unknown</span>, not any</h1></div>
@@ -705,7 +705,7 @@ transition: jump
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <Finale>

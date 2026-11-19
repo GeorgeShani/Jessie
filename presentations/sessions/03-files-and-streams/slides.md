@@ -518,7 +518,7 @@ try {
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">Watch out</div><h1 class="j-title">The usual <span class="j-hl">mistakes</span></h1></div>
@@ -609,7 +609,7 @@ transition: jump
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <Finale>

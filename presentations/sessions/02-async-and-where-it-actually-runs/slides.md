@@ -378,7 +378,7 @@ clicks: 3
 ---
 layout: jessie
 mascot: none
-clicks: 3
+clicks: 2
 ---
 
 <div class="s-head"><div class="j-kicker">04 · Failing together</div><h1 class="j-title">When one of them <span class="j-hl">fails</span></h1></div>
@@ -485,7 +485,7 @@ $ echo $?
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">Watch out</div><h1 class="j-title">The usual <span class="j-hl">mistakes</span></h1></div>
@@ -572,7 +572,7 @@ clicks: 6
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 transition: jump
 ---
 

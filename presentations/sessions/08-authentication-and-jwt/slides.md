@@ -272,7 +272,7 @@ clicks: 3
 ---
 layout: jessie
 mascot: none
-clicks: 4
+clicks: 1
 ---
 
 <div class="s-head"><div class="j-kicker">03 · JWT</div><h1 class="j-title">Four rules for <span class="j-hl">safe use</span></h1></div>
@@ -849,7 +849,7 @@ attempt 12  POST /auth/login (wrong password)   429  Too Many Requests
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">Watch out</div><h1 class="j-title">The usual <span class="j-hl">mistakes</span></h1></div>
@@ -921,7 +921,7 @@ transition: jump
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <Finale>

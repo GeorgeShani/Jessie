@@ -183,7 +183,7 @@ created_at timestamptz NOT NULL DEFAULT now()   -- filled in if you omit it
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 1
 ---
 
 <div class="s-head"><div class="j-kicker">02 · Model the data</div><h1 class="j-title">Relationships: <span class="j-hl">one-to-many</span></h1></div>
@@ -214,7 +214,7 @@ An author's books **cannot** be a column in `authors` holding a list. A cell hol
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">02 · Model the data</div><h1 class="j-title">Many-to-many: a <span class="j-hl">junction table</span></h1></div>
@@ -442,7 +442,7 @@ export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">04 · Node</div><h1 class="j-title">The environment, <span class="j-hl">again</span></h1></div>
@@ -617,7 +617,7 @@ clicks: 2
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <div class="s-head"><div class="j-kicker">Watch out</div><h1 class="j-title">The usual <span class="j-hl">mistakes</span></h1></div>
@@ -687,7 +687,7 @@ transition: jump
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 0
 ---
 
 <Finale>
