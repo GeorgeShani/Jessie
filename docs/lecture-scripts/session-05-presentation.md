@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 25. 2. Do the coding session (Part 2). 3. Finish with slides 26 to 28 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 25. 2. Do the coding session (Part 2). 3. Finish with slides 26 to 28 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -113,6 +113,18 @@
 
 ## SLIDE 4 · tsx runs it. tsc checks it.
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```bash
+npx tsx src/server.ts
+npm run dev    # tsx watch
+```
+
+```bash
+npm run typecheck
+# tsc --noEmit
+```
+
 *Two tools, two jobs.*
 
 *Tsx runs your TypeScript. It removes the types and runs the file. It is fast. It checks nothing. A type error still starts the server.*
@@ -130,6 +142,20 @@
 *So your daily routine: tsx runs your code while you develop. And you run the check, npm run typecheck, regularly. Many editors run the check in the background and show the red lines as you type.*
 
 ## SLIDE 5 · Idea 1: annotations and inference
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+const port: number = 3000;           // annotation: you say the type
+const name = "Jessie";               // inference: TS works it out (string)
+
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+add(2, 3);        // 5
+add("2", 3);      // error: string is not assignable to number
+```
 
 *Idea one. Annotations and inference.*
 
@@ -155,6 +181,22 @@
 
 ## SLIDE 6 · Idea 2: interface, a contract
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+interface Book {
+  id: number;
+  title: string;
+  author: string;
+}
+
+interface Store {
+  list(): Promise<Book[]>;
+  get(id: number): Promise<Book | undefined>;
+  create(input: NewBook): Promise<Book>;
+}
+```
+
 *Idea two. An interface is a contract.*
 
 **CLICK** *A Book has an id, a title, an author.*
@@ -174,6 +216,23 @@
 *That is why this is a contract. Anyone who wants to be a store must offer those three methods, or the compiler says no.*
 
 ## SLIDE 7 · Idea 3: unions and narrowing
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+function title(book: Book | undefined): string {
+  // book.title here would be an error: it might be undefined
+  if (book === undefined) {
+    return "(not found)";
+  }
+  return book.title;       // TS now knows: a Book
+}
+
+function show(value: string | number) {
+  if (typeof value === "string") return value.toUpperCase();
+  return value.toFixed(2);   // narrowed to number
+}
+```
 
 *Idea three. Unions and narrowing.*
 
@@ -195,6 +254,19 @@
 
 ## SLIDE 8 · Idea 4: unknown, not any
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+const data: any = JSON.parse(text);
+data.titel.toUpperCase(); // typo, no error
+```
+
+```ts
+const data: unknown = JSON.parse(text);
+data.title;                    // error
+if (typeof data === "object" && data !== null) { /* now narrow */ }
+```
+
 *Idea four. Unknown, not any.*
 
 *Any switches the checker off. You can do anything with it. A typo like titel gives no error. The bug moves to runtime.*
@@ -214,6 +286,17 @@
 *The habit: when you do not know the type, say unknown, and check. Never say any to silence a red line. Any hides the bug. It does not fix it.*
 
 ## SLIDE 9 · Idea 5: generics, read only
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+const books: Promise<Book[]> = store.list();
+
+type Maybe<T> = T | undefined;
+
+const ids = new Set<number>();      // a Set of numbers
+const map = new Map<string, Book>();
+```
 
 *Idea five. Generics. We only read them.*
 
@@ -296,9 +379,23 @@ npm install -D typescript tsx @types/node @types/express
 
 ## SLIDE 12 · tsconfig: five lines that matter
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "moduleResolution": "bundler",
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  }
+}
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```json
 {
@@ -343,7 +440,7 @@ npm install -D typescript tsx @types/node @types/express
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -428,6 +525,21 @@ await createStore("x.json").create(42);
 
 ## SLIDE 14 · A thin layer over http
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+const url = new URL(req.url, "http://localhost");
+const match = matchRoute(req.method, url.pathname);
+if (match.status === 404) return send(res, 404, {...});
+// ...read chunks, JSON.parse, status, headers
+```
+
+```ts
+app.get("/books", async (req, res) => {
+  res.json(await store.list());
+});
+```
+
 *Now Express.*
 
 *On the left, session four, by hand: parse the URL, match the route, send errors, read chunks, parse JSON.*
@@ -460,6 +572,30 @@ await createStore("x.json").create(42);
 
 ## SLIDE 16 · Verbs, paths, parameters
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.get("/books/:id", async (req, res) => {
+  const id = Number(req.params.id);       // always a string: convert and check
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "id must be a whole number" });
+    return;
+  }
+  // ...404 when the book does not exist
+});
+
+app.get("/books", async (req, res) => {
+  const limit = typeof req.query.limit === "string"
+    ? Number(req.query.limit)
+    : undefined;
+  // ?limit=2 -> "2"
+});
+```
+
 **CLICK** *Three routes. First: app dot get health.*
 
 **CLICK** *Second: app dot get books slash colon id. A route parameter. It is always a string, so I convert it and check.*
@@ -484,37 +620,37 @@ await createStore("x.json").create(42);
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
-  app.get("/health", (_req, res) => {
-    res.json({ status: "ok" });
-  });
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
 
-  app.get("/books", async (req, res) => {
-    const books = await store.list();
-    const limit = typeof req.query.limit === "string" ? Number(req.query.limit) : books.length;
-    res.json(books.slice(0, limit));
-  });
+app.get("/books", async (req, res) => {
+  const books = await store.list();
+  const limit = typeof req.query.limit === "string" ? Number(req.query.limit) : books.length;
+  res.json(books.slice(0, limit));
+});
 
-  app.get("/books/:id", async (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id)) {
-      res.status(400).json({ error: "id must be a whole number" });
-      return;
-    }
-    const book = await store.get(id);
-    if (!book) {
-      res.status(404).json({ error: "book not found" });
-      return;
-    }
-    res.json(book);
-  });
+app.get("/books/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "id must be a whole number" });
+    return;
+  }
+  const book = await store.get(id);
+  if (!book) {
+    res.status(404).json({ error: "book not found" });
+    return;
+  }
+  res.json(book);
+});
 
-  app.post("/books", async (req, res) => {
-    const book = await store.create({ title: req.body.title, author: req.body.author });
-    res.status(201).json(book);
-  });
+app.post("/books", async (req, res) => {
+  const book = await store.create({ title: req.body.title, author: req.body.author });
+  res.status(201).json(book);
+});
 ```
 
 *Health. As before.*
@@ -530,6 +666,8 @@ await createStore("x.json").create(42);
 *Post books. I create a book from req dot body dot title and req dot body dot author. Req dot body is any, so TypeScript allows this, but nothing checks that they exist. Session six closes that gap. I answer two oh one, with the created book.*
 
 *Remember: req dot params dot id is a string, which is why Number and the check. Route, then store. Session seven replaces only the store.*
+
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 GET  http://localhost:3000/books          -> the books
@@ -563,6 +701,20 @@ POST http://localhost:3000/books  { "title": "Hyperion", "author": "Dan Simmons"
 
 ## SLIDE 18 · Write one: (req, res, next)
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+function logger(req: Request, _res: Response, next: NextFunction) {
+  console.log(`${req.method} ${req.url}`);
+  next();                    // pass the request along
+}
+
+app.use(logger);             // first
+app.use(express.json());     // then the body parser
+app.get("/health", (_req, res) => res.json({ status: "ok" }));  // routes
+app.use(errorHandler);       // last (session 6)
+```
+
 **CLICK** *This is a middleware. Three arguments. It logs, then calls next.*
 
 **CLICK** *The order matters: logger first, then the body parser, then the routes, then the error handler last. That is session six.*
@@ -571,7 +723,7 @@ POST http://localhost:3000/books  { "title": "Hyperion", "author": "Dan Simmons"
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import type { NextFunction, Request, Response } from "express";
@@ -590,6 +742,20 @@ function logger(req: Request, _res: Response, next: NextFunction) {
 
 ## SLIDE 19 · express.json() replaces twenty lines
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+const chunks = [];
+for await (const chunk of req) chunks.push(chunk);
+const body = JSON.parse(Buffer.concat(chunks).toString());
+// + try/catch for bad JSON
+```
+
+```ts
+app.use(express.json());
+// now: req.body
+```
+
 *Session four, we wrote chunks, joined, parsed, and handled bad JSON. Session five: app dot use express dot json. And now there is req dot body.*
 
 **CLICK** *It limits the body to one hundred kilobytes by default. A security decision someone already made for you. A bad JSON body becomes a four hundred before your route runs.*
@@ -603,6 +769,18 @@ function logger(req: Request, _res: Response, next: NextFunction) {
 *And if the body is not valid JSON, the parser throws an error, and Express answers with four hundred before your route is called. That saves you from writing the try and catch.*
 
 ## SLIDE 20 · Three facts, three places
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+req.params.id      // string. Convert it: Number(req.params.id), then check for NaN
+
+req.query.limit    // string | string[] | ParsedQs | ParsedQs[] | undefined
+                   // a client can send ?limit=1&limit=2, so it is NOT just a string
+
+req.body           // any. No type system can know what a client sent.
+                   // Session 6 turns it into a checked type with a schema.
+```
 
 *Express's types. Three facts.*
 
@@ -623,6 +801,28 @@ function logger(req: Request, _res: Response, next: NextFunction) {
 *Req dot body is any, because nobody can know what a stranger sends. TypeScript gives up here and says any. That is a gap, and we close it next session.*
 
 ## SLIDE 21 · Import the types, honestly
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+import express from "express";
+import type { NextFunction, Request, Response } from "express";
+
+function logger(req: Request, _res: Response, next: NextFunction) {
+  next();
+}
+```
+
+```ts
+// protects nothing
+function logger(req: any, res: any, next: any) {}
+
+// removes the red line, not the bug
+const book = req.body as Book;
+
+// fails under verbatimModuleSyntax
+import { Book } from "./store";
+```
 
 *Import types honestly.*
 
@@ -660,7 +860,7 @@ function logger(req: Request, _res: Response, next: NextFunction) {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import express from "express";
@@ -694,6 +894,27 @@ export function createApp({ store }: { store: Store }) {
 
 ## SLIDE 23 · createApp({ store })
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// src/app.ts
+export function createApp({ store }: { store: Store }) {
+  const app = express();
+  app.use(logger);
+  app.use(express.json());
+  /* routes call store.list(), store.get(id), store.create(input) */
+  return app;
+}
+
+// src/server.ts
+const file = path.join(import.meta.dirname, "..", "data", "books.json");
+const store = createStore(file);
+const app = createApp({ store });
+
+const port = Number(process.env.PORT ?? 3000);
+app.listen(port, () => console.log(`http://localhost:${port}`));
+```
+
 **CLICK** *In app dot ts: create app takes a store, builds an Express app, adds the logger and express dot json, adds routes that call the store, and returns it.*
 
 **CLICK** *In server dot ts: build the data path from the file's own folder, create the store, create the app, and listen on a port from the environment.*
@@ -702,7 +923,7 @@ export function createApp({ store }: { store: Store }) {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import path from "node:path";
@@ -728,6 +949,19 @@ app.listen(port, () => console.log(`http://localhost:${port}`));
 
 ## SLIDE 24 · The Store contract
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+interface Store {
+  list(): Promise<Book[]>;
+  get(id: number): Promise<Book | undefined>;
+  create(input: NewBook): Promise<Book>;
+}
+
+createStore(file): Store     // today: a JSON file (session 3)
+createPgStore(pool): Store   // session 7: PostgreSQL, same three methods
+```
+
 **CLICK** *The Store interface. List, get, create.*
 
 **CLICK** *Today it is a JSON file. Session seven is PostgreSQL. Same three methods.*
@@ -747,16 +981,6 @@ app.listen(port, () => console.log(`http://localhost:${port}`));
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
 ## SLIDE 26 · Homework (the checklist on screen)
-
-*Twenty minutes. Start your own skeleton now, before you leave.*
-
-*On top of the converted store: create src slash app dot ts with create app, and src slash server dot ts. Register express dot json, and add one get health route. Done when health returns the object with status two hundred, express dot json is registered above it, and npm run typecheck reports no errors.*
-
-*Then add get items, reading from your store. Done when it returns the stored array, and the server restarts without losing data.*
-
-*Finishing this live means the homework starts from a working file, not a blank one.*
-
----
 
 *Your homework. About an hour and a quarter. Two parts.*
 

@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 27. 2. Do the coding session (Part 2). 3. Finish with slides 28 to 30 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 27. 2. Do the coding session (Part 2). 3. Finish with slides 28 to 30 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -63,7 +63,7 @@
 | 25 | A limit per client, per window |
 | 26 | Three limits to know |
 | 27 | An undocumented API is a private API |
-| 28 | Classwork (the checklist on screen) |
+| 28 | Homework (the checklist on screen) |
 | 29 | Six myths, busted |
 | 30 | Checkpoint |
 
@@ -169,6 +169,14 @@
 
 ## SLIDE 7 · Lists: never return a million rows
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// GET /books?limit=20&offset=40   -> 20 books, starting after the first 40
+const limit = Number(req.query.limit ?? 20);
+const offset = Number(req.query.offset ?? 0);
+```
+
 *One more REST point. Lists.*
 
 *Limit and offset let the client ask for a page. Without them, one request can load your whole table.*
@@ -201,6 +209,24 @@
 
 ## SLIDE 9 · Scattered checks, one schema
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+const bad = (msg: string) => res.status(400).json({ error: msg });
+
+if (!req.body?.title) return bad("title is required");
+if (typeof req.body.title !== "string") return bad("title must be text");
+if (req.body.title.length > 100) return bad("title is too long");
+if (!req.body?.author) return bad("author is required");
+```
+
+```ts
+const NewBook = z.object({
+  title: z.string().min(1).max(100),
+  author: z.string().min(1),
+});
+```
+
 *Here are the scattered checks. Four ifs. Is there a title? Is it a string? Is it too long? Is there an author?*
 
 *And on the right, one schema. A title of at least one character and at most a hundred. An author of at least one.*
@@ -209,7 +235,7 @@
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 app.post("/books", async (req, res) => {
@@ -217,7 +243,9 @@ app.post("/books", async (req, res) => {
   if (typeof req.body.title !== "string") { res.status(400).json({ error: "title must be text" }); return; }
   if (req.body.title.length > 100) { res.status(400).json({ error: "title is too long" }); return; }
   if (!req.body?.author) { res.status(400).json({ error: "author is required" }); return; }
-  // ...
+
+  const book = await store.create(req.body);
+  res.status(201).json(book);
 });
 ```
 
@@ -229,9 +257,29 @@ app.post("/books", async (req, res) => {
 
 ## SLIDE 10 · The schema is the type
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+import { z } from "zod";
+
+export const NewBook = z.object({
+  title: z.string().min(1, "title is required").max(100),
+  author: z.string().min(1, "author is required"),
+  slug: z.string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase, digits, hyphens"),
+});
+
+export type NewBook = z.infer<typeof NewBook>;   // { title, author, slug }: strings
+
+// in the route:
+const parsed = NewBook.safeParse(req.body);      // req.body was `any`
+if (!parsed.success) { /* 400 */ }
+const book = await store.create(parsed.data);    // parsed.data: NewBook
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import { z } from "zod";
@@ -265,6 +313,26 @@ export type NewBook = z.infer<typeof NewBook>;
 
 ## SLIDE 11 · Field-level messages
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+if (!parsed.success) {
+  throw new AppError(400, "invalid book",
+    z.flattenError(parsed.error).fieldErrors);
+}
+```
+
+```json
+{
+  "error": "invalid book",
+  "details": {
+    "title": ["title is required"],
+    "author": ["Invalid input: expected string, received undefined"],
+    "slug": ["use lowercase letters, digits and hyphens"]
+  }
+}
+```
+
 **CLICK** *If the check fails, I throw an app error four hundred, with the flattened field errors.*
 
 **CLICK** *The client gets one message per field. Title, author, slug.*
@@ -297,6 +365,16 @@ export type NewBook = z.infer<typeof NewBook>;
 
 ## SLIDE 13 · Always anchor
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+/[a-z]+/.test("abc123")   // true
+```
+
+```ts
+/^[a-z]+$/.test("abc123") // false
+```
+
 *Always anchor.*
 
 *Without anchors, a pattern matches a piece of the input. A rule that says letters only accepts abc one two three.*
@@ -305,7 +383,7 @@ export type NewBook = z.infer<typeof NewBook>;
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import { NewBook } from "./schema";
@@ -336,13 +414,19 @@ console.table(
 
 ## SLIDE 14 · ReDoS: a regex that freezes the server
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+/^(a+)+$/.test("a".repeat(28) + "!");   // 28 characters
+```
+
 *Now a regex that freezes a server.*
 
 *Look at this pattern: caret, open paren, a plus, close paren, plus, dollar.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 for (const n of [22, 24, 26, 28]) {
@@ -394,11 +478,28 @@ console.log("the anchored slug pattern:", `${Date.now() - start} ms`);
 
 ## SLIDE 16 · One class: AppError
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+export class AppError extends Error {
+  status: number;
+  details?: unknown;
+
+  constructor(status: number, message: string, details?: unknown) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+throw new AppError(404, "book not found");
+```
+
 *Errors. One class.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import type { NextFunction, Request, Response } from "express";
@@ -444,6 +545,21 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
 ## SLIDE 17 · One middleware, one shape
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+function errorHandler(
+  err: unknown, _req: Request, res: Response, _next: NextFunction,
+) {
+  if (err instanceof AppError) {
+    res.status(err.status).json({ error: err.message, details: err.details });
+    return;
+  }
+  console.error(err);              // the full error stays on the server
+  res.status(500).json({ error: "Something went wrong" });
+}
+```
+
 **CLICK** *The error handler. If the error is an app error, answer with its status, its message, and its details.*
 
 **CLICK** *Otherwise, it is a bug. Log the full error on the server, and answer five hundred with a generic message.*
@@ -452,15 +568,15 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
-    const parsed = NewBook.safeParse(req.body);
-    if (!parsed.success) {
-      throw new AppError(400, "invalid book", z.flattenError(parsed.error).fieldErrors);
-    }
-    const book = await store.create(parsed.data);
-    res.status(201).json(book);
+const parsed = NewBook.safeParse(req.body);
+if (!parsed.success) {
+  throw new AppError(400, "invalid book", z.flattenError(parsed.error).fieldErrors);
+}
+const book = await store.create(parsed.data);
+res.status(201).json(book);
 ```
 
 *Safe parse checks the body. If it did not succeed, I throw an app error with status four hundred, the message invalid book, and the details: the field errors from Zod. I do not answer myself. I throw. The error goes to the error handler, which builds the response.*
@@ -470,6 +586,16 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 *Notice there is no try and catch. In Express five, an error thrown in an async handler reaches the error handler by itself.*
 
 ## SLIDE 18 · The signature is the registration
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+(err, req, res, next) => { ... }
+```
+
+```ts
+(err, req, res) => { ... }
+```
 
 *A trap. Four parameters.*
 
@@ -487,18 +613,34 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
 ## SLIDE 19 · Express 5: async throws just work
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+app.get("/books/:id", asyncHandler(async (req, res) => {
+  // wrapper needed
+}));
+```
+
+```ts
+app.get("/books/:id", async (req, res) => {
+  const book = await store.get(id);
+  if (!book) throw new AppError(404, "book not found");
+  res.json(book);
+});
+```
+
 *In Express four tutorials, async handlers needed a wrapper. In Express five, they do not. An error thrown in an async handler reaches the error middleware by itself.*
 
 **CLICK** *Do not copy the wrapper from an old tutorial.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
-  app.get("/boom", () => {
-    throw new Error("a bug: this stack trace must stay on the server");
-  });
+app.get("/boom", () => {
+  throw new Error("a bug: this stack trace must stay on the server");
+});
 ```
 
 *A route that does nothing but throw a normal Error. Not an app error. It simulates a bug in my own code.*
@@ -555,7 +697,7 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```html
 <!doctype html>
@@ -597,10 +739,10 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
-  app.use(cors({ origin: "http://localhost:5500" }));
+app.use(cors({ origin: "http://localhost:5500" }));
 ```
 
 *Cors is a middleware, from the cors package. I call it with an options object. Origin is the one address that is allowed to read my answers: the page's address, localhost five five zero zero. The middleware adds the allow origin header to every response, and it also answers the preflight requests for me.*
@@ -621,7 +763,29 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
 *This is a good thing to see in the Network tab. When you press the post button, there are two requests: the options, and then the post.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+OPTIONS /books
+Origin: http://localhost:5500
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type
+
+204 No Content
+Access-Control-Allow-Origin: http://localhost:5500
+Access-Control-Allow-Headers: content-type
+```
+
 ## SLIDE 24 · The cors package
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+import cors from "cors";
+
+// the ONE origin your frontend runs on
+app.use(cors({ origin: "http://localhost:5500" }));
+```
 
 *The cors package answers the preflight for you. You give it the allowed origin. The server always replies with that one origin. The browser does the comparing. Do not use a star on an API with logins.*
 
@@ -635,12 +799,20 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
 ## SLIDE 25 · A limit per client, per window
 
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```ts
-  app.use(rateLimit({ windowMs: 60_000, limit: 3, standardHeaders: "draft-7", legacyHeaders: false }));
+import { rateLimit } from "express-rate-limit";
+
+app.use(rateLimit({ windowMs: 60_000, limit: 100 }));  // 100 per minute
+```
+
+**EXPLAIN THE CODE**
+
+**NOT ON THE SLIDE.** Type it live, or just say it.
+
+```ts
+app.use(rateLimit({ windowMs: 60_000, limit: 3, standardHeaders: "draft-7", legacyHeaders: false }));
 ```
 
 *Rate limit is a middleware. I call it with options.*
@@ -699,15 +871,7 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
-## SLIDE 28 · Classwork (the checklist on screen)
-
-*Twenty minutes. Two exercises.*
-
-*One: validation with a regex. Pick one field in your own project and write a Zod rule for it with a regex and a custom message. Done when the same bad input that used to pass now returns four hundred through the schema, and a value in the right shape still passes.*
-
-*Two: rate limiting. Add express rate limit to your own app, lower the limit to three, confirm a four twenty-nine, and set it back to a sensible number. Done when the fourth request in a minute answers four twenty-nine with a retry after header.*
-
----
+## SLIDE 28 · Homework (the checklist on screen)
 
 *Your homework. About an hour. Seven items.*
 

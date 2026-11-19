@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 34. 2. Do the coding session (Part 2). 3. Finish with slides 35 to 38 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 34. 2. Do the coding session (Part 2). 3. Finish with slides 35 to 38 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -151,6 +151,16 @@
 
 *A very important human fact: people reuse passwords. If your database leaks plain passwords, the attackers will try the same email and password on email accounts, banks, social networks. Your leak harms people far beyond your site. That is why storing passwords in plain text is considered a serious professional failure.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+nino@example.com   hunter2hunter2
+```
+
+```text
+nino@example.com   $argon2id$v=19$m=65536,...
+```
+
 ## SLIDE 6 · Not any hash
 
 *Not any hash.*
@@ -185,6 +195,15 @@
 
 *The salt is not a secret. It is stored right next to the hash, inside the same text. Its job is not to be hidden. Its job is to make every hash unique. The argon2 library creates a good random salt for you, and stores it inside the string. You do nothing.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+nino@example.com  $argon2id$v=19$m=65536,t=3,p=4$Wm0x...$Qk8...
+tamar@example.com $argon2id$v=19$m=65536,t=3,p=4$b1pR...$3Ls...
+                                                  ^^^^
+                           both chose "correct-horse-battery"
+```
+
 ## SLIDE 8 · Anatomy of an argon2 hash
 
 *Anatomy of an argon2 hash.*
@@ -203,7 +222,25 @@
 
 *Because all three are stored inside the string, you can raise them in the future, as computers get faster, and old hashes still verify. A good design: the hash describes itself.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$argon2id$v=19$m=65536,t=3,p=4$<salt>$<hash>
+```
+
 ## SLIDE 9 · Hash and verify
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+import argon2 from "argon2";
+
+// at registration: store this, never the password
+const passwordHash = await argon2.hash(password);
+
+// at login: the stored hash first, what was typed second
+const ok = await argon2.verify(user.passwordHash, password);
+```
 
 *In code.*
 
@@ -228,6 +265,16 @@
 *The fix is simple: one message, and one status, for both failures. Wrong email or password. A legitimate user who mistypes still understands. An attacker learns nothing.*
 
 *There is a subtler version of this leak: timing. If the code returns instantly when the user does not exist, but spends a tenth of a second hashing when the user exists, an attacker can measure the difference. Advanced systems hash a dummy password in the unknown-user case, to equalize the time. We mention it, but we do not build it today.*
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+login  nobody@example.com  / x1x1x1x1x1
+401  { "error": "wrong email or password" }
+
+login  nino@example.com    / wrong-one-12
+401  { "error": "wrong email or password" }
+```
 
 ## SLIDE 11 · What a JWT is
 
@@ -275,7 +322,7 @@
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toString())" PASTE_THE_TOKEN_HERE
@@ -284,6 +331,15 @@ node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toS
 *Process dot argv at one is the token I pasted at the end of the command. Split on a dot cuts it into three parts. Index one is the middle part, the payload. Buffer dot from with the encoding base64url decodes it into bytes. To string turns the bytes into text. I print it.*
 
 *Notice that no secret appears anywhere. Decoding needs no key.*
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ node -e "console.log(Buffer.from(process.argv[1].split('.')[1],
+    'base64url').toString())" <the-token>
+
+{"iat":1765396800,"exp":1765400400,"sub":"1"}
+```
 
 ## SLIDE 13 · Why tampering fails
 
@@ -371,6 +427,18 @@ node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toS
 
 ## SLIDE 18 · Logged in is not enough
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+SELECT * FROM books
+WHERE id = $1
+```
+
+```sql
+SELECT * FROM books
+WHERE id = $1 AND user_id = $2
+```
+
 *Ownership. Logged in is not enough.*
 
 *On the left: select from books where id equals dollar one. Any logged-in user can read any book by guessing ids.*
@@ -388,6 +456,28 @@ node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toS
 *Notice we put this in the SQL, in the store, and not in a separate if in the route. If it is in the query, it is impossible to forget in a new route, because the store requires the user id as a parameter. The compiler forces every caller to pass it.*
 
 ## SLIDE 19 · A stricter limiter on login
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60_000,   // fifteen minutes
+  limit: 10,               // ten attempts
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+
+app.post("/auth/login", loginLimiter, async (req, res) => {
+  const parsed = Credentials.safeParse(req.body);
+  if (!parsed.success) throw new AppError(400, "invalid input");
+
+  const user = await users.findByEmail(parsed.data.email);
+  const ok = user !== undefined
+    && (await argon2.verify(user.passwordHash, parsed.data.password));
+  if (!user || !ok) throw new AppError(401, "wrong email or password");
+  res.json({ token: signToken(user.id, secret) });
+});
+```
 
 *One more concept. A stricter limiter on login.*
 
@@ -409,9 +499,26 @@ node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toS
 
 ## SLIDE 21 · The users table
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+DROP TABLE IF EXISTS books;      -- children first
+DROP TABLE IF EXISTS authors;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
+  id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email         text NOT NULL UNIQUE,
+  password_hash text NOT NULL,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- books gains: user_id integer NOT NULL REFERENCES users (id),
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```sql
 DROP TABLE IF EXISTS books;
@@ -441,16 +548,7 @@ CREATE TABLE users (
 **The code to explain:**
 
 ```ts
-export interface Book {
-  id: number;
-  title: string;
-  author: string;
-  slug: string;
-}
-
-export type NewBook = Omit<Book, "id">;
-
-// What the routes need from storage. Every method takes the user: a user only ever sees their own books.
+// What the routes need from storage: every method takes the user.
 export interface Store {
   list(userId: number): Promise<Book[]>;
   get(userId: number, id: number): Promise<Book | undefined>;
@@ -468,15 +566,40 @@ export interface Store {
 
 ## SLIDE 23 · Credentials and the user store
 
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```ts
+// schema.ts
 export const Credentials = z.object({
   email: z.email("enter a valid email"),
   password: z.string().min(10, "use at least 10 characters"),
 });
+
+// users.ts: a second store, for people
+export interface UserStore {
+  findByEmail(email: string): Promise<User | undefined>;
+  create(email: string, passwordHash: string):
+    Promise<{ id: number; email: string } | undefined>;
+}
+```
+
+**EXPLAIN THE CODE**
+
+**This part of the code, now:**
+
+```ts
+// schema.ts
+export const Credentials = z.object({
+  email: z.email("enter a valid email"),
+  password: z.string().min(10, "use at least 10 characters"),
+});
+
+// users.ts: a second store, for people
+export interface UserStore {
+  findByEmail(email: string): Promise<User | undefined>;
+  create(email: string, passwordHash: string):
+    Promise<{ id: number; email: string } | undefined>;
+}
 ```
 
 *A new Zod schema for registration and login. Credentials is an object with two fields.*
@@ -487,7 +610,7 @@ export const Credentials = z.object({
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import type { Pool } from "pg";
@@ -547,6 +670,23 @@ export function createPgUserStore(pool: Pool): UserStore {
 
 ## SLIDE 24 · A duplicate email, caught by the database
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+async create(email, passwordHash) {
+  try {
+    const { rows } = await pool.query(
+      "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
+      [email, passwordHash]);
+    return rows[0];
+  } catch (err) {
+    if (err instanceof Error && "code" in err && err.code === "23505")
+      return undefined;     // unique_violation
+    throw err;
+  }
+}
+```
+
 *Look at the catch.*
 
 *If the error code is twenty-three five zero five, a unique violation, I return undefined.*
@@ -562,14 +702,14 @@ export function createPgUserStore(pool: Pool): UserStore {
 **The code to explain:**
 
 ```ts
-  app.post("/auth/register", async (req, res) => {
-    const parsed = Credentials.safeParse(req.body);
-    if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
+app.post("/auth/register", async (req, res) => {
+  const parsed = Credentials.safeParse(req.body);
+  if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
 
-    const user = await users.create(parsed.data.email, await argon2.hash(parsed.data.password));
-    if (!user) throw new AppError(409, "that email is already registered");
-    res.status(201).json({ id: user.id, email: user.email }); // never the hash
-  });
+  const user = await users.create(parsed.data.email, await argon2.hash(parsed.data.password));
+  if (!user) throw new AppError(409, "that email is already registered");
+  res.status(201).json({ id: user.id, email: user.email }); // never the hash
+});
 ```
 
 *Line one. The route: post, slash auth, slash register.*
@@ -583,6 +723,8 @@ export function createPgUserStore(pool: Pool): UserStore {
 *Otherwise, answer two oh one, with a response that I build by hand: only the id and the email. Not the whole user, and never the hash. The comment says it.*
 
 *Say what the response object is: built by hand, never the row.*
+
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 POST /auth/register  { "email": "nino@example.com", "password": "a long enough password" }  -> 201 {"id":1,"email":"nino@example.com"}
@@ -600,11 +742,36 @@ POST /auth/register  { "email": "nope", "password": "short" }                   
 
 ---
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+psql=# SELECT email, password_hash FROM users;
+ nino@example.com  | $argon2id$v=19$m=65536,t=3,p=4$...
+ tamar@example.com | $argon2id$v=19$m=65536,t=3,p=4$...
+```
+
 ## SLIDE 27 · Login and signing
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// auth.ts
+export function signToken(userId: number, secret: string): string {
+  return jwt.sign({}, secret,
+    { subject: String(userId), expiresIn: "1h", algorithm: "HS256" });
+}
+
+// the route
+const user = await users.findByEmail(parsed.data.email);
+const ok = user !== undefined
+  && (await argon2.verify(user.passwordHash, parsed.data.password));
+if (!user || !ok) throw new AppError(401, "wrong email or password");
+res.json({ token: signToken(user.id, secret) });
+```
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import jwt from "jsonwebtoken";
@@ -624,18 +791,18 @@ export function signToken(userId: number, secret: string): string {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
-  app.post("/auth/login", async (req, res) => {
-    const parsed = Credentials.safeParse(req.body);
-    if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
+app.post("/auth/login", async (req, res) => {
+  const parsed = Credentials.safeParse(req.body);
+  if (!parsed.success) throw new AppError(400, "invalid input", z.flattenError(parsed.error).fieldErrors);
 
-    const user = await users.findByEmail(parsed.data.email);
-    const ok = user !== undefined && (await argon2.verify(user.passwordHash, parsed.data.password));
-    if (!user || !ok) throw new AppError(401, "wrong email or password"); // the same answer for both
-    res.json({ token: signToken(user.id, secret) });
-  });
+  const user = await users.findByEmail(parsed.data.email);
+  const ok = user !== undefined && (await argon2.verify(user.passwordHash, parsed.data.password));
+  if (!user || !ok) throw new AppError(401, "wrong email or password"); // the same answer for both
+  res.json({ token: signToken(user.id, secret) });
+});
 ```
 
 *As in register, I validate the body first.*
@@ -652,14 +819,28 @@ export function signToken(userId: number, secret: string): string {
 
 ## SLIDE 28 · JWT_SECRET: a real one, or no start
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+import { createPgUserStore } from "./users";
+
+const secret = process.env.JWT_SECRET;   // string | undefined
+if (!secret) {
+  console.error("JWT_SECRET is not set. Add it to .env (see .env.example).");
+  process.exit(1);
+}
+```
+
 *We need a real secret. Let me generate one.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```
-node -e "console.log('JWT_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
+$ node -e "console.log('JWT_SECRET=' +
+    require('crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
 ```
 
 *Node dash e runs the text as JavaScript. Require crypto loads Node's cryptography module. Random bytes of thirty-two gives thirty-two bytes from the operating system's secure random source. To string with hex writes them as sixty-four hexadecimal characters. And I print them with the name JWT secret and an equals sign in front, so it is ready to paste into the dot env file.*
@@ -670,12 +851,12 @@ node -e "console.log('JWT_SECRET=' + require('crypto').randomBytes(32).toString(
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```ts
 import { createPgUserStore } from "./users";
 
-const secret = process.env.JWT_SECRET;
+const secret = process.env.JWT_SECRET;   // string | undefined
 if (!secret) {
   console.error("JWT_SECRET is not set. Add it to .env (see .env.example).");
   process.exit(1);
@@ -688,11 +869,19 @@ if (!secret) {
 
 **CLICK** *Process dot env dot JWT secret is string or undefined. The compiler asks what happens when it is missing. The answer is: stop at startup with a clear message. Never sign tokens with undefined.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ node -e "console.log('JWT_SECRET=' +
+    require('crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
+```
+
 ## SLIDE 29 · requireAuth
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import type { NextFunction, Request, Response } from "express";
@@ -751,6 +940,18 @@ export function requireAuth(secret: string) {
 
 ## SLIDE 30 · Two TypeScript points, said aloud
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+declare global {
+  namespace Express {
+    interface Request {
+      user?: { id: number };
+    }
+  }
+}
+```
+
 **CLICK** *One: jwt dot verify returns string or JwtPayload. The token is untrusted until it is verified, and its shape is checked. A string payload is a four oh one. Never as object with id.*
 
 **CLICK** *Two: req dot user needs a declaration. This declare global block adds user to Express's Request.*
@@ -774,12 +975,12 @@ export function requireAuth(secret: string) {
 **The code to explain:**
 
 ```ts
-  const authenticated = requireAuth(secret);
+const authenticated = requireAuth(secret);
 
-  app.get("/books", authenticated, async (req, res) => {
-    const books = await store.list(req.user!.id);
-    res.json(books);
-  });
+app.get("/books", authenticated, async (req, res) => {
+  const books = await store.list(req.user!.id);
+  res.json(books);
+});
 ```
 
 *I call require auth once with the secret, and keep the middleware in a constant called authenticated.*
@@ -789,6 +990,8 @@ export function requireAuth(secret: string) {
 *In the handler I pass req dot user dot id to the store, so the user gets only their own books. The exclamation mark is the non-null assertion: TypeScript thinks user may be undefined, but I know the middleware set it.*
 
 *Do the same for the `GET /books/:id` and `POST /books` routes, passing `req.user!.id` to the store.*
+
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 GET /books  (no Authorization header)                      -> 401 {"error":"login required"}
@@ -827,16 +1030,30 @@ GET /books  (Authorization: Bearer <token>)                -> 200
 
 ---
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+GET /books/1   (as B)
+200  { "id": 1, "title": "Dune", "slug": "dune", "author": "Frank Herbert" }
+```
+
+```text
+GET /books/1   (as B)
+404  { "error": "book not found" }
+GET /books     (as B)
+200  []
+```
+
 ## SLIDE 34 · Hit the login limit
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
-  const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
+const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
 
-  app.post("/auth/login", loginLimiter, async (req, res) => { /* as before */ });
+app.post("/auth/login", loginLimiter, async (req, res) => { /* as before */ });
 ```
 
 *A second rate limiter, as in session six, with different numbers. The window is fifteen times sixty thousand milliseconds: fifteen minutes. The limit is ten.*
@@ -853,21 +1070,28 @@ GET /books  (Authorization: Bearer <token>)                -> 200
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+attempt  1  POST /auth/login (wrong password)   401
+attempt  2  POST /auth/login (wrong password)   401
+attempt  3  POST /auth/login (wrong password)   401
+attempt  4  POST /auth/login (wrong password)   401
+attempt  5  POST /auth/login (wrong password)   401
+attempt  6  POST /auth/login (wrong password)   401
+attempt  7  POST /auth/login (wrong password)   401
+attempt  8  POST /auth/login (wrong password)   401
+attempt  9  POST /auth/login (wrong password)   401
+attempt 10  POST /auth/login (wrong password)   401
+attempt 11  POST /auth/login (wrong password)   401
+attempt 12  POST /auth/login (wrong password)   429  Too Many Requests
+```
+
 ## SLIDE 35 · The usual mistakes
 
 *Mistakes for later. Three to say aloud: returning the user row with the hash in it. A short or committed secret. And checking login but not ownership. That last one is the most serious.*
 
 ## SLIDE 36 · Homework (the checklist on screen)
-
-*Twenty minutes. Two exercises.*
-
-*One: protect one route. In your own project, add require auth to one existing route. Confirm that a request without a token returns four oh one, and one with a valid token returns two hundred. Done when you can show both responses.*
-
-*Two: break ownership on purpose. Remove the user id condition from one query. Log in as two users. Show user B reading user A's record. Then restore it. Done when you can describe the leak and the one-line fix.*
-
-*If you do not yet have the user table, use the one we built live. The point is the middleware and the ownership check.*
-
----
 
 *Your homework. About an hour. Six items.*
 

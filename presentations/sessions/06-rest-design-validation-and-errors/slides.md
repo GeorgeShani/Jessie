@@ -159,10 +159,12 @@ clicks: 1
 #### Four ifs
 
 ```ts
-if (!req.body?.title) { res.status(400)...; return; }
-if (typeof req.body.title !== "string") { ... }
-if (req.body.title.length > 100) { ... }
-if (!req.body?.author) { ... }
+const bad = (msg: string) => res.status(400).json({ error: msg });
+
+if (!req.body?.title) return bad("title is required");
+if (typeof req.body.title !== "string") return bad("title must be text");
+if (req.body.title.length > 100) return bad("title is too long");
+if (!req.body?.author) return bad("author is required");
 ```
 
 </div>

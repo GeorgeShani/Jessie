@@ -518,12 +518,12 @@ pool.query(
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">06 · The store</div><h1 class="j-title">list and get: <span class="j-hl">real queries</span></h1></div>
 
-```ts {1-5|7-10|all}
+```ts {1-5|7-14|all}
 const SELECT_BOOKS = `
   SELECT b.id, b.title, b.slug, a.name AS author
   FROM books b
@@ -533,7 +533,10 @@ async list() {
   const { rows } = await pool.query<Book>(`${SELECT_BOOKS} ORDER BY b.id`);
   return rows;
 },
-async get(id) { /* ... WHERE b.id = $1, [id] */ },
+async get(id) {
+  const { rows } = await pool.query<Book>(`${SELECT_BOOKS} WHERE b.id = $1`, [id]);
+  return rows[0];
+},
 ```
 
 <div v-click class="note">The API still takes and returns an <code>author</code> string. Underneath it is now a row in <code>authors</code>, found or created by name.</div>

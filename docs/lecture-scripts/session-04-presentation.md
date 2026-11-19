@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 24. 2. Do the coding session (Part 2). 3. Finish with slides 25 to 30 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 24. 2. Do the coding session (Part 2). 3. Finish with slides 25 to 29 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -61,11 +61,10 @@
 | 23 | Stream a file as the response |
 | 24 | What you wrote by hand |
 | 25 | The usual mistakes |
-| 26 | Classwork |
-| 27 | One route, three complaints |
-| 28 | Homework (the checklist) |
-| 29 | Six myths, busted |
-| 30 | Checkpoint |
+| 26 | One route, three complaints |
+| 27 | Homework (the checklist) |
+| 28 | Six myths, busted |
+| 29 | Checkpoint |
 
 ---
 
@@ -227,7 +226,7 @@
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 import http from "node:http";
@@ -272,10 +271,18 @@ server.listen(3000, () => console.log("http://localhost:3000"));
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```
-curl -v http://localhost:3000
+$ curl -v http://localhost:3000
+> GET / HTTP/1.1
+> Host: localhost:3000
+>
+< HTTP/1.1 200 OK
+< Content-Type: application/json
+< Content-Length: 17
+<
+{"hello":"world"}
 ```
 
 *Curl is a command line program that sends HTTP requests. The dash v flag means verbose: show me everything that happens, including the request itself.*
@@ -288,13 +295,27 @@ curl -v http://localhost:3000
 
 ---
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ curl -v http://localhost:3000
+> GET / HTTP/1.1
+> Host: localhost:3000
+>
+< HTTP/1.1 200 OK
+< Content-Type: application/json
+< Content-Length: 17
+<
+{"hello":"world"}
+```
+
 ## SLIDE 12 · Routes by hand, on purpose
 
 *Now I grow the same file into routes. On purpose, the hard way.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 import http from "node:http";
@@ -344,6 +365,8 @@ server.listen(3000, () => console.log("http://localhost:3000"));
 
 *Why restart? Node reads the file once at the start. If I change the file, the running server still has the old code. I must stop and start it. Later we will use watch mode.*
 
+**NOT ON THE SLIDE.** Type it live, or just say it.
+
 ```
 GET    http://localhost:3000/health     -> 200
 GET    http://localhost:3000/books      -> 200, three books
@@ -377,12 +400,34 @@ GET    http://localhost:3000/nope       -> 404
 
 ## SLIDE 14 · A query string
 
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```js
 const url = new URL(req.url, "http://localhost");
+let books = await store.readAll();
+const limit = url.searchParams.get("limit");
+if (limit !== null) {
+  const n = Number(limit);
+  if (!Number.isInteger(n) || n < 0)
+    return send(res, 400, { error: "limit must be a whole number" });
+  books = books.slice(0, n);
+}
+```
+
+**EXPLAIN THE CODE**
+
+**This part of the code, now:**
+
+```js
+const url = new URL(req.url, "http://localhost");
+let books = await store.readAll();
+const limit = url.searchParams.get("limit");
+if (limit !== null) {
+  const n = Number(limit);
+  if (!Number.isInteger(n) || n < 0)
+    return send(res, 400, { error: "limit must be a whole number" });
+  books = books.slice(0, n);
+}
 ```
 
 *New URL is a built-in class, available everywhere, also in the browser. It takes the text of the address and a base. It gives back an object with ready-made parts.*
@@ -393,21 +438,21 @@ const url = new URL(req.url, "http://localhost");
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
-  if (req.method === "GET" && url.pathname === "/books") {
-    let books = await store.readAll();
-    const limit = url.searchParams.get("limit");
-    if (limit !== null) {
-      const n = Number(limit);
-      if (!Number.isInteger(n) || n < 0) {
-        return send(res, 400, { error: "limit must be a whole number" });
-      }
-      books = books.slice(0, n);
+if (req.method === "GET" && url.pathname === "/books") {
+  let books = await store.readAll();
+  const limit = url.searchParams.get("limit");
+  if (limit !== null) {
+    const n = Number(limit);
+    if (!Number.isInteger(n) || n < 0) {
+      return send(res, 400, { error: "limit must be a whole number" });
     }
-    return send(res, 200, books);
+    books = books.slice(0, n);
   }
+  return send(res, 200, books);
+}
 ```
 
 *I read all the books into a variable, with let, because I may change it.*
@@ -419,6 +464,8 @@ const url = new URL(req.url, "http://localhost");
 *If it is valid, I cut the array. Slice of zero and n returns the first n elements, as a new array.*
 
 *Then I send the books. If no limit was given, I send all of them.*
+
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 GET http://localhost:3000/books?limit=2     -> two books
@@ -437,6 +484,14 @@ GET http://localhost:3000/books?limit=abc   -> 400
 *The lesson is bigger than this example. Everything that comes from the outside, a query, a header, a body, is text that a stranger wrote. Convert it, check it, and answer with a clear four hundred when it is wrong. In session six we do this properly with a schema.*
 
 ---
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+GET /books?limit=2     two books
+GET /books             all of them
+GET /books?limit=abc   400 limit must be a whole number
+```
 
 ## SLIDE 15 · "Where is req.body?"
 
@@ -470,9 +525,32 @@ GET http://localhost:3000/books?limit=abc   -> 400
 
 ## SLIDE 17 · Read a JSON body
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+async function readJson(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  return JSON.parse(Buffer.concat(chunks).toString());
+}
+```
+
+```js
+if (match.route === "POST /books") {
+  let body;
+  try { body = await readJson(req); }
+  catch { return send(res, 400, { error: "body must be valid JSON" }); }
+  const books = await store.readAll();
+  const book = { id: books.length + 1, title: body.title, author: body.author };
+  books.push(book);
+  await store.writeAll(books);
+  return send(res, 201, book);
+}
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```js
 async function readJson(req) {
@@ -496,22 +574,22 @@ async function readJson(req) {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
-  if (req.method === "POST" && url.pathname === "/books") {
-    let body;
-    try {
-      body = await readJson(req);
-    } catch {
-      return send(res, 400, { error: "body must be valid JSON" });
-    }
-    const books = await store.readAll();
-    const book = { id: books.length + 1, title: body.title, author: body.author };
-    books.push(book);
-    await store.writeAll(books);
-    return send(res, 201, book);
+if (req.method === "POST" && url.pathname === "/books") {
+  let body;
+  try {
+    body = await readJson(req);
+  } catch {
+    return send(res, 400, { error: "body must be valid JSON" });
   }
+  const books = await store.readAll();
+  const book = { id: books.length + 1, title: body.title, author: body.author };
+  books.push(book);
+  await store.writeAll(books);
+  return send(res, 201, book);
+}
 ```
 
 *Let body, with no value yet. Then a try block. I await read JSON, and store the result. If it fails, because the body was broken JSON, the catch block runs. A catch without a variable is allowed when I do not need the error. I answer four hundred, with a clear message, and return.*
@@ -519,6 +597,8 @@ async function readJson(req) {
 *After that, I know the body is valid JSON. I read all the books. I create a new book object. The id is the number of books plus one. The title and the author come from the body. I push the new book into the array, I write the whole array back to the file, and I answer two oh one, created, with the new book as the body.*
 
 *Be honest with the class: this code has problems. It does not check that title and author exist. And the id calculation breaks if you delete a book. We fix those in the next sessions. Today the point is the mechanics.*
+
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 POST http://localhost:3000/books
@@ -537,11 +617,11 @@ Body (text):  { not json                                         -> 400
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
-    send(res, 200, { status: "ok" });
-    return send(res, 200, { status: "again" });
+send(res, 200, { status: "ok" });
+return send(res, 200, { status: "again" });
 ```
 
 *I answer twice. The first send answers the client. The second send tries to answer again, to the same request. That is impossible, because a response has already been sent.*
@@ -563,6 +643,12 @@ Body (text):  { not json                                         -> 400
 *The practical rule: every path through a handler must end with exactly one response, and the word return in front of the call guarantees that the function stops there. A missing return is the most common cause of this bug.*
 
 ---
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+Error [ERR_HTTP_HEADERS_SENT]: Cannot write headers after they are sent to the client
+```
 
 ## SLIDE 20 · matchRoute, checked by a table
 
@@ -613,7 +699,7 @@ export function matchRoute(method, path) {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 import { matchRoute } from "./routes.js";
@@ -648,20 +734,34 @@ console.table(cases.map(([method, path]) => ({ method, path, ...matchRoute(metho
 
 ## SLIDE 23 · Stream a file as the response
 
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```js
-  if (req.method === "GET" && url.pathname === "/export") {
-    try {
-      await stat(dataFile);
-    } catch {
-      return send(res, 404, { error: "nothing to export yet" });
-    }
-    res.writeHead(200, { "Content-Type": "application/json" });
-    return pipeline(createReadStream(dataFile), res);
+if (match.route === "GET /export") {
+  try {
+    await stat(dataFile);
+  } catch {
+    return send(res, 404, { error: "nothing to export yet" });
   }
+  res.writeHead(200, { "Content-Type": "application/json" });
+  return pipeline(createReadStream(dataFile), res);
+}
+```
+
+**EXPLAIN THE CODE**
+
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+
+```js
+if (req.method === "GET" && url.pathname === "/export") {
+  try {
+    await stat(dataFile);
+  } catch {
+    return send(res, 404, { error: "nothing to export yet" });
+  }
+  res.writeHead(200, { "Content-Type": "application/json" });
+  return pipeline(createReadStream(dataFile), res);
+}
 ```
 
 *New imports: the stream tools from last session. And a constant with the path of the data file.*
@@ -704,19 +804,7 @@ console.table(cases.map(([method, path]) => ({ method, path, ...matchRoute(metho
 
 *Mistakes for later. The one I will say aloud: do not return two hundred with an error inside the body. Use a real status.*
 
-## SLIDE 26 · Classwork
-
-*Twenty minutes. Two exercises.*
-
-*One: a delete route. Return two oh four with no body. Test it in Thunder Client. Done when the response has no body and status two oh four, not two hundred.*
-
-*Two: a limit parameter on your own get items. Limit equals two returns two. No parameter returns all. Limit equals abc returns four hundred, instead of a crash.*
-
-*Hint for the delete route: for status two oh four, call res dot write head with two oh four, then res dot end with no argument. A two oh four response must not have a body.*
-
----
-
-## SLIDE 27 · One route, three complaints
+## SLIDE 26 · One route, three complaints
 
 *Your homework. About an hour.*
 
@@ -730,19 +818,19 @@ console.table(cases.map(([method, path]) => ({ method, path, ...matchRoute(metho
 
 *Remember: your university courses come first. The homework is extra. If you have a deadline, message me.*
 
-## SLIDE 28 · Homework (the checklist)
+## SLIDE 27 · Homework (the checklist)
 
 **CLICK** five times: one more route, the match route table, the README list, the TypeScript tools, push.
 
 **CLICK** *This is what done looks like: the printed table, and a curl showing two hundred with the right content type.*
 
-## SLIDE 29 · Six myths, busted
+## SLIDE 28 · Six myths, busted
 
 **CLICK** six times.
 
 *Req dot body is just there: not with raw http. Content type does not matter: the client gets text. Two hundred with an error is fine: it is not. Parse each chunk: a chunk can cut JSON in half. Number of abc is a number: it is NaN. My table covers it: not if it has only the happy path.*
 
-## SLIDE 30 · Checkpoint
+## SLIDE 29 · Checkpoint
 
 *You made it. Session four is done.*
 

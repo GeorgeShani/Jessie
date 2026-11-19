@@ -17,8 +17,6 @@
 
 **Live build:** a `users` table; registration with Zod and an argon2 hash, and a look at the stored hash (`$argon2id$...`); login with one generic error and a signed token, and reading the token's payload; a `requireAuth` middleware; a tampered token rejected; two users, and the second unable to read the first one's record; a stricter rate limit on login. In TypeScript: `process.env.JWT_SECRET` is `string | undefined`, so stop at startup with a clear message if it is missing; `jwt.verify` returns `string | JwtPayload`, so narrow it instead of casting; and `req.user` needs a declaration next to `requireAuth`. Everything is checked by hand in Thunder Client; session 9 turns these checks into tests (including the hash and the expired token).
 
-**Classwork:** protect one route in your own project (no token gives 401, a valid token gives 200); then remove the `user_id` condition from one query on purpose, log in as two users, watch user B read user A's record, and restore it.
-
 **Homework — authentication for your project:** a `users` table, register and login, `requireAuth` on every route that touches user data, ownership enforced in the SQL, a stricter limit on login, and `JWT_SECRET` in your `.env` and `.env.example`, never committed. (about 1 hour)
 **Acceptance:** register and login work; the stored hash starts with `$argon2id$`; no response contains a password or a hash; a protected route returns 401 without a token and with a tampered one; a second user cannot read or change the first user's record; `JWT_SECRET` is read from the environment; `npm run typecheck` passes.
 

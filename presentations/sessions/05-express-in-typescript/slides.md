@@ -434,7 +434,7 @@ function logger(req: Request, _res: Response, next: NextFunction) {
 
 app.use(logger);             // first
 app.use(express.json());     // then the body parser
-app.get("/health", ...);     // then the routes
+app.get("/health", (_req, res) => res.json({ status: "ok" }));  // routes
 app.use(errorHandler);       // last (session 6)
 ```
 

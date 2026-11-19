@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 32. 2. Do the coding session (Part 2). 3. Finish with slides 33 to 38 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 32. 2. Do the coding session (Part 2). 3. Finish with slides 33 to 38 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -155,13 +155,41 @@
 
 ## SLIDE 6 · Your first test
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// src/hello.test.ts
+import { expect, test } from "vitest";
+
+test("one plus one", () => {
+  expect(1 + 1).toBe(2);
+});
+```
+
 *Your first test. One plus one is two.*
 
 *I import test and expect. I write one test. And run it.*
 
 **CLICK** *Npm test. One test file, one test, passed.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ npm test
+ ✓ src/hello.test.ts (1 test)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
 ## SLIDE 7 · toBe or toEqual?
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+expect(2 + 2).toBe(4);                       // a number: toBe
+expect({ id: 1 }).toEqual({ id: 1 });        // an object: toEqual
+expect({ id: 1 }).toBe({ id: 1 });           // FAILS: two different objects
+```
 
 *To be, or to equal.*
 
@@ -179,6 +207,16 @@
 
 ## SLIDE 8 · Testing errors
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// synchronous: wrap the call in a function
+expect(() => verifyToken(bad)).toThrow("jwt expired");
+
+// asynchronous: await the matcher
+await expect(loadBook(999)).rejects.toThrow("not found");
+```
+
 *Testing errors.*
 
 *A synchronous error: wrap the call in a function. Expect that function to throw.*
@@ -192,6 +230,20 @@
 *For async code, the promise carries the error. Rejects says: expect this promise to be rejected. And you must await it, so the test waits for the result. If you forget the await, the test function finishes before the assertion is evaluated, and the test passes without checking anything. That is the most dangerous kind of test: one that always passes.*
 
 ## SLIDE 9 · test.each: a table of cases
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+test.each([
+  ["a plain slug",           "dune",      true],
+  ["with a hyphen",          "dune-messiah", true],
+  ["capitals and a space",   "Bad Slug",  false],
+  ["a trailing hyphen",      "trailing-", false],
+  ["empty",                  "",          false],
+])("slug: %s", (_label, slug, valid) => {
+  expect(NewBook.safeParse({ ...good, slug }).success).toBe(valid);
+});
+```
 
 *Test dot each. A table of cases.*
 
@@ -222,6 +274,16 @@
 *Unit tests are fast and tell you exactly where the problem is. Integration tests are slower and broader, and tell you that the pieces fit. A healthy project has many small units, and a smaller number of integration tests for the important flows.*
 
 ## SLIDE 11 · Supertest: no port opened
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+import request from "supertest";
+import { createApp } from "./app";
+
+const res = await request(createApp({ store, users, secret })).get("/health");
+expect(res.status).toBe(200);
+```
 
 *Supertest. No port opened.*
 
@@ -314,7 +376,7 @@ npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import { expect, test } from "vitest";
@@ -334,9 +396,36 @@ test("one plus one", () => {
 
 ## SLIDE 17 · The schema, as a test
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// src/schema.test.ts
+import { describe, expect, test } from "vitest";
+import { NewBook } from "./schema";
+
+describe("NewBook", () => {
+  const good = { title: "Dune", author: "Frank Herbert", slug: "dune" };
+
+  test.each([
+    ["a plain slug", "dune", true],
+    ["capitals and a space", "Bad Slug", false],
+    ["a trailing hyphen", "trailing-", false],
+  ])("slug: %s", (_label, slug, valid) => {
+    expect(NewBook.safeParse({ ...good, slug }).success).toBe(valid);
+  });
+
+  test("a missing title is reported on the title field", () => {
+    const result = NewBook.safeParse({ ...good, title: "" });
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error.issues[0]?.message).toBe("title is required");
+  });
+});
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import { describe, expect, test } from "vitest";
@@ -402,11 +491,37 @@ describe("NewBook", () => {
 
 *A bad habit: a test fails, so you change the expectation to match what the code now does. Then the test passes, and it protects nothing. A test is a statement of what the code should do. If you change it, change it because the requirement changed.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+ FAIL  src/schema.test.ts > NewBook > slug: capitals and a space
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+```
+
 ## SLIDE 19 · The hash test
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+describe("password hashing", () => {
+  test("the right password verifies, the wrong one does not", async () => {
+    const hash = await argon2.hash("correct horse battery");
+    expect(hash.startsWith("$argon2id$")).toBe(true);
+    expect(await argon2.verify(hash, "correct horse battery")).toBe(true);
+    expect(await argon2.verify(hash, "wrong password")).toBe(false);
+  });
+});
+```
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import { afterEach, describe, expect, vi, test } from "vitest";
@@ -444,7 +559,7 @@ describe("password hashing", () => {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 describe("tokens", () => {
@@ -502,9 +617,22 @@ describe("tokens", () => {
 
 ## SLIDE 22 · The first integration test
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+test("GET /health answers ok", async () => {
+  const app = createApp({
+    store: {} as never, users: {} as never, secret: "test-secret",
+  });
+  const res = await request(app).get("/health");
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual({ status: "ok" });
+});
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import { expect, test } from "vitest";
@@ -536,7 +664,7 @@ test("GET /health answers ok", async () => {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import { describe, expect, test } from "vitest";
@@ -579,9 +707,34 @@ function createFakeStore(): Store {
 
 ## SLIDE 24 · Fake users, and makeApp
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+function createFakeUsers(): UserStore {
+  const users: User[] = [];
+  return {
+    async findByEmail(email) {
+      return users.find((u) => u.email === email);
+    },
+    async create(email, passwordHash) {
+      if (users.some((u) => u.email === email)) return undefined;
+      const user = { id: users.length + 1, email, passwordHash };
+      users.push(user);
+      return { id: user.id, email };
+    },
+  };
+}
+
+function makeApp() {
+  return createApp({
+    store: createFakeStore(), users: createFakeUsers(), secret: "test-secret",
+  });
+}
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 function createFakeUsers(): UserStore {
@@ -630,11 +783,43 @@ function makeApp() {
 
 ---
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ npm run typecheck
+error TS2741: Property 'get' is missing in type '{ list; create }'
+but required in type 'Store'.
+```
+
 ## SLIDE 26 · The auth flow, end to end
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+async function registerAndLogin(app: ReturnType<typeof makeApp>, email: string) {
+  const credentials = { email, password: "a long enough password" };
+  await request(app).post("/auth/register").send(credentials).expect(201);
+  const login = await request(app).post("/auth/login").send(credentials).expect(200);
+  return login.body.token as string;
+}
+
+test("register, log in, and call a protected route", async () => {
+  const app = makeApp();
+  const token = await registerAndLogin(app, "nino@example.com");
+  const auth = `Bearer ${token}`;
+
+  const created = await request(app).post("/books").set("Authorization", auth).send(dune);
+  expect(created.status).toBe(201);
+
+  const list = await request(app).get("/books").set("Authorization", auth);
+  expect(list.status).toBe(200);
+  expect(list.body).toEqual([{ id: 1, ...dune }]);
+});
+```
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 async function registerAndLogin(app: ReturnType<typeof makeApp>, email: string) {
@@ -695,23 +880,23 @@ describe("the API", () => {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
-  test("no token gives 401", async () => {
-    const res = await request(makeApp()).get("/books");
-    expect(res.status).toBe(401);
-  });
+test("no token gives 401", async () => {
+  const res = await request(makeApp()).get("/books");
+  expect(res.status).toBe(401);
+});
 
-  test("a second user cannot read the first user's book", async () => {
-    const app = makeApp();
-    const tokenA = await registerAndLogin(app, "nino@example.com");
-    const tokenB = await registerAndLogin(app, "luka@example.com");
-    const created = await request(app).post("/books").set("Authorization", `Bearer ${tokenA}`).send(dune);
+test("a second user cannot read the first user's book", async () => {
+  const app = makeApp();
+  const tokenA = await registerAndLogin(app, "nino@example.com");
+  const tokenB = await registerAndLogin(app, "luka@example.com");
+  const created = await request(app).post("/books").set("Authorization", `Bearer ${tokenA}`).send(dune);
 
-    const res = await request(app).get(`/books/${created.body.id}`).set("Authorization", `Bearer ${tokenB}`);
-    expect(res.status).toBe(404);
-  });
+  const res = await request(app).get(`/books/${created.body.id}`).set("Authorization", `Bearer ${tokenB}`);
+  expect(res.status).toBe(404);
+});
 ```
 
 *No token: a fresh app, a get of slash books, with no Authorization header. I expect four oh one. This proves the route is protected.*
@@ -722,20 +907,38 @@ describe("the API", () => {
 
 ## SLIDE 28 · The tampered token test
 
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```ts
-  test("a tampered token gives 401", async () => {
-    const app = makeApp();
-    const token = await registerAndLogin(app, "nino@example.com");
-    const [header, payload, signature] = token.split(".");
-    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(payload!, "base64url").toString()), sub: "2" })).toString("base64url");
+test("a tampered token gives 401", async () => {
+  const app = makeApp();
+  const token = await registerAndLogin(app, "nino@example.com");
+  const [header, payload, signature] = token.split(".");
+  const claims = JSON.parse(Buffer.from(payload!, "base64url").toString());
+  const forged = Buffer.from(JSON.stringify({ ...claims, sub: "2" }))
+    .toString("base64url");
 
-    const res = await request(app).get("/books").set("Authorization", `Bearer ${header}.${forged}.${signature}`);
-    expect(res.status).toBe(401);
-  });
+  const res = await request(app)
+    .get("/books")
+    .set("Authorization", `Bearer ${header}.${forged}.${signature}`);
+  expect(res.status).toBe(401);
+});
+```
+
+**EXPLAIN THE CODE**
+
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
+
+```ts
+test("a tampered token gives 401", async () => {
+  const app = makeApp();
+  const token = await registerAndLogin(app, "nino@example.com");
+  const [header, payload, signature] = token.split(".");
+  const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(payload!, "base64url").toString()), sub: "2" })).toString("base64url");
+
+  const res = await request(app).get("/books").set("Authorization", `Bearer ${header}.${forged}.${signature}`);
+  expect(res.status).toBe(401);
+});
 ```
 
 *I get a real token. Token dot split on a dot gives three parts, and I take them apart into header, payload, and signature, with destructuring.*
@@ -751,14 +954,14 @@ describe("the API", () => {
 **The code to explain:**
 
 ```ts
-  test("a bad body gives 400 and the field message", async () => {
-    const app = makeApp();
-    const token = await registerAndLogin(app, "nino@example.com");
+test("a bad body gives 400 and the field message", async () => {
+  const app = makeApp();
+  const token = await registerAndLogin(app, "nino@example.com");
 
-    const res = await request(app).post("/books").set("Authorization", `Bearer ${token}`).send({ ...dune, slug: "Bad Slug" });
-    expect(res.status).toBe(400);
-    expect(res.body.details.slug).toEqual(["use lowercase letters, digits and hyphens"]);
-  });
+  const res = await request(app).post("/books").set("Authorization", `Bearer ${token}`).send({ ...dune, slug: "Bad Slug" });
+  expect(res.status).toBe(400);
+  expect(res.body.details.slug).toEqual(["use lowercase letters, digits and hyphens"]);
+});
 ```
 
 *I log in, and then I post a book that is the same as dune, except the slug is Bad Slug, which breaks our rule.*
@@ -773,9 +976,32 @@ describe("the API", () => {
 
 ## SLIDE 30 · One test on the real database
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// Runs only when a separate TEST database is configured.
+const url = process.env.DATABASE_URL_TEST;
+const maybe = url ? describe : describe.skip;
+
+maybe("the PostgreSQL store (test database)", () => {
+  const pool = new pg.Pool({ connectionString: url });
+  beforeAll(async () => { await pool.query(schemaSql); });   // drops and recreates
+  afterAll(async () => { await pool.end(); });
+
+  test("a created book comes back from list, with its author", async () => {
+    const user = await createPgUserStore(pool).create("nino@example.com", "hash");
+    const store = createPgStore(pool);
+    await store.create(user!.id, { title: "Dune", author: "Frank Herbert", slug: "dune" });
+    const books = await store.list(user!.id);
+    expect(books).toHaveLength(1);
+    expect(books[0]).toMatchObject({ title: "Dune", slug: "dune" });
+  });
+});
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -863,6 +1089,20 @@ maybe("the PostgreSQL store (test database)", () => {
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ npm run test:coverage
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+All files    |   63.54 |    57.89 |      65 |   67.44 |
+ app.ts      |   87.23 |    69.56 |     100 |    97.5 | 73
+ auth.ts     |   91.66 |    83.33 |     100 |     100 | 25
+ db.ts       |       0 |      100 |     100 |       0 | 4
+ errors.ts   |      75 |       50 |     100 |      75 | 19-20
+ pg-store.ts |    6.25 |      100 |       0 |    6.25 | 10-41
+ users.ts    |       0 |        0 |       0 |       0 | 16-35
+```
+
 ## SLIDE 33 · Failures you can show
 
 *A few failures to remember.*
@@ -874,16 +1114,6 @@ maybe("the PostgreSQL store (test database)", () => {
 *Mistakes for later. Three to say aloud: a floating request that is not awaited. Tests that touch the development database. And leaking fake timers.*
 
 ## SLIDE 35 · Add tests (the checklist on screen)
-
-*Twenty minutes. Two exercises.*
-
-*One: a schema table in your own project. Write a test dot each for your own validation schema with at least two valid and three invalid inputs, including the regex field. Done when npm test prints the table passing.*
-
-*Two: one integration test in your own project. A request that should return four oh one, no token, or four hundred, a bad body, using a fake store typed as Store. Done when it passes, and it does not touch your database.*
-
-*If you finish early: write the ownership test, where the second user gets four oh four. Then help a neighbour in the collaboration room.*
-
----
 
 *Your homework. About an hour.*
 

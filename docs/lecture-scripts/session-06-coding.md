@@ -49,6 +49,42 @@ The presentation already explained the code on the slides (scattered checks vers
 
 **VS CODE** Create `schema-lab.ts`.
 
+**THE FINISHED FILE `schema-lab.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import { z } from "zod";
+
+const BookInput = z.object({
+  title: z.string().trim().min(1).max(200),
+  author: z.string().trim().min(1),
+  pages: z.number().int().positive().optional(),
+  tags: z.array(z.string()).max(5).default([]),
+});
+
+type BookInput = z.infer<typeof BookInput>;
+
+const inputs: unknown[] = [
+  { title: "Dune", author: "Frank Herbert", pages: 412 },
+  { title: "  Dune  ", author: "Frank Herbert" },
+  { title: "", author: 42, pages: -3, color: "red" },
+  "not even an object",
+];
+
+for (const input of inputs) {
+  const result = BookInput.safeParse(input);
+  console.log("input :", JSON.stringify(input));
+  if (result.success) {
+    const book: BookInput = result.data;
+    console.log("  OK  ->", JSON.stringify(book));
+  } else {
+    for (const issue of result.error.issues) {
+      console.log(`  BAD -> ${issue.path.join(".") || "(root)"}: ${issue.message}`);
+    }
+  }
+  console.log();
+}
+```
+
 **TYPE chunk 1**
 
 ```ts
@@ -155,6 +191,27 @@ input : "not even an object"
 
 **VS CODE** Create `redos.ts`.
 
+**THE FINISHED FILE `redos.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+const slow = /^(a+)+$/;
+const safe = /^a+$/;
+
+for (const n of [22, 24, 26, 28]) {
+  const attack = "a".repeat(n) + "!";
+
+  let t = performance.now();
+  slow.test(attack);
+  const slowMs = performance.now() - t;
+
+  t = performance.now();
+  safe.test(attack);
+  const safeMs = performance.now() - t;
+
+  console.log(`n=${n}  (a+)+ took ${slowMs.toFixed(0).padStart(5)} ms   a+ took ${safeMs.toFixed(2)} ms`);
+}
+```
+
 **TYPE chunk 1**
 
 ```ts
@@ -172,6 +229,8 @@ const safe = /^a+$/;
 for (const n of [22, 24, 26, 28]) {
   const attack = "a".repeat(n) + "!";
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -228,6 +287,72 @@ n=28  (a+)+ took  1994 ms   a+ took 0.00 ms
 **GOAL:** *Show that every failure reaches the client in one JSON shape, and that secrets in an error message stay in the server log.*
 
 **VS CODE** Create `errors.ts`.
+
+**THE FINISHED FILE `errors.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import express, { type ErrorRequestHandler } from "express";
+import { z } from "zod";
+
+class AppError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const app = express();
+app.use(express.json());
+
+const Body = z.object({ title: z.string().min(1) });
+
+app.post("/books", (req, res) => {
+  const parsed = Body.safeParse(req.body);
+  if (!parsed.success) throw new AppError(400, "validation_failed", parsed.error.issues[0].message);
+  res.status(201).json(parsed.data);
+});
+
+app.get("/missing", () => {
+  throw new AppError(404, "not_found", "no such book");
+});
+
+app.get("/async-boom", async () => {
+  await new Promise((r) => setTimeout(r, 10));
+  throw new Error("database exploded: password=hunter2");
+});
+
+const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+  if (err instanceof AppError) {
+    res.status(err.status).json({ error: { code: err.code, message: err.message } });
+    return;
+  }
+  if (err.type === "entity.parse.failed") {
+    res.status(400).json({ error: { code: "bad_json", message: "request body is not valid JSON" } });
+    return;
+  }
+  console.error("  [server log only]", err.message);
+  res.status(500).json({ error: { code: "internal", message: "something went wrong" } });
+};
+app.use(onError);
+
+const server = app.listen(0, async () => {
+  const { port } = server.address() as { port: number };
+  const call = async (path: string, init?: RequestInit) => {
+    const res = await fetch(`http://localhost:${port}${path}`, init);
+    console.log(`${init?.method ?? "GET"} ${path} -> ${res.status} ${await res.text()}`);
+  };
+  const json = { method: "POST", headers: { "Content-Type": "application/json" } };
+  await call("/books", { ...json, body: JSON.stringify({ title: "Dune" }) });
+  await call("/books", { ...json, body: JSON.stringify({ title: "" }) });
+  await call("/books", { ...json, body: "{ this is not json" });
+  await call("/missing");
+  await call("/async-boom");
+  server.close();
+});
+```
 
 **TYPE chunk 1**
 
@@ -374,6 +499,37 @@ GET /async-boom -> 500 {"error":{"code":"internal","message":"something went wro
 
 **VS CODE** Create `cors-lab.ts`.
 
+**THE FINISHED FILE `cors-lab.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import cors from "cors";
+import express from "express";
+
+const app = express();
+app.use(cors({ origin: "https://app.example.com" }));
+app.get("/books", (_req, res) => res.json([]));
+
+const server = app.listen(0, async () => {
+  const { port } = server.address() as { port: number };
+  const show = async (label: string, init: RequestInit) => {
+    const res = await fetch(`http://localhost:${port}/books`, init);
+    console.log(`${label}: ${res.status}`);
+    console.log("   access-control-allow-origin :", res.headers.get("access-control-allow-origin"));
+    console.log("   access-control-allow-methods:", res.headers.get("access-control-allow-methods"));
+  };
+  await show("allowed origin ", { headers: { Origin: "https://app.example.com" } });
+  await show("other origin   ", { headers: { Origin: "https://evil.example.net" } });
+  await show("preflight      ", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://app.example.com",
+      "Access-Control-Request-Method": "DELETE",
+    },
+  });
+  server.close();
+});
+```
+
 **TYPE chunk 1**
 
 ```ts
@@ -384,6 +540,8 @@ const app = express();
 app.use(cors({ origin: "https://app.example.com" }));
 app.get("/books", (_req, res) => res.json([]));
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -401,6 +559,8 @@ const server = app.listen(0, async () => {
     console.log("   access-control-allow-methods:", res.headers.get("access-control-allow-methods"));
   };
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -421,6 +581,8 @@ const server = app.listen(0, async () => {
   server.close();
 });
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -461,6 +623,26 @@ preflight      : 204
 **GOAL:** *Show what a rate limit looks like from the client side: the headers, then 429.*
 
 **VS CODE** Create `limit-lab.ts`.
+
+**THE FINISHED FILE `limit-lab.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import express from "express";
+import { rateLimit } from "express-rate-limit";
+
+const app = express();
+app.use(rateLimit({ windowMs: 60_000, limit: 3, standardHeaders: "draft-7", legacyHeaders: false }));
+app.get("/ping", (_req, res) => res.json({ pong: true }));
+
+const server = app.listen(0, async () => {
+  const { port } = server.address() as { port: number };
+  for (let i = 1; i <= 5; i++) {
+    const res = await fetch(`http://localhost:${port}/ping`);
+    console.log(`request ${i} -> ${res.status}   ratelimit: ${res.headers.get("ratelimit")}`);
+  }
+  server.close();
+});
+```
 
 **TYPE chunk 1**
 
@@ -520,7 +702,7 @@ request 5 -> 429   ratelimit: limit=3, remaining=0, reset=60
 
 ## After the demos
 
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides. The words are at the end of the presentation script.
+- [ ] Go back to the deck and show the homework and checkpoint slides. The words are at the end of the presentation script.
 
 ## If it goes wrong
 

@@ -16,8 +16,6 @@
 
 **Live build:** a server in eight lines, inspected in Thunder Client and with `curl -v` (every header read aloud); three routes by hand plus a 404 and a 405 for a known path with the wrong method, serving the data from your `store.js`; a `?limit=` query parameter (and what to do with `?limit=abc`); a JSON `POST` body read from the request stream, including malformed JSON answered with 400; sending a response twice and reading `ERR_HTTP_HEADERS_SENT`; `GET /export` streaming a file as the response with `pipeline(createReadStream(file), res)`; and the routing pulled out into a pure `matchRoute(method, path)` function whose results are printed with `console.table` (an unknown path and a wrong method included).
 
-**Classwork:** add a `DELETE` route returning 204 with no body (test it in Thunder Client, or `curl -X DELETE`); add a `limit` query parameter to `GET /items`: `?limit=2` returns two, no parameter returns all, `?limit=abc` returns 400 instead of crashing.
-
 **Homework — one more route:** add one more route to the server built in the session, returning JSON with a correct status code, add it to the `matchRoute` table and check that the printed table shows it. Then, in the README, list the three most annoying things you had to write by hand: that list is session 5's agenda. Install the TypeScript tools from the one-line message sent after this session, so session 5 starts on a working setup. (about 1 hour)
 **Acceptance:** the route works, with the correct `Content-Type` and status code; the extended `matchRoute` table prints the new route correctly; the README list is present.
 

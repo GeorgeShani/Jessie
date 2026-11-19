@@ -4,7 +4,7 @@
 
 **Objective:** show your own API working and explain one decision in it.
 
-**Format:** a short introduction (5 min), demonstrations (about 75 min, roughly five minutes each, four if more than twelve people stay) and a short closing (10 min). This session teaches nothing new: there is no new material and no classwork block. It is not a defense and nothing is graded; an unfinished project may be shown as it is.
+**Format:** a short introduction (5 min), demonstrations (about 75 min, roughly five minutes each, four if more than twelve people stay) and a short closing (10 min). This session teaches nothing new: there is no new material. It is not a defense and nothing is graded; an unfinished project may be shown as it is.
 
 **Demonstrations:** show your API working with a few requests, then explain **one** design decision: why that schema, that status code, that structure. Volunteers go first. Useful questions people ask: "why did you split those into two tables?", "what happens if someone posts an empty title?", "how does the second user get blocked from the first user's data?", "what would you change if you rebuilt it?"
 

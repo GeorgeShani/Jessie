@@ -56,6 +56,22 @@ For every demo you get:
 
 **VS CODE** Create `machine.js`.
 
+**THE FINISHED FILE `machine.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import os from "node:os";
+
+console.log("Operating system:", process.platform);
+console.log("Processor type:  ", process.arch);
+console.log("Node version:    ", process.version);
+console.log("Running in:      ", process.cwd());
+console.log("Process id:      ", process.pid);
+console.log("CPU cores:       ", os.cpus().length);
+console.log("Total memory:    ", Math.round(os.totalmem() / 1024 ** 3), "GB");
+console.log("Computer name:   ", os.hostname());
+console.log("Home folder:     ", os.homedir());
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -136,6 +152,24 @@ Home folder:      C:\Users\HP
 **GOAL:** *Show that Node can create, read, and delete real files on the disk.*
 
 **VS CODE** Create `files-power.js`.
+
+**THE FINISHED FILE `files-power.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { readFile, stat, unlink, writeFile } from "node:fs/promises";
+
+await writeFile("hello.txt", "Hello from Node!\n");
+console.log("1. written");
+
+const text = await readFile("hello.txt", "utf-8");
+console.log("2. read back:", JSON.stringify(text));
+
+const info = await stat("hello.txt");
+console.log("3. size in bytes:", info.size, "| is a file:", info.isFile());
+
+await unlink("hello.txt");
+console.log("4. deleted");
+```
 
 **TYPE chunk 1**
 
@@ -225,6 +259,19 @@ node files-power.js
 **GOAL:** *Show the most common beginner surprise: everything in `process.argv` is a string, so `"10" + "20"` is `"1020"`.*
 
 **VS CODE** Create `sum.js`.
+
+**THE FINISHED FILE `sum.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const args = process.argv.slice(2);
+
+console.log("The arguments are:", args);
+console.log("Glued together:", args[0] + args[1]);
+
+const numbers = args.map(Number);
+const total = numbers.reduce((sum, n) => sum + n, 0);
+console.log("Added as numbers:", total);
+```
 
 **TYPE chunk 1**
 
@@ -357,6 +404,14 @@ normal message 2
 
 **VS CODE** Create `exit-code.js`.
 
+**THE FINISHED FILE `exit-code.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const code = Number(process.argv[2] ?? 0);
+console.log("About to exit with code", code);
+process.exit(code);
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -414,6 +469,18 @@ Then the exit code again.
 
 **VS CODE** Create `math.js`.
 
+**THE FINISHED FILE `math.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+export const PI = 3.14159;
+export function circleArea(radius) {
+  return PI * radius ** 2;
+}
+export default function double(n) {
+  return n * 2;
+}
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -449,6 +516,18 @@ export default function double(n) {
 *And a third thing, with export default. A file can have only one default export. The difference: the importer does not need the exact name, and may call it whatever it wants.*
 
 **VS CODE** Create `main.js`.
+
+**THE FINISHED FILE `main.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import double, { PI, circleArea } from "./math.js";
+
+console.log("PI:", PI);
+console.log("Area of a circle with radius 2:", circleArea(2));
+console.log("Double of 21:", double(21));
+console.log("This file is in:", import.meta.dirname);
+console.log("This file is:", import.meta.filename);
+```
 
 **TYPE chunk 4**
 
@@ -514,6 +593,19 @@ This file is: C:\...\session-01-demos\main.js
 **GOAL:** *Show that settings come from outside the program, always as text, and that a `.env` file supplies them.*
 
 **VS CODE** Create `env-demo.js`.
+
+**THE FINISHED FILE `env-demo.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const port = process.env.PORT;
+console.log("PORT is:", port, "| its type is:", typeof port);
+
+const portNumber = Number(process.env.PORT ?? 3000);
+console.log("As a number with a default:", portNumber, "| type:", typeof portNumber);
+
+console.log("GREETING:", process.env.GREETING ?? "(not set)");
+console.log("Number of variables in the environment:", Object.keys(process.env).length);
+```
 
 **TYPE chunk 1**
 
@@ -669,7 +761,7 @@ npm uninstall chalk express
 ## After the demos
 
 - [ ] Delete the demo files if you do not want them in the repository. The project students build is the `info` project from the homework, not these demos.
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides (slides 28 to 33). The words are at the end of the presentation script.
+- [ ] Go back to the deck and show the homework and checkpoint slides (slides 28 to 32). The words are at the end of the presentation script.
 
 ## If it goes wrong
 

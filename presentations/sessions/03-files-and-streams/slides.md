@@ -175,11 +175,15 @@ clicks: 1
 <div class="s-head"><div class="j-kicker">Live build · 2</div><h1 class="j-title">A big file, <span class="j-hl">written by a stream</span></h1></div>
 
 ```js
+import { createWriteStream } from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
 async function* lines() {
   for (let i = 1; i <= 3_000_000; i++) {
     yield `line ${i}: the quick brown fox jumps over the lazy dog\n`;
   }
-}
+  }
 
 await pipeline(Readable.from(lines()), createWriteStream("big.txt"));
 console.log("written");
@@ -346,7 +350,8 @@ pipeline failed: ENOENT
 <div v-click>
 
 ```js
-// pipe-crash.js: no error handler anywhere
+import { createReadStream, createWriteStream } from "node:fs";
+
 createReadStream("nope.txt").pipe(createWriteStream("out.txt"));
 ```
 
@@ -532,40 +537,6 @@ clicks: 1
 | splitting a chunk on `\n` by hand | a chunk is bytes, not lines | `node:readline` |
 
 </div>
-
-
----
-layout: jessie
-mascot: none
-clicks: 1
----
-
-<div class="s-head"><div class="j-kicker">Classwork · 20 minutes</div><h1 class="j-title">Two <span class="j-hl">exercises</span></h1></div>
-
-<div class="cols">
-<div class="pn">
-
-#### Your own store, checked by hand
-
-Your own `src/try-store.js` for your own `store.js`.
-
-*Done when it prints the array it wrote, an empty array for a missing file, a readable error for broken JSON, on a temporary path and not in `data/`.*
-
-</div>
-<div class="pn">
-
-#### A Transform of your own
-
-Upper-case, reverse or number the input; run it with `pipeline` from the big file.
-
-Then point it at a missing file: one readable line, not a stack trace.
-
-*Done when the first output line is transformed.*
-
-</div>
-</div>
-
-<div v-click class="note">Finished early? Check what <code>store.js</code> does when the folder it writes into does not exist, then help a neighbour in the collaboration room.</div>
 
 
 ---

@@ -14,8 +14,6 @@
 
 **Live build:** a schema designed on a shared screen; tables, inserts and a `JOIN`; a foreign key refusing to delete a parent row; twenty simultaneous `POST` requests against the JSON-file version, counting what was stored; `store.ts` replaced by real queries (only the store passed to `createApp` changes, the routes do not; the `Store` interface makes the swap safe, and `npm run typecheck` says so if a method is missing; `pg` and `@types/pg` with `-D`) and the same twenty requests run again; SQL injection, then the parameterized fix; a transaction that rolls back.
 
-**Classwork:** write a `JOIN` by hand that answers a real question about the data on screen, and trigger a constraint on purpose.
-
 **Homework — real tables:** design your schema (two tables with proper keys and at least one constraint), commit it as a `.sql` file, and replace the JSON-file store with real queries, parameterized everywhere, with the connection string read from `DATABASE_URL` (and an entry for it in `.env.example`). Retire the JSON store and its check script together. (about 1 hour)
 **Acceptance:** the schema file runs on an empty database, the twenty-request script stores all twenty, there is no string-concatenated SQL anywhere, `DATABASE_URL` comes from the environment, and `npm run typecheck` still passes.
 

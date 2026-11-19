@@ -274,8 +274,10 @@ clicks: 2
 const path = process.argv[2] ?? "async";
 const url = `http://localhost:3000/${path}`;
 console.time(`two requests to /${path}`);
-await Promise.all([fetch(url).then((r) => r.text()),
-                   fetch(url).then((r) => r.text())]);
+await Promise.all([
+  fetch(url).then((r) => r.text()),
+  fetch(url).then((r) => r.text()),
+]);
 console.timeEnd(`two requests to /${path}`);
 ```
 
@@ -499,40 +501,6 @@ clicks: 1
 | `Promise.all` where one failure should not cancel the rest | the other results are lost | `allSettled` |
 | a `catch` that only logs | the program carries on as if nothing happened | decide what happens next |
 
-</div>
-
-
----
-layout: jessie
-mascot: none
-clicks: 1
----
-
-<div class="s-head"><div class="j-kicker">Classwork · 20 minutes</div><h1 class="j-title">Two <span class="j-hl">exercises</span></h1></div>
-
-<div class="cols">
-<div class="pn">
-
-#### In pairs, over voice
-
-Write three lines: a `console.log`, a `setTimeout(fn, 0)`, a `Promise.resolve().then(fn)`.
-
-Predict the order **out loud**, run it, swap the lines, predict again.
-
-*Done when both of you can explain why the microtask beat the timer.*
-
-</div>
-<div class="pn">
-
-#### Alone
-
-Take the five-second sequential script and make it take one second with `Promise.all`, timed with `console.time`.
-
-Then make one task fail and switch to `Promise.allSettled`.
-
-*Done when it prints about one second and a failure does not hide the other four.*
-
-</div>
 </div>
 
 

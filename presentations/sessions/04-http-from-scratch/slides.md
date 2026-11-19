@@ -243,7 +243,7 @@ clicks: 2
 
 ```js
 const url = new URL(req.url, "http://localhost");
-// ...
+let books = await store.readAll();
 const limit = url.searchParams.get("limit");
 if (limit !== null) {
   const n = Number(limit);
@@ -481,36 +481,6 @@ clicks: 1
 | `Number("abc")` flowing on as `NaN` | an unchecked input | check it, answer 400 |
 | a route table with only the happy path | misses the real bugs | add the unknown path and the wrong method |
 
-</div>
-
-
----
-layout: jessie
-mascot: none
-clicks: 1
----
-
-<div class="s-head"><div class="j-kicker">Classwork · 20 minutes</div><h1 class="j-title">Two <span class="j-hl">exercises</span></h1></div>
-
-<div class="cols">
-<div class="pn">
-
-#### A DELETE route
-
-Return **204 with no body**. Test it in Thunder Client (`curl -X DELETE` is the terminal variant).
-
-*Done when the response has no body and status 204, not 200.*
-
-</div>
-<div class="pn">
-
-#### A limit parameter
-
-On your `GET /items`: `?limit=2` returns two, no parameter returns all, `?limit=abc` returns **400** instead of a crash.
-
-*Done when all three behave.*
-
-</div>
 </div>
 
 

@@ -16,8 +16,6 @@
 
 **Live build:** a puzzle of `console.log`, `setTimeout(fn, 0)` and `Promise.resolve().then()` — predict the order, then run it; two HTTP handlers, one blocking and one not, hit with two concurrent requests; a heavy synchronous loop that stalls every other request; five one-second tasks awaited in a loop (five seconds), then with `Promise.all` (one second), timed with `console.time`; one task failing, with `all` and with `allSettled`; a timeout with `Promise.race`; a promise that rejects with no handler.
 
-**Classwork:** in pairs over voice, predict the output order of three lines out loud, then swap them and predict again; alone, make the five-second sequential script take one second with `Promise.all`, then make one task fail and switch to `Promise.allSettled`.
-
 **Homework — the slow script:** a provided script processes five files one after another and takes about eight seconds; one file does not exist. Make it faster, make it survive the missing file (the other four are still processed and the failure is reported at the end), and in three sentences in the README explain *why* it was slow. "It wasn't async" is not an answer: name the mechanism. (about 1 hour)
 **Acceptance:** measurably faster with `console.time`, the missing file is reported without stopping the other four, and the README identifies sequential awaiting of independent operations.
 

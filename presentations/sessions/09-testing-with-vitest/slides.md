@@ -285,7 +285,7 @@ clicks: 1
 
 </div>
 
-<div v-click class="rule">Assertions, isolation and HTTP tests <b>transfer across runners</b>. In an existing project, follow its runner. The comparison document is in the repository (<code>docs/vitest-vs-jest-EN.md</code>).</div>
+<div v-click class="rule">Assertions, isolation and HTTP tests <b>transfer across runners</b>. In an existing project, follow its runner.</div>
 
 ---
 layout: jessie
@@ -760,9 +760,14 @@ clicks: 2
 
 ```text
 $ npm run test:coverage
-File        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
-All files   |   67.44 |    ...   |   ...   |   67.44 | ...
- app.ts     |    97.5 |    ...   |   ...   |    97.5 | ...
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+All files    |   63.54 |    57.89 |      65 |   67.44 |
+ app.ts      |   87.23 |    69.56 |     100 |    97.5 | 73
+ auth.ts     |   91.66 |    83.33 |     100 |     100 | 25
+ db.ts       |       0 |      100 |     100 |       0 | 4
+ errors.ts   |      75 |       50 |     100 |      75 | 19-20
+ pg-store.ts |    6.25 |      100 |       0 |    6.25 | 10-41
+ users.ts    |       0 |        0 |       0 |       0 | 16-35
 ```
 
 <div v-click class="pts sm">

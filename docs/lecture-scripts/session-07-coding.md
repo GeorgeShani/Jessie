@@ -53,6 +53,22 @@ The presentation already explained the code on the slides (`schema.sql`, inserts
 
 **VS CODE** Create `schema.sql`.
 
+**THE FINISHED FILE `schema.sql`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```sql
+CREATE TABLE authors (
+  id   SERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE books (
+  id        SERIAL PRIMARY KEY,
+  title     TEXT NOT NULL,
+  pages     INTEGER CHECK (pages > 0),
+  author_id INTEGER NOT NULL REFERENCES authors(id)
+);
+```
+
 **TYPE chunk 1**
 
 ```sql
@@ -304,6 +320,33 @@ ERROR:  update or delete on table "authors" violates foreign key constraint "boo
 
 **VS CODE** Create `injection.ts`.
 
+**THE FINISHED FILE `injection.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import pg from "pg";
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+await pool.query(`
+  DROP TABLE IF EXISTS users;
+  CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, secret TEXT);
+  INSERT INTO users (name, secret) VALUES ('alice', 'alice-secret'), ('bob', 'bob-secret');
+`);
+
+const evil = "x' OR '1'='1";
+
+const unsafeSql = `SELECT name FROM users WHERE name = '${evil}'`;
+console.log("UNSAFE query text :", unsafeSql);
+console.log("UNSAFE result     :", (await pool.query(unsafeSql)).rows);
+
+console.log();
+console.log("SAFE query text   : SELECT name FROM users WHERE name = $1");
+console.log("SAFE parameter    :", JSON.stringify(evil));
+console.log("SAFE result       :", (await pool.query("SELECT name FROM users WHERE name = $1", [evil])).rows);
+
+await pool.end();
+```
+
 **TYPE chunk 1**
 
 ```ts
@@ -393,6 +436,47 @@ SAFE result       : []
 **GOAL:** *Show a transaction undoing half-finished work.*
 
 **VS CODE** Create `transaction.ts`.
+
+**THE FINISHED FILE `transaction.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import pg from "pg";
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+await pool.query(`
+  DROP TABLE IF EXISTS accounts;
+  CREATE TABLE accounts (id SERIAL PRIMARY KEY, owner TEXT, balance INTEGER CHECK (balance >= 0));
+  INSERT INTO accounts (owner, balance) VALUES ('alice', 100), ('bob', 0);
+`);
+
+const balances = async () => (await pool.query("SELECT owner, balance FROM accounts ORDER BY id")).rows;
+
+async function transfer(from: string, to: string, amount: number) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("UPDATE accounts SET balance = balance - $1 WHERE owner = $2", [amount, from]);
+    console.log("  after the first UPDATE, inside the transaction:", (await client.query("SELECT owner, balance FROM accounts ORDER BY id")).rows);
+    await client.query("UPDATE accounts SET balance = balance + $1 WHERE owner = $2", [amount, to]);
+    await client.query("COMMIT");
+    console.log("  committed");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.log("  rolled back:", (err as Error).message);
+  } finally {
+    client.release();
+  }
+}
+
+console.log("start      ", await balances());
+console.log("transfer 30"); await transfer("alice", "bob", 30);
+console.log("now        ", await balances());
+console.log("transfer 500 (alice only has 70)"); await transfer("alice", "bob", 500);
+console.log("now        ", await balances());
+
+await pool.end();
+```
 
 **TYPE chunk 1**
 
@@ -547,7 +631,7 @@ npx tsx --env-file=.env connect.ts
 
 - [ ] In psql, clean up: `DROP TABLE users, accounts;`. Leave `authors` and `books` if you want them for the explanation of the homework.
 - [ ] Remind students: the `.env` file and passwords are never committed.
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides. The words are at the end of the presentation script.
+- [ ] Go back to the deck and show the homework and checkpoint slides. The words are at the end of the presentation script.
 
 ## If it goes wrong
 

@@ -32,7 +32,7 @@
 - [ ] Discord voice channel with **screen sharing allowed for students**. Test that a student's share works.
 - [ ] A list of who is in the room, to tick off as they demonstrate.
 - [ ] The `/badge` command ready (Jessie), and the text channel open for the closing list.
-- [ ] A reference API you can start if nobody volunteers first: `docs/demo/s08` (it needs a database and a `JWT_SECRET`; see `docs/demo/README.md`).
+- [ ] Your own finished session 8 API, to start if nobody volunteers first (it needs a database and a `JWT_SECRET`).
 - [ ] The next-steps list ready to paste into the text channel (at the end of this script).
 
 ## The map of the 90 minutes
@@ -500,7 +500,7 @@ git push --tags
 
 | Problem | What to do |
 |---|---|
-| Nobody volunteers | Start the reference API (`docs/demo/s08`) and show the eight-step demo yourself. It breaks the ice. |
+| Nobody volunteers | Start your own finished session 8 API and show the eight-step demo yourself. It breaks the ice. |
 | A student's screen share fails | *"No problem, take a moment. We will come back to you."* Move on. |
 | Someone has nothing to show | *"Show us what runs, even a health route."* Count it as a demonstration. |
 | Time runs out before everyone | Offer a short follow-up in the text channel or the next day. Everyone still gets the badge. |

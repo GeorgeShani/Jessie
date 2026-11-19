@@ -52,6 +52,40 @@ The presentation already explained the code on the slides (the directory scanner
 
 **VS CODE** Create `fs-playground.js`.
 
+**THE FINISHED FILE `fs-playground.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { appendFile, copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+
+await mkdir("playground/notes/2026", { recursive: true });
+console.log("1. made a folder three levels deep");
+
+await writeFile("playground/notes/todo.txt", "buy milk\n");
+await appendFile("playground/notes/todo.txt", "learn streams\n");
+console.log("2. todo.txt now contains:", JSON.stringify(await readFile("playground/notes/todo.txt", "utf-8")));
+
+await copyFile("playground/notes/todo.txt", "playground/notes/2026/backup.txt");
+await rename("playground/notes/todo.txt", "playground/notes/done.txt");
+console.log("3. copied one file, renamed another");
+
+const entries = await readdir("playground/notes", { withFileTypes: true });
+for (const entry of entries) {
+  console.log("   ", entry.isDirectory() ? "[folder]" : "[file]  ", entry.name);
+}
+
+const info = await stat("playground/notes/done.txt");
+console.log("4. done.txt:", info.size, "bytes, changed at", info.mtime.toISOString());
+
+await rm("playground", { recursive: true });
+console.log("5. removed everything again");
+
+try {
+  await readFile("playground/notes/done.txt", "utf-8");
+} catch (err) {
+  console.log("6. reading a missing file gives code:", err.code);
+}
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -183,6 +217,38 @@ node fs-playground.js
 
 **VS CODE** Create `path-lab.js`.
 
+**THE FINISHED FILE `path-lab.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import path from "node:path";
+
+const file = "/home/nino/projects/books/data/books.json";
+
+console.log("basename:", path.basename(file));
+console.log("dirname: ", path.dirname(file));
+console.log("extname: ", path.extname(file));
+console.log("parse:   ", path.parse(file));
+console.log("join:    ", path.join("data", "..", "data", "books.json"));
+console.log("relative:", path.relative("/home/nino/projects", file));
+
+const uploads = path.resolve("uploads");
+
+function safeJoin(name) {
+  const full = path.resolve(uploads, name);
+  if (!full.startsWith(uploads + path.sep)) throw new Error(`blocked: ${name} escapes the uploads folder`);
+  return full;
+}
+
+console.log("\nsafe name:  ", safeJoin("photo.png"));
+for (const bad of ["../../secret.txt", "/etc/passwd"]) {
+  try {
+    safeJoin(bad);
+  } catch (err) {
+    console.log("attack:     ", err.message);
+  }
+}
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -289,6 +355,21 @@ attack:      blocked: /etc/passwd escapes the uploads folder
 
 **VS CODE** Create `make-lines.js`. (This only makes a test file.)
 
+**THE FINISHED FILE `make-lines.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { createWriteStream } from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+async function* lines() {
+  for (let i = 1; i <= 500_000; i++) yield `line ${i}: the quick brown fox jumps over the lazy dog\n`;
+}
+
+await pipeline(Readable.from(lines()), createWriteStream("lines.txt"));
+console.log("lines.txt written");
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -331,6 +412,23 @@ node make-lines.js
 ```
 
 **VS CODE** Create `gzip-stream.js`.
+
+**THE FINISHED FILE `gzip-stream.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { createReadStream, createWriteStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
+
+await pipeline(createReadStream("lines.txt"), createGzip(), createWriteStream("lines.txt.gz"));
+
+const before = (await stat("lines.txt")).size;
+const after = (await stat("lines.txt.gz")).size;
+console.log(`before: ${(before / 1024 / 1024).toFixed(1)} MB`);
+console.log(`after:  ${(after / 1024 / 1024).toFixed(1)} MB`);
+console.log(`the compressed file is ${Math.round((after / before) * 100)}% of the original`);
+```
 
 **TYPE chunk 4**
 
@@ -399,6 +497,40 @@ the compressed file is 5% of the original
 
 **VS CODE** Create `backpressure.js`.
 
+**THE FINISHED FILE `backpressure.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { Writable } from "node:stream";
+
+let chunksWritten = 0;
+
+const slowWriter = new Writable({
+  highWaterMark: 32,
+  write(chunk, _encoding, callback) {
+    chunksWritten++;
+    setTimeout(callback, 50);
+  },
+});
+
+let drains = 0;
+slowWriter.on("drain", () => {
+  drains++;
+  console.log(`  >>> drain event #${drains}: the buffer is empty again, keep writing`);
+});
+
+const chunk = "x".repeat(20);
+for (let i = 1; i <= 8; i++) {
+  const hasRoom = slowWriter.write(chunk);
+  console.log(`write ${i}: returned ${hasRoom} ${hasRoom ? "" : "(buffer full: STOP writing)"}`);
+  if (!hasRoom) {
+    await new Promise((resolve) => slowWriter.once("drain", resolve));
+  }
+}
+
+slowWriter.end();
+console.log(`\ntotal drains: ${drains}`);
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -450,6 +582,8 @@ for (let i = 1; i <= 8; i++) {
   console.log(`write ${i}: returned ${hasRoom} ${hasRoom ? "" : "(buffer full: STOP writing)"}`);
 ```
 
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
+
 **SAY WHILE TYPING**
 
 *Now the writer side. A chunk of twenty characters, from x repeat twenty. A loop of eight writes. Here is the secret everybody forgets: write does not only write. It also returns true or false. True means there is still room, keep going. False means the buffer is full: please stop. I save it as has room and print it.*
@@ -486,8 +620,14 @@ write 2: returned false (buffer full: STOP writing)
   >>> drain event #1: the buffer is empty again, keep writing
 write 3: returned true
 write 4: returned false (buffer full: STOP writing)
-  >>> drain event #2: ...
-...
+  >>> drain event #2: the buffer is empty again, keep writing
+write 5: returned true
+write 6: returned false (buffer full: STOP writing)
+  >>> drain event #3: the buffer is empty again, keep writing
+write 7: returned true
+write 8: returned false (buffer full: STOP writing)
+  >>> drain event #4: the buffer is empty again, keep writing
+
 total drains: 4
 ```
 
@@ -504,6 +644,34 @@ total drains: 4
 **GOAL:** *Show that a pass-through Transform can watch data go by without changing it.*
 
 **VS CODE** Create `progress-copy.js`.
+
+**THE FINISHED FILE `progress-copy.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { createReadStream, createWriteStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const total = (await stat("lines.txt")).size;
+let seen = 0;
+let lastPercent = -1;
+
+const counter = new Transform({
+  transform(chunk, _encoding, callback) {
+    seen += chunk.length;
+    const percent = Math.floor((seen / total) * 100);
+    if (percent % 10 === 0 && percent !== lastPercent) {
+      lastPercent = percent;
+      console.log(`copied ${percent}% (${(seen / 1024 / 1024).toFixed(1)} MB)`);
+    }
+    callback(null, chunk);
+  },
+});
+
+await pipeline(createReadStream("lines.txt"), counter, createWriteStream("lines-copy.txt"));
+console.log("copy finished");
+```
 
 **TYPE chunk 1**
 
@@ -530,6 +698,8 @@ const counter = new Transform({
     seen += chunk.length;
     const percent = Math.floor((seen / total) * 100);
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -577,6 +747,21 @@ node progress-copy.js
 **GOAL:** *Show that `process.stdin` and `process.stdout` are streams, so your program can sit between other programs.*
 
 **VS CODE** Create `shout.js`.
+
+**THE FINISHED FILE `shout.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const shout = new Transform({
+  transform(chunk, _encoding, callback) {
+    callback(null, chunk.toString().toUpperCase());
+  },
+});
+
+await pipeline(process.stdin, shout, process.stdout);
+```
 
 **TYPE chunk 1**
 
@@ -626,6 +811,38 @@ echo "hello from the terminal" | node shout.js
 **GOAL:** *Show what JSON does to your data, so nobody is surprised by `store.js`.*
 
 **VS CODE** Create `json-gotchas.js`.
+
+**THE FINISHED FILE `json-gotchas.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const book = {
+  title: "Dune",
+  published: new Date("1965-08-01"),
+  rating: undefined,
+  buy() {
+    return "sold";
+  },
+};
+
+console.log("stringify:", JSON.stringify(book));
+console.log("back again:", JSON.parse(JSON.stringify(book)));
+
+const a = { name: "loop" };
+a.self = a;
+try {
+  JSON.stringify(a);
+} catch (err) {
+  console.log("circular:", err.message.split("\n")[0]);
+}
+
+for (const bad of ["{ title: 'Dune' }", '{"title": "Dune",}', ""]) {
+  try {
+    JSON.parse(bad);
+  } catch (err) {
+    console.log(`parse ${JSON.stringify(bad)} ->`, err.name);
+  }
+}
+```
 
 **TYPE chunk 1**
 
@@ -724,6 +941,31 @@ parse "" -> SyntaxError
 
 **VS CODE** Create `ndjson-count.js`.
 
+**THE FINISHED FILE `ndjson-count.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { createReadStream, createWriteStream } from "node:fs";
+import { once } from "node:events";
+import readline from "node:readline";
+
+const out = createWriteStream("logs.ndjson");
+const levels = ["info", "info", "info", "warn", "error"];
+for (let i = 0; i < 100_000; i++) {
+  out.write(JSON.stringify({ id: i, level: levels[i % levels.length] }) + "\n");
+}
+out.end();
+await once(out, "finish");
+
+const counts = {};
+const lines = readline.createInterface({ input: createReadStream("logs.ndjson"), crlfDelay: Infinity });
+for await (const line of lines) {
+  const { level } = JSON.parse(line);
+  counts[level] = (counts[level] ?? 0) + 1;
+}
+console.log(counts);
+console.log("memory used (MB):", Math.round(process.memoryUsage().rss / 1024 / 1024));
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -801,7 +1043,7 @@ memory used (MB): 90
 ## After the demos
 
 - [ ] Delete the generated files (`lines.txt`, `lines.txt.gz`, `lines-copy.txt`, `logs.ndjson`). They are big, and must never be committed.
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides (slides 27 to 31). The words are at the end of the presentation script.
+- [ ] Go back to the deck and show the homework and checkpoint slides (slides 27 to 30). The words are at the end of the presentation script.
 
 ## If it goes wrong
 

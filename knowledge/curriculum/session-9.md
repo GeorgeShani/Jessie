@@ -18,8 +18,6 @@
 
 **Live build:** `npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest`, the `vitest run` test script, one trivial test; a `test.each` table for the Zod schema (the regex field included) with one row made to fail and the diff read aloud; a deliberately failing assertion (fix the test or the code? check which one is wrong first); a hash test (right password verifies, wrong one does not); an expired token tested with fake timers; a first integration test in five lines (`request(createApp({ store, users, secret })).get("/health")`); a fake store typed as `Store`; the full register–login–protected-call flow, a missing token, a tampered token, a second user, and a bad body returning 400 with the field message; one test against the real test database; and a look at `npm run test:coverage`.
 
-**Classwork:** write a `test.each` table for your own validation schema (at least two valid and three invalid inputs, the regex field included) and `npm test` prints it passing; then write one integration test for your own project, a request that should return 401 (no token) or 400 (bad body), using a fake store typed as `Store` and never touching your database. If you finish early, write the ownership test (the second user gets 404).
-
 **Homework — tests for your project:** a `test.each` table for your schema; a hash test and an expired-token test using fake timers; integration tests with a fake store (register, log in and call a protected route for 200; no token for 401; tampered token for 401; a second user asking for the first user's record for 404 or 403); one bad-body test returning 400; optionally one round trip on `DATABASE_URL_TEST`. Also make the project demonstration-ready with the checklist posted after the session, because the demonstration is on Thursday. (about 1 hour)
 **Acceptance:** `npm test` passes with a schema table, one authentication unit test (hash or expiry) and integration tests covering at least one 401 and one ownership check; no test touches your development database; `npm run typecheck` passes.
 
@@ -35,4 +33,4 @@
 - Forgetting to restore the clock: add afterEach(() => vi.useRealTimers()) to the token tests. Keep the Argon2 test on real timers.
 - Chasing the coverage number: one hundred percent means every line ran, not that anything was checked.
 
-**Optional reading:** [Vitest](https://vitest.dev/guide/), [Vitest vs Jest (English)](../../docs/vitest-vs-jest-EN.md), [Vitest vs Jest (Georgian)](../../docs/vitest-vs-jest-KA.md), and [the Node.js test runner](https://nodejs.org/api/test.html).
+**Optional reading:** [Vitest](https://vitest.dev/guide/) and [the Node.js test runner](https://nodejs.org/api/test.html).

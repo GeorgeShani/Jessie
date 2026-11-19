@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 23. 2. Do the coding session (Part 2). 3. Finish with slides 24 to 29 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 23. 2. Do the coding session (Part 2). 3. Finish with slides 24 to 28 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -57,11 +57,10 @@
 | 22 | "A promise rejects and nobody catches it" |
 | 23 | The promise nobody catches |
 | 24 | The usual mistakes |
-| 25 | Classwork |
-| 26 | The starter script |
-| 27 | Make it fast |
-| 28 | Six myths, busted |
-| 29 | Checkpoint |
+| 25 | The starter script |
+| 26 | Make it fast |
+| 27 | Six myths, busted |
+| 28 | Checkpoint |
 
 ---
 
@@ -135,7 +134,7 @@
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 import { readFile } from "node:fs";
@@ -174,6 +173,17 @@ console.log("await:   ", text.length, "characters");
 
 ## SLIDE 6 · What prints, in what order?
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+*(this code is on slide 7 of the deck)*
+
+```js
+console.log("1. sync");
+setTimeout(() => console.log("2. setTimeout 0"), 0);
+Promise.resolve().then(() => console.log("3. promise"));
+console.log("4. sync, end of file");
+```
+
 *Now a puzzle. Predict first.*
 
 *Look at this code. A sync log. A set timeout of zero. A promise that resolves and logs. And another sync log.*
@@ -191,6 +201,17 @@ console.log("await:   ", text.length, "characters");
 *Written second, printed last. Promise callbacks jump the queue.*
 
 *We will type this ourselves in a few minutes. First, why this happens.*
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+*(this code is on slide 7 of the deck)*
+
+```text
+1. sync
+4. sync, end of file
+3. promise
+2. setTimeout 0
+```
 
 ## SLIDE 8 · I/O is slow
 
@@ -268,6 +289,12 @@ console.log("await:   ", text.length, "characters");
 
 ## SLIDE 11 · process.nextTick
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+process.nextTick(() => console.log("5. nextTick"));
+```
+
 *One more. Process dot next tick. I name it and move on.*
 
 *In a project with type module, which is every one of your projects, next tick prints after the promise. In an old CommonJS file the order is the reverse. That is what most tutorials show.*
@@ -304,11 +331,50 @@ console.log("await:   ", text.length, "characters");
 
 ## SLIDE 13 · Waiting is fine. Working blocks.
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+*(this code is on slide 14 of the deck)*
+
+```js
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function blockFor(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {}        // a busy loop: nothing else can run
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.url === "/async") {
+    await sleep(2000);               // waiting: the loop is free
+    res.end("async done\n");
+  } else if (req.url === "/blocking") {
+    blockFor(2000);                  // working: the loop is stuck
+    res.end("blocking done\n");
+  } else {
+    res.end("ok\n");
+  }
+});
+```
+
+*(this code is on slide 15 of the deck)*
+
+```js
+// hit.js: send two requests at once, time both
+const path = process.argv[2] ?? "async";
+const url = `http://localhost:3000/${path}`;
+console.time(`two requests to /${path}`);
+await Promise.all([
+  fetch(url).then((r) => r.text()),
+  fetch(url).then((r) => r.text()),
+]);
+console.timeEnd(`two requests to /${path}`);
+```
+
 *Now the dangerous one. Two handlers.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 import http from "node:http";
@@ -357,13 +423,16 @@ server.listen(3000, () => console.log("http://localhost:3000"));
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```js
 const path = process.argv[2] ?? "async";
 const url = `http://localhost:3000/${path}`;
 console.time(`two requests to /${path}`);
-await Promise.all([fetch(url).then((r) => r.text()), fetch(url).then((r) => r.text())]);
+await Promise.all([
+  fetch(url).then((r) => r.text()),
+  fetch(url).then((r) => r.text()),
+]);
 console.timeEnd(`two requests to /${path}`);
 ```
 
@@ -395,11 +464,32 @@ console.timeEnd(`two requests to /${path}`);
 
 ---
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+*(this code is on slide 15 of the deck)*
+
+```text
+$ node hit.js async       two requests to /async: 2.07s
+$ node hit.js blocking    two requests to /blocking: 4.05s
+```
+
 ## SLIDE 16 · One request poisons everyone
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+// poison.js: start a blocking request, then time one that should be instant
+const slow = fetch("http://localhost:3000/blocking").then((r) => r.text());
+await sleep(200);
+console.time("GET / (should be instant)");
+await fetch("http://localhost:3000/").then((r) => r.text());
+console.timeEnd("GET / (should be instant)");
+await slow;
+```
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -435,11 +525,17 @@ await slow;
 
 ---
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+GET / (should be instant): 1.8s
+```
+
 ## SLIDE 17 · Sequential by accident
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -474,6 +570,22 @@ console.log(results);
 
 ## SLIDE 18 · Five seconds or one
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+const task = async (n) => { await sleep(1000); return `task ${n}`; };
+
+console.time("one after another");
+for (const n of [1, 2, 3, 4, 5]) {
+  await task(n);                                   // waits before starting the next
+}
+console.timeEnd("one after another");              // about 5 s
+
+console.time("together");
+const results = await Promise.all([1, 2, 3, 4, 5].map(task));
+console.timeEnd("together");                       // about 1 s
+```
+
 *Same point on a slide.*
 
 **CLICK** *Await in a loop over independent work is sequential by accident. It is the most common performance bug in backend code.*
@@ -498,7 +610,7 @@ console.log(results);
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -552,6 +664,26 @@ console.log(settled.map((s) => (s.status === "fulfilled" ? s.value : `FAILED (${
 
 ## SLIDE 20 · When one of them fails
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+const task = async (n) => {
+  await sleep(300 * n);
+  if (n === 3) throw new Error(`task ${n} failed`);
+  return `task ${n}`;
+};
+
+try {
+  console.log(await Promise.all([1, 2, 3, 4, 5].map(task)));
+} catch (err) {
+  console.log("Promise.all rejected:", err.message);
+}
+
+const settled = await Promise.allSettled([1, 2, 3, 4, 5].map(task));
+console.log(settled.map((s) =>
+  s.status === "fulfilled" ? s.value : `FAILED (${s.reason.message})`));
+```
+
 *The same code, on the slide.*
 
 **CLICK** *Promise all lost the other four. All settled reported all five.*
@@ -560,11 +692,34 @@ console.log(settled.map((s) => (s.status === "fulfilled" ? s.value : `FAILED (${
 
 ---
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+Promise.all rejected: task 3 failed
+[ 'task 1', 'task 2', 'FAILED (task 3 failed)', 'task 4', 'task 5' ]
+```
+
 ## SLIDE 21 · A timeout with race
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+const timeout = (ms) =>
+  new Promise((_, reject) => setTimeout(() => reject(new Error("timed out")), ms));
+
+try {
+  console.log(await Promise.race([
+    sleep(2000).then(() => "slow result"),
+    timeout(500),
+  ]));
+} catch (err) {
+  console.log(err.message);                 // timed out, after half a second
+}
+```
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -601,9 +756,16 @@ try {
 
 ## SLIDE 23 · The promise nobody catches
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+Promise.reject(new Error("nobody catches me"));
+setTimeout(() => console.log("this line never prints"), 1000);
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```js
 Promise.reject(new Error("nobody catches me"));
@@ -636,25 +798,21 @@ setTimeout(() => console.log("this line never prints"), 1000);
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+Error: nobody catches me
+$ echo $?
+1
+```
+
 ## SLIDE 24 · The usual mistakes
 
 *Here are the mistakes I see every time. Look at them later.*
 
 *The two to remember: await in a loop over independent work, and await inside for each.*
 
-## SLIDE 25 · Classwork
-
-*Twenty minutes. Two exercises.*
-
-*In pairs, over voice. Write three lines: a console dot log, a set timeout of zero, and a promise resolve then. Predict the order out loud to your partner. Run it. Swap the lines, and predict again. Done when both of you can explain why the microtask beat the timer. Explain, not just state.*
-
-*Alone: take the five-second script and make it take one second with Promise dot all. Time it with console dot time. Then make one task fail and switch to all settled.*
-
-**CLICK** *Go. I will stay quiet in the voice channel.*
-
----
-
-## SLIDE 26 · The starter script
+## SLIDE 25 · The starter script
 
 *Now your homework. I am pushing a starter script to the shared repository.*
 
@@ -666,7 +824,7 @@ setTimeout(() => console.log("this line never prints"), 1000);
 
 *A good answer says what the script was doing: awaiting independent operations one after another, in sequence, so the waits added up, instead of waiting for all of them together.*
 
-## SLIDE 27 · Make it fast
+## SLIDE 26 · Make it fast
 
 **CLICK** (four times) *Process the five files together, not one by one.*
 
@@ -680,13 +838,13 @@ setTimeout(() => console.log("this line never prints"), 1000);
 
 *Remember: if you have an exam or a deadline, that comes first. This homework is extra. Message me if you need it smaller.*
 
-## SLIDE 28 · Six myths, busted
+## SLIDE 27 · Six myths, busted
 
 **CLICK** six times, read each.
 
 *Async makes code faster: no, it makes it non-blocking. Await in a loop is fine: it is sequential by accident. Await inside for each waits: it does not. Set timeout a hundred runs at a hundred: no earlier than. Promise all keeps the other results: it does not. A catch that logs is handling it: decide what the program does next.*
 
-## SLIDE 29 · Checkpoint
+## SLIDE 28 · Checkpoint
 
 *You made it. Session two is done.*
 

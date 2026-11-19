@@ -51,6 +51,19 @@ The presentation already explained the code on the slides (the two handlers, the
 
 **VS CODE** Create `loop-order.js`.
 
+**THE FINISHED FILE `loop-order.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+console.log("A. start of the file");
+
+setTimeout(() => console.log("E. setTimeout 0"), 0);
+setImmediate(() => console.log("F. setImmediate"));
+process.nextTick(() => console.log("C. nextTick"));
+Promise.resolve().then(() => console.log("D. promise"));
+
+console.log("B. end of the file");
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -124,6 +137,18 @@ F. setImmediate
 
 **VS CODE** Create `io-order.js`.
 
+**THE FINISHED FILE `io-order.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { readFile } from "node:fs";
+
+readFile("io-order.js", () => {
+  console.log("1. the file has been read (we are inside an I/O callback)");
+  setTimeout(() => console.log("3. setTimeout 0"), 0);
+  setImmediate(() => console.log("2. setImmediate"));
+});
+```
+
 **TYPE chunk 5**
 
 ```js
@@ -131,6 +156,8 @@ import { readFile } from "node:fs";
 
 readFile("io-order.js", () => {
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -176,6 +203,30 @@ node io-order.js
 **GOAL:** *Make the difference between waiting and working visible: a ticking heartbeat that stops when the loop is stuck.*
 
 **VS CODE** Create `heartbeat.js`.
+
+**THE FINISHED FILE `heartbeat.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const start = Date.now();
+const ticker = setInterval(() => {
+  console.log(`  tick at ${Date.now() - start} ms`);
+}, 100);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+console.log("1. WAITING for 500 ms (the loop is free)");
+await sleep(500);
+
+console.log("2. WORKING for 500 ms (the loop is stuck)");
+const end = Date.now() + 500;
+while (Date.now() < end) {}
+
+console.log("3. back to waiting for 300 ms");
+await sleep(300);
+
+clearInterval(ticker);
+console.log("done");
+```
 
 **TYPE chunk 1**
 
@@ -279,6 +330,27 @@ done
 
 **VS CODE** Create `lag-meter.js`.
 
+**THE FINISHED FILE `lag-meter.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+let last = Date.now();
+
+const meter = setInterval(() => {
+  const now = Date.now();
+  const lag = now - last - 100;
+  console.log(`event loop lag: ${lag} ms`);
+  last = now;
+}, 100);
+
+setTimeout(() => {
+  console.log(">>> blocking the loop for 400 ms now");
+  const end = Date.now() + 400;
+  while (Date.now() < end) {}
+}, 350);
+
+setTimeout(() => clearInterval(meter), 1200);
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -331,18 +403,20 @@ node lag-meter.js
 **YOU SEE** (about)
 
 ```
-event loop lag: 11 ms
+event loop lag: 14 ms
+event loop lag: 10 ms
 event loop lag: 8 ms
-event loop lag: 9 ms
 >>> blocking the loop for 400 ms now
-event loop lag: 331 ms
-event loop lag: 12 ms
-...
+event loop lag: 332 ms
+event loop lag: 14 ms
+event loop lag: 11 ms
+event loop lag: 9 ms
+event loop lag: 9 ms
 ```
 
 **EXPLAIN THE RESULT**
 
-*Normally, the lag is a few milliseconds. Then I block the loop at three hundred fifty for four hundred milliseconds. The meter wanted to fire at four hundred, but the thread was busy until seven fifty. So the next reading says: lag, three hundred thirty-one milliseconds.*
+*Normally, the lag is a few milliseconds. Then I block the loop at three hundred fifty for four hundred milliseconds. The meter wanted to fire at four hundred, but the thread was busy until seven fifty. So the next reading says: lag, three hundred thirty-two milliseconds.*
 
 *That is a number a monitoring system can watch. If the lag of a production server climbs, something is blocking the loop. It is the same idea as a heartbeat monitor in a hospital.*
 
@@ -353,6 +427,31 @@ event loop lag: 12 ms
 **GOAL:** *Show the difference between sequential and together as timestamps, not as a claim.*
 
 **VS CODE** Create `timeline.js`.
+
+**THE FINISHED FILE `timeline.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let t0 = Date.now();
+
+async function task(name, ms) {
+  const from = Date.now() - t0;
+  await sleep(ms);
+  const to = Date.now() - t0;
+  console.log(`${name}: started at ${String(from).padStart(4)} ms, finished at ${String(to).padStart(4)} ms`);
+}
+
+console.log("--- one after another ---");
+await task("A (300 ms)", 300);
+await task("B (500 ms)", 500);
+await task("C (200 ms)", 200);
+console.log(`total: ${Date.now() - t0} ms\n`);
+
+t0 = Date.now();
+console.log("--- all together ---");
+await Promise.all([task("A (300 ms)", 300), task("B (500 ms)", 500), task("C (200 ms)", 200)]);
+console.log(`total: ${Date.now() - t0} ms`);
+```
 
 **TYPE chunk 1**
 
@@ -446,6 +545,23 @@ total: 512 ms
 **GOAL:** *Show that some work really does run on other threads, that the pool has a size, and that the size matters.*
 
 **VS CODE** Create `threadpool.js`.
+
+**THE FINISHED FILE `threadpool.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import { pbkdf2 } from "node:crypto";
+
+const start = Date.now();
+
+function hashOnce(label) {
+  pbkdf2("password", "salt", 400_000, 64, "sha512", () => {
+    console.log(`${label} finished after ${Date.now() - start} ms`);
+  });
+}
+
+const count = Number(process.argv[2] ?? 6);
+for (let i = 1; i <= count; i++) hashOnce(`hash ${i}`);
+```
 
 **TYPE chunk 1**
 
@@ -549,6 +665,29 @@ $env:UV_THREADPOOL_SIZE = 8; node threadpool.js 6
 
 **VS CODE** Create `foreach-trap.js`.
 
+**THE FINISHED FILE `foreach-trap.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const ids = [1, 2, 3];
+
+console.log("--- forEach with await ---");
+ids.forEach(async (id) => {
+  await sleep(100);
+  console.log("  forEach finished item", id);
+});
+console.log("forEach is done (but nothing has finished yet!)");
+
+await sleep(300);
+
+console.log("\n--- for...of with await ---");
+for (const id of ids) {
+  await sleep(100);
+  console.log("  for...of finished item", id);
+}
+console.log("for...of is done (everything really finished)");
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -638,6 +777,20 @@ for...of is done (everything really finished)
 
 **VS CODE** Create `combinators.js`.
 
+**THE FINISHED FILE `combinators.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const wait = (ms, value, fail = false) =>
+  new Promise((resolve, reject) => setTimeout(() => (fail ? reject(new Error(value)) : resolve(value)), ms));
+
+const makeJobs = () => [wait(100, "fast"), wait(300, "slow"), wait(200, "broken", true)];
+
+console.log("all:        ", await Promise.all(makeJobs()).catch((e) => "REJECTED: " + e.message));
+console.log("allSettled: ", (await Promise.allSettled(makeJobs())).map((r) => r.status));
+console.log("race:       ", await Promise.race(makeJobs()).catch((e) => "REJECTED: " + e.message));
+console.log("any:        ", await Promise.any(makeJobs()).catch((e) => "REJECTED: " + e.message));
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -707,6 +860,18 @@ any:         fast
 
 **VS CODE** Create `unhandled.js`.
 
+**THE FINISHED FILE `unhandled.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+process.on("unhandledRejection", (reason) => {
+  console.log("Safety net caught an unhandled rejection:", reason.message);
+});
+
+Promise.reject(new Error("nobody caught me"));
+
+setTimeout(() => console.log("The program is still alive after 500 ms"), 500);
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -764,8 +929,8 @@ The program is still alive after 500 ms
 
 ## After the demos
 
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides (slides 24 to 29). The words are at the end of the presentation script.
-- [ ] Push the homework starter (`docs/demo/s02/starter`) to the shared repository.
+- [ ] Go back to the deck and show the homework and checkpoint slides (slides 24 to 28). The words are at the end of the presentation script.
+- [ ] Push the homework starter script to the shared repository.
 
 ## If it goes wrong
 

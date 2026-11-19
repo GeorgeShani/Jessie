@@ -322,11 +322,12 @@ clicks: 2
 ```json
 {
   "name": "session-01",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "start": "node info.js"
   }
-}
+  }
 ```
 
 </div>
@@ -538,38 +539,6 @@ clicks: 1
 | forgetting `--` in `npm start -- Nino` | npm swallows the argument | add `--` |
 
 </div>
-
-
----
-layout: jessie
-mascot: none
-clicks: 1
----
-
-<div class="s-head"><div class="j-kicker">Classwork · 20 minutes</div><h1 class="j-title">Two <span class="j-hl">exercises</span></h1></div>
-
-<div class="cols">
-<div class="pn">
-
-#### Extend info.js
-
-Print `process.cwd()` and `process.pid` as well.
-
-*Done when it prints four facts about the process, not three.*
-
-</div>
-<div class="pn">
-
-#### Its own module
-
-`greet.js` exports a function; `info.js` imports it; `npm start -- Nino` still works.
-
-*Done when the greeting code is out of `info.js` and the `start` script is in `package.json`.*
-
-</div>
-</div>
-
-<div v-click class="note">State the acceptance first, then go quiet in the voice channel and watch the text channel. Most finish both in under fifteen minutes.</div>
 
 
 ---

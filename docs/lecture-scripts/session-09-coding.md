@@ -66,6 +66,22 @@ export function isExpired(expiresAt: number, now = Date.now()) {
 
 **VS CODE** Create `math.test.ts`. (The name ends in dot test dot ts: that is how Vitest finds test files.)
 
+**THE FINISHED FILE `math.test.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import { describe, expect, it, vi } from "vitest";
+import { add, isExpired } from "./math";
+describe("add", () => {
+  it("adds two numbers", () => {
+    expect(add(2, 3)).toBe(5);
+  });
+  it("compares objects by content with toEqual, not toBe", () => {
+    expect({ a: 1 }).toEqual({ a: 1 });
+    expect({ a: 1 }).not.toBe({ a: 1 });
+  });
+});
+```
+
 **TYPE chunk 2**
 
 ```ts
@@ -85,6 +101,8 @@ describe("add", () => {
     expect(add(2, 3)).toBe(5);
   });
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -198,6 +216,8 @@ describe("isExpired with a fake clock", () => {
     const deadline = Date.now() + 15 * 60 * 1000;
 ```
 
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
+
 **SAY WHILE TYPING**
 
 *A new group, and a test that says: flips exactly at the deadline, without waiting. First, vi dot use fake timers: from now on, time is controlled by me. Then set system time: I decide that now is the first of December, ten o'clock, twenty twenty-six. And I compute a deadline, fifteen minutes from now: fifteen times sixty seconds times a thousand milliseconds.*
@@ -247,6 +267,39 @@ npx vitest run math.test.ts
 **GOAL:** *Test real HTTP routes, with a fake store, fast and with each test isolated.*
 
 **VS CODE** Create `books.ts`.
+
+**THE FINISHED FILE `books.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import express from "express";
+
+export type Book = { id: number; title: string };
+export interface Store {
+  list(): Promise<Book[]>;
+  create(title: string): Promise<Book>;
+}
+
+export function makeApp(store: Store) {
+  const app = express();
+  app.use(express.json());
+  app.get("/books", async (_req, res) => res.json(await store.list()));
+  app.post("/books", async (req, res) => {
+    if (typeof req.body?.title !== "string" || !req.body.title.trim()) {
+      return void res.status(400).json({ error: "title is required" });
+    }
+    res.status(201).json(await store.create(req.body.title.trim()));
+  });
+  return app;
+}
+
+export function memoryStore(): Store {
+  const books: Book[] = [];
+  return {
+    async list() { return [...books]; },
+    async create(title) { const b = { id: books.length + 1, title }; books.push(b); return b; },
+  };
+}
+```
 
 **TYPE chunk 1**
 
@@ -303,6 +356,55 @@ export function memoryStore(): Store {
 
 **VS CODE** Create `books.test.ts`.
 
+**THE FINISHED FILE `books.test.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import type { AddressInfo } from "node:net";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { makeApp, memoryStore } from "./books";
+
+let server: ReturnType<ReturnType<typeof makeApp>["listen"]>;
+let base = "";
+
+beforeEach(async () => {
+  server = makeApp(memoryStore()).listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  base = `http://localhost:${(server.address() as AddressInfo).port}`;
+});
+
+afterEach(() => new Promise((resolve) => server.close(resolve)));
+
+const post = (body: unknown) =>
+  fetch(`${base}/books`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+describe("books API, with a fake store", () => {
+  it("starts empty", async () => {
+    const res = await fetch(`${base}/books`);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual([]);
+  });
+
+  it("creates a book and lists it", async () => {
+    const created = await post({ title: "  Dune  " });
+    expect(created.status).toBe(201);
+    expect(await created.json()).toEqual({ id: 1, title: "Dune" });
+
+    const list = await (await fetch(`${base}/books`)).json();
+    expect(list).toHaveLength(1);
+  });
+
+  it("answers 400 for a bad body", async () => {
+    const res = await post({ title: "   " });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "title is required" });
+  });
+
+  it("each test starts with a fresh store", async () => {
+    expect(await (await fetch(`${base}/books`)).json()).toEqual([]);
+  });
+});
+```
+
 **TYPE chunk 4**
 
 ```ts
@@ -355,6 +457,8 @@ describe("books API, with a fake store", () => {
     expect(await res.json()).toEqual([]);
   });
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -472,7 +576,7 @@ npx vitest run --coverage --coverage.include=math.ts --coverage.include=books.ts
 
 ## After the demos
 
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides. The words are at the end of the presentation script.
+- [ ] Go back to the deck and show the homework and checkpoint slides. The words are at the end of the presentation script.
 - [ ] Remind students: run the tests before every commit. A test that has never been red may test nothing.
 
 ## If it goes wrong

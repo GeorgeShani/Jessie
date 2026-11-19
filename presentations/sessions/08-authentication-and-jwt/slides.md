@@ -402,6 +402,8 @@ clicks: 1
 
 <div class="s-head"><div class="j-kicker">06 · Login attempts</div><h1 class="j-title">A stricter limiter on <span class="j-hl">login</span></h1></div>
 
+<div class="tighter">
+
 ```ts
 const loginLimiter = rateLimit({
   windowMs: 15 * 60_000,   // fifteen minutes
@@ -410,8 +412,19 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-app.post("/auth/login", loginLimiter, async (req, res) => { /* ... */ });
+app.post("/auth/login", loginLimiter, async (req, res) => {
+  const parsed = Credentials.safeParse(req.body);
+  if (!parsed.success) throw new AppError(400, "invalid input");
+
+  const user = await users.findByEmail(parsed.data.email);
+  const ok = user !== undefined
+    && (await argon2.verify(user.passwordHash, parsed.data.password));
+  if (!user || !ok) throw new AppError(401, "wrong email or password");
+  res.json({ token: signToken(user.id, secret) });
+});
 ```
+
+</div>
 
 <div v-click class="rule">Session 6's limiter, but low and on <b>this route only</b>. It slows password guessing to a crawl. The whole-API limiter still applies as well.</div>
 
@@ -475,6 +488,7 @@ clicks: 1
 <div class="s-head"><div class="j-kicker">07 · Build · 1</div><h1 class="j-title">The <span class="j-hl">Store</span> changes shape</h1></div>
 
 ```ts
+// What the routes need from storage: every method takes the user.
 export interface Store {
   list(userId: number): Promise<Book[]>;
   get(userId: number, id: number): Promise<Book | undefined>;
@@ -627,13 +641,14 @@ clicks: 2
 ```text
 $ node -e "console.log('JWT_SECRET=' +
     require('crypto').randomBytes(32).toString('hex'))"
-JWT_SECRET=9f2c...   (64 hex characters; goes in .env, never in Git)
+JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
 ```
 
 <div v-click>
 
 ```ts
-// server.ts
+import { createPgUserStore } from "./users";
+
 const secret = process.env.JWT_SECRET;   // string | undefined
 if (!secret) {
   console.error("JWT_SECRET is not set. Add it to .env (see .env.example).");
@@ -777,7 +792,7 @@ User A creates a book (`201`). User B asks for it by id.
 
 ```text
 GET /books/1   (as B)
-200  { "id": 1, "title": "Dune" ... }
+200  { "id": 1, "title": "Dune", "slug": "dune", "author": "Frank Herbert" }
 ```
 
 B reads A's data.
@@ -813,10 +828,18 @@ clicks: 1
 <div class="j-term">
 
 ```text
-POST /auth/login  (wrong password)   401
-POST /auth/login  (wrong password)   401
-...
-POST /auth/login  (wrong password)   429  Too Many Requests
+attempt  1  POST /auth/login (wrong password)   401
+attempt  2  POST /auth/login (wrong password)   401
+attempt  3  POST /auth/login (wrong password)   401
+attempt  4  POST /auth/login (wrong password)   401
+attempt  5  POST /auth/login (wrong password)   401
+attempt  6  POST /auth/login (wrong password)   401
+attempt  7  POST /auth/login (wrong password)   401
+attempt  8  POST /auth/login (wrong password)   401
+attempt  9  POST /auth/login (wrong password)   401
+attempt 10  POST /auth/login (wrong password)   401
+attempt 11  POST /auth/login (wrong password)   401
+attempt 12  POST /auth/login (wrong password)   429  Too Many Requests
 ```
 
 </div>

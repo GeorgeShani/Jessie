@@ -22,7 +22,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 26. 2. Do the coding session (Part 2). 3. Finish with slides 27 to 31 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 26. 2. Do the coding session (Part 2). 3. Finish with slides 27 to 30 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -60,11 +60,10 @@
 | 23 | store.js |
 | 24 | Check it by hand |
 | 25 | linecount.js (for your reference) |
-| 27 | Classwork |
-| 28 | Three parts |
-| 29 | Homework (the checklist) |
-| 30 | Six myths, busted |
-| 31 | Checkpoint |
+| 27 | Three parts |
+| 28 | Homework (the checklist) |
+| 29 | Six myths, busted |
+| 30 | Checkpoint |
 
 ---
 
@@ -163,6 +162,14 @@
 *The fix. Import dot meta dot dirname is a string with the full path of the folder that contains the current file. It does not depend on where you ran the command. So path dot join of import dot meta dot dirname and the relative part always finds the right file. This is how we will build data paths all series.*
 
 ## SLIDE 7 · path: join, resolve, extname
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+path.join("data", "books.json")        // data/books.json (data\books.json on Windows)
+path.resolve("data", "books.json")     // an absolute path, from where you ran it
+path.extname("report.final.pdf")       // ".pdf"
+```
 
 *Three path functions. Join, resolve, extname.*
 
@@ -283,7 +290,7 @@ async function* lines() {
   for (let i = 1; i <= 3_000_000; i++) {
     yield `line ${i}: the quick brown fox jumps over the lazy dog\n`;
   }
-}
+  }
 
 await pipeline(Readable.from(lines()), createWriteStream("big.txt"));
 console.log("written");
@@ -307,9 +314,26 @@ console.log("written");
 
 ## SLIDE 12 · Count its lines two ways
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+const mb = () => `${Math.round(process.memoryUsage().rss / 1024 / 1024)} MB in memory`;
+
+if (mode === "whole") {
+  const text = await readFile("big.txt", "utf-8");
+  console.log(`${text.split("\n").length - 1} lines, ${mb()}`);
+} else if (mode === "stream") {
+  let lines = 0;
+  for await (const chunk of createReadStream("big.txt")) {
+    for (const byte of chunk) if (byte === 10) lines++;      // count newline bytes
+  }
+  console.log(`${lines} lines, ${mb()}`);
+}
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 import { createReadStream } from "node:fs";
@@ -358,6 +382,13 @@ if (mode === "whole") {
 *The file is one hundred sixty-five megabytes. But when read file turns it into a string, JavaScript may use two bytes per character internally in some cases. Then split creates an array with three million strings, and each string has overhead. So the memory is a multiple of the file size. The exact number depends on the engine, but the shape does not: it grows with the file.*
 
 *The stream version stays near the base size of a Node program, plus a chunk or two. Try it with a file ten times bigger: the whole version could crash, and the stream version would use the same memory as before.*
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ node count.js whole     3000000 lines, ~520 MB in memory
+$ node count.js stream    3000000 lines, ~60 MB in memory
+```
 
 ## SLIDE 13 · Four kinds, one vocabulary
 
@@ -435,9 +466,26 @@ if (mode === "whole") {
 
 ## SLIDE 18 · A Transform
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+const upper = new Transform({
+  transform(chunk, _encoding, callback) {
+    callback(null, chunk.toString().toUpperCase());
+  },
+});
+
+try {
+  await pipeline(createReadStream(source), upper, createWriteStream("big-upper.txt"));
+  console.log("done");
+} catch (err) {
+  console.log(`pipeline failed: ${err.code}`);
+}
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 import { createReadStream, createWriteStream } from "node:fs";
@@ -484,11 +532,19 @@ try {
 
 ## SLIDE 19 · A stream that errors
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+import { createReadStream, createWriteStream } from "node:fs";
+
+createReadStream("nope.txt").pipe(createWriteStream("out.txt"));
+```
+
 **CLICK** *Now the other way, with dot pipe and no handler.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```js
 import { createReadStream, createWriteStream } from "node:fs";
@@ -503,6 +559,13 @@ createReadStream("nope.txt").pipe(createWriteStream("out.txt"));
 *Notice another detail. The write stream created an empty out dot txt file before the failure. That is a leftover from the stream that was never closed. Pipeline would have cleaned that up.*
 
 ---
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ node upper.js nope.txt
+pipeline failed: ENOENT
+```
 
 ## SLIDE 20 · "Should the JSON store stream?"
 
@@ -546,7 +609,7 @@ createReadStream("nope.txt").pipe(createWriteStream("out.txt"));
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -597,7 +660,7 @@ export function createStore(filePath) {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```js
 import { mkdtemp, writeFile } from "node:fs/promises";
@@ -640,6 +703,30 @@ try {
 
 ## SLIDE 25 · linecount.js (for your reference)
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+*(this code is on slide 25 of the deck)*
+
+```js
+const [file, word] = process.argv.slice(2);
+if (!file) { console.error("usage: node linecount.js <file> [word]"); process.exit(1); }
+
+try {
+  const lines = readline.createInterface({
+    input: createReadStream(file), crlfDelay: Infinity,
+  });
+  let total = 0, matching = 0;
+  for await (const line of lines) {
+    total++;
+    if (word && line.includes(word)) matching++;
+  }
+  console.log(word ? `${total} lines, ${matching} contain "${word}"` : `${total} lines`);
+} catch (err) {
+  console.error(`cannot read ${file}: ${err.code ?? err.message}`);
+  process.exit(1);
+}
+```
+
 *This is the homework utility. Do not show it before they try. This slide is for you, to have the answer.*
 
 *It reads a file as a stream with read line, counts lines, and counts lines that contain a word. A missing path prints cannot read, E N O E N T, and exits with code one.*
@@ -658,19 +745,7 @@ try {
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
-## SLIDE 27 · Classwork
-
-*Twenty minutes. Two exercises.*
-
-*One: your own store, checked by hand. Make your own try store dot js for your own store dot js. Done when it prints the array it wrote, an empty array for a missing file, and a readable error for broken JSON, on a temporary path, not in the data folder.*
-
-*Two: a transform of your own. Upper-case, reverse, or number the input. Run it with pipeline from the big file. Then point it at a missing file, and print one readable line, not a stack trace.*
-
-**CLICK** *If you finish early, check what store dot js does when the folder it writes into does not exist. Then help a neighbour in the collaboration room.*
-
----
-
-## SLIDE 28 · Three parts
+## SLIDE 27 · Three parts
 
 *Your homework. About an hour. Three parts.*
 
@@ -684,7 +759,7 @@ try {
 
 *Remember: your university courses come first. This homework is extra. If you have a deadline, message me and we will make it smaller.*
 
-## SLIDE 29 · Homework (the checklist)
+## SLIDE 28 · Homework (the checklist)
 
 **CLICK** four times, one item each.
 
@@ -692,13 +767,13 @@ try {
 
 **CLICK** *This is what done looks like.*
 
-## SLIDE 30 · Six myths, busted
+## SLIDE 29 · Six myths, busted
 
 **CLICK** six times.
 
 *Try and catch catches my async call: only with await. Current directory is where my script lives: no, it is where you ran the command. I can write an object to a file: you get object Object. Dot pipe is fine: use pipeline. I will split chunks on a newline: use read line. Pipeline needs no await: it returns early.*
 
-## SLIDE 31 · Checkpoint
+## SLIDE 30 · Checkpoint
 
 *You made it. Session three is done.*
 

@@ -54,6 +54,34 @@ The presentation already explained the code on the slides (the eight-line server
 
 **VS CODE** Create `raw-http.js`.
 
+**THE FINISHED FILE `raw-http.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import http from "node:http";
+import net from "node:net";
+
+const server = http.createServer((req, res) => {
+  res.setHeader("Content-Type", "text/plain");
+  res.end("hello from the server\n");
+});
+
+server.listen(3000, () => {
+  const socket = net.connect(3000, "localhost");
+
+  socket.write("GET /hello HTTP/1.1\r\n");
+  socket.write("Host: localhost\r\n");
+  socket.write("Connection: close\r\n");
+  socket.write("\r\n");
+
+  let raw = "";
+  socket.on("data", (chunk) => (raw += chunk));
+  socket.on("end", () => {
+    console.log(raw.replaceAll("\r\n", "<CRLF>\n"));
+    server.close();
+  });
+});
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -84,6 +112,8 @@ const server = http.createServer((req, res) => {
 server.listen(3000, () => {
   const socket = net.connect(3000, "localhost");
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -160,6 +190,72 @@ hello from the server
 
 **VS CODE** Create `lab-server.js`.
 
+**THE FINISHED FILE `lab-server.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+import http from "node:http";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  const [, first, second] = url.pathname.split("/");
+
+  if (first === "echo") {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    res.setHeader("Content-Type", "application/json");
+    return res.end(
+      JSON.stringify(
+        {
+          method: req.method,
+          path: url.pathname,
+          query: Object.fromEntries(url.searchParams),
+          headers: req.headers,
+          body: Buffer.concat(chunks).toString(),
+        },
+        null,
+        2,
+      ),
+    );
+  }
+
+  if (first === "status") {
+    res.writeHead(Number(second) || 200, { "Content-Type": "text/plain" });
+    return res.end(`you asked for status ${second}\n`);
+  }
+
+  if (first === "delay") {
+    await sleep(Number(second) || 1000);
+    return res.end(`answered after ${second} ms\n`);
+  }
+
+  if (first === "redirect") {
+    res.writeHead(302, { Location: "/status/200" });
+    return res.end();
+  }
+
+  if (first === "html") {
+    res.setHeader("Content-Type", "text/html");
+    return res.end("<h1>Hello</h1><p>This is <b>HTML</b>.</p>");
+  }
+
+  if (first === "chunks") {
+    res.setHeader("Content-Type", "text/plain");
+    for (let i = 1; i <= 5; i++) {
+      res.write(`chunk ${i} at ${new Date().toISOString()}\n`);
+      await sleep(500);
+    }
+    return res.end("the end\n");
+  }
+
+  res.writeHead(404, { "Content-Type": "text/plain" });
+  res.end("try /echo, /status/404, /delay/2000, /redirect, /html, /chunks\n");
+});
+
+server.listen(3000, () => console.log("lab server on http://localhost:3000"));
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -179,6 +275,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const [, first, second] = url.pathname.split("/");
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -476,6 +574,37 @@ curl -i http://localhost:3000/chunks
 
 **VS CODE** Create `client.js`.
 
+**THE FINISHED FILE `client.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const base = "http://localhost:3000";
+
+async function look(path, options) {
+  const started = Date.now();
+  const res = await fetch(base + path, options);
+  const text = await res.text();
+  console.log(`${options?.method ?? "GET"} ${path} -> ${res.status} ${res.statusText} in ${Date.now() - started} ms`);
+  console.log("   content-type:", res.headers.get("content-type"));
+  console.log("   body:", JSON.stringify(text.slice(0, 40)));
+}
+
+await look("/status/404");
+await look("/html");
+await look("/echo", { method: "POST", body: "hi" });
+
+try {
+  await fetch(base + "/delay/3000", { signal: AbortSignal.timeout(500) });
+} catch (err) {
+  console.log("gave up after 500 ms:", err.name);
+}
+
+try {
+  await fetch("http://localhost:3999/nothing-here");
+} catch (err) {
+  console.log("nobody is listening:", err.cause?.code);
+}
+```
+
 **TYPE chunk 1**
 
 ```js
@@ -486,6 +615,8 @@ async function look(path, options) {
   const res = await fetch(base + path, options);
   const text = await res.text();
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -540,6 +671,8 @@ try {
 }
 ```
 
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
+
 **SAY WHILE TYPING**
 
 *Second failure: a request to a port where nobody listens, port three thousand nine hundred ninety-nine. The connection will be refused. Fetch throws a general error, and the real reason is hidden inside its cause, so I print err dot cause dot code, with a question mark in case there is no cause.*
@@ -580,11 +713,31 @@ nobody is listening: ECONNREFUSED
 
 **VS CODE** Create `query-lab.js`.
 
+**THE FINISHED FILE `query-lab.js`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```js
+const url = new URL("http://localhost:3000/books?limit=2&tag=scifi&tag=classic&q=dune%20messiah");
+
+console.log("pathname:       ", url.pathname);
+console.log("limit:          ", url.searchParams.get("limit"));
+console.log("missing:        ", url.searchParams.get("author"));
+console.log("tag (first):    ", url.searchParams.get("tag"));
+console.log("tag (all):      ", url.searchParams.getAll("tag"));
+console.log("q (decoded):    ", url.searchParams.get("q"));
+console.log("has limit:      ", url.searchParams.has("limit"));
+console.log("all as an object:", Object.fromEntries(url.searchParams));
+
+const params = new URLSearchParams({ q: "dune & messiah", page: "2" });
+console.log("\nbuilt query string:", params.toString());
+```
+
 **TYPE chunk 1**
 
 ```js
 const url = new URL("http://localhost:3000/books?limit=2&tag=scifi&tag=classic&q=dune%20messiah");
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -654,7 +807,7 @@ built query string: q=dune+%26+messiah&page=2
 ## After the demos
 
 - [ ] Stop the lab server (Control and C).
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides (slides 25 to 30). The words are at the end of the presentation script.
+- [ ] Go back to the deck and show the homework and checkpoint slides (slides 25 to 29). The words are at the end of the presentation script.
 - [ ] Post the TypeScript pre-flight message (install `typescript` and `tsx`) after the session.
 
 ## If it goes wrong

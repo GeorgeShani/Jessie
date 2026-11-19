@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 25. 2. Do the coding session (Part 2). 3. Finish with slides 26 to 29 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 25. 2. Do the coding session (Part 2). 3. Finish with slides 26 to 29 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -104,6 +104,15 @@
 
 ## SLIDE 4 · The file store, under load
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// Twenty POST /books requests, sent at the same moment (Promise.all)
+const statuses = await Promise.all(
+  Array.from({ length: 20 }, (_, i) => post({ title: `Book ${i + 1}` })),
+);
+```
+
 *Here is a script. It sends twenty post requests, all at the same moment, with Promise dot all.*
 
 *And then it counts how many were stored.*
@@ -126,7 +135,7 @@
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 // Sends twenty POST requests at the same moment and counts how many were stored.
@@ -158,6 +167,13 @@ console.log(`stored: ${books.filter((b) => b.slug.startsWith("book-")).length} o
 *Then two prints. First, the distinct statuses: new Set of statuses removes duplicates, and the three dots turn it back into an array, and join makes it text. So if all twenty were two oh one, it prints just 201. Second: how many of the stored books have a slug starting with book dash. That is the count of stored books out of twenty.*
 
 **CLICK** *(slide 4)* *All twenty handlers read the same old file. Each added one book. The last write wiped out the rest. This is session two, the event loop, interleaving real work.*
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+statuses: 201            every request said "created"
+stored:   1 of 20        the file holds ONE book
+```
 
 ## SLIDE 5 · Four limits of a file
 
@@ -221,6 +237,21 @@ console.log(`stored: ${books.filter((b) => b.slug.startsWith("book-")).length} o
 
 ## SLIDE 8 · Keys: primary and foreign
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+CREATE TABLE authors (
+  id   integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name text NOT NULL UNIQUE
+);
+
+CREATE TABLE books (
+  id        integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title     text NOT NULL,
+  author_id integer NOT NULL REFERENCES authors (id)
+);
+```
+
 *Keys.*
 
 **CLICK** *A primary key identifies one row. It is unique and never empty.*
@@ -234,6 +265,16 @@ console.log(`stored: ${books.filter((b) => b.slug.startsWith("book-")).length} o
 *Without it, your data rots slowly. Books pointing at deleted authors. Orders pointing at users who do not exist. You discover it months later, when a page crashes. A foreign key makes it impossible.*
 
 ## SLIDE 9 · Constraints: the database refuses
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+title      text NOT NULL,                       -- a value is required
+slug       text NOT NULL UNIQUE,                -- no two rows share it
+CHECK (length(title) > 0),                      -- a rule about the value
+slug       text CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),   -- a regex rule
+created_at timestamptz NOT NULL DEFAULT now()   -- filled in if you omit it
+```
 
 *Constraints. The database refuses bad data.*
 
@@ -258,6 +299,17 @@ console.log(`stored: ${books.filter((b) => b.slug.startsWith("book-")).length} o
 *Rule of thumb: ask, how many of X does one Y have? The foreign key goes on the table with many.*
 
 ## SLIDE 11 · Many-to-many: a junction table
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+-- a book can have many tags, a tag can be on many books
+CREATE TABLE book_tags (
+  book_id integer NOT NULL REFERENCES books (id),
+  tag_id  integer NOT NULL REFERENCES tags (id),
+  PRIMARY KEY (book_id, tag_id)
+);
+```
 
 *Many-to-many. A book can have many tags. A tag can be on many books.*
 
@@ -335,6 +387,16 @@ CREATE TABLE books (
 
 ## SLIDE 13 · Reading: SELECT
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+SELECT id, title, slug        -- which columns
+FROM books                    -- which table
+WHERE author_id = 1           -- which rows
+ORDER BY title                -- in what order
+LIMIT 20;                     -- how many
+```
+
 **CLICK** *Select the columns you want.*
 
 **CLICK** *From which table.*
@@ -357,6 +419,20 @@ CREATE TABLE books (
 
 ## SLIDE 14 · Writing: INSERT, UPDATE, DELETE
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+INSERT INTO books (title, slug, author_id)
+VALUES ('Dune', 'dune', 1)
+RETURNING id, title;                  -- gives the new row back
+
+UPDATE books
+SET title = 'Dune (revised)'
+WHERE id = 1;                         -- without WHERE: every row
+
+DELETE FROM books WHERE id = 1;       -- without WHERE: every row
+```
+
 *Writing.*
 
 *Insert adds rows. Update changes rows. Delete removes rows.*
@@ -375,7 +451,7 @@ CREATE TABLE books (
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import pg from "pg";
@@ -390,7 +466,7 @@ export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import { readFile } from "node:fs/promises";
@@ -409,7 +485,7 @@ await pool.end();
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```sql
 INSERT INTO authors (name) VALUES ('Frank Herbert'), ('Stanislaw Lem');
@@ -453,6 +529,12 @@ ORDER BY b.title;
 
 ## SLIDE 16 · The key refuses
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+DELETE FROM authors WHERE id = 1;     -- Frank Herbert still has books
+```
+
 **CLICK** *That refusal is a feature. No book is left pointing at an author who is gone.*
 
 **CLICK** *The same family of errors for the other constraints: books title check, books slug check, books slug key.*
@@ -475,6 +557,16 @@ ORDER BY b.title;
 
 ## SLIDE 18 · All or nothing
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```sql
+BEGIN;
+INSERT INTO authors (name) VALUES ('Brand New Author');
+INSERT INTO books (title, slug, author_id) VALUES ('X', 'dune', 2);  -- fails
+ROLLBACK;                         -- the new author is gone too
+-- COMMIT;                        -- would make both permanent
+```
+
 *Transactions. One paragraph.*
 
 **CLICK** *Two writes that must succeed together go between begin and commit.*
@@ -489,7 +581,7 @@ ORDER BY b.title;
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 console.log("authors before:", await authors());
@@ -510,6 +602,15 @@ console.log("authors after: ", await authors(), "(Brand New Author is gone: the 
 
 ## SLIDE 19 · A pool, not a connection per request
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+import pg from "pg";
+
+// One pool for the whole program
+export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+```
+
 *Connecting from Node. The pg package.*
 
 *Use a pool. One pool for the whole program, not one connection per request. A new connection per request exhausts the database.*
@@ -521,6 +622,20 @@ console.log("authors after: ", await authors(), "(Brand New Author is gone: the 
 *So: one pool for the whole program, created once at startup, in one file, imported everywhere.*
 
 ## SLIDE 20 · The environment, again
+
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```bash
+# .env            (never committed)
+DATABASE_URL=postgres://user:password@localhost:5432/books
+
+# .env.example    (committed: names, no real values)
+DATABASE_URL=postgres://user:password@localhost:5432/books
+```
+
+```json
+"db:init": "tsx --env-file=.env src/init-db.ts"
+```
 
 *The connection string goes in the environment. Database URL. Never in the code. It goes in dot env, which dot gitignore already covers, and an entry goes in dot env dot example, with no real password.*
 
@@ -534,11 +649,28 @@ console.log("authors after: ", await authors(), "(Brand New Author is gone: the 
 
 ## SLIDE 21 · The client writes your SQL
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+const slug = "nope' OR '1'='1";
+pool.query(
+  `SELECT title FROM books
+   WHERE slug = '${slug}'`
+);
+```
+
+```ts
+pool.query(
+  "SELECT title FROM books WHERE slug = $1",
+  [slug],
+);
+```
+
 *Now the scary part. SQL injection.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 const evil = "nope' OR '1'='1";
@@ -576,11 +708,29 @@ await run("injection: parameterized", "SELECT title FROM books WHERE slug = $1",
 
 ## SLIDE 22 · list and get: real queries
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+const SELECT_BOOKS = `
+  SELECT b.id, b.title, b.slug, a.name AS author
+  FROM books b
+  JOIN authors a ON a.id = b.author_id`;
+
+async list() {
+  const { rows } = await pool.query<Book>(`${SELECT_BOOKS} ORDER BY b.id`);
+  return rows;
+},
+async get(id) {
+  const { rows } = await pool.query<Book>(`${SELECT_BOOKS} WHERE b.id = $1`, [id]);
+  return rows[0];
+},
+```
+
 *Now the real store. The routes do not change. Only the store passed to create app does.*
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**FULL VERSION, for your notes only.** The slide shows just the essential part, which is the block above.
 
 ```ts
 import type { Pool } from "pg";
@@ -662,6 +812,32 @@ export function createPgStore(pool: Pool): Store {
 
 ## SLIDE 23 · create: a transaction, released
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+async create(input) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const author = await client.query(
+      `INSERT INTO authors (name) VALUES ($1)
+       ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+       RETURNING id`, [input.author]);
+    const book = await client.query(
+      `INSERT INTO books (title, slug, author_id)
+       VALUES ($1, $2, $3) RETURNING id`,
+      [input.title, input.slug, author.rows[0].id]);
+    await client.query("COMMIT");
+    return { id: book.rows[0].id, ...input };
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();       // always
+  }
+}
+```
+
 *Look at the create function.*
 
 *Begin. Insert the author, or find it. Insert the book. Commit. If anything fails, rollback, and throw. And in the finally block, release the client. Always.*
@@ -672,6 +848,14 @@ export function createPgStore(pool: Pool): Store {
 
 ## SLIDE 24 · Only the store changes
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```ts
+// server.ts: one line
+// was: createApp({ store: createStore(file) })
+const app = createApp({ store: createPgStore(pool) });
+```
+
 *Two TypeScript points.*
 
 *One: pool dot query of Book tells the compiler what to expect. It is not a check. The database knows nothing about Book. A column renamed in schema dot sql would still compile.*
@@ -680,7 +864,7 @@ export function createPgStore(pool: Pool): Store {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```ts
 import { createApp } from "./app";
@@ -726,14 +910,6 @@ app.listen(port, () => console.log(`http://localhost:${port}`));
 *Mistakes for later. The three I say aloud: a new connection per request. String-concatenated SQL. And forgetting to release the client after a transaction.*
 
 ## SLIDE 27 · Homework (the checklist on screen)
-
-*Twenty minutes. Two exercises.*
-
-*One: a join by hand. Against the tables we just built. Write and run a join that answers a real question about the data. For example, every book by one author. Done when the query runs and returns rows that actually answer your question, not just select star.*
-
-*Two: a constraint that bites. Try to insert a row that breaks a unique or check rule, and read the error. Done when you can say which constraint refused it, from the error message.*
-
----
 
 *Your homework. About an hour. Five items.*
 

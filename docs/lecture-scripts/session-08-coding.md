@@ -47,6 +47,26 @@ The presentation already explained the code on the slides (the users table, regi
 
 **VS CODE** Create `hash-lab.ts`.
 
+**THE FINISHED FILE `hash-lab.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import argon2 from "argon2";
+
+const password = "correct horse battery staple";
+
+let t = performance.now();
+const hash1 = await argon2.hash(password);
+console.log(`hashing took ${(performance.now() - t).toFixed(0)} ms`);
+const hash2 = await argon2.hash(password);
+
+console.log("hash 1:", hash1);
+console.log("hash 2:", hash2);
+console.log("same password, same hash?", hash1 === hash2);
+console.log("verify right password :", await argon2.verify(hash1, password));
+console.log("verify wrong password :", await argon2.verify(hash1, "hunter2"));
+console.log("verify against hash 2 :", await argon2.verify(hash2, password));
+```
+
 **TYPE chunk 1**
 
 ```ts
@@ -137,6 +157,37 @@ verify against hash 2 : true
 **GOAL:** *Open a JWT, show that anyone can read it, and show exactly what breaks when it is edited.*
 
 **VS CODE** Create `jwt-lab.ts`.
+
+**THE FINISHED FILE `jwt-lab.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import jwt from "jsonwebtoken";
+
+const secret = "a-long-random-secret-for-the-demo-only";
+const token = jwt.sign({ sub: "42", role: "user" }, secret, { expiresIn: "15m" });
+console.log("token:", token, "\n");
+
+const [header, payload, signature] = token.split(".");
+const decode = (part: string) => JSON.parse(Buffer.from(part, "base64url").toString());
+console.log("header   :", decode(header));
+console.log("payload  :", decode(payload));
+console.log("signature:", signature, "(bytes, not JSON)\n");
+
+console.log("verify with the right secret:", jwt.verify(token, secret));
+
+try { jwt.verify(token, "the-wrong-secret"); } catch (e) { console.log("wrong secret   ->", (e as Error).message); }
+
+const forgedPayload = Buffer.from(JSON.stringify({ sub: "42", role: "admin" })).toString("base64url");
+const forged = `${header}.${forgedPayload}.${signature}`;
+try { jwt.verify(forged, secret); } catch (e) { console.log("edited payload ->", (e as Error).message); }
+
+const noneHeader = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url");
+const noneToken = `${noneHeader}.${forgedPayload}.`;
+try { jwt.verify(noneToken, secret, { algorithms: ["HS256"] }); } catch (e) { console.log("alg none      ->", (e as Error).message); }
+
+const old = jwt.sign({ sub: "42" }, secret, { expiresIn: -10 });
+try { jwt.verify(old, secret); } catch (e) { console.log("expired       ->", (e as Error).message); }
+```
 
 **TYPE chunk 1**
 
@@ -265,6 +316,49 @@ expired       -> jwt expired
 
 **VS CODE** Create `guard.ts`.
 
+**THE FINISHED FILE `guard.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import express, { type NextFunction, type Request, type Response } from "express";
+import jwt from "jsonwebtoken";
+
+const secret = "demo-secret-demo-secret-demo-secret";
+const app = express();
+
+function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const header = req.get("authorization") ?? "";
+  const [scheme, token] = header.split(" ");
+  if (scheme !== "Bearer" || !token) return void res.status(401).json({ error: "missing token" });
+  try {
+    const claims = jwt.verify(token, secret, { algorithms: ["HS256"] }) as jwt.JwtPayload;
+    (req as Request & { userId?: string }).userId = claims.sub;
+    next();
+  } catch {
+    res.status(401).json({ error: "invalid or expired token" });
+  }
+}
+
+app.get("/public", (_req, res) => res.json({ hello: "anyone" }));
+app.get("/me", requireAuth, (req, res) => res.json({ userId: (req as Request & { userId?: string }).userId }));
+
+const server = app.listen(0, async () => {
+  const { port } = server.address() as { port: number };
+  const call = async (label: string, headers: Record<string, string> = {}, path = "/me") => {
+    const res = await fetch(`http://localhost:${port}${path}`, { headers });
+    console.log(`${label.padEnd(18)} -> ${res.status} ${await res.text()}`);
+  };
+  const good = jwt.sign({ sub: "42" }, secret, { expiresIn: "15m" });
+  const expired = jwt.sign({ sub: "42" }, secret, { expiresIn: -5 });
+  await call("public route", {}, "/public");
+  await call("no header");
+  await call("good token", { Authorization: `Bearer ${good}` });
+  await call("expired token", { Authorization: `Bearer ${expired}` });
+  await call("garbage token", { Authorization: "Bearer abc.def.ghi" });
+  await call("wrong scheme", { Authorization: `Token ${good}` });
+  server.close();
+});
+```
+
 **TYPE chunk 1**
 
 ```ts
@@ -287,6 +381,8 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
   const [scheme, token] = header.split(" ");
   if (scheme !== "Bearer" || !token) return void res.status(401).json({ error: "missing token" });
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -330,6 +426,8 @@ const server = app.listen(0, async () => {
     console.log(`${label.padEnd(18)} -> ${res.status} ${await res.text()}`);
   };
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -388,6 +486,31 @@ wrong scheme       -> 401 {"error":"missing token"}
 **GOAL:** *Summarize the model: a stolen token works until it expires, a leaked secret is a disaster. Make the consequences concrete, using the same code from demo 2.*
 
 **VS CODE** Create `thief.ts`.
+
+**THE FINISHED FILE `thief.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import jwt from "jsonwebtoken";
+
+const realSecret = "the-real-secret-the-real-secret-1234";
+const aliceToken = jwt.sign({ sub: "alice", role: "user" }, realSecret, { expiresIn: "15m" });
+
+console.log("1. the thief steals Alice's token (from a log, a shared screen, a bad link)");
+console.log("   the server accepts it:", jwt.verify(aliceToken, realSecret));
+
+console.log("\n2. the thief does NOT know the secret and tries to forge a token");
+const guessed = jwt.sign({ sub: "alice", role: "admin" }, "a-guess");
+try {
+  jwt.verify(guessed, realSecret);
+} catch (e) {
+  console.log("   the server says:", (e as Error).message);
+}
+
+console.log("\n3. the secret LEAKS (it was committed to a public repository)");
+const leaked = realSecret;
+const forged = jwt.sign({ sub: "alice", role: "admin" }, leaked, { expiresIn: "30d" });
+console.log("   the server accepts a token nobody issued:", jwt.verify(forged, realSecret));
+```
 
 **TYPE chunk 1**
 
@@ -452,13 +575,13 @@ npx tsx thief.ts
 
 ```
 1. the thief steals Alice's token (from a log, a shared screen, a bad link)
-   the server accepts it: { sub: 'alice', role: 'user', iat: ..., exp: ... }
+   the server accepts it: { sub: 'alice', role: 'user', iat: 1795100213, exp: 1795101113 }
 
 2. the thief does NOT know the secret and tries to forge a token
    the server says: invalid signature
 
 3. the secret LEAKS (it was committed to a public repository)
-   the server accepts a token nobody issued: { sub: 'alice', role: 'admin', iat: ..., exp: ... }
+   the server accepts a token nobody issued: { sub: 'alice', role: 'admin', iat: 1795100213, exp: 1797692213 }
 ```
 
 **EXPLAIN THE RESULT**
@@ -471,7 +594,7 @@ npx tsx thief.ts
 
 ## After the demos
 
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides. The words are at the end of the presentation script.
+- [ ] Go back to the deck and show the homework and checkpoint slides. The words are at the end of the presentation script.
 - [ ] Remind students: `JWT_SECRET` goes in `.env`, and `.env` is in `.gitignore`.
 
 ## If it goes wrong

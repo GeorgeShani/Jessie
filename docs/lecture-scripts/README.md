@@ -22,9 +22,9 @@ Both parts follow the deck in `presentations/sessions/` and the playbook in `doc
 
 ## The order of the day
 
-1. **Present** the slides from 1 up to the classwork slides (Part 1).
+1. **Present** the slides from 1 up to the homework slides (Part 1).
 2. **Demonstrate** (Part 2): live demos that show the topic working.
-3. **Finish** with the classwork, homework and checkpoint slides. The words for them are at the end of Part 1.
+3. **Finish** with the homework and checkpoint slides. The words for them are at the end of Part 1.
 
 ## How to read a script
 

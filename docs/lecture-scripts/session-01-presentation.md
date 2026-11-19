@@ -22,7 +22,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 27. 2. Do the coding session (Part 2). 3. Finish with slides 28 to 33 (classwork, homework, checkpoint) and give the classwork time.
+**Order of the day.** 1. Present slides 1 to 27. 2. Do the coding session (Part 2). 3. Finish with slides 28 to 32 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -63,11 +63,10 @@
 | 26 | Is a package for three lines a good trade? |
 | 27 | Every package is a decision |
 | 28 | The usual mistakes |
-| 29 | Classwork |
-| 30 | Homework |
-| 31 | What done looks like |
-| 32 | Six myths, busted |
-| 33 | Checkpoint |
+| 29 | Homework |
+| 30 | What done looks like |
+| 31 | Six myths, busted |
+| 32 | Checkpoint |
 
 ---
 
@@ -123,7 +122,7 @@
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 node -v
@@ -287,7 +286,7 @@ git --version
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 console.log(typeof window);
@@ -313,6 +312,15 @@ console.log(typeof process);
 
 ## SLIDE 11 · The same three lines, two places
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+// three.js
+console.log(typeof window);
+console.log(typeof document);
+console.log(typeof process);
+```
+
 *Here is the same table as a summary. Leave it on screen for a moment.*
 
 *The browser has a window and a document, but no process. Node has a process, but no window and no document.*
@@ -323,7 +331,7 @@ console.log(typeof process);
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 console.log(document);
@@ -351,10 +359,16 @@ console.log(document);
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```
-node -p "process.versions"
+$ node -p "process.versions"        # point at v8 and uv
+$ node                              # the REPL
+> 2 + 2
+4
+> const add = (a, b) => a + b
+> add(2, 3)
+5
 ```
 
 *Node, dash p. The dash p flag means: evaluate this piece of JavaScript, and print the result. So it runs the text inside the quotes, and shows what it gives back.*
@@ -369,7 +383,7 @@ node -p "process.versions"
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 2 + 2
@@ -387,7 +401,7 @@ add(2, 3)
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 const add = (a, b) => a + b;
@@ -410,11 +424,23 @@ console.log(add(2, 3));
 
 ---
 
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ node -p "process.versions"        # point at v8 and uv
+$ node                              # the REPL
+> 2 + 2
+4
+> const add = (a, b) => a + b
+> add(2, 3)
+5
+```
+
 ## SLIDE 14 · Arguments live in argv
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 console.log(process.argv);
@@ -442,7 +468,21 @@ console.log(process.argv);
 
 ## SLIDE 15 · process.argv in practice
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+// info.js
+console.log(process.argv);
+```
+
 *This is the same thing on a slide, for reference. The array has three entries. The user's argument is the third one.*
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ node info.js Nino
+[ '/usr/bin/node', '/home/you/session-01/info.js', 'Nino' ]
+```
 
 ## SLIDE 16 · Two pipes, one screen
 
@@ -527,21 +567,7 @@ console.log(`Hello, ${name}!`);
 
 ## SLIDE 19 · Make it a project
 
-*Let us make our script a real project.*
-
-**EXPLAIN THE CODE**
-
-**The code to explain:**
-
-```
-npm init -y
-```
-
-*Npm init creates a package dot json file for the project. The dash y flag means: answer yes to every question, so it uses the defaults. You can always edit the file afterwards.*
-
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
 
 ```json
 {
@@ -551,7 +577,40 @@ npm init -y
   "scripts": {
     "start": "node info.js"
   }
+  }
+```
+
+```js
+export function greet(name, word = "Hello") {
+  return `${word}, ${name}!`;
 }
+```
+
+*Let us make our script a real project.*
+
+**EXPLAIN THE CODE**
+
+**NOT ON THE SLIDE.** Type it live, or just say it.
+
+```
+npm init -y
+```
+
+*Npm init creates a package dot json file for the project. The dash y flag means: answer yes to every question, so it uses the defaults. You can always edit the file afterwards.*
+
+**EXPLAIN THE CODE**
+
+**This part of the code, now:**
+
+```json
+{
+  "name": "session-01",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node info.js"
+  }
+  }
 ```
 
 *This is JSON, a text format for data. Keys in double quotes, then a colon, then a value. Curly brackets hold an object.*
@@ -566,7 +625,7 @@ npm init -y
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```js
 export function greet(name, word = "Hello") {
@@ -584,7 +643,7 @@ export function greet(name, word = "Hello") {
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 import { greet } from "./greet.js";
@@ -596,7 +655,7 @@ import { greet } from "./greet.js";
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 console.log(greet(name));
@@ -621,15 +680,23 @@ console.log(`Node ${process.version} · ${process.platform} · ${process.arch}`)
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```
-npm start -- Nino
+$ npm start -- Nino
+$ node --watch info.js Nino      (edit greet.js, save: it restarts)
 ```
 
 *Npm start runs the start script from package dot json, which runs node info dot js.*
 
 *Notice the two dashes, and then Nino. Without the two dashes, npm would try to use the argument Nino itself. With them, npm passes everything after them to my script. So it runs node info dot js Nino.*
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+$ npm start -- Nino
+$ node --watch info.js Nino      (edit greet.js, save: it restarts)
+```
 
 ## SLIDE 20 · What's in package.json
 
@@ -655,7 +722,7 @@ npm start -- Nino
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```js
 const { greet } = require("./greet.js");
@@ -729,9 +796,15 @@ npm install chalk
 
 ## SLIDE 25 · Settings, and what stays out of Git
 
+**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+
+```js
+console.log(greet(name, process.env.GREETING));
+```
+
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```js
 console.log(greet(name, process.env.GREETING));
@@ -741,7 +814,7 @@ console.log(greet(name, process.env.GREETING));
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**This part of the code, now:**
 
 ```
 GREETING=Hi
@@ -751,7 +824,7 @@ GREETING=Hi
 
 **EXPLAIN THE CODE**
 
-**The code to explain:**
+**NOT ON THE SLIDE.** Type it live, or just say it.
 
 ```
 node_modules
@@ -763,6 +836,17 @@ node_modules
 **CLICK** (on the slide) *One detail: if the file is missing, dash dash env dash file stops with not found. Newer Node also has env file if exists. I mention it once.*
 
 *At this point your folder has info dot js, greet dot js, package dot json, the lock file, dot gitignore, dot env dot example, and your own dot env. That is exactly the homework project.*
+
+**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+
+```text
+GREETING=Hi
+```
+
+```text
+$ node --env-file=.env info.js Nino
+Hi, Nino!
+```
 
 ## SLIDE 26 · Is a package for three lines a good trade?
 
@@ -800,25 +884,7 @@ node_modules
 
 *Two I will say aloud. One: never commit node modules or dot env. If a real secret went into a dot env that got committed, treat it as leaked, even in a private repository. Two: do not forget the two dashes in npm start.*
 
-## SLIDE 29 · Classwork
-
-*Now you work. Twenty minutes. Two exercises.*
-
-*One: extend info dot js. Print process dot cwd and process dot pid as well. Done when it prints four facts about the process, not three.*
-
-*Two: move the greeting into its own module. Greet dot js exports a function, info dot js imports it, and npm start still works.*
-
-**CLICK** *I will now go quiet in the voice channel, and watch the text channel. Ask there if you are stuck.*
-
-**IF A STUDENT ASKS** *"What are cwd and pid?"*
-
-*Process dot cwd is a function that returns the current working directory: the folder the program was started from, as a full path. It is not necessarily the folder where the script lives. It is where you were standing in the terminal when you typed the command. We will use that distinction in session three.*
-
-*Process dot pid is a number: the process identifier. The operating system gives every running program a unique number. You can use it to find a program in the task manager, or to stop it from outside. It changes every time you run the program.*
-
----
-
-## SLIDE 30 · Homework
+## SLIDE 29 · Homework
 
 **CLICK** *Make an npm project. Type module, a start script, and a dot gitignore.*
 
@@ -832,7 +898,7 @@ node_modules
 
 **CLICK** *This is what done looks like.*
 
-## SLIDE 31 · What done looks like
+## SLIDE 30 · What done looks like
 
 *Here is the acceptance. Four checks.*
 
@@ -844,7 +910,7 @@ node_modules
 
 *And remember: if you have an exam or a deadline, that comes first. Message me and we will make it smaller.*
 
-## SLIDE 32 · Six myths, busted
+## SLIDE 31 · Six myths, busted
 
 *If we have a minute, six myths.*
 
@@ -852,7 +918,7 @@ node_modules
 
 *V8 is Node: no. Argv index zero is your first argument: no, it is the Node binary. Console dot log is fine for errors: use console dot error. Check document dot title: there is no page. Commit node modules and dot env: never. Npm start with a name passes it: not without the two dashes.*
 
-## SLIDE 33 · Checkpoint
+## SLIDE 32 · Checkpoint
 
 *You made it. Session one is done.*
 

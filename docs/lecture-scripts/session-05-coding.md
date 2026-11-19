@@ -49,6 +49,38 @@ The presentation already explained the code on the slides (setup, `tsconfig`, th
 
 **VS CODE** Create `inspect.ts`.
 
+**THE FINISHED FILE `inspect.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import express from "express";
+
+const app = express();
+app.use(express.json());
+
+app.post("/books/:id", (req, res) => {
+  res.json({
+    "req.method": req.method,
+    "req.path": req.path,
+    "req.params": req.params,
+    "req.query": req.query,
+    "req.body": req.body,
+    "typeof req.body.pages": typeof req.body.pages,
+    "req.get('content-type')": req.get("content-type"),
+  });
+});
+
+const server = app.listen(0, async () => {
+  const { port } = server.address() as { port: number };
+  const res = await fetch(`http://localhost:${port}/books/42?limit=5&tag=a&tag=b`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: "Dune", pages: 412 }),
+  });
+  console.log(JSON.stringify(await res.json(), null, 2));
+  server.close();
+});
+```
+
 **TYPE chunk 1**
 
 ```ts
@@ -202,6 +234,62 @@ answer: { receivedBody: { title: 'Dune' } }
 **GOAL:** *Make the middleware chain visible: order, `next()`, and a middleware that stops the request.*
 
 **VS CODE** Create `chain.ts`.
+
+**THE FINISHED FILE `chain.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import express, { type NextFunction, type Request, type Response } from "express";
+
+const app = express();
+
+function step(name: string) {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    console.log(`  -> ${name} (${req.method} ${req.path})`);
+    next();
+  };
+}
+
+app.use(step("A: logger"));
+app.use(step("B: pretend auth"));
+
+app.get("/blocked", (_req, res) => {
+  console.log("  -> handler for /blocked");
+  res.status(403).json({ error: "stopped here" });
+});
+
+app.use((req, res, next) => {
+  if (req.query.stop === "yes") {
+    console.log("  -> C: I will NOT call next()");
+    res.status(401).json({ error: "C stopped the chain" });
+    return;
+  }
+  next();
+});
+
+app.get("/hello", (_req, res) => {
+  console.log("  -> handler for /hello");
+  res.json({ message: "hello" });
+});
+
+app.use((_req, res) => {
+  console.log("  -> the 404 at the end");
+  res.status(404).json({ error: "no such route" });
+});
+
+const server = app.listen(0, async () => {
+  const { port } = server.address() as { port: number };
+  const get = async (path: string) => {
+    console.log(`GET ${path}`);
+    const res = await fetch(`http://localhost:${port}${path}`);
+    console.log(`  <- ${res.status} ${JSON.stringify(await res.json())}\n`);
+  };
+  await get("/hello");
+  await get("/hello?stop=yes");
+  await get("/blocked");
+  await get("/nowhere");
+  server.close();
+});
+```
 
 **TYPE chunk 1**
 
@@ -359,6 +447,24 @@ GET /nowhere
 
 **VS CODE** Create `order.ts`.
 
+**THE FINISHED FILE `order.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+import express from "express";
+
+const app = express();
+
+app.get("/books/:id", (req, res) => res.json({ matched: "/books/:id", id: req.params.id }));
+app.get("/books/latest", (_req, res) => res.json({ matched: "/books/latest" }));
+
+const server = app.listen(0, async () => {
+  const { port } = server.address() as { port: number };
+  const res = await fetch(`http://localhost:${port}/books/latest`);
+  console.log("GET /books/latest ->", await res.json());
+  server.close();
+});
+```
+
 **TYPE chunk 1**
 
 ```ts
@@ -386,6 +492,8 @@ const server = app.listen(0, async () => {
   server.close();
 });
 ```
+
+*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
 
 **SAY WHILE TYPING**
 
@@ -422,6 +530,19 @@ GET /books/latest -> { matched: '/books/:id', id: 'latest' }
 **GOAL:** *Show three bugs that TypeScript finds before the program runs.*
 
 **VS CODE** Create `broken.ts`. (Make sure `tsconfig.json` has `"strict": true`.)
+
+**THE FINISHED FILE `broken.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+
+```ts
+type Book = { id: number; title: string; pages?: number };
+
+function describe(book: Book): string {
+  return `${book.title} (${book.pages.toFixed(0)} pages)`;
+}
+
+const a: Book = { id: "1", title: "Dune" };
+console.log(describe(a), a.titel);
+```
 
 **TYPE chunk 1**
 
@@ -490,7 +611,7 @@ broken.ts(8,28): error TS2551: Property 'titel' does not exist on type 'Book'. D
 
 ## After the demos
 
-- [ ] Go back to the deck and show the classwork, homework, and checkpoint slides. The words are at the end of the presentation script.
+- [ ] Go back to the deck and show the homework and checkpoint slides. The words are at the end of the presentation script.
 - [ ] Delete the demo files; the project students build is the books API from the homework.
 
 ## If it goes wrong
