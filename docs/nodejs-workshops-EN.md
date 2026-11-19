@@ -660,7 +660,7 @@ Homework review. Expect: `process.argv` index confusion, missing error handling 
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s02`. Type everything; do not paste. Make a folder `session-02` with a `package.json` that has `"type": "module"`, and open it in VS Code.
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. Type everything; do not paste. Make a folder `session-02` with a `package.json` that has `"type": "module"`, and open it in VS Code.
 
 | Minutes | You do | Talk | VS Code |
 |---|---|---|---|
@@ -675,7 +675,7 @@ The deck for this session is still a stub, so the "Talk" column says what a slid
 | 59–62 | A timeout with `race` | | V6 |
 | 62–65 | A promise nobody catches | | V7 |
 | 65–85 | **Classwork**, you do not demonstrate | | none |
-| 85–90 | Wrap-up: push the starter script, say the homework and acceptance once | | `docs/demo/s02/starter` |
+| 85–90 | Wrap-up: push the starter script, say the homework and acceptance once | | the starter script |
 
 If you fall behind, say V7 instead of showing it, then shorten V6. Never cut V1 or V2.
 
@@ -840,7 +840,7 @@ setTimeout(() => console.log("this line never prints"), 1000);
 
 The process dies with the error and exit code 1; the second line never prints. Say: no `catch` is not "ignore it", it is "crash".
 
-**The homework starter.** Push `docs/demo/s02/starter` to the shared repository before you end the session. It is `process-files.js` plus a `data/` folder with four small files. The script lists five files, one of which (`missing.txt`) does not exist, and waits 1.6 seconds per file, so five files take about eight seconds. As provided it crashes at the missing file after about five seconds, so students will see the crash first and the slowness second; both are part of the task.
+**The homework starter.** Push the starter script to the shared repository before you end the session. It is `process-files.js` plus a `data/` folder with four small files. The script lists five files, one of which (`missing.txt`) does not exist, and waits 1.6 seconds per file, so five files take about eight seconds. As provided it crashes at the missing file after about five seconds, so students will see the crash first and the slowness second; both are part of the task.
 
 ### Classwork (20 min)
 
@@ -912,7 +912,7 @@ Both `store.js` and `try-store.js` live in a `src/` folder from now on, so that 
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s03`. Type everything; do not paste. Make a folder `session-03` with a `package.json` that has `"type": "module"`.
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. Type everything; do not paste. Make a folder `session-03` with a `package.json` that has `"type": "module"`.
 
 **The demo subject from here on is a book tracker.** The playbook's steps say "items" because students pick their own subject; the demo uses `books` and, from session 7, `authors`, so that a `JOIN` has something real to join. Say this once.
 
@@ -1092,7 +1092,7 @@ try {
 
 Run it and read the three lines. Say: this is the manual version of what session 9 automates. Everything lives in a temporary folder, so running it twice gives the same answer.
 
-**The homework utility, for your own reference.** `linecount.js` (it is in `docs/demo/s03`; do not show it before the students have tried):
+**The homework utility, for your own reference.** `linecount.js` (do not show it before the students have tried):
 
 ```js
 import { createReadStream } from "node:fs";
@@ -1205,7 +1205,7 @@ If time runs short, say step 6 instead of showing it.
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s04`. Type everything; do not paste. Work in a folder `session-04` with `"type": "module"` and copy your own `store.js` from session 3 into `src/` (the demo does the same). Put `data/books.json` next to it with three books:
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. Type everything; do not paste. Work in a folder `session-04` with `"type": "module"` and copy your own `store.js` from session 3 into `src/` (the demo does the same). Put `data/books.json` next to it with three books:
 
 ```json
 [
@@ -1348,7 +1348,7 @@ console.table(cases.map(([method, path]) => ({ method, path, ...matchRoute(metho
 
 Say that this is logic separated from the server, so you can check it without starting anything, and that in session 9 this table becomes a real test. The server then does `const match = matchRoute(req.method, url.pathname)` and branches on `match.status` and `match.route`.
 
-**The finished `src/server.js`** (what V2 to V7 add up to; the file is in `docs/demo/s04/src/server.js`):
+**The finished `src/server.js`** (what V2 to V7 add up to):
 
 ```js
 import { createReadStream } from "node:fs";
@@ -1519,7 +1519,7 @@ If time runs short, say the `express.Router()` split and `express.static` instea
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s05`. Type everything; do not paste. This is the heaviest first half of the series, so keep to the clock: if you run long, cut the `express.Router()` split, never the TypeScript set-up.
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. Type everything; do not paste. This is the heaviest first half of the series, so keep to the clock: if you run long, cut the `express.Router()` split, never the TypeScript set-up.
 
 **A design note, because it changes a line of the playbook.** The steps above say the `Store` interface is `readAll()` and `writeAll(items)`. A database cannot honestly implement `writeAll(items)`, and session 7 says "the routes do not change, only the store does". So the demo makes `Store` the domain-shaped interface below (`list`, `get`, `create`), and keeps `readAll` and `writeAll` as private helpers inside the file store. The routes then call `store.create(...)` instead of reading, pushing and writing back, and session 7's PostgreSQL store implements the same three methods. Students who keep `readAll`/`writeAll` in their own interface will have to change their routes in session 7; that is fine, and the compiler will list every place.
 
@@ -1738,7 +1738,7 @@ Register it with `app.use(logger);` as the first line inside `createApp`, and wa
 
 If time runs short, say the `express.Router()` split and `express.static` instead of showing them.
 
-**The finished `src/app.ts`** (session 5 state; `docs/demo/s05/src/app.ts`):
+**The finished `src/app.ts`** (session 5 state):
 
 ```ts
 import express from "express";
@@ -1887,7 +1887,7 @@ Expect subjects that are too large — negotiate them down individually, kindly 
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s06`. Type everything; do not paste. Start from session 5's project. This is the heaviest session: each step is short and ends in something running.
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. Type everything; do not paste. Start from session 5's project. This is the heaviest session: each step is short and ends in something running.
 
 | Minutes | You do | Talk | VS Code |
 |---|---|---|---|
@@ -2218,7 +2218,7 @@ If time runs short, say step 7 instead of showing it.
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s07`; **the SQL and the `pg` store in it were run against a real PostgreSQL 18** (and the twenty-request test, the injection demo and the rollback demo gave the results quoted below). Type everything; do not paste. Before the session you need a database of your own and a `.env` that points at it:
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. **The SQL and the `pg` store below were run against a real PostgreSQL 18** (and the twenty-request test, the injection demo and the rollback demo gave the results quoted below). Type everything; do not paste. Before the session you need a database of your own and a `.env` that points at it:
 
 ```
 DATABASE_URL=postgres://user:password@localhost:5432/books
@@ -2519,7 +2519,7 @@ If time runs short, say step 9 instead of showing it; the homework covers it. Ev
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s08`; **it was run against a real PostgreSQL 18**, and `scripts/auth-check.ts` there runs the whole story below (registration, login, tampering, ownership, the rate limit) and printed what is quoted here. Type everything; do not paste. Everything in this session is checked by hand in Thunder Client; session 9 turns it into tests.
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. **The code below was run against a real PostgreSQL 18**, and a check script ran the whole story below (registration, login, tampering, ownership, the rate limit) and printed what is quoted here. Type everything; do not paste. Everything in this session is checked by hand in Thunder Client; session 9 turns it into tests.
 
 Before the session: confirm everyone ran `npm install argon2 jsonwebtoken` (the pre-flight). npm 11 prints `install-scripts` warnings for some packages; checked: `argon2` loads and hashes anyway, so tell people the warning is not an error. Anyone whose `argon2` fails switches to `bcryptjs`.
 
@@ -2777,7 +2777,7 @@ Two TypeScript points to say aloud. `jwt.verify` returns `string | JwtPayload`, 
 
 Send wrong passwords until it answers `429` (checked: the twelfth attempt does). Say that the whole-API limiter and this one both apply, and that the browser now preflights every request because of the `Authorization` header, which is what session 6 prepared for.
 
-**The finished `src/app.ts`** (session 8 state; `docs/demo/s08/src/app.ts`):
+**The finished `src/app.ts`** (session 8 state):
 
 ```ts
 import argon2 from "argon2";
@@ -2949,7 +2949,7 @@ One or two mistakes from the session 8 submissions, usually ownership or a missi
 
 **`devDependencies`.** Vitest, `supertest` and their types are dev dependencies because the running server never needs them. This answers a question session 1 raised.
 
-**Choosing a runner.** The [comparison in English](vitest-vs-jest-EN.md) and the [Georgian translation](vitest-vs-jest-KA.md) include runnable examples for both tools. Vitest fits our TypeScript and ES module setup with a short npm script. Jest is common on existing teams and has a React Native preset. Node also ships `node:test`. Assertions, isolation, and the HTTP tests transfer across runners.
+**Choosing a runner.** Vitest fits our TypeScript and ES module setup with a short npm script. Jest is common on existing teams and has a React Native preset. Node also ships `node:test`. Assertions, isolation, and the HTTP tests transfer across runners.
 
 | In the workshop | In an existing test suite |
 |---|---|
@@ -2974,7 +2974,7 @@ If time runs short, say steps 10 and 11 instead of showing them. Do not cut step
 
 #### Run sheet: minute by minute
 
-The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. The finished code is in `docs/demo/s09`, which contains the schema, auth, HTTP and PostgreSQL suites. Type everything; do not paste. Start from session 8's project: `createApp({ store, users, secret })` is what makes the tests below possible, and you collect the payoff of decisions made in sessions 3 and 5.
+The deck for this session is still a stub, so the "Talk" column says what a slide or a drawing would cover. Type everything; do not paste. Start from session 8's project: `createApp({ store, users, secret })` is what makes the tests below possible, and you collect the payoff of decisions made in sessions 3 and 5.
 
 | Minutes | You do | Talk | VS Code |
 |---|---|---|---|
@@ -3377,7 +3377,7 @@ The series ends on the 17th and the CS534 submission is on the 19th. Be honest t
 
 #### Run sheet: minute by minute
 
-This session has no code to type. The work is running the room, so this sheet is a checklist and a script. A reference API you can start if nobody volunteers first is `docs/demo/s08` (it needs a database and a `JWT_SECRET`; see `docs/demo/README.md`).
+This session has no code to type. The work is running the room, so this sheet is a checklist and a script. A good fallback if nobody volunteers is your own finished session 8 API (it needs a database and a `JWT_SECRET`).
 
 | Minutes | You do |
 |---|---|

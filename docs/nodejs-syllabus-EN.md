@@ -233,7 +233,7 @@ You do not need to install Vitest in advance. We use it in session 9. TypeScript
 
 **Badge: S9 · Safety Net.** The Vitest suite passes with `npm test` with a schema table, one authentication unit test, and integration tests covering at least one 401 and one ownership check; no test touches your development database; `npm run typecheck` passes.
 
-**Optional reading.** [Vitest's guide](https://vitest.dev/guide/), the [Vitest vs Jest comparison](vitest-vs-jest-EN.md), and [Node's built-in test runner](https://nodejs.org/api/test.html).
+**Optional reading.** [Vitest's guide](https://vitest.dev/guide/) and [Node's built-in test runner](https://nodejs.org/api/test.html).
 
 ### Session 10 — Thu 17 Dec — Demonstrations
 
@@ -359,7 +359,7 @@ What was left out on purpose, and where to go next:
 
 - **TypeScript, further.** You have used the part that pays most: interfaces, `unknown`, narrowing and a schema that gives a type. Next are generics, discriminated unions, `satisfies`, and building to plain JavaScript with `tsc` instead of running through `tsx`.
 - **Authentication, further.** Session 8 gives you the correct foundation, not a complete system: refresh tokens, logout and revocation, password reset by email, OAuth ("sign in with Google"), and security headers with `helmet`. Read carefully before shipping anything real.
-- **Testing, further.** Mocking, test databases in continuous integration, and deciding what is worth testing. Jest is another widely used runner. Start with the [Vitest vs Jest comparison](vitest-vs-jest-EN.md) and try the same test in both tools.
+- **Testing, further.** Mocking, test databases in continuous integration, and deciding what is worth testing. Jest is another widely used runner. Try the same test in both tools once you are comfortable with Vitest.
 - **ORMs.** Prisma and Drizzle, easier to judge now that you know what they hide.
 - **Deployment.** Docker, continuous integration, logging and monitoring.
 - **Streams, further.** Object mode, web streams, and streaming API responses and uploads.
