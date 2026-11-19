@@ -17,7 +17,13 @@
 | **TYPE** | Type this code. Do not paste it. |
 | **RUN** | Run this command in the terminal. |
 | **YOU SEE** | What should appear. |
+| **WALK THROUGH THE CODE** | After you type code, explain it line by line. The explanation is in italics. **Never skip this.** |
+| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
+| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. |
 | **ASK** | Ask the room, then count to five in your head. |
+
+**Time warning.** With the deep dives this fills the whole 90 minutes. Drop the **IF TIME** blocks when you are behind.
 
 **Rules for nerves.** Short sentences, one breath each. You may read everything. If you lose your place: *"let me look at my notes"*.
 
@@ -26,7 +32,7 @@
 ## Before the session (15 minutes before)
 
 - [ ] Deck: `cd presentations`, `node scripts/run.mjs dev 3`, press **F** for full screen.
-- [ ] VS Code: folder `session-03` with `package.json` containing `{ "type": "module" }`. Large font. A `src` folder will be created later.
+- [ ] VS Code: folder `session-03` with `package.json` containing `{ "type": "module" }`. Large font.
 - [ ] Free disk space: the big file is about 165 MB.
 - [ ] A finished copy: `docs/demo/s03`.
 - [ ] Say it once, early: the demo subject from here on is a **book tracker**. Students pick their own subject.
@@ -46,7 +52,7 @@
 | 65 to 85 | **Classwork** (you stay quiet) | 27 | none |
 | 85 to 90 | Wrap-up | 28 to 31 | `git tag` |
 
-If you fall behind: say the scanner instead of showing it, and skip the broken-JSON case. **Never cut** the memory comparison or the stream that errors.
+If you fall behind: drop every **IF TIME** block, say the scanner instead of showing it, skip the broken-JSON case. **Never cut** the memory comparison or the stream that errors.
 
 ---
 
@@ -84,6 +90,8 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 
 **CLICK** *If you cannot say it in one sentence, you copied the fix. Try again, in your own words.*
 
+*A good sentence sounds like this: the script waited for each file before starting the next, so five waits of one point six seconds added up to eight seconds. Starting all five together makes the total as long as the slowest one.*
+
 ---
 
 # 10 to 30 minutes · Concept
@@ -98,6 +106,14 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 
 **CLICK** *It hands you the whole file as one value. Memory grows with the file.*
 
+**DEEP DIVE · CORE** *Let me explain what that means.*
+
+*When you call read file, Node reads the entire file from the disk and puts all of it into your computer's memory, as one value. If the file is ten kilobytes, that is nothing. If the file is two gigabytes, you need two gigabytes of free memory, just for that one value. And often more, because you then make copies.*
+
+*A server may handle many requests at the same time. If each request reads a big file, the memory use multiplies. A few big files at once, and the process runs out of memory and crashes.*
+
+*So the question to ask for every file is: how big can this get? Today we learn the tool for big files, streams.*
+
 ## SLIDE 5 · fs/promises: the five you need
 
 *Files first. The file system module, the promise version. Five calls.*
@@ -105,6 +121,20 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 *Read file: the whole file as a string. Write file: create or replace a file. Read dir: the names inside a folder. Stat: size, type, dates. Make dir, with recursive true: create a folder and its parents.*
 
 **CLICK** *Always use the promise version. The synchronous version, read file sync, belongs only in startup scripts. Session two explained why: a synchronous call blocks the loop for everyone.*
+
+**DEEP DIVE · CORE** *Let us go through the five, with the details you need.*
+
+*Read file. You give it a path and an encoding, like utf-8. With the encoding you get a string. Without it, you get a Buffer, which is a block of raw bytes. Text files are stored as bytes, and the encoding is the rule that turns bytes into characters. Utf-8 is the standard rule, and it is what you will use almost always.*
+
+*Write file. You give it a path and the content. It creates the file, or replaces it completely if it already exists. It never appends. If you want to append, there is a different function called append file.*
+
+*Read dir. You give it a folder path, and it returns an array of the names inside. Only names, not full paths, and not information about them. To know if a name is a file or a folder, and how big it is, you need the next one.*
+
+*Stat. You give it a path, and it returns an object about that path: the size in bytes, the dates it was created and modified, and methods like is directory and is file. It fails with an error if the path does not exist.*
+
+*Make dir. It creates a folder. With the option recursive true, it also creates every missing parent folder, and it does not complain if the folder already exists. Without recursive, it fails if the parent is missing or the folder exists.*
+
+*All five return promises, so you use await. And all of them can fail. The error has a code property that tells you why. E N O E N T means no such file or directory. E A C C E S means permission denied. E E X I S T means it already exists. E I S D I R means the path is a directory, not a file. We will catch some of these later.*
 
 ## SLIDE 6 · Paths are not strings
 
@@ -116,6 +146,14 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 
 **CLICK** *And relative to what? Process dot cwd is where you typed the command. Import dot meta dot dirname is where this file lives. Build data paths from the file's own folder.*
 
+**DEEP DIVE · CORE** *Three ideas hide in this slide.*
+
+*Separators. Windows separates the parts of a path with a backslash. macOS and Linux use a forward slash. If you write the slash yourself, your code works only on one family. Path dot join chooses the right one for the machine it runs on. Your server may run on Linux in the cloud while you develop on Windows. So always use the path module.*
+
+*Relative paths. If you write a path like data slash books dot json, it is relative. Relative to what? To the current working directory of the process: the folder where you were standing in the terminal when you started the program. If you start the program from a different folder, the same path points to a different place, or to nothing. That causes mysterious "file not found" errors.*
+
+*The fix. Import dot meta dot dirname is a string with the full path of the folder that contains the current file. It does not depend on where you ran the command. So path dot join of import dot meta dot dirname and the relative part always finds the right file. This is how we will build data paths all series.*
+
 ## SLIDE 7 · path: join, resolve, extname
 
 *Three path functions. Join, resolve, extname.*
@@ -123,6 +161,18 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 *Join builds a path. Resolve makes it absolute. Extname gives you the extension.*
 
 **CLICK** *Gluing path strings is a Windows bug and a security hole. A user-supplied name like dot dot slash dot dot slash secrets walks out of your folder. Let path build it, and never trust a name you did not make.*
+
+**DEEP DIVE · CORE** *Let us look at each function.*
+
+*Join. It takes several pieces and joins them with the right separator. It also tidies the result: it removes doubled separators and resolves dot dot. So join of data and books dot json gives data slash books dot json.*
+
+*Resolve. It builds an absolute path, starting from the current working directory if needed. An absolute path begins from the root of the disk, so it is unambiguous.*
+
+*Extname. It returns the extension of a file name, including the dot. Extname of report dot final dot pdf is dot pdf. Only the last part counts.*
+
+*There are two more you will meet: basename gives the last part, the file name, and dirname gives the folder part.*
+
+*Now the security point, which I want you to take seriously. Imagine a server that lets a user download a file by name. The code joins the folder uploads and the name the user sent. A bad user sends the name dot dot slash dot dot slash etc slash passwords. The dot dot means "go up one folder". The path now points outside your uploads folder, and the server happily sends a private file. This is called path traversal. It is one of the most common attacks. The rule: never join a user's text into a file path without checking it.*
 
 ## SLIDE 9 · A file store is JSON in, JSON out
 
@@ -133,6 +183,18 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 **CLICK** *To save: write file with JSON dot stringify.*
 
 **CLICK** *Forget JSON dot stringify, and the file says object Object. Everyone does it once.*
+
+**DEEP DIVE · CORE** *What is JSON, and what do these two functions do?*
+
+*JSON means JavaScript Object Notation. It is a text format for data. Objects, arrays, strings, numbers, true, false, and null. Because it is text, it can be stored in a file and sent over a network.*
+
+*JSON dot parse takes text and builds the real JavaScript value. JSON dot stringify does the opposite: it takes a value and builds text.*
+
+*Stringify has two extra arguments. The second is called the replacer, and we pass null, which means: do nothing special. The third is the indentation: two means indent with two spaces, so the file is easy for a human to read. Without it, everything is on one line.*
+
+*There are limits. JSON has no functions, no undefined, and no dates. A date becomes a text, and does not come back as a date. And parse fails with a syntax error if the text is broken, which we will handle.*
+
+*Why does an object written without stringify show object Object? Because when you give an object to a place that expects text, JavaScript converts it to text by calling its to string method, and for an ordinary object that returns the useless text "object Object".*
 
 ## SLIDE 13 · Four kinds, one vocabulary
 
@@ -146,11 +208,25 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 
 **CLICK** *Transform: changes data on the way through. Compression, or upper-casing.*
 
+**DEEP DIVE · CORE** *Let me give you a picture.*
+
+*Imagine water. A tap is a readable: water comes out of it. A bucket is a writable: water goes into it. A pipe connects a tap to a bucket. And a filter in the middle of the pipe is a transform: water goes in, and cleaned water goes out. A duplex is like a pipe that carries water in both directions at once, like a telephone line.*
+
+*Now the data. A stream does not move the whole thing at once. It moves it in pieces called chunks. For files, a chunk is a Buffer, a block of bytes. By default a file read stream gives chunks of up to sixty-four kilobytes. So even a file of two gigabytes arrives as many small pieces, and only one or two pieces are in memory at any moment.*
+
+*That is the whole trick. You process piece by piece and forget each piece after you used it. The memory stays flat, whatever the size.*
+
 ## SLIDE 14 · A great deal of Node is a stream
 
 *A great deal of Node is a stream. Files. Standard in and standard out. Compression, and sockets. And next session, the HTTP request and the response.*
 
 **CLICK** *There are two standard ways to consume a readable: await pipeline, and for await over the readable. Both respect backpressure.*
+
+**DEEP DIVE · IF TIME** *Even your terminal is a pair of streams.*
+
+*Process dot stdin is a readable. Process dot stdout is a writable. When you call console dot log, Node writes your text into the writable process dot stdout. This is why you can connect programs together with pipes in the terminal.*
+
+*And for await over a readable is simple: it is a loop that waits for each chunk in turn. Inside the loop you handle one chunk, and the loop asks for the next one only when you are ready. That ready-when-you-are behaviour is the backpressure we look at next.*
 
 ## SLIDE 15 · A slow writer says wait
 
@@ -168,6 +244,14 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 
 **CLICK** *I do not implement it. Pipeline does it for you. If you pipe by hand, you own it.*
 
+**DEEP DIVE · CORE** *Why does this matter?*
+
+*Think of a kitchen. One cook chops very fast, and another cook fries slowly. If the chopper never stops, the chopped vegetables pile up on the table, and eventually the table is full, and everything falls on the floor. In a program, the table is memory. If a fast reader keeps pushing data into a slow writer, the data piles up in memory without limit, and the program can run out of memory.*
+
+*Backpressure is the polite signal that says: wait, I am full. The writable has a small buffer, by default sixteen kibibytes. A write call returns a value. If the buffer is full, it returns false. That is the signal. The reader must stop reading. When the buffer empties, the writable emits an event called drain. That is the signal to continue.*
+
+*You never write this by hand in this series. Pipeline does it. But now you know what it protects you from.*
+
 ## SLIDE 17 · .pipe() or pipeline?
 
 *Same missing file, two pipes.*
@@ -177,6 +261,14 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 **CLICK** *With pipeline, I catch the same error with a normal try and catch, and every stream is closed.*
 
 **CLICK** *Always use pipeline, and always await it.*
+
+**DEEP DIVE · CORE** *Why is dot pipe dangerous?*
+
+*Dot pipe connects two streams, but it does not connect their errors. If the source fails, for example the file does not exist, the source emits an error event. If nobody listens for that event, Node treats it as an unhandled error, and crashes the process. Worse, the other streams in the chain are left open, which leaks resources like file handles.*
+
+*Pipeline, from node colon stream slash promises, fixes all of that. It watches every stream in the chain. If any one fails, it destroys all the others, cleaning them up, and rejects its promise with the error. So you can catch it with a normal try and catch around await pipeline.*
+
+*Two rules. Always await pipeline, or the function returns before the copy is done, and a failure becomes an unhandled rejection, which crashes the process, as you saw in session two. And prefer the promise version from stream slash promises, which works with await.*
 
 ## SLIDE 20 · "Should the JSON store stream?"
 
@@ -193,6 +285,10 @@ If you fall behind: say the scanner instead of showing it, and skip the broken-J
 *Read it whole: the project's JSON store. Small, and JSON dot parse needs all of it.*
 
 **CLICK** *One question to ask before you choose: how big could this get?*
+
+**DEEP DIVE · IF TIME** *Why can JSON not be parsed in pieces?*
+
+*A JSON document is only valid when it is complete. If you have the first half of a file, you cannot build an object from it, because the closing brackets are missing. So JSON dot parse needs the whole text. A file with a few hundred books is tiny, a few kilobytes, so reading it whole is perfectly fine. And it is simpler. A tool that is more complicated than needed is the wrong tool.*
 
 ---
 
@@ -222,7 +318,25 @@ rows.sort((a, b) => a.name.localeCompare(b.name));
 console.table(rows);
 ```
 
-*Read the folder. Stat each entry, all at the same time, with Promise dot all, from session two. Sort. Print a table.*
+**WALK THROUGH THE CODE**
+
+*Lines one and two are imports. From node colon fs slash promises I take two functions: read dir and stat. From node colon path I take the default export, and call it path.*
+
+*Line four reads the first argument the user typed. If there is none, I use a single dot. A single dot means "the current folder". So by default the script scans the folder where it runs.*
+
+*Line five lists the names inside that folder. Names only. So now I have an array of strings.*
+
+*The middle block creates the table rows. I call names dot map. Map takes a function and applies it to each name. My function is async, so for each name it returns a promise. So map gives me an array of promises.*
+
+*Inside the function: path dot join of the folder and the name builds the full path, with the right separator. I need the full path, because stat needs to know where the file is. Stat returns an info object. Then I return a new object with three properties: the name, a type, and the size in bytes.*
+
+*The type uses the ternary: if the info says it is a directory, the word folder, otherwise the word file.*
+
+*All of this is wrapped in Promise dot all, with await. So all the stat calls run at the same time, as in session two, and I get the array of rows when all are done.*
+
+*Rows dot sort sorts the array in place. The function compares two rows, a and b. Locale compare compares two strings in the way a human expects, with letters, accents and capital letters handled properly. It returns a negative number, zero, or a positive number, which is what sort needs.*
+
+*Console dot table prints an array of objects as a neat table, with columns for each property. It is a very handy debugging tool.*
 
 **RUN**
 
@@ -235,11 +349,13 @@ node scan.js ..
 
 **CLICK** *Twenty lines, fully async.*
 
+*The second command passes dot dot. That means: the parent folder. So I scanned a different folder, with the same program, just by changing an argument.*
+
 *Now the scripted failure.*
 
 **DO:** Replace `path.join(dir, name)` with `dir + "/" + name`. Run again.
 
-*It works today, on my machine. On Windows with a different path style it breaks. Put path dot join back.*
+*It works today, on my machine. On Windows with some path styles it breaks, and if the folder name already ends with a slash I get a double slash. Path dot join handles all of that. Put it back.*
 
 **DO:** Restore `path.join(dir, name)`.
 
@@ -270,7 +386,21 @@ await pipeline(Readable.from(lines()), createWriteStream("big.txt"));
 console.log("written");
 ```
 
-*A generator yields three million lines, one at a time. Readable dot from turns it into a stream. Pipeline writes it to a file.*
+**WALK THROUGH THE CODE**
+
+*Three imports. Create write stream from node colon fs: it makes a writable stream that writes into a file. Readable from node colon stream: the readable class. And pipeline from node colon stream slash promises.*
+
+*Now the interesting part: the function with the star. Async function star is a generator. A generator is a special function that can produce its results one at a time, instead of all at once. It does not run in one go. Each time somebody asks for the next value, it runs until it reaches the word yield, hands over that value, and then pauses, remembering where it was. Next time, it continues from there.*
+
+*Inside, a for loop counts from one to three million. The underscores in the number are just a way to make it readable. Three underscore zero zero zero underscore zero zero zero is three million.*
+
+*For each number, yield a line of text: the word line, the number, a colon, a sentence, and a newline character. The backslash n at the end ends the line.*
+
+*So this generator can produce three million lines, but it creates them lazily, one at a time. It never builds a list of three million lines. That is the key.*
+
+*The last lines: Readable dot from takes the generator, and wraps it into a readable stream. Each yielded line becomes a chunk. Create write stream of big dot txt makes a writable stream to the file. And pipeline connects them: it reads from the first and writes to the second, with backpressure, and ends when the generator finishes. I await it.*
+
+*So the whole file is created without ever being fully in memory.*
 
 **RUN**
 
@@ -284,7 +414,7 @@ node make-big.js
 
 **VS CODE** Add `big.txt` to `.gitignore` now.
 
-*Do this before anyone commits it. It is huge.*
+*Do this before anyone commits it. It is huge, and Git is not made for big generated files.*
 
 ---
 
@@ -320,7 +450,21 @@ if (mode === "whole") {
 }
 ```
 
-*Two modes. Whole: read the whole file, split it. Stream: read in chunks, count newline bytes. Both print the memory used.*
+**WALK THROUGH THE CODE**
+
+*The two imports are the stream version of reading, create read stream, and the normal read file.*
+
+*The helper mb. It is a small function, so I can print the memory at any moment. Process dot memory usage returns an object about the memory the process uses. The property rss means resident set size: the amount of real memory this process currently occupies in your computer's RAM. It is in bytes. I divide by one thousand twenty-four to get kilobytes, and again to get megabytes. Math dot round rounds to a whole number. And the function returns a text, like "five hundred twenty megabytes in memory".*
+
+*Mode reads the first argument: either whole, or stream.*
+
+*The first branch, whole. Read file with utf-8 reads the entire file into one string, in memory. Then text dot split on backslash n splits the string into an array, one element per line. The length of that array minus one is the number of lines, because the file ends with a newline, which makes one empty element at the end. I print the count and the memory.*
+
+*The second branch, stream. I start a counter, lines, at zero. Then for await over create read stream gives me the file in chunks, one at a time. Each chunk is a Buffer, an array-like block of bytes. The inner for of loop goes through each byte. A byte with the value ten is the newline character. That is the number for backslash n in the character table. Each time I see it, I add one to lines. After the loop, I print the count and the memory.*
+
+*In this version, at any moment, only the current chunk is in memory. The previous one is garbage collected.*
+
+*The last branch handles a wrong or missing argument. It prints a usage message on the error pipe, and exits with code one, as we learned in session one.*
 
 **RUN** (two separate commands, two separate processes)
 
@@ -334,6 +478,12 @@ node count.js stream
 **CLICK** *Two separate processes, so the numbers are clean.*
 
 *Say the sentence: a stream's memory does not depend on the file's size.*
+
+**DEEP DIVE · CORE** *Why is the whole version so much bigger than the file?*
+
+*The file is one hundred sixty-five megabytes. But when read file turns it into a string, JavaScript may use two bytes per character internally in some cases. Then split creates an array with three million strings, and each string has overhead. So the memory is a multiple of the file size. The exact number depends on the engine, but the shape does not: it grows with the file.*
+
+*The stream version stays near the base size of a Node program, plus a chunk or two. Try it with a file ten times bigger: the whole version could crash, and the stream version would use the same memory as before.*
 
 ## SLIDE 10 · Same file, two ways
 
@@ -378,7 +528,21 @@ try {
 }
 ```
 
-*A transform that upper-cases each chunk. I pipe the big file through it into a new file.*
+**WALK THROUGH THE CODE**
+
+*I import the two file stream creators, the Transform class, and pipeline.*
+
+*Now the transform. I create a new Transform and I give it an object with one method, also called transform. Node calls this method for every chunk that passes through. It receives three things.*
+
+*Chunk: the piece of data, a Buffer of bytes. Underscore encoding: information about the encoding, which I do not need, so I name it with an underscore. And callback: a function I must call when I am done with this chunk.*
+
+*Inside, I call callback with two things. The first is null, which means: no error. The second is the data to send forward. I take the chunk, turn it into text with to string, and make it upper case with to upper case.*
+
+*So this transform takes a piece of text and sends the same text in capital letters.*
+
+*Then the source: the first argument, or big dot txt by default.*
+
+*In the try block, I connect three streams with pipeline: read the source, pass it through upper, write to big upper dot txt. If it works, I print done. If anything fails, the catch prints the error code. A file error has a code property, like E N O E N T.*
 
 **RUN**
 
@@ -394,6 +558,10 @@ node upper.js
 
 **CLICK** *To string is fine for this plain English file. A real transform over text has to care about characters split across chunks. I leave it there.*
 
+**DEEP DIVE · IF TIME** *What does "characters split across chunks" mean?*
+
+*A chunk is a block of bytes. Plain English letters use one byte each. But a letter in Georgian, or an emoji, uses two, three or four bytes in utf-8. A chunk boundary can fall in the middle of such a character. If you turn each chunk into text separately, that character is broken in two, and you get garbage. The right way is to use a decoder that remembers the leftover bytes between chunks. Node has one, called string decoder. In this series we only use plain English test data, so we are safe. But now you know why splitting text from streams needs care.*
+
 ---
 
 # 50 to 56 minutes · A stream that errors
@@ -408,7 +576,7 @@ node upper.js nope.txt
 
 **YOU SEE** `pipeline failed: ENOENT`
 
-*Read it: pipeline failed, ENOENT. No such file. I caught it with a normal try and catch, and every stream in the chain was closed.*
+*Read it: pipeline failed, E N O E N T. No such file or directory. I caught it with a normal try and catch, and every stream in the chain was closed.*
 
 **CLICK** *Now the other way, with dot pipe and no handler.*
 
@@ -422,6 +590,10 @@ import { createReadStream, createWriteStream } from "node:fs";
 createReadStream("nope.txt").pipe(createWriteStream("out.txt"));
 ```
 
+**WALK THROUGH THE CODE**
+
+*One line. Create a read stream for a file that does not exist. Connect it with dot pipe to a write stream for out dot txt. No try and catch. No error handler. This is exactly what beginner tutorials show.*
+
 **RUN**
 
 ```
@@ -431,6 +603,8 @@ node pipe-crash.js
 **YOU SEE** the process dies with `Unhandled 'error' event`.
 
 **CLICK** *That is the whole argument for pipeline. Same error. One survives, one crashes.*
+
+*Notice another detail. The write stream created an empty out dot txt file before the failure. That is a leftover from the stream that was never closed. Pipeline would have cleaned that up.*
 
 **DO:** Delete `out.txt`.
 
@@ -447,6 +621,12 @@ node pipe-crash.js
 **CLICK** *Three cases, checked on a temporary file: a round trip, a missing file, and broken JSON.*
 
 **CLICK** *Never your real data.*
+
+**DEEP DIVE · CORE** *Why is the path an argument?*
+
+*Imagine store dot js has the path data slash books dot json written inside it. To check the store, you must run it against your real data file. You might damage your data, and the check gives different answers every time, because the file changes. If instead the path is a parameter, a check can pass a path to a temporary file, and nothing real is touched.*
+
+*This is a design habit: make things so they can be checked. It costs nothing now. And in session nine it is exactly what makes real automatic tests easy.*
 
 ## SLIDE 23 · store.js
 
@@ -476,6 +656,24 @@ export function createStore(filePath) {
   };
 }
 ```
+
+**WALK THROUGH THE CODE**
+
+*Imports: make dir, read file, write file, and path.*
+
+*Create store is an exported function. It takes one argument: the file path. It returns an object with two methods. This pattern, a function that builds and returns an object, is called a factory.*
+
+*The first method, read all. It is async. Inside, a try block reads the file as text, and parses it with JSON dot parse, and returns the result. If anything goes wrong, the catch block runs, and I look at what kind of error it is.*
+
+*If the error code is E N O E N T, the file does not exist yet. That is not a real problem: it means there is no data yet. So I return an empty array.*
+
+*If the error is a SyntaxError, then the file exists but its content is not valid JSON. I throw a new, friendlier error that names the file. Instance of checks whether the error was created by the SyntaxError class.*
+
+*Any other error, like permission denied, I do not understand, so I throw it again with a bare throw err. Never swallow errors you do not understand.*
+
+*The second method, write all. It takes the items. First it makes the folder where the file should live. Path dot dirname gives the folder part of the path. Recursive true creates parent folders too and does not mind if it already exists. Then write file saves the content: JSON dot stringify of items, with null and two, indented with two spaces.*
+
+*So the store is whole-file on purpose: read all the items, change them in memory, write all the items back.*
 
 *Point at three things. One: the path comes in as an argument. Two: a missing file means an empty list. Three: broken JSON becomes a readable message, not a bare syntax error.*
 
@@ -514,6 +712,18 @@ try {
 }
 ```
 
+**WALK THROUGH THE CODE**
+
+*New things at the top: tmpdir from node colon os. It returns the path of the operating system's temporary folder, a place for files that can be thrown away. And mkdtemp, which creates a brand new folder with a random name, starting with the prefix I give. So I get a unique temporary folder every time I run the check. Nothing from a previous run is left in it.*
+
+*Case one, a round trip. I create a store pointing at books dot json inside the temp folder. I write one book. Then I read all, and print. If the store works, I get back the same book.*
+
+*Case two, a missing file. I create a store for a file that does not exist, and call read all. It should return an empty array, not crash.*
+
+*Case three, broken JSON. I write a file whose content is not valid JSON, the text open curly bracket, not json. Then I try to read it inside a try and catch. The store should throw the friendly error, and I print its message.*
+
+*So three situations: normal, nothing there yet, and corrupted. A good check covers the cases that can go wrong, not only the happy one.*
+
 **RUN**
 
 ```
@@ -530,9 +740,13 @@ node src/try-store.js
 
 *This is the homework utility. Do not show it before they try. This slide is for you, to have the answer.*
 
-*It reads a file as a stream with read line, counts lines, and counts lines that contain a word. A missing path prints cannot read, ENOENT, and exits with code one.*
+*It reads a file as a stream with read line, counts lines, and counts lines that contain a word. A missing path prints cannot read, E N O E N T, and exits with code one.*
 
 *A chunk can end in the middle of a line, which is why we use read line, and never split on a newline by hand.*
+
+**DEEP DIVE · IF TIME** *How does readline help?*
+
+*Read line takes a stream of bytes and gives you complete lines, one at a time. It remembers the half-line at the end of each chunk, and joins it with the start of the next chunk. You get whole lines, always. The option crlf delay infinity makes it treat the Windows line ending, carriage return plus newline, as one line break, not two. Without that option, files created on Windows can give strange results.*
 
 ---
 
@@ -565,6 +779,8 @@ node src/try-store.js
 *Five minutes: a project brief in your homework thread, starting with S3. Say which CS534 project this API is for, which two resources it will store, those are nouns, and the fields of the main one.*
 
 **CLICK** *Post the brief before Thursday. Session four builds on it.*
+
+*Remember: your university courses come first. This homework is extra. If you have a deadline, message me and we will make it smaller.*
 
 ## SLIDE 29 · Homework (the checklist)
 
@@ -602,6 +818,44 @@ git push --tags
 - [ ] Post the recording and the homework spec.
 - [ ] Remind people to post the brief before Thursday.
 
+---
+
+# Questions students often ask
+
+**IF A STUDENT ASKS** *"What is a Buffer?"*
+
+*A Buffer is Node's type for a block of raw bytes. Files, network data, and streams are made of bytes. A Buffer lets you handle those bytes before they are turned into text. To get text, you call to string, which decodes the bytes, utf-8 by default.*
+
+**IF A STUDENT ASKS** *"What does utf-8 mean?"*
+
+*It is the standard way to turn characters into bytes. Plain English letters use one byte. Other languages, like Georgian, and symbols, use two to four bytes. Almost every file and web page today uses utf-8.*
+
+**IF A STUDENT ASKS** *"What is a generator, in simple words?"*
+
+*A function that can pause. Each time you ask for the next value, it runs until the next yield, gives you that value, and waits. It is a way to produce a long sequence without creating it all in memory.*
+
+**IF A STUDENT ASKS** *"What does the star after function mean?"*
+
+*It marks a generator function. Function star gives a normal generator. Async function star gives an async generator, which can use await inside, and which you read with for await.*
+
+**IF A STUDENT ASKS** *"What is rss in memory usage?"*
+
+*Resident set size: how much real memory, in the RAM chips, the process occupies right now. There are other numbers in the same object, like heap used, which is only the JavaScript objects. Rss is the best single number for "how much memory does my program take".*
+
+**IF A STUDENT ASKS** *"What is E N O E N T?"*
+
+*It comes from the old Unix error name, error, no entry. It means the file or folder does not exist. You will see it very often. Other common ones: E A C C E S, you do not have permission, and E E X I S T, it already exists.*
+
+**IF A STUDENT ASKS** *"Why not just store everything in one big JSON file forever?"*
+
+*For a small project, you can. But writing rewrites the whole file, two writes at the same time can lose data, and a crash during a write can corrupt it. In session seven we show those limits and move to a real database.*
+
+**IF A STUDENT ASKS** *"What is the difference between stream and promise?"*
+
+*A promise is one value that arrives later. A stream is many values, in pieces, that arrive over time. A promise is a single delivery. A stream is a conveyor belt.*
+
+---
+
 ## If it goes wrong
 
 | Problem | What to do |
@@ -609,4 +863,5 @@ git push --tags
 | `big.txt` is not found | You ran from a different folder. `cd` into `session-03`. |
 | Numbers differ | *"Your numbers will differ. The shape will not."* |
 | Disk space error | Make the file smaller: change `3_000_000` to `1_000_000`. |
+| `ERR_MODULE_NOT_FOUND` on `./store.js` | The import needs the full file name with `.js`. |
 | You blank | *"Let me read the next point from my notes."* |

@@ -19,7 +19,13 @@
 | **TYPE** | Type this code. Do not paste it. |
 | **RUN** | Run this command in the terminal. |
 | **YOU SEE** | What should appear. |
+| **WALK THROUGH THE CODE** | After you type code, explain it line by line. The explanation is in italics. **Never skip this.** |
+| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
+| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. |
 | **ASK** | Ask the room, then count to five in your head. |
+
+**Time warning.** With the deep dives this fills the whole 90 minutes. Drop the **IF TIME** blocks when you are behind.
 
 **Rules for nerves.** Short sentences, one breath each. You may read everything.
 
@@ -51,7 +57,7 @@
 | 65 to 85 | **Classwork** (you stay quiet) | 36 | none |
 | 85 to 90 | Wrap-up | 35 to 38 | `git tag` |
 
-If you fall behind: say the login limit instead of showing it. **Do not cut** the tampered token or ownership.
+If you fall behind: drop every **IF TIME** block, say the login limit instead of showing it. **Do not cut** the tampered token or ownership.
 
 ---
 
@@ -121,6 +127,14 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 
 **CLICK** *Mixing them up is how data leaks. The app knows who you are, and then forgets to ask what you may do.*
 
+**DEEP DIVE · CORE** *A picture from a hotel.*
+
+*At the front desk, you show your passport, and you get a key card. That is authentication: the hotel learns who you are. But the key card only opens your own room, and the gym. It does not open other rooms. That is authorization: what you may do, given who you are.*
+
+*A hotel that gave every guest a key to every room would be authenticating, but not authorizing. That is exactly what happens in an API that checks the login but not the owner: anyone logged in can open anyone's data.*
+
+*The two have different failures. If I do not know who you are, I answer four oh one. If I know who you are, and you may not, four oh three, or four oh four.*
+
 ## SLIDE 5 · Never store passwords
 
 *Never store passwords.*
@@ -130,6 +144,16 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 **CLICK** *On the right, stored as a hash. A hash is a one-way function of the password. A leak reveals hashes, not passwords.*
 
 **CLICK** *At login: hash what the user typed, and compare it with the stored hash. The password itself is never saved, never logged, never returned.*
+
+**DEEP DIVE · CORE** *What is a hash?*
+
+*A hash function takes any input, and produces a fixed-size scramble. The same input always gives the same output. But you cannot go backwards: from the output, you cannot calculate the input. It is a one-way street.*
+
+*Why does this help with passwords? When a user registers, you hash their password, and store only the hash. When they log in, you hash what they typed, and compare it with the stored hash. If they match, the password was right. You never need to know the real password.*
+
+*If someone steals your database, they get hashes. To use them, they have to guess passwords, hash each guess, and compare. That is slow, if we choose the hash function well. And that is the next slide.*
+
+*A very important human fact: people reuse passwords. If your database leaks plain passwords, the attackers will try the same email and password on email accounts, banks, social networks. Your leak harms people far beyond your site. That is why storing passwords in plain text is considered a serious professional failure.*
 
 ## SLIDE 6 · Not any hash
 
@@ -141,6 +165,16 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 
 **CLICK** *A fast hash is also fast to guess against. Slowness is the feature. Never invent your own scheme. Never use SHA-256, MD5, or encryption for passwords.*
 
+**DEEP DIVE · CORE** *Why do we want slow?*
+
+*Imagine an attacker who stole the hashes. They want to guess passwords. Their method: take a list of common passwords, hash each one, compare to the stolen hashes. With a fast hash like SHA-256, a modern graphics card can try billions of guesses per second. Every common password falls in minutes.*
+
+*With argon2, each guess costs about a tenth of a second of real processing, and tens of megabytes of memory. A legitimate user logging in waits a tenth of a second and never notices. But an attacker who needs to make billions of guesses now needs years, or enormous hardware. Slow is cheap for us, and expensive for them.*
+
+*Argon2 comes in variants. Argon2id is the one recommended by security organisations such as OWASP. Another respected choice is bcrypt, which is older. And Node has a built-in function called scrypt. We use argon2, and use bcryptjs as a fallback if argon2 will not install on someone's machine.*
+
+*The rule of the professionals: never invent your own way of storing passwords. Use a proven function, with its defaults.*
+
 ## SLIDE 7 · The salt
 
 *The salt.*
@@ -149,6 +183,12 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 
 **CLICK** *A salt is random data mixed in before hashing. Identical passwords give different hashes. So one cracked hash cracks nobody else. And precomputed tables are useless.*
 
+**DEEP DIVE · CORE** *Without a salt, everyone who chooses the password password one two three gets exactly the same hash. An attacker can compare. If one hash is cracked, every user with the same password is cracked at once. Worse, attackers prepare huge tables in advance, listing the hashes of millions of common passwords. With such a table, cracking is a simple lookup.*
+
+*A salt is a random value, different for each user, mixed into the password before hashing. Two users with the same password now get different hashes. A precomputed table is useless, because it would have to be recomputed for every salt. And each hash must be attacked separately.*
+
+*The salt is not a secret. It is stored right next to the hash, inside the same text. Its job is not to be hidden. Its job is to make every hash unique. The argon2 library creates a good random salt for you, and stores it inside the string. You do nothing.*
+
 ## SLIDE 8 · Anatomy of an argon2 hash
 
 *Anatomy of an argon2 hash.*
@@ -156,6 +196,16 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 *Dollar argon2id: the variant. OWASP recommends it first. V equals nineteen: the algorithm version. M equals sixty-five thousand five hundred thirty-six: memory cost, sixty-four mebibytes per hash. T equals three, P equals four: passes, and parallelism. Then the random salt, then the hash.*
 
 **CLICK** *The settings travel inside the string, so verify needs no extra arguments. Alternatives: Node's built-in crypto scrypt, with no install. Or bcryptjs if argon2 will not install. Same idea, same function names: hash and compare.*
+
+**DEEP DIVE · IF TIME** *Let us read the three settings.*
+
+*M is the memory cost. Sixty-five thousand five hundred thirty-six kibibytes is sixty-four megabytes. Each hash needs that much memory while it runs. That makes it expensive for attackers, who want to run thousands in parallel on a graphics card, which has limited memory per core.*
+
+*T is the time cost: how many passes over the memory. Three passes.*
+
+*P is the degree of parallelism: how many threads it can use. Four.*
+
+*Because all three are stored inside the string, you can raise them in the future, as computers get faster, and old hashes still verify. A good design: the hash describes itself.*
 
 ## SLIDE 9 · Hash and verify
 
@@ -167,6 +217,8 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 
 **CLICK** *Three notes. Both are async: hashing is slow on purpose, so it must not block the event loop. That is session two. The order of arguments is hash, then password: swapped, it just returns false. And never compare hashes with triple equals yourself. Verify does it correctly.*
 
+**DEEP DIVE · IF TIME** *Why not compare hashes with triple equals? Two reasons. First, you cannot: because of the random salt, hashing the same password again gives a different hash. You must use verify, which reads the salt and settings out of the stored hash, hashes the typed password the same way, and compares. Second, a normal string comparison stops at the first different character, and by measuring tiny time differences an attacker can learn how many characters were right. Verify compares in constant time, to avoid that leak.*
+
 ## SLIDE 10 · A login error says as little as possible
 
 *A login error says as little as possible.*
@@ -174,6 +226,12 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 *Two login attempts. An unknown email. And a wrong password. Both get a four oh one, and the same message: wrong email or password.*
 
 **CLICK** *No such user for one, and wrong password for the other, would tell an attacker which emails have accounts. Same status. Same message. Every time.*
+
+**DEEP DIVE · CORE** *This is called user enumeration. If your login says "no account with this email" for an unknown email, and "wrong password" for a known one, an attacker can test thousands of emails and learn which ones have accounts on your site. That list is valuable: for targeted attacks, for phishing, for privacy violations. Imagine a sensitive website, and the email of someone you know.*
+
+*The fix is simple: one message, and one status, for both failures. Wrong email or password. A legitimate user who mistypes still understands. An attacker learns nothing.*
+
+*There is a subtler version of this leak: timing. If the code returns instantly when the user does not exist, but spends a tenth of a second hashing when the user exists, an attacker can measure the difference. Advanced systems hash a dummy password in the unknown-user case, to equalize the time. We mention it, but we do not build it today.*
 
 ## SLIDE 11 · What a JWT is
 
@@ -187,6 +245,18 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 
 *Three parts separated by dots. Header, payload, signature.*
 
+**DEEP DIVE · CORE** *JWT stands for JSON web token. It is a text that a server gives to a client after login. The client shows it with every later request. The server reads it, checks it, and knows who is asking, without looking anything up in a database.*
+
+*It has three parts separated by dots.*
+
+*The header is a small JSON object saying how the token is signed, for example the algorithm HS256. It is encoded as text with an encoding called base64url, which turns bytes into letters and digits that are safe in an address or a header.*
+
+*The payload is another JSON object with the claims, the facts the token states. Sub is the subject: who the token is about, here the user id. Iat is issued at, the time of creation, in seconds. Exp is the expiry time. These are standard names. You could add your own claims, but the rule is: nothing secret, because anyone can read it.*
+
+*The signature is made by taking the header and the payload, and running a function called HMAC with SHA-256, using a secret key that only the server knows. The result is a block of bytes, encoded in the same way. The signature proves that this exact header and payload were produced by someone who knows the secret.*
+
+*So the server can issue tokens without storing them. To verify, it recomputes the signature, and compares. No database lookup needed. That is the appeal of JWT.*
+
 ## SLIDE 12 · Signed is not encrypted
 
 *Signed is not encrypted.*
@@ -196,6 +266,14 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 *And look at the output. The user id, in plain text. No secret needed.*
 
 **CLICK** *The payload is only encoded. Never put a password, a hash, or anything private in a token. The signature proves nobody changed it. It does not prove nobody can read it.*
+
+**DEEP DIVE · CORE** *This is the most common misunderstanding about JWT, so let me be very clear.*
+
+*Encoding is not encryption. Base64url is only a way to write bytes as text. Anyone can decode it, with no key, in one line. Encryption hides content from anyone who does not have the key. A normal signed JWT does not hide anything.*
+
+*The signature does a different job: integrity. It proves the token was not modified. If someone changes a single character of the payload, the signature no longer matches, and the server rejects the token.*
+
+*So the rule for payloads: put in only what you are happy for the user, and anyone who steals the token, to read. A user id is fine. An email is questionable. A password, a hash, a card number: never.*
 
 ## SLIDE 13 · Why tampering fails
 
@@ -225,6 +303,16 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 
 **CLICK** *Rotating the secret invalidates every token ever issued. That is the fix after a leak.*
 
+**DEEP DIVE · CORE** *Let me explain each.*
+
+*The secret. HS256 uses one shared secret both to sign and to verify. If it is short or guessable, like secret or password, an attacker can guess it, and then forge any token. So it must be long and random, thirty-two random bytes, which we generate in a minute. And it lives in the environment.*
+
+*Pinning the algorithm. The header of a token says which algorithm was used. Early in the history of JWT, some libraries trusted that header. An attacker could change it to the algorithm none, which means: no signature at all. A naive server would then accept an unsigned token. We prevent this by telling the library which algorithm to accept: only HS256. Whatever the token says, the library refuses anything else.*
+
+*Expiry. A token stays valid until its expiry. If a token is stolen, the thief can use it until then. Short expiry limits the damage. One hour is reasonable here.*
+
+*And if the secret leaks, you change it. All old tokens immediately stop verifying. Users log in again. It is painful, but it is the fix.*
+
 ## SLIDE 15 · What a JWT cannot do
 
 *What a JWT cannot do.*
@@ -235,6 +323,10 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 
 **CLICK** *Logout with plain JWTs is a client-side act: forget the token. There is nothing for the server to delete.*
 
+**DEEP DIVE · IF TIME** *The refresh token idea. At login, the server gives two tokens. An access token that lives fifteen minutes, and a refresh token that lives days, and that the server does store, so it can be revoked. The client uses the access token for normal requests. When it expires, the client sends the refresh token to get a new access token. If a refresh token is stolen or the user logs out, the server deletes it, and no new access tokens can be made. The damage window is fifteen minutes.*
+
+*This adds complexity, so many projects begin with simple tokens. We use one simple token today, and I want you to know the limits.*
+
 ## SLIDE 16 · Where the client keeps it
 
 *Where does the client keep it?*
@@ -244,6 +336,14 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 *Option two: an httpOnly cookie. Scripts cannot read it. But the server must now defend against cross-site request forgery.*
 
 **CLICK** *This course sends the token in a header: Authorization, Bearer, token. Neither choice is free. State the trade-off and move on. The header also makes the browser preflight every request. Session six's CORS setup already allows it.*
+
+**DEEP DIVE · IF TIME** *Two attacks, in plain words.*
+
+*XSS, cross-site scripting: an attacker manages to run their own JavaScript inside your page, for example through an unescaped comment. That script can read local storage, and steal the token. An httpOnly cookie cannot be read by JavaScript at all, so it is safer against XSS.*
+
+*CSRF, cross-site request forgery: a malicious site makes your browser send a request to your site, and the browser automatically adds your cookies. If your login is in a cookie, the request is authenticated, without you knowing. A token in a header is not added automatically, so it is safe against CSRF.*
+
+*So each choice protects against one attack and exposes to the other. Real systems add more defences. For us: header, with the word Bearer, and be aware.*
 
 ## SLIDE 17 · Four codes, used precisely
 
@@ -269,6 +369,14 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 
 **CLICK** *The most serious mistake in the series. Every select, update and delete on user data carries the user, enforced in the SQL, not remembered in the route.*
 
+**DEEP DIVE · CORE** *This bug has a name: broken access control. It is number one in the list of most serious web security problems, published by OWASP. It has leaked health records, bank data, and private photos, from companies with large security teams.*
+
+*It happens because it is invisible. The login works. The page works. Everything works, for the legitimate user. The hole only appears when a different user changes the id in the address. The program asks: is the user logged in? Yes. And it does not ask: does this record belong to this user?*
+
+*The fix is to make ownership part of the query itself. Where id equals one and user id equals the current user. Then, for another user, the query simply finds nothing. We answer four oh four, so we do not even confirm that the record exists.*
+
+*Notice we put this in the SQL, in the store, and not in a separate if in the route. If it is in the query, it is impossible to forget in a new route, because the store requires the user id as a parameter. The compiler forces every caller to pass it.*
+
 ## SLIDE 19 · A stricter limiter on login
 
 *One more concept. A stricter limiter on login.*
@@ -276,6 +384,10 @@ npx tsx --env-file=.env scripts/sql-demo.ts
 *Session six's rate limiter, but low, and on this route only. Fifteen minutes, ten attempts.*
 
 **CLICK** *It slows password guessing to a crawl. The whole-API limiter still applies as well.*
+
+**DEEP DIVE · IF TIME** *Why a separate limiter? The general limit, a hundred per minute, is too generous for login. An attacker guessing passwords could try a hundred guesses a minute for one account. A login limiter of ten attempts per fifteen minutes makes online guessing hopeless. A real user who forgets their password does not need more than a few tries.*
+
+*One weakness we mentioned in session six: the counter is per address, in memory. Real systems also limit per account. That is on the where-to-go-next list.*
 
 ---
 
@@ -306,6 +418,12 @@ CREATE TABLE users (
 );
 ```
 
+**WALK THROUGH THE CODE**
+
+*The drops. Three tables now. The order matters: books depends on authors and now on users, so books goes first. Then authors, then users.*
+
+*The new users table. Id, as before: generated by the database, primary key. Email: text, not null, and unique. Unique is crucial: no two users can have the same email. The database enforces it, even if two registrations arrive at the same moment. Password hash: text, not null. It stores the argon2 hash, never the password. The column name says what it holds. Created at, with a default of now.*
+
 *Authors is unchanged. And in the books table, add one line.*
 
 **TYPE** (inside `CREATE TABLE books`)
@@ -313,6 +431,8 @@ CREATE TABLE users (
 ```sql
   user_id    integer NOT NULL REFERENCES users (id),
 ```
+
+*A new column in books: user id, a whole number, required, and a foreign key to users. Every book now belongs to exactly one user. This is the column that makes ownership possible.*
 
 **RUN**
 
@@ -346,7 +466,17 @@ export interface Store {
 }
 ```
 
+**WALK THROUGH THE CODE**
+
+*The Book and the new book types are as before.*
+
+*The Store interface changes. Every method now takes the user id as its first parameter. List of user id returns that user's books. Get of user id and book id returns that user's book, or undefined. Create of user id and input creates a book for that user.*
+
+*Why is this powerful? Because the compiler now forces every caller to say whose data it wants. A route cannot call list without a user. You cannot forget.*
+
 **VS CODE** In `src/pg-store.ts`: `list` becomes `... WHERE b.user_id = $1 ORDER BY b.id`. `get` becomes `... WHERE b.id = $1 AND b.user_id = $2` with `[id, userId]`. And `create` inserts `user_id` as the first column: `INSERT INTO books (user_id, title, slug, author_id) VALUES ($1, $2, $3, $4)`.
+
+*List now filters by the user. Get filters by the book id and the user id together: that is the ownership condition. And create inserts the user id with the new book.*
 
 **RUN**
 
@@ -377,6 +507,14 @@ export const Credentials = z.object({
   password: z.string().min(10, "use at least 10 characters"),
 });
 ```
+
+**WALK THROUGH THE CODE**
+
+*A new Zod schema for registration and login. Credentials is an object with two fields.*
+
+*Email: z dot email is the built-in email check, with a custom message. We never write our own email regex.*
+
+*Password: a string, at least ten characters. A long minimum matters more than complicated rules. Notice I do not set a maximum here. Very long passwords are fine, since we hash them.*
 
 **VS CODE** Create `src/users.ts`.
 
@@ -424,6 +562,20 @@ export function createPgUserStore(pool: Pool): UserStore {
 }
 ```
 
+**WALK THROUGH THE CODE**
+
+*This is a second store, for people. The same idea as the book store: an interface, and a function that builds a PostgreSQL version.*
+
+*User is what the rest of the code sees: id, email, password hash, with a camelCase name.*
+
+*User store is the contract with two methods. Find by email returns a user or undefined. Create takes an email and a hash and returns the new id and email, or undefined if the email was already taken. The comment above says so.*
+
+*Create pg user store takes the pool.*
+
+*Find by email. A parameterized select: dollar one is the email. The database column is named with an underscore, password hash, but my interface uses camel case, so I convert. The first row, or undefined. And the line with and: if row is undefined, the expression is undefined. Otherwise it returns the object. This is a short way to say: if there is a row, build the user.*
+
+*Create. Insert, with returning id and email: I get back the new id and email, but never the hash. In a try block. If the database refuses because the email is already there, it throws an error with the code twenty-three five zero five, which means unique violation. I check the error: is it an Error, does it have a code, and is the code that one. If so, I return undefined, meaning taken. Any other error, I throw again.*
+
 **CLICK** *Create returns undefined when the email is taken.*
 
 ## SLIDE 24 · A duplicate email, caught by the database
@@ -433,6 +585,8 @@ export function createPgUserStore(pool: Pool): UserStore {
 *If the error code is twenty-three five zero five, a unique violation, I return undefined.*
 
 **CLICK** *The unique constraint does the work. PostgreSQL error twenty-three five zero five becomes undefined, and the route turns that into a four oh nine. Two requests at once cannot both win. This is what the database is for.*
+
+**DEEP DIVE · CORE** *Why not first check whether the email exists, and then insert? Because of a race. Two registrations with the same email arrive at the same moment. Both check, both see no existing email, both insert. Now there are two accounts. The unique constraint closes the race, because the database lets only one insert succeed, and refuses the other. So we do not check first. We try to insert, and handle the refusal. This pattern is called: ask forgiveness, not permission.*
 
 ## SLIDE 25 · The register route
 
@@ -450,6 +604,18 @@ export function createPgUserStore(pool: Pool): UserStore {
     res.status(201).json({ id: user.id, email: user.email }); // never the hash
   });
 ```
+
+**WALK THROUGH THE CODE**
+
+*Line one. The route: post, slash auth, slash register.*
+
+*Safe parse checks the body with the Credentials schema. If invalid, I throw a four hundred with the field messages, as in session six.*
+
+*Then the main line. Argon2 dot hash of the password: this takes about a tenth of a second, and returns the hash text. I await it. And I pass the email and the hash to users dot create. Notice that I pass the hash, never the password.*
+
+*If create returned undefined, the email was taken: throw a four oh nine conflict.*
+
+*Otherwise, answer two oh one, with a response that I build by hand: only the id and the email. Not the whole user, and never the hash. The comment says it.*
 
 *Say what the response object is: built by hand, never the row.*
 
@@ -519,6 +685,16 @@ export function signToken(userId: number, secret: string): string {
 }
 ```
 
+**WALK THROUGH THE CODE**
+
+*I import the jsonwebtoken library as jwt.*
+
+*Sign token takes the user's id and the secret, and returns the token as a string.*
+
+*Jwt dot sign creates the token. Its first argument is the payload: I pass an empty object, because I do not want any custom claims. Its second is the secret. The third is the options. Subject is the standard sub claim, the user's id. It must be a string, so String of user id. Expires in one hour: the library calculates the exp claim from now. And the algorithm: HS256.*
+
+*The library adds the iat claim, issued at, automatically. It builds the header, encodes the payload, computes the signature, and joins the three parts with dots.*
+
 **VS CODE** In `app.ts`, add `import { signToken } from "./auth";` and the route.
 
 **TYPE**
@@ -535,6 +711,18 @@ export function signToken(userId: number, secret: string): string {
   });
 ```
 
+**WALK THROUGH THE CODE**
+
+*As in register, I validate the body first.*
+
+*Then I look the user up by email. User is the user, or undefined.*
+
+*Then the check. Ok is true only if two things are true: the user exists, and the password verifies. The double ampersand means: and, and it stops at the first false. If user is undefined, it never calls verify. If the user exists, I await argon2 dot verify, with the stored hash first and the typed password second. It returns true or false.*
+
+*Then: if there is no user, or the password was wrong, I throw the same four oh one with the same message, wrong email or password. One message for both. That is the generic error we discussed.*
+
+*If everything is right, I answer with a JSON object that has one property: the token, created by sign token with the user's id and the secret.*
+
 **CLICK** *Subject is the user id. Expiry, one hour. Algorithm, named. The same four oh one and message for an unknown email and for a wrong password.*
 
 **DO:** In Thunder Client, try an unknown email and a wrong password. Show the same message.
@@ -548,6 +736,12 @@ export function signToken(userId: number, secret: string): string {
 ```
 node -e "console.log('JWT_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
 ```
+
+**WALK THROUGH THE CODE**
+
+*Node dash e runs the text as JavaScript. Require crypto loads Node's cryptography module. Random bytes of thirty-two gives thirty-two bytes from the operating system's secure random source. To string with hex writes them as sixty-four hexadecimal characters. And I print them with the name JWT secret and an equals sign in front, so it is ready to paste into the dot env file.*
+
+*Thirty-two random bytes is two hundred fifty-six bits of randomness. Impossible to guess.*
 
 **YOU SEE** `JWT_SECRET=` and 64 hex characters.
 
@@ -571,6 +765,12 @@ if (!secret) {
 
 and pass `users: createPgUserStore(pool)` and `secret` to `createApp`.
 
+**WALK THROUGH THE CODE**
+
+*Read the secret from the environment. Its type is string or undefined. If it is missing, I print a clear message on the error channel and exit with code one. Remember exit codes from session one. The server refuses to start without the secret.*
+
+*After that if, TypeScript knows that secret is a string, because the other case ended the program. So I can pass it to create app.*
+
 **CLICK** *Process dot env dot JWT secret is string or undefined. The compiler asks what happens when it is missing. The answer is: stop at startup with a clear message. Never sign tokens with undefined.*
 
 ## SLIDE 12 · Signed is not encrypted (go back)
@@ -584,6 +784,12 @@ and pass `users: createPgUserStore(pool)` and `secret` to `createApp`.
 ```
 node -e "console.log(Buffer.from(process.argv[1].split('.')[1], 'base64url').toString())" PASTE_THE_TOKEN_HERE
 ```
+
+**WALK THROUGH THE CODE**
+
+*Process dot argv at one is the token I pasted at the end of the command. Split on a dot cuts it into three parts. Index one is the middle part, the payload. Buffer dot from with the encoding base64url decodes it into bytes. To string turns the bytes into text. I print it.*
+
+*Notice that no secret appears anywhere. Decoding needs no key.*
 
 **YOU SEE** `{"iat":...,"exp":...,"sub":"1"}`
 
@@ -634,6 +840,26 @@ export function requireAuth(secret: string) {
 }
 ```
 
+**WALK THROUGH THE CODE**
+
+*Imports. The Express types, the jwt library, and our app error class.*
+
+*The declare global block I explain in a moment. Skip it for now.*
+
+*Sign token is as before.*
+
+*Require auth is a function that takes the secret, and returns a middleware function. This pattern is called a factory, or a closure: the inner function remembers the secret, which was given to the outer one. So I call require auth of secret once, and get a middleware that already knows the secret.*
+
+*Inside the middleware. Req dot headers dot authorization is the value of the Authorization header, or undefined. The question mark and dot start with checks that the header exists, and that it begins with the word Bearer and a space. Bearer is the standard name of this scheme: the one who bears the token is authorized. If not, throw a four oh one: login required.*
+
+*Then a try block. Header dot slice cuts off the first seven characters, the word Bearer and a space, leaving only the token. Jwt dot verify checks the token with the secret, and the option algorithms with the single value HS256. It checks the signature, and the expiry. If anything is wrong, it throws.*
+
+*If it passes, it returns the payload: either a string or an object. So I check: if the payload is a string, or its sub is not a string, throw an error, which falls into the catch. Only then is the payload what I expect.*
+
+*Now req dot user equals an object with the id. Number of payload dot sub converts the text id back to a number. This is how I pass the identity of the user to the routes: I attach it to the request object. Then next, which passes control to the route.*
+
+*The catch: any problem, a bad signature, an expired token, a wrong shape, becomes one four oh one: invalid or expired token. I do not tell the client which problem.*
+
 **CLICK** *A factory: it takes the secret and returns the middleware. Anything wrong is a four oh one. Next only when the token is verified.*
 
 ## SLIDE 30 · Two TypeScript points, said aloud
@@ -643,6 +869,16 @@ export function requireAuth(secret: string) {
 **CLICK** *Two: req dot user needs a declaration. This declare global block adds user to Express's Request.*
 
 *It is only a type. It is erased before the code runs. So it passes erasable syntax only. Next to require auth, it adds user to Express's Request.*
+
+**DEEP DIVE · CORE** *Why do we need the declaration?*
+
+*Express defines the Request type. It has no property called user. If I write req dot user equals something, TypeScript says: property user does not exist. I need to tell TypeScript that Request has an optional property user.*
+
+*Declare global with namespace Express and interface Request is a way to add to an existing type from the outside. TypeScript merges my interface with Express's one. Now Request has an optional user, with an id.*
+
+*The question mark means it is optional: it exists only after the middleware ran. That is why, in the routes, we write req dot user with an exclamation mark: we know the authentication middleware ran first, so it is there.*
+
+*All of this exists only for the compiler. It is erased when the code runs, so it is allowed under erasable syntax only.*
 
 ## SLIDE 31 · On the routes
 
@@ -658,6 +894,14 @@ export function requireAuth(secret: string) {
     res.json(books);
   });
 ```
+
+**WALK THROUGH THE CODE**
+
+*I call require auth once with the secret, and keep the middleware in a constant called authenticated.*
+
+*In the route, I put authenticated between the path and the handler. Express runs the middleware first. If the token is not valid, it throws, and the handler never runs. If valid, the handler runs, and req dot user is set.*
+
+*In the handler I pass req dot user dot id to the store, so the user gets only their own books. The exclamation mark is the non-null assertion: TypeScript thinks user may be undefined, but I know the middleware set it.*
 
 *Do the same for the `GET /books/:id` and `POST /books` routes, passing `req.user!.id` to the store.*
 
@@ -678,11 +922,15 @@ GET /books  (Authorization: Bearer <token>)                -> 200
 
 **DO:** Take a valid token. Decode the middle part. Change `"sub":"1"` to `"sub":"2"`. Encode it back. Keep the old signature. (The script `docs/demo/s08/scripts/auth-check.ts` builds it in six lines.)
 
+*I take a real token. I decode the payload, change the user from one to two, encode it again, and glue it back with the old header and the old signature.*
+
 **DO:** Call a protected route with the forged token.
 
 **YOU SEE** `401 {"error":"invalid or expired token"}`, and in the terminal `JsonWebTokenError: invalid signature`.
 
 *Rejected. Invalid signature.*
+
+*Why? The signature was computed over the original payload. Now the payload is different, so the signature computed over it would be different. The attacker does not have the secret, so cannot compute the right one.*
 
 *Now a token whose header says alg none. The real payload, and an empty signature.*
 
@@ -691,6 +939,8 @@ GET /books  (Authorization: Bearer <token>)                -> 200
 **YOU SEE** `401`.
 
 **CLICK** *Both are rejected. Without the algorithm pin, the second one is a real, historic vulnerability.*
+
+*Because we passed algorithms with only HS256, the library refuses any token that claims another algorithm.*
 
 *And one more thing: jwt dot decode would accept both. It reads a token without checking it. It looks identical on screen and protects nothing. Always use verify.*
 
@@ -728,6 +978,8 @@ GET /books  (Authorization: Bearer <token>)                -> 200
 
 **CLICK** *Say the pinned sentence again: authentication asks who you are, authorization asks what you may do, mixing them up is how data leaks.*
 
+*Notice: B was fully logged in, with a perfectly valid token. Authentication worked perfectly. The leak was a missing authorization check, one missing condition in one query.*
+
 ---
 
 # 63 to 65 minutes · A stricter limit on login
@@ -743,6 +995,12 @@ GET /books  (Authorization: Bearer <token>)                -> 200
 
   app.post("/auth/login", loginLimiter, async (req, res) => { /* as before */ });
 ```
+
+**WALK THROUGH THE CODE**
+
+*A second rate limiter, as in session six, with different numbers. The window is fifteen times sixty thousand milliseconds: fifteen minutes. The limit is ten.*
+
+*I put it in the route, between the path and the handler, exactly like the authenticated middleware. So it applies only to login.*
 
 **DO:** Send wrong passwords until the answer changes.
 
@@ -823,6 +1081,44 @@ git push --tags
 
 - [ ] Post the recording and the homework spec.
 - [ ] Post the Vitest install pre-flight (the starter already has Vitest and Supertest).
+
+---
+
+# Questions students often ask
+
+**IF A STUDENT ASKS** *"What is the difference between hashing and encryption?"*
+
+*Encryption is two-way: with the key you can get the original back. Hashing is one-way: you can never get the original back, only check a guess. For passwords we want one-way, because we never need the original.*
+
+**IF A STUDENT ASKS** *"What if a user forgets their password?"*
+
+*You cannot recover it, because you never had it. The standard solution is a reset: send an email with a one-time link, and let them choose a new one. That is on the where-to-go-next list.*
+
+**IF A STUDENT ASKS** *"What is OAuth, or sign in with Google?"*
+
+*A way to let another service, like Google, prove who the user is, so you do not store passwords at all. It is more complex, and is on the where-to-go-next list.*
+
+**IF A STUDENT ASKS** *"Why base64url and not base64?"*
+
+*Standard base64 uses characters like plus and slash and equals, which have special meanings in addresses. The url version replaces them with safe characters, so a token can travel in a header or an address.*
+
+**IF A STUDENT ASKS** *"Why is the token string a long text?"*
+
+*It carries the header, the claims, and the signature, all encoded. About a hundred to two hundred characters. It is the price of not storing anything on the server.*
+
+**IF A STUDENT ASKS** *"What is HS256?"*
+
+*HMAC with SHA-256. One shared secret is used to sign and to verify. There is also RS256, which uses a key pair: a private key to sign and a public key to verify. That is used when many services must verify tokens, but only one should create them.*
+
+**IF A STUDENT ASKS** *"Is an hour too short or too long?"*
+
+*It is a balance. Short means less damage if stolen, but users log in more often. Real systems use short access tokens with refresh tokens. One hour is a reasonable teaching default.*
+
+**IF A STUDENT ASKS** *"What is a closure?"*
+
+*A function that remembers the variables from the place where it was created. Require auth returns an inner function that remembers the secret. So the middleware can use the secret later, even though require auth already finished.*
+
+---
 
 ## If it goes wrong
 

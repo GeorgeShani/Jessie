@@ -19,7 +19,13 @@
 | **TYPE** | Type this code. Do not paste it. |
 | **RUN** | Run this command in the terminal. |
 | **YOU SEE** | What should appear. |
+| **WALK THROUGH THE CODE** | After you type code, explain it line by line. The explanation is in italics. **Never skip this.** |
+| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
+| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. |
 | **ASK** | Ask the room, then count to five in your head. |
+
+**Time warning.** With the deep dives this fills the whole 90 minutes. Drop the **IF TIME** blocks when you are behind.
 
 **Rules for nerves.** Short sentences, one breath each. You may read everything.
 
@@ -59,7 +65,7 @@
 | 65 to 85 | **Classwork** (you stay quiet) | 26 | none |
 | 85 to 90 | Wrap-up | 24, 25, 27 to 30 | `git tag` |
 
-If you fall behind: say the file export instead of showing it.
+If you fall behind: drop every **IF TIME** block, then say the file export instead of showing it.
 
 ---
 
@@ -121,6 +127,18 @@ If you fall behind: say the file export instead of showing it.
 
 **CLICK** *It is text. A line, some headers, a blank line, a body. You can read all of it.*
 
+**DEEP DIVE · CORE** *Let me explain what HTTP is, from the beginning.*
+
+*Two programs on different computers need to talk. One asks for something, and the other answers. The asking program is called the client. The answering program is called the server. Your browser is a client. Your Node program is a server.*
+
+*HTTP is the agreement about how to ask and how to answer. It stands for hypertext transfer protocol. A protocol is just an agreed way of speaking, like a language, with grammar rules.*
+
+*It runs on top of another layer called TCP, which delivers bytes reliably between two computers. The client connects to a computer by its address, and to a program on that computer by a port number. A port is like an apartment number in a building: the address finds the building, the port finds the apartment. HTTP normally uses port eighty, and its secure version, HTTPS, uses port four hundred forty-three. In development we use a port like three thousand.*
+
+*The name localhost means: this same computer. When your browser opens localhost, colon, three thousand, it connects to a program on your own computer, listening on port three thousand.*
+
+*One more important property: HTTP is stateless. Every request stands alone. The server does not remember the previous request. If you want it to remember who you are, the client has to send something each time, like a token. We do that in session eight.*
+
 ## SLIDE 6 · A request, part by part
 
 *Here is a real request.*
@@ -137,6 +155,26 @@ If you fall behind: say the file export instead of showing it.
 
 *This demystifies more than any diagram.*
 
+**DEEP DIVE · CORE** *Let us read the request word by word.*
+
+*Post. This is the method. It says what the client wants to do. Get means read. Post means create. We will list them soon.*
+
+*Slash books. This is the path: which resource the client is talking about. It is the part of the address after the host name.*
+
+*HTTP one point one. The version of the protocol. One point one is the classic text version, and it is what we use.*
+
+*Host, localhost three thousand. A header that says which server the client thinks it is talking to. One computer can host many websites, and this header tells it which one.*
+
+*Content type, application slash JSON. A header that describes the body: it is JSON text.*
+
+*Content length, twenty-one. A header with the size of the body in bytes. The server knows how many bytes to expect.*
+
+*Then a blank line. This is how the protocol marks the end of the headers and the start of the body. Every line in the header part ends with two special characters, a carriage return and a line feed, and the blank line is just two of them in a row.*
+
+*Then the body: the actual data. Here it is a small JSON object.*
+
+*The response has the same shape. The first line is the status line: the version, a status code like two hundred one, and a short phrase, created. Then headers. Then a blank line. Then the body.*
+
 ## SLIDE 7 · Headers describe themselves
 
 *Headers describe the request and the response.*
@@ -144,6 +182,18 @@ If you fall behind: say the file export instead of showing it.
 *Content type says what the body is. For us, application slash JSON. Content length says how many bytes. And authorization says who is asking. That is a preview. We use it in session eight.*
 
 **CLICK** *And this is where your CS534 lectures meet this one. The fetch call you write in the browser produces exactly the request that is about to arrive here. Their AJAX lectures meet the other side of the wire.*
+
+**DEEP DIVE · CORE** *Headers are a list of names and values. There are dozens of standard ones. The few you will meet most:*
+
+*Content type tells the receiver how to read the body. If a server sends JSON but forgets to say so, the client may treat it as plain text and fail to parse it. That is a very common beginner bug.*
+
+*Content length lets the receiver know when the body is complete.*
+
+*Authorization carries credentials, for example a token. We will use it in session eight.*
+
+*Accept tells the server which formats the client can read. User agent says which program is the client, like a browser name. And Set cookie and cookie are how browsers keep small pieces of state, which we mention but do not build.*
+
+*Header names are not case sensitive. Content dash Type and content dash type are the same header. Node gives you the incoming names in lower case.*
 
 ## SLIDE 8 · The answer has a number
 
@@ -157,6 +207,10 @@ If you fall behind: say the file export instead of showing it.
 
 **CLICK** *And the most common sin: a two hundred with an error inside the body. Do not do this.*
 
+**DEEP DIVE · CORE** *The first digit is the family. One hundreds are informational, and you almost never meet them. Two hundreds mean success. Three hundreds mean redirection: go somewhere else. Four hundreds mean the client made a mistake. Five hundreds mean the server made a mistake.*
+
+*Why does the number matter so much? Because clients read the number before anything else. A browser, a mobile app, a monitoring tool: they all use the status code to decide what to do. If you send two hundred with an error message in the body, every tool thinks it worked. If something breaks, nobody finds out. That is why putting an error inside a two hundred is the most common REST sin.*
+
 ## SLIDE 9 · The eleven that matter
 
 *Here are the eleven, in a table. You will use all of them by session eight. I name them now so they are familiar when they arrive.*
@@ -164,6 +218,12 @@ If you fall behind: say the file export instead of showing it.
 *Two hundred, okay. Two oh one, created. Two oh four, no content, for a delete. Four hundred, bad request. Four oh one, I do not know who you are. Four oh three, I know you, and no. Four oh four, not found. Four oh five, known path, wrong method. Four oh nine, conflict. Four twenty nine, too many requests. Five hundred, the server broke.*
 
 **CLICK** *You do not need to memorise them today.*
+
+**DEEP DIVE · IF TIME** *A few extra details.*
+
+*Two oh one usually comes with a header called Location, which tells the client the address of the new thing. Two oh four means success with no body at all. Four oh five usually comes with an Allow header, listing the methods that are allowed. Four twenty-nine often comes with a Retry after header. Four oh nine means the request conflicts with the current state, for example creating something that already exists.*
+
+*And remember the pair that confuses everyone. Four oh one means: I do not know who you are. It is about identity. Four oh three means: I know who you are, and you are not allowed. It is about permission.*
 
 ## SLIDE 15 · "Where is req.body?"
 
@@ -174,6 +234,12 @@ If you fall behind: say the file export instead of showing it.
 **CLICK** *Nowhere.*
 
 **CLICK** *Somebody has to assemble it. Today, that somebody is you.*
+
+**DEEP DIVE · CORE** *Why is there no req dot body?*
+
+*Because the body is not one piece. It travels over the network in chunks. When the server receives the request, it may only have the first line and the headers. The body might still be arriving. Node does not wait for it, because that would block everything. It gives you the request as a stream, which you learned about last time, and you read the chunks as they come.*
+
+*Req is a readable stream. So you can use for await to read the chunks, join them into one block of bytes, turn that into text, and then parse the text. That is what we do today. Next session, a library does it for us, and gives us a ready req dot body.*
 
 ---
 
@@ -198,6 +264,24 @@ const server = http.createServer((req, res) => {
 server.listen(3000, () => console.log("http://localhost:3000"));
 ```
 
+**WALK THROUGH THE CODE**
+
+*Line one imports the http module from Node. It is built in. You do not install it.*
+
+*Line three. Http dot create server creates a server object. I give it a function, called the request listener. Node calls this function once for every request that arrives. It gives the function two objects.*
+
+*Req is the incoming request. It is a readable stream, and it has properties like method, which is the word get or post, url, which is the path and query, and headers, an object with all the headers.*
+
+*Res is the response that I will send back. It is a writable stream. I build the answer by calling methods on it.*
+
+*Line four. Res dot set header sets one header. I say the content type is application slash JSON, so the client knows to read the body as JSON.*
+
+*Line five. Res dot end finishes the response, and sends the given text as the body. JSON dot stringify turns the object, hello world, into the text of JSON. Remember: the network carries text, so I must convert my object to text myself.*
+
+*Line eight. Server dot listen starts the server. It tells the operating system: this program wants to receive connections on port three thousand. The second argument runs when the server is ready, and prints the address.*
+
+*Eight lines, and you have a real web server. And every request, from any program, runs the same function.*
+
 **RUN** in terminal one
 
 ```
@@ -210,17 +294,27 @@ node src/server.js
 
 **CLICK** *Res is a writable stream. You can pipe a file straight into it. This is session three again, from the other end.*
 
+**DEEP DIVE · IF TIME** *Why does the server keep running?*
+
+*Because it is waiting for connections, and as we learned in session two, a program ends only when there is nothing left to wait for. Listening is something to wait for, so the process stays alive. The event loop sits idle, using no processor, until a request arrives.*
+
 ## SLIDE 11 · Read the wire with curl -v
 
 **DO:** Open Thunder Client, send `GET http://localhost:3000`, and read every response header aloud.
 
 *Thunder Client shows me the answer. Read the headers with me. Content type, application slash JSON. And so on.*
 
+*You will see headers I did not set: a date, a connection header, and maybe a keep alive and a content length or transfer encoding. Node adds some sensible ones automatically.*
+
 **RUN** in terminal two (on Windows PowerShell use `curl.exe`)
 
 ```
 curl -v http://localhost:3000
 ```
+
+**WALK THROUGH THE CODE**
+
+*Curl is a command line program that sends HTTP requests. The dash v flag means verbose: show me everything that happens, including the request itself.*
 
 **YOU SEE**
 
@@ -235,6 +329,8 @@ curl -v http://localhost:3000
 ```
 
 **CLICK** *Lines starting with the greater-than sign are the request the client sent. Lines starting with the less-than sign are the response. It is the closest view of the wire you can give.*
+
+*Look at the first line: get, slash, HTTP one point one. That is the request line we saw. The last line is the body.*
 
 **CLICK** *On Windows PowerShell, curl is an alias for something else. Type curl dot exe. Thunder Client does the same job.*
 
@@ -278,9 +374,29 @@ const server = http.createServer(async (req, res) => {
 server.listen(3000, () => console.log("http://localhost:3000"));
 ```
 
-*A small helper, send, so I do not repeat myself. An if-chain on method and URL. A 405 for a known path with the wrong method. A 404 for everything else.*
+**WALK THROUGH THE CODE**
+
+*The imports. Http and path, and my own store from session three, with its full file name.*
+
+*Line five creates the store. It points at data slash books dot json, built from the folder of this file, with two dots to go one level up out of src, as we learned about paths. This is exactly the store.js we built last time, and it reads and writes a JSON file.*
+
+*The send helper. Instead of repeating three lines in every route, I write them once. Send takes the response, a status number, and a body. Res dot write head sets the status code and the headers in one go. Then res dot end sends the body, converted to JSON text.*
+
+*Now the handler. It is async, because I will use await. Each if is a route.*
+
+*First route: if the method is get, and the url is slash health, answer two hundred with an object saying status ok. Notice the word return. Return ends the handler function right there, so no later code can answer again. This is important, and we will see why in a few minutes.*
+
+*Second route: get slash books. I await store dot read all, which gives the array of books, and I send it with two hundred.*
+
+*Third: if the url is a known path, but we got here, it means the method was wrong. For example delete on slash books. The or operator, two vertical bars, means "either of these". So I answer four oh five, method not allowed.*
+
+*Last: anything else is a path I do not know. Four oh four, not found.*
+
+*So the order matters: specific routes first, then the wrong-method case, then the catch-all.*
 
 **DO:** Restart the server (Control and C, then `node src/server.js`).
+
+*Why restart? Node reads the file once at the start. If I change the file, the running server still has the old code. I must stop and start it. Later we will use watch mode.*
 
 **DO:** In Thunder Client send these four requests, one by one:
 
@@ -293,7 +409,7 @@ GET    http://localhost:3000/nope       -> 404
 
 **CLICK** *Let the if-chain get ugly. Point at the ugliness.*
 
-*This is already ugly with two routes. Imagine ten. That is next session's problem.*
+*This is already ugly with two routes. Imagine ten. Imagine each one needing to check the body, the headers, and the user. That is next session's problem.*
 
 ---
 
@@ -317,6 +433,14 @@ GET    http://localhost:3000/nope       -> 404
 
 **CLICK** *And what about limit equals abc? Number of abc is NaN. Decide what the server should do. We answer four hundred.*
 
+**DEEP DIVE · CORE** *A full web address has several parts. For example, http colon slash slash localhost colon three thousand slash books question mark limit equals two.*
+
+*Http is the protocol, also called the scheme. Localhost is the host. Three thousand is the port. Slash books is the path. And the part after the question mark is the query string: a list of name and value pairs, separated by an ampersand. Limit equals two says: name limit, value two. Two pairs would look like limit equals two ampersand sort equals title.*
+
+*The query string is how a client narrows or modifies a request without changing which resource it asks for. Slash books is the resource, and limit equals two is a refinement.*
+
+*Now an important detail about Node. Req dot url does not contain the whole address. It contains only the path and the query, for example slash books question mark limit equals two. The host is in the Host header. So when we build a URL object, we have to give a base, any base, like http colon slash slash localhost. The base is only needed to make the URL class happy. We only use the parts after it.*
+
 ## SLIDE 14 · A query string
 
 **VS CODE** Change the handler. Parse the URL at the top, and use it.
@@ -326,6 +450,14 @@ GET    http://localhost:3000/nope       -> 404
 ```js
 const url = new URL(req.url, "http://localhost");
 ```
+
+**WALK THROUGH THE CODE**
+
+*New URL is a built-in class, available everywhere, also in the browser. It takes the text of the address and a base. It gives back an object with ready-made parts.*
+
+*Url dot pathname is only the path, without the query. Slash books. Url dot search params is an object for the query, with methods like get.*
+
+*Why not just compare req dot url? Because req dot url includes the query. If the client asks slash books question mark limit equals two, req dot url is not equal to slash books, and my route would not match. The pathname is clean.*
 
 **TYPE** (replace each `req.url === "/books"` with `url.pathname === "/books"`, and the same for `/health`)
 
@@ -346,6 +478,18 @@ const url = new URL(req.url, "http://localhost");
   }
 ```
 
+**WALK THROUGH THE CODE**
+
+*I read all the books into a variable, with let, because I may change it.*
+
+*Url dot search params dot get limit returns the value of the limit parameter as a string, or null if the parameter is not there. Always text, never a number.*
+
+*If limit is not null, the client gave one. I convert it to a number with Number. Now I must check it. Number dot is integer returns true only for whole numbers. So the condition says: if it is not a whole number, or it is negative, answer four hundred with a clear message and stop with return.*
+
+*If it is valid, I cut the array. Slice of zero and n returns the first n elements, as a new array.*
+
+*Then I send the books. If no limit was given, I send all of them.*
+
 **DO:** Restart. In Thunder Client:
 
 ```
@@ -357,6 +501,12 @@ GET http://localhost:3000/books?limit=abc   -> 400
 **CLICK** *Number of abc is NaN, and NaN flows on into the code as if it were a number. That is an unchecked input. It is a preview of session six.*
 
 *Decide out loud what the server should do. Here it answers four hundred.*
+
+**DEEP DIVE · CORE** *Why is NaN dangerous?*
+
+*NaN means "not a number", and it is a special value of the number type. It is contagious: any calculation with NaN gives NaN. And NaN is not equal to anything, not even itself. If you slice an array with NaN, JavaScript silently treats it as zero. The bug does not crash. It quietly returns the wrong answer.*
+
+*The lesson is bigger than this example. Everything that comes from the outside, a query, a header, a body, is text that a stranger wrote. Convert it, check it, and answer with a clear four hundred when it is wrong. In session six we do this properly with a schema.*
 
 ---
 
@@ -388,7 +538,19 @@ async function readJson(req) {
 }
 ```
 
-*For await over the request, which is a stream. Collect the chunks. Join them. Then parse.*
+**WALK THROUGH THE CODE**
+
+*Read JSON is an async function that takes the request. It returns the parsed body.*
+
+*Line one: an empty array called chunks, where I will collect the pieces.*
+
+*Line two: for await over req. Req is a readable stream, so for await gives me one chunk at a time, waiting for each to arrive. Each chunk is a Buffer, a block of bytes. I push each one into my array.*
+
+*When the loop ends, the whole body has arrived.*
+
+*Line three: Buffer dot concat joins an array of buffers into one big buffer. To string turns those bytes into text, in utf-8. And JSON dot parse turns the text into an object.*
+
+*Note that if the text is not valid JSON, parse throws a syntax error. We must handle that.*
 
 **TYPE** (a new branch in the handler, before the 405)
 
@@ -408,7 +570,13 @@ async function readJson(req) {
   }
 ```
 
-*Read the body inside a try and catch. Bad JSON gets a four hundred. Read the list, add the book, write the list, answer two oh one.*
+**WALK THROUGH THE CODE**
+
+*Let body, with no value yet. Then a try block. I await read JSON, and store the result. If it fails, because the body was broken JSON, the catch block runs. A catch without a variable is allowed when I do not need the error. I answer four hundred, with a clear message, and return.*
+
+*After that, I know the body is valid JSON. I read all the books. I create a new book object. The id is the number of books plus one. The title and the author come from the body. I push the new book into the array, I write the whole array back to the file, and I answer two oh one, created, with the new book as the body.*
+
+*Be honest with the class: this code has problems. It does not check that title and author exist. And the id calculation breaks if you delete a book. We fix those in the next sessions. Today the point is the mechanics.*
 
 **DO:** In Thunder Client:
 
@@ -438,6 +606,10 @@ Body (text):  { not json                                         -> 400
     return send(res, 200, { status: "again" });
 ```
 
+**WALK THROUGH THE CODE**
+
+*I answer twice. The first send answers the client. The second send tries to answer again, to the same request. That is impossible, because a response has already been sent.*
+
 **DO:** Restart. Call `GET /health` in Thunder Client.
 
 **YOU SEE** the client gets `200`, and then the server prints `ERR_HTTP_HEADERS_SENT` and **dies**.
@@ -451,6 +623,12 @@ Body (text):  { not json                                         -> 400
 *The first send answers the client normally. The second throws, and the server dies. The client saw success while the server is gone.*
 
 **CLICK** *One request, one response. Every path through the handler must answer exactly once. That is what return send is for.*
+
+**DEEP DIVE · CORE** *Why can you not write headers twice?*
+
+*Remember the shape of a response: status line, headers, blank line, body. Once the headers have been sent over the network, they are gone. You cannot take them back and change them. Calling write head or set header after that is an error, and Node reports it with this code. The error was thrown inside an async handler without anything to catch it, and the process crashed.*
+
+*The practical rule: every path through a handler must end with exactly one response, and the word return in front of the call guarantees that the function stops there. A missing return is the most common cause of this bug.*
 
 **DO:** Remove the second `send(...)`. Restart.
 
@@ -485,6 +663,20 @@ const dataFile = path.join(import.meta.dirname, "..", "data", "books.json");
     return pipeline(createReadStream(dataFile), res);
   }
 ```
+
+**WALK THROUGH THE CODE**
+
+*New imports: the stream tools from last session. And a constant with the path of the data file.*
+
+*The new route, get slash export, sends the whole data file to the client.*
+
+*First, I check that the file exists, with stat. If stat throws, because there is no file, the catch answers four oh four with a clear message, and returns.*
+
+*Then I write the head: status two hundred and the content type. Notice I do not use send here, because send also ends the response with a body, and here the body will come from the stream.*
+
+*Finally, pipeline connects a read stream of the file to res. Res is a writable stream. Pipeline reads the file in chunks, writes them to the client, handles backpressure, and ends the response when the file ends. I return it so the handler waits.*
+
+*If the file were two gigabytes, this route would use almost no memory, because of everything we learned last session.*
 
 **DO:** Restart. `GET http://localhost:3000/export` in Thunder Client.
 
@@ -529,6 +721,20 @@ export function matchRoute(method, path) {
 }
 ```
 
+**WALK THROUGH THE CODE**
+
+*Routes is an object that works like a table. Each key is a path, and each value is a list of methods that are allowed there. Slash books allows get and post. Slash health allows only get. The name is in capitals, a convention for a constant table.*
+
+*Match route is a function. It takes a method and a path, and returns a small object that describes the result. It is exported, so other files can use it.*
+
+*Line one inside: look up the path in the table. If the path is not in the table, the value is undefined. The exclamation mark, not allowed, is true, so I return status four oh four.*
+
+*Line two: the path exists. Does the list of allowed methods include this method? Array dot includes answers true or false. If not, return status four oh five.*
+
+*Line three: everything is fine. Return status two hundred, and a route name, made from the method and the path, like "get slash books".*
+
+*Notice: this function never touches the network, a file, or the request object. Same input, always the same output. That is called a pure function. It is easy to understand, and easy to check.*
+
 **CLICK** *A pure function. Method and path in, a result out. Logic separated from the server is logic you can check without starting anything.*
 
 ## SLIDE 22 · The table that checks it
@@ -553,6 +759,16 @@ const cases = [
 
 console.table(cases.map(([method, path]) => ({ method, path, ...matchRoute(method, path) })));
 ```
+
+**WALK THROUGH THE CODE**
+
+*I import match route. Then a list of cases, each one a small array of a method and a path. I include the happy ones, and also a wrong method, and an unknown path.*
+
+*Then the interesting line. Cases dot map goes through each case. The function receives the case as an array, and I take it apart right in the parameter list: open bracket, method, comma, path, close bracket. That is called destructuring: it takes the first element and calls it method, and the second and calls it path.*
+
+*For each case I return a new object. Method and path are written once each: when the name of the property is the same as the variable, JavaScript lets you write it only once. Then three dots, and match route of method and path. The three dots are called the spread operator: it copies all the properties of that object into this new object. So each row has the method, the path, and the status and route from match route.*
+
+*Console dot table prints it as a table.*
 
 **RUN**
 
@@ -581,6 +797,8 @@ node src/routes-table.js
 *One: a delete route. Return two oh four with no body. Test it in Thunder Client. Done when the response has no body and status two oh four, not two hundred.*
 
 *Two: a limit parameter on your own get items. Limit equals two returns two. No parameter returns all. Limit equals abc returns four hundred, instead of a crash.*
+
+*Hint for the delete route: for status two oh four, call res dot write head with two oh four, then res dot end with no argument. A two oh four response must not have a body.*
 
 **DO:** Go quiet. Watch the text channel.
 
@@ -616,6 +834,8 @@ node src/routes-table.js
 
 *Also: next session the project switches to TypeScript. I will post a message after today. Please install the tools before Tuesday.*
 
+*Remember: your university courses come first. The homework is extra. If you have a deadline, message me.*
+
 ## SLIDE 28 · Homework (the checklist)
 
 **CLICK** five times: one more route, the match route table, the README list, the TypeScript tools, push.
@@ -650,6 +870,44 @@ git push --tags
 - [ ] Post the recording and the homework spec.
 - [ ] Post the TypeScript pre-flight message (install `typescript`, `tsx`).
 
+---
+
+# Questions students often ask
+
+**IF A STUDENT ASKS** *"What is the difference between GET and POST?"*
+
+*Get asks for data and should change nothing. Post sends data to create something new. Get puts its parameters in the address. Post puts them in the body. A get request can be repeated safely. A post repeated twice creates two things.*
+
+**IF A STUDENT ASKS** *"What is an API?"*
+
+*Application programming interface: a way for one program to ask another program for things. A web API is a server that answers HTTP requests with data, usually JSON, instead of web pages. What we are building is a web API.*
+
+**IF A STUDENT ASKS** *"What is JSON, and why not XML?"*
+
+*JSON is a text format for data, based on JavaScript objects. XML is an older format with tags. JSON is shorter and maps directly to objects in almost every language, so it became the standard for web APIs.*
+
+**IF A STUDENT ASKS** *"What is localhost?"*
+
+*A special name that always means this same computer. Its numeric address is one twenty-seven point zero point zero point one. Traffic to localhost never leaves your machine.*
+
+**IF A STUDENT ASKS** *"Why does my port say EADDRINUSE?"*
+
+*Another program is already listening on that port. Often it is the old copy of your server that you forgot to stop. Stop it with Control and C, or choose a different port.*
+
+**IF A STUDENT ASKS** *"What does async do in createServer?"*
+
+*It lets the handler use await. Node does not care whether the handler is async. It calls it for each request. But an error inside an async handler without a try and catch becomes an unhandled rejection, which can crash the server. That is one of the things Express fixes for us.*
+
+**IF A STUDENT ASKS** *"What is a header called Content-Length used for, if I never set it?"*
+
+*Node sets it for you when you use res dot end with a body. It tells the client how many bytes to expect. For streamed responses, Node uses a different mechanism, called chunked transfer encoding, where the server sends the body in pieces and a final empty piece.*
+
+**IF A STUDENT ASKS** *"Is a server a program or a computer?"*
+
+*Both words are used. A server is a program that waits for requests and answers them. The computer it runs on is also often called a server. Here, the server is our Node program.*
+
+---
+
 ## If it goes wrong
 
 | Problem | What to do |
@@ -657,4 +915,5 @@ git push --tags
 | Port 3000 busy | Stop the old server with Control and C. |
 | `curl` prints strange errors on Windows | Use `curl.exe`, or Thunder Client. |
 | The server did not restart | Restart it by hand after every change, or run `node --watch src/server.js`. |
+| `Cannot find module './store.js'` | Copy `store.js` into `src/` and check the import path. |
 | You blank | *"Let me read the next point from my notes."* |

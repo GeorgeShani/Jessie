@@ -23,6 +23,10 @@ Word-for-word scripts for presenting each session: the slides **and** the live c
 - **VS CODE**, **TYPE**, **RUN**, **YOU SEE** tell you what to do in the editor and the terminal, what to type, and what should appear.
 - **ASK** means ask the room and count to five in your head.
 
+- **WALK THROUGH THE CODE** is the line-by-line explanation to give right after you type a block of code. Never skip it.
+- **DEEP DIVE · CORE** is a deeper explanation of a topic. Say it. **DEEP DIVE · IF TIME** is an even deeper layer: say it only if you are on schedule, and drop it when you are behind.
+- **IF A STUDENT ASKS** is a ready answer to a common question. Read it only if somebody asks. Each script ends with a list of these.
+
 Code to type is in boxes. Spoken numbers and symbols are written as words (for example "dollar one" for `$1`) so you can read them aloud without tripping.
 
 ## Before every session
