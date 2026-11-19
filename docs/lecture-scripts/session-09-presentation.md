@@ -14,12 +14,12 @@
 |---|---|
 | *Text in italics* | **Say this out loud**, word for word. Everything else is an instruction to you. |
 | **SLIDE 5** | Go to that slide. The number is in the bottom right of the deck. |
-| **CLICK** | Press the right arrow once. The next item appears. |
-| **EXPLAIN THE CODE** | The code is on the slide (or in the finished file). Explain it line by line from the italic text. The code is repeated here so you can read along. |
-| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
-| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
-| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+| **ON THE SLIDE** | What is on the screen right now, copied exactly: the text, the tables, and the code. It is there so you can see what the students see. Do not read it out. |
+| **CLICK** | Press the right arrow once. The lines under it are what appears. |
 | **ASK** | Ask the room, then count to five in your head. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+
+**Every code block in this script is a copy of a code block on a slide.** Nothing is shown here that is not on the screen, and nothing on the screen is missing here.
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
@@ -38,7 +38,7 @@
 |---|---|
 | 1 | Cover |
 | 2 | What we'll do |
-| 3 | "Has any of your code been tested automatically?" |
+| 3 | Has any of your code been tested automatically? |
 | 4 | A test is a small program |
 | 5 | The whole vocabulary |
 | 6 | Your first test |
@@ -70,94 +70,199 @@
 | 32 | Coverage, honestly |
 | 33 | Failures you can show |
 | 34 | The usual mistakes |
-| 35 | Add tests (the checklist on screen) |
+| 35 | Add tests |
 | 36 | Make it demo-ready |
 | 37 | Six myths, busted |
-| 38 | Checkpoint |
+| 38 | You made it! Session 9 ✓ |
 
 ---
 
 ## SLIDE 1 · Cover
 
-*Welcome back. This is session nine: testing with Vitest.*
+**ON THE SLIDE**
 
-*The pinned sentence: tests are what let you change code without being afraid of it.*
+- Node.js · JavaScript on the server
+- Session 9
+- Testing with Vitest
+- Tue 15 Dec · 20:00
+- CS534 · optional workshop
+
+*Welcome to session nine. Today we replace our manual checking with automatic tests.*
+
+**CLICK**
+
+Appears:
+
+- Tests are what let you change code without being afraid of it.
+
+*The sentence for today: tests are what let you change code without being afraid of it. Think of the last eight sessions of checking by hand, and you will understand why.*
 
 ## SLIDE 2 · What we'll do
 
-**CLICK** six times.
+**ON THE SLIDE**
 
-**CLICK** *One: why test. A test is a small program that checks your code.*
+Jessie's speech bubble: “Welcome back!”
 
-**CLICK** *Two: the Vitest vocabulary. Test, expect, test dot each, and to throw.*
+*Welcome back! The plan for today.*
 
-**CLICK** *Three: unit tests and integration tests. One function, or the whole app over HTTP.*
+**CLICK**
 
-**CLICK** *Four: isolation. Fake stores, fake timers, a test database.*
+Appears:
 
-**CLICK** *Five: build it live. A schema, a hash, a token, the auth flow end to end.*
+- 1
+- Why test
+- a test is a small program that checks your code
 
-**CLICK** *Six: the real database, and coverage. What a fake cannot prove.*
+Jessie's speech bubble: “First: why test, and the vocabulary.”
 
-*A quick review of session eight. I look for the usual mistakes: ownership missing, or a token with no expiry. I fix one on screen.*
+*First, why we test: what a test actually is.*
 
-## SLIDE 3 · "Has any of your code been tested automatically?"
+**CLICK**
 
-*A question. Has any of your code been tested automatically?*
+Appears:
 
-**ASK** Wait.
+- 2
+- Vitest vocabulary
+- test , expect , test.each , toThrow
 
-**CLICK** *Nope.*
+Jessie's speech bubble: “Then: unit tests against integration tests.”
 
-**CLICK** *Eight sessions of Thunder Client and typecheck. Now there is something worth protecting.*
+*Then the small vocabulary of Vitest, which is all you need.*
+
+**CLICK**
+
+Appears:
+
+- 3
+- Unit and integration tests
+- one function, or the whole app over HTTP
+
+Jessie's speech bubble: “Then: isolation, the one rule.”
+
+*Then two kinds of test: one function in isolation, and the whole app through HTTP.*
+
+**CLICK**
+
+Appears:
+
+- 4
+- Isolation
+- fake stores, fake timers, a test database
+
+Jessie's speech bubble: “Then: build the tests live.”
+
+*Then isolation, the one rule that keeps tests trustworthy.*
+
+**CLICK**
+
+Appears:
+
+- 5
+- Build it live
+- schema, hash, token, the auth flow end to end
+
+Jessie's speech bubble: “Then: the real database, and coverage.”
+
+*Then we build the tests live, step by step, up to a full login flow.*
+
+**CLICK**
+
+Appears:
+
+- 6
+- Real database and coverage
+- what a fake cannot prove
+
+Jessie's speech bubble: “And your tests!”
+
+*And finally the real database, and coverage. Your tests are the homework.*
+
+## SLIDE 3 · Has any of your code been tested automatically?
+
+**ON THE SLIDE**
+
+Jessie's speech bubble: “Has anything here been tested automatically?”
+
+*A question. Has any of your code been tested automatically so far?*
+
+**ASK** *Type yes or no in the chat.* Wait.
+
+**CLICK**
+
+Appears:
+
+- Nope.
+
+Jessie's speech bubble: “Nope. Eight sessions by hand.”
+
+*No. Eight sessions of checking by hand.*
+
+**CLICK**
+
+Appears:
+
+- Eight sessions of Thunder Client and typecheck . Now there is something worth protecting.
+
+Jessie's speech bubble: “You have felt that cost. Today we fix it.”
+
+*You have felt the cost: Thunder Client again and again, and the type check. Until now it was fine, but now you have something worth protecting: a login, rules about who may see what, and a database. Today we fix that.*
 
 ## SLIDE 4 · A test is a small program
 
-*A test is a small program. It runs your code, and checks the answer.*
+**ON THE SLIDE**
 
-*It is the cheapest way to find out that a change broke something, and the only quick way.*
+- It runs your code and checks the answer .
+- It is the cheapest way to find out that a change broke something, and the only quick way.
+- Checking by hand costs the same every time. A test costs once, then runs in a second.
 
-*Checking by hand costs the same every time. A test costs once, then runs in a second.*
+*A test is simply a small program that runs your code and checks the answer. Why is that valuable? Because it is the cheapest way to learn that a change broke something, and the only quick one. Checking by hand costs the same effort every time. A test costs effort once, and then runs in a second, forever.*
 
-**CLICK** *By now there is a login that must keep working, rules about who may see what, and a database behind it. That is what tests protect.*
+**CLICK**
 
-**CLICK** *And it forces one design question: how do I call this without side effects? Sessions three and five already answered it. Create app with a store, and listen kept out of app dot ts.*
+Appears:
 
-**DEEP DIVE · CORE** *Let us make this concrete.*
+- By now there is a login that must keep working, rules about who may see what, and a database behind it. That is what tests protect.
 
-*Imagine you change the password hashing code. How do you know the login still works? Without tests: you start the server, open Thunder Client, register a user, log in, call a protected route, and check the result. That takes five minutes, and you will skip it when you are in a hurry. With tests: you type npm test, and in a second, a program does exactly those steps and tells you pass or fail.*
+*Think about what you have now: a login that must keep working, rules about who sees what, and a database behind it. Those are exactly the things a small change can break without you noticing.*
 
-*A test has three parts, which we call arrange, act, assert. Arrange: set up the situation. Act: run the code. Assert: check the result. For example: arrange a fake store and an app, act by sending a request, assert that the status is two hundred.*
+**CLICK**
 
-*The benefit is not only finding bugs. It is confidence. When you have good tests, you can change the code freely. You refactor, you upgrade a library, you add a feature. And you know within seconds if something broke. Without tests, every change is a risk, and people become afraid of their own code. That fear is what the pinned sentence is about.*
+Appears:
 
-*And tests are documentation: each test shows, in code, what the program is supposed to do.*
+- It also forces one useful design question: how do I call this without side effects? Sessions 3 and 5 already answered it: createApp({ store, users, secret }) , and listen kept out of app.ts .
+
+*Testing also forces a design question: how can I call this part without side effects? You already answered it in sessions three and five: the app is built from a store, and starting the server is kept out of the app file. Good tests need that design.*
 
 ## SLIDE 5 · The whole vocabulary
 
-*Here is the whole vocabulary. Eight things.*
+**ON THE SLIDE**
 
-*Test, with a name and a function: one test case. Describe: group related tests. Expect, to be: for primitives, compared with Object dot is. Expect, to equal: for objects and arrays, compared by value. Expect a function, to throw: a synchronous error. Await expect a promise, rejects, to throw: an async error. Before each and after each: setup and cleanup. And test dot each: one test per row of a table.*
+| You write | It means |
+|---|---|
+| test("name", fn) (or it ) | one test case |
+| describe("group", fn) | group related tests |
+| expect(v).toBe(x) | primitives, compared with Object.is |
+| expect(v).toEqual(x) | objects and arrays, compared by value |
+| expect(fn).toThrow("msg") | a sync error |
+| await expect(p).rejects.toThrow() | an async error |
+| beforeEach , afterEach | setup and cleanup around each test |
+| test.each(table) | one test per row of a table |
 
-**CLICK** *Everything is imported explicitly: import describe, expect, test from vitest. That also keeps tsc happy with no extra type package.*
+*This table is the whole vocabulary, so let me group it rather than read it. To describe tests: a test, and a group. To check values: one comparison for simple values, and another for objects and lists that compares their content. To check errors: one for sync code and one for async code. To prepare and clean up: before and after each test. And one that runs a test for every row of a table. That is nearly everything you need.*
 
-**DEEP DIVE · CORE** *Let us look at the vocabulary like a small language.*
+**CLICK**
 
-*Test takes a name and a function. The name describes the behaviour in words: for example, a missing title is reported on the title field. The function runs the code and makes assertions. If the function finishes without an error, the test passes. If an assertion fails, it throws, and the test fails.*
+Appears:
 
-*Describe groups tests together under a heading. It does not change how they run. It just organizes the output.*
+- Everything is imported explicitly : import { describe, expect, test } from "vitest" . That also keeps tsc happy with no extra type package.
 
-*Expect takes a value, the one you got from your code. And then you chain a matcher that says what you expect. To be: the value is exactly this. To equal: the value has the same content. To throw: calling this function throws an error, optionally with this message. There are many more matchers, like to contain, to have length, and to match object, which we will meet.*
-
-*Before each and after each run a piece of code before or after every test in the group. Before each is for setup, for example creating a fresh app. After each is for cleanup.*
-
-*Vitest is the tool that finds all files with dot test dot ts in their name, runs them, and shows the results with colours.*
+*Everything is imported explicitly from the test library. That also keeps the compiler happy without extra setup.*
 
 ## SLIDE 6 · Your first test
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 // src/hello.test.ts
 import { expect, test } from "vitest";
 
@@ -166,13 +271,11 @@ test("one plus one", () => {
 });
 ```
 
-*Your first test. One plus one is two.*
+*The smallest possible test. It states a sentence, one plus one, and then claims something about the result: it should be two. That claim is the heart of a test: call the code, and say what the result must be.*
 
-*I import test and expect. I write one test. And run it.*
+**CLICK**
 
-**CLICK** *Npm test. One test file, one test, passed.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+Appears:
 
 ```text
 $ npm test
@@ -181,35 +284,33 @@ $ npm test
       Tests  1 passed (1)
 ```
 
+*Running it prints the file, how many tests passed, and the totals. When everything passes, it is quiet. Failures are loud, and that is the useful part.*
+
 ## SLIDE 7 · toBe or toEqual?
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```text
 expect(2 + 2).toBe(4);                       // a number: toBe
 expect({ id: 1 }).toEqual({ id: 1 });        // an object: toEqual
 expect({ id: 1 }).toBe({ id: 1 });           // FAILS: two different objects
 ```
 
-*To be, or to equal.*
+*Here is a trap that everyone meets. For simple values like numbers, the plain comparison works. For objects, it does not: two objects that look the same are different objects in memory, so the plain comparison fails on the third line. For objects and arrays, use the comparison that looks at the content.*
 
-*Two plus two to be four. A number: to be. An object: to equal. And an object to be an object, with the same content, fails: two different objects.*
+**CLICK**
 
-**CLICK** *To be means the very same value. Two objects that look alike are not the same object. For objects and arrays, use to equal, which compares by content.*
+Appears:
 
-**DEEP DIVE · CORE** *In JavaScript, two objects are equal only if they are the very same object in memory. Writing two curly-bracket objects with the same content creates two separate objects. If you compare them with the strict equality, you get false.*
+- toBe means "the very same value" ( Object.is ). Two objects that look alike are not the same object. For objects and arrays use toEqual , which compares by content.
 
-*To be uses exactly that comparison, the one called Object dot is. For numbers and strings it works as you expect: four is four. For objects and arrays, it asks: are these the same object? And the answer is almost always no.*
-
-*To equal compares the content, property by property, deeply. Two objects with the same properties and values are equal. That is what you want when you compare a response body, or a list of books.*
-
-*A simple rule: numbers, strings, booleans: to be. Objects and arrays: to equal.*
+*The plain one asks: is this the very same thing? The content one asks: do these look the same? For objects, you almost always want the second.*
 
 ## SLIDE 8 · Testing errors
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 // synchronous: wrap the call in a function
 expect(() => verifyToken(bad)).toThrow("jwt expired");
 
@@ -217,23 +318,21 @@ expect(() => verifyToken(bad)).toThrow("jwt expired");
 await expect(loadBook(999)).rejects.toThrow("not found");
 ```
 
-*Testing errors.*
+*Testing that something fails is just as important as testing that it works. The method differs between synchronous and asynchronous code. For synchronous code, you pass a function that does the risky call, so the library can catch the error. For asynchronous code, you await the check.*
 
-*A synchronous error: wrap the call in a function. Expect that function to throw.*
+**CLICK**
 
-*An asynchronous error: await expect of the promise, rejects, to throw.*
+Appears:
 
-**CLICK** *Forget the await, and the assertion floats free. A bare expect of a promise, resolves, failed with: promise was not awaited. Await every async matcher.*
+- Forget the await and the assertion floats free. A bare expect(Promise.resolve(1)).resolves.toBe(1) failed with Promise returned by ... was not awaited . Await every async matcher.
 
-**DEEP DIVE · CORE** *Why wrap the call in a function for synchronous errors? Because if you write expect of verify token of bad, the call happens first, and throws right there, before expect has a chance to catch it, and your test crashes. By writing expect of arrow function that calls verify token, you hand expect the function, and expect calls it inside its own try and catch. It can then check that it threw.*
-
-*For async code, the promise carries the error. Rejects says: expect this promise to be rejected. And you must await it, so the test waits for the result. If you forget the await, the test function finishes before the assertion is evaluated, and the test passes without checking anything. That is the most dangerous kind of test: one that always passes.*
+*The danger is forgetting the await. The check then floats free and the test may pass without checking anything. The library even warns about it. Await every asynchronous check.*
 
 ## SLIDE 9 · test.each: a table of cases
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```text
 test.each([
   ["a plain slug",           "dune",      true],
   ["with a hyphen",          "dune-messiah", true],
@@ -245,39 +344,44 @@ test.each([
 });
 ```
 
-*Test dot each. A table of cases.*
+*When you have many similar cases, do not write many similar tests. A table gives each case a label, an input and the expected result, and the library creates one named test for each row. Here we test our slug rule: which slugs are valid and which are not. The test body is written once, and it applies to every row.*
 
-*A list of rows: a label, a slug, and whether it is valid. One test per row.*
+**CLICK**
 
-**CLICK** *The shortest way to cover a validation schema. Session six's printed table, now a test that runs every time. Each row is its own named test in the output.*
+Appears:
 
-**DEEP DIVE · CORE** *Test dot each takes a table: an array of arrays. Each inner array is one case, with the inputs and the expected result. Then it takes a name, with percent s as a placeholder for the first value, and a function that receives the values of one row.*
+- The shortest way to cover a validation schema. Session 6's printed table, now a test that runs every time. Each row is its own named test in the output.
 
-*Vitest runs the function once per row, and reports each as its own test with its own name. If one row fails, you see exactly which one. And adding a new case means adding one line to the table, not writing a new test.*
-
-*This is the best way to test any function with many inputs: validation rules, formatting, calculations. Think of the table of slugs. Six lines, six tests.*
+*This is the shortest way to cover a validation rule, and it is the printed table from session six, now running automatically. Each row appears as its own named test, so a failure tells you exactly which case broke.*
 
 ## SLIDE 10 · Unit and integration
 
-*Two kinds of test.*
+**ON THE SLIDE**
 
-*Unit: one function. No server, no database. A Zod schema, a password hash, a token check. Fast and precise: when it fails, you know where.*
+- Unit
+- One function. No server, no database.
+- A Zod schema, a password hash, a token check.
+- Fast, precise: when it fails you know where.
+- Integration
+- The whole app , called the way a client would call it: through HTTP .
+- Routes, middleware, validation, errors working together.
+- Slower, broader: proves the pieces fit.
 
-*Integration: the whole app, called the way a client would call it, through HTTP. Routes, middleware, validation, errors working together. Slower and broader.*
+*Two kinds of test, and we need both. A unit test checks one function in isolation, with no server and no database: a schema, a hash, a token check. It is fast, and when it fails, you know exactly where. An integration test calls the whole application the way a client would, over HTTP, so routes, middleware, validation and errors are all tested together. It is slower, but it proves the pieces fit.*
 
-**CLICK** *You need both. Units pin down the logic. Integration tests catch the wiring mistakes that units cannot see.*
+**CLICK**
 
-**DEEP DIVE · CORE** *A car analogy. A unit test checks that the brake pad works, on its own. An integration test drives the car and brakes. The brake pad can be perfect, but if it is connected to the wrong pedal, only the driving test finds it.*
+Appears:
 
-*In our app: the Zod schema test is a unit test. It tests one piece, with no server. The test that registers, logs in, and calls a protected route is an integration test. It checks that the routes, the middleware, the hashing, the token, and the store all work together.*
+- You need both. Units pin down the logic. Integration tests catch the wiring mistakes that units cannot see.
 
-*Unit tests are fast and tell you exactly where the problem is. Integration tests are slower and broader, and tell you that the pieces fit. A healthy project has many small units, and a smaller number of integration tests for the important flows.*
+*Units pin down logic, and integration tests catch the wiring mistakes that units cannot see.*
 
 ## SLIDE 11 · Supertest: no port opened
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 import request from "supertest";
 import { createApp } from "./app";
 
@@ -285,111 +389,153 @@ const res = await request(createApp({ store, users, secret })).get("/health");
 expect(res.status).toBe(200);
 ```
 
-*Supertest. No port opened.*
+*To test over HTTP, we use a small library that talks directly to the app. It starts the app on a temporary port, makes the request, and closes it. You never start the dev server for a test.*
 
-*Request of create app, dot get health. Expect the status to be two hundred.*
+**CLICK**
 
-**CLICK** *Supertest binds the app to a temporary port, makes the request, and closes it. You never start the dev server.*
+Appears:
 
-*That only works because create app never calls listen. Session five's decision pays off here. And always await the chain, or the request may never be sent.*
+- supertest binds the app to a temporary ephemeral port , makes the request, and closes it. You never start the dev server.
+- That only works because createApp never calls listen . Supertest manages the server’s lifetime. Session 5’s decision pays off here.
+- Always await the chain, or the request may never be sent.
 
-**DEEP DIVE · CORE** *Supertest is a library that sends HTTP requests to your app in the test. You give it the Express app, not an address. It starts the app on a random free port, sends the request, collects the answer, and shuts the server down.*
-
-*This is why we never called listen inside app dot ts. If app dot ts called listen when imported, every test file would try to start a real server on port three thousand. They would clash with each other, and with your dev server. Because create app only builds the app, and server dot ts is the only place that listens, tests can build as many apps as they want, each on its own temporary port.*
-
-*The chain: request of app, dot get of a path, dot send for the body, dot set for headers, dot expect for a quick status check. The result has status, body, and headers, which you check with expect.*
+*This only works because the app function never starts listening. That design decision from session five pays off right here. And one reminder: always await the request, or it might never be sent.*
 
 ## SLIDE 12 · The one rule
 
-*Isolation. The one rule.*
+**ON THE SLIDE**
 
-*Tests need a store for the routes: they get a fake store, backed by an array. They need files: a temporary folder. They need the clock: fake timers. And they need SQL proof: a separate test database.*
+| Tests need | They get |
+|---|---|
+| a store for the routes | a fake store backed by an array |
+| files | a temporary folder |
+| the clock | fake timers |
+| SQL proof | a separate test database ( DATABASE_URL_TEST ) |
 
-**CLICK** *A test that reads or writes your real data is a bug waiting to happen. Tests wipe tables. Never point them at the development database.*
+Jessie's speech bubble: “What happens when a test touches real data?”
 
-**DEEP DIVE · CORE** *Isolation means: every test starts from a known state, and does not depend on, or damage, anything outside itself.*
+*Now the most important rule of the day: isolation. The table says what a test needs and what it should get instead of the real thing. Routes need a store, so give them a fake backed by a list. Files, so a temporary folder. The clock, so fake timers. And to prove that the SQL is right, a separate database for tests. What happens when a test touches real data?*
 
-*Why? First, safety: a test that touches your real database can delete your data. Second, reliability: a test that depends on what a previous test left behind passes or fails depending on the order, and that is a nightmare to debug. Third, speed: a test that uses an array in memory runs in a millisecond. A test that uses a real database takes much longer.*
+**CLICK**
 
-*So each kind of dependency gets a substitute. The store: a fake store, with an array. Files: a temporary folder, which we used in session three. Time: fake timers, so we do not wait. The database: a separate test database, only for the one test that proves the SQL.*
+Appears:
 
-*A helpful test: run your tests twice in a row. If the second run gives a different result, they are not isolated.*
+- A test that reads or writes your real data is a bug waiting to happen. Tests wipe tables . Never point them at the development database.
+
+Jessie's speech bubble: “It can destroy it. Isolation is the rule.”
+
+*It can destroy it. Tests create, change and wipe things freely, so they must never be pointed at your development data. Isolation is not a nicety, it is the rule.*
 
 ## SLIDE 13 · TypeScript and devDependencies
 
-*The TypeScript side.*
+**ON THE SLIDE**
 
-*Vite runs the TypeScript and the module imports. Tests import from vitest explicitly.*
+- Vite runs the TypeScript and the ES module imports. Tests import from "vitest" explicitly.
+- Types are checked by npm run typecheck , not by the test run. Run both.
+- Vitest, supertest and their types are devDependencies : the running server never needs them. This answers the question session 1 raised.
 
-*Types are checked by npm run typecheck, not by the test run. Run both.*
+*A few practical points about the setup. The test runner handles TypeScript on its own, but it does not check types, so you run the type check separately as well. The test libraries are development dependencies: the running server never needs them. That answers a question that came up in session one about dependency kinds.*
 
-*Vitest, supertest, and their types are dev dependencies. The running server never needs them. That answers the question session one raised.*
+**CLICK**
 
-**CLICK** *Add coverage to dot gitignore now. Test output does not belong in Git.*
+Appears:
 
-**DEEP DIVE · CORE** *Vitest is built on Vite, a fast tool that handles TypeScript and modules. Like tsx, it strips the types and does not check them. So a test can pass while the types are wrong. That is why we run both: npm test and npm run typecheck. Together they give much more confidence than either one alone.*
+- Add coverage to .gitignore now. Test output does not belong in Git.
 
-*And the dev dependencies point from session one: dependencies are needed to run the program. Dev dependencies are only needed while developing. The server on the real host never runs tests, so it never needs Vitest. Installing with dash capital D puts them in dev dependencies, which keeps the production install smaller.*
+*And add the coverage output folder to the ignore file now. Test output does not belong in Git.*
 
 ## SLIDE 14 · Vitest here, others elsewhere
 
-*A word on choosing a runner.*
+**ON THE SLIDE**
 
-*Vitest fits our TypeScript and module setup, with a short npm script. Jest is common on existing teams. Node also ships its own test runner.*
+| Runner | Why you meet it |
+|---|---|
+| Vitest | our TypeScript and ES module setup, short npm script |
+| Jest | common on existing teams, has a React Native preset |
+| node:test | ships inside Node |
 
-**CLICK** *Assertions, isolation, and HTTP tests transfer across runners. In an existing project, follow its runner. There is a comparison document in the repository.*
+*Vitest is not the only test runner. Jest is common in existing teams, and Node has a built-in one. What you learn today, assertions, isolation and HTTP tests, transfers to all of them.*
 
----
+**CLICK**
+
+Appears:
+
+- Assertions, isolation and HTTP tests transfer across runners . In an existing project, follow its runner.
+
+*In an existing project, follow the runner it already uses.*
 
 ## SLIDE 15 · Eleven steps, typed live
 
-*Eleven steps. Let us start.*
+**ON THE SLIDE**
 
-*Short on time: I say ten and eleven. Never six to eight: they are the point of the session.*
+- Step
+- 1
+- install and run one trivial test
+- 2
+- test.each on the schema
+- 3
+- a red test, read aloud
+- 4
+- the hash test
+- 5
+- an expired token, no waiting
+- 6
+- the first integration test
+- 7
+- a fake store
+- 8
+- the auth flow end to end
+- 9
+- a bad body
+- 10
+- one test on the real database
+- 11
+- coverage
+
+Jessie's speech bubble: “Now we build the tests.”
+
+*We build the tests live, and the eleven steps are a map. The order matters: from the simplest test, to a full login flow, to a real database. If you are short on time, do ten and eleven in the explanation form, but do not cut six to eight.*
+
+**CLICK**
+
+Appears:
+
+- Short on time: say 10 and 11. Do not cut 6 to 8 : they are the point of the session.
+
+Jessie's speech bubble: “Step one: install and run.”
+
+*Step one: install the tools and run one trivial test.*
 
 ## SLIDE 16 · Install and run
 
-**EXPLAIN THE CODE**
+**ON THE SLIDE**
 
-**The code to explain:**
-
-```
+```text
 $ npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest
 ```
 
-*Four packages, all dev dependencies. Vitest is the test runner. At vitest slash coverage dash v8 is the plugin that measures which lines ran, we use it at the end. Supertest sends requests to the app. And types supertest gives it types. I pin Vitest and its coverage plugin to the same exact version, five point one point zero: they must match.*
-
-**EXPLAIN THE CODE**
-
-**The code to explain:**
-
-```json
+```text
 "scripts": {
   "test": "vitest run",
   "test:coverage": "vitest run --coverage"
 }
 ```
 
-*Test runs vitest run: run all the tests once and exit. If I used plain vitest, it would stay open in watch mode and rerun on every change, which is nice during development, but not for a quick check.*
+*The installation adds the test runner, the coverage tool, the HTTP testing library and its types, all as development dependencies. Two scripts make the commands short: one to run the tests once, and one to run them with coverage.*
 
-*Test colon coverage adds the coverage flag, to measure it.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Appears:
 
+- The runner discovers src/*.test.ts . vitest run runs once and exits (plain vitest keeps watching). Write the trivial test, run npm test , delete it.
 
-*I import test and expect from vitest.*
-
-*Test takes a name, one plus one, and a function. Inside, expect of one plus one, then dot to be of two. If the value equals two, the test passes.*
-
-**CLICK** *The runner finds files named dot test dot ts in src. Vitest run runs once and exits. Plain vitest keeps watching.*
-
----
+*The runner finds files named with the test ending in the source folder. Running once, and exiting, is better for us than watching. Write a trivial test, run it, and delete it.*
 
 ## SLIDE 17 · The schema, as a test
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 // src/schema.test.ts
 import { describe, expect, test } from "vitest";
 import { NewBook } from "./schema";
@@ -414,46 +560,19 @@ describe("NewBook", () => {
 });
 ```
 
-**EXPLAIN THE CODE**
+*Our first real test is the validation schema. It uses the table idea to try a few slugs, valid and invalid. And then a separate test that checks the message: a missing title is reported on the title field, with the text we chose.*
 
+**CLICK**
 
-*I import describe, expect, and test, and the schema I want to test, the same one from session six.*
+Appears:
 
-*Describe groups everything under the name NewBook.*
+- The full table has six slugs plus the title test: seven tests pass. Test your schema, not that Zod rejects a string.
 
-*Good is a constant: a valid book. I reuse it in every test, and change only what I want to test.*
-
-*Test dot each takes the table. Six rows. Each row has three things: a label for humans, a slug, and whether it should be valid. A plain slug, dune, true. With a hyphen: true. With a digit: true. Capital letters and a space: false. A trailing hyphen: false. Empty: false.*
-
-*The second argument of test dot each is the name pattern: slug, colon, percent s. Percent s is replaced by the first value in the row, the label. So each test is named, for example, slug: capitals and a space.*
-
-*The third is the function. It receives the values of one row. Underscore label is ignored, but I must accept it, to reach the next ones. Slug is the slug to test, and valid is the expected result.*
-
-*Inside the function: new book dot safe parse of the good book, with the slug replaced by the one from the row. The spread copies all the fields of good, and then the slug overrides. Dot success is true or false. And I expect it to be the valid flag of this row.*
-
-*The last test checks the message. I replace the title with an empty text. I expect success to be false. And then, if not success, TypeScript lets me read the error. The first issue's message should be exactly title is required, the custom message from our schema. The question mark and dot protects against an empty list of issues.*
-
-*This is session six's printed table, now a test.*
-
-**CLICK** *Six slugs plus the title test: seven tests pass. Test your schema, not that Zod rejects a string.*
-
-**DEEP DIVE · IF TIME** *A warning about what to test. We test our own rules: that our slug pattern accepts dune and rejects a trailing hyphen. We do not test that Zod can detect a string, because Zod's authors already tested that. A test should check what your code promises, not what a library promises.*
-
----
+*The full table has six slugs, plus the title test, so seven tests pass. The principle: test your schema, not whether the library rejects text.*
 
 ## SLIDE 18 · A red test, read aloud
 
-**ASK** *Which is wrong: the schema, or the expectation?* Let the class answer.
-
-**CLICK** *Check before you touch anything. Here the expectation was wrong. Restore it. Never edit a test just to make it green.*
-
-**DEEP DIVE · CORE** *When a test fails, there are two possibilities. The code has a bug. Or the test is wrong. Your first job is to decide which, by thinking, not by changing things until it is green.*
-
-*Here, a slug with capitals and a space must be rejected, by our own rule. So the schema is right, and my edited expectation was wrong.*
-
-*A bad habit: a test fails, so you change the expectation to match what the code now does. Then the test passes, and it protects nothing. A test is a statement of what the code should do. If you change it, change it because the requirement changed.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+**ON THE SLIDE**
 
 ```text
  FAIL  src/schema.test.ts > NewBook > slug: capitals and a space
@@ -466,11 +585,25 @@ AssertionError: expected false to be true // Object.is equality
 + false
 ```
 
+Jessie's speech bubble: “Change one expected value.”
+
+*Now watch a test fail on purpose, because you will see failures far more often than successes. We changed one expectation to be wrong. Read the report like a story. The first line names the test that failed. Then it says what was expected and what was received. And the small diff shows them side by side.*
+
+**CLICK**
+
+Appears:
+
+- Which is wrong: the schema or the expectation ? Check before you touch anything. Here the expectation was wrong; restore it. Never edit a test just to make it green.
+
+Jessie's speech bubble: “Read the failure aloud. That is the skill.”
+
+*The skill is to ask: which one is wrong, the code or the expectation? Here the expectation was wrong, so we restore it. Never change a test just to make it pass. Reading the failure aloud is the habit to build.*
+
 ## SLIDE 19 · The hash test
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 describe("password hashing", () => {
   test("the right password verifies, the wrong one does not", async () => {
     const hash = await argon2.hash("correct horse battery");
@@ -481,30 +614,21 @@ describe("password hashing", () => {
 });
 ```
 
-**EXPLAIN THE CODE**
+*The hash test shows one pair of facts: a hash of the right password verifies, and the hash of a wrong password does not. And we check that the hash has the expected shape, the argon marker.*
 
+**CLICK**
 
-*The imports. After each, vi, and the others from vitest: I will use after each and vi in the next test. The argon2 and jsonwebtoken libraries, and my sign token function.*
+Appears:
 
-*The test is async, because hashing is async. I hash a password, with await. Then three assertions.*
+- Takes a fraction of a second: hashing is slow by design. Keep hash tests on real time , so a clock change stays local to the expiry test.
 
-*One: the hash starts with dollar argon2id. That checks that we really get an argon2 hash, in the right format.*
-
-*Two: verify of the hash and the right password is true. Await again.*
-
-*Three: verify of the hash and a wrong password is false.*
-
-*So the test proves the two facts that matter: the right password is accepted, and a wrong one is rejected.*
-
-**CLICK** *It takes a fraction of a second, because hashing is slow by design. Keep hash tests on real time, so a clock change stays local to the expiry test.*
-
----
+*It takes a fraction of a second because hashing is slow by design. We keep it on real time on purpose, so the fake clock of the next test stays local to that test.*
 
 ## SLIDE 20 · An expired token, no waiting
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 afterEach(() => { vi.useRealTimers(); });
 
 test("a token stops working after it expires", () => {
@@ -520,50 +644,41 @@ test("a token stops working after it expires", () => {
 });
 ```
 
-**EXPLAIN THE CODE**
+*Now a test that would be painful without a fake clock: a token that expires after an hour. We do not want to wait an hour. So we take control of time. First we set the clock to a known moment and create a token. We check that it is valid. Then we move the clock to one second after the expiry, and we check that the same token is now refused.*
 
+*Notice the first line: after each test, we put the real clock back.*
 
-*A new group, tokens. First, after each: after every test in this group, call vi dot use real timers. That puts the real clock back. I will explain why in a moment.*
+**CLICK**
 
-*The test. Vi dot use fake timers tells Vitest: replace the clock with a fake one that I control. Vi dot set system time sets the fake clock to a date I choose: the fifteenth of December, ten o'clock, in universal time. The Z at the end means UTC.*
+Appears:
 
-*Now I sign a token for user seven, with a test secret. The token is created at the fake time, so it expires at eleven o'clock, since our tokens last one hour.*
+- The clock moves; nobody waits an hour.
 
-*First assertion: verify now succeeds. The result should match an object with sub seven. To match object checks only the listed properties. The payload also has iat and exp, which I do not care about here.*
-
-*Then I move the fake clock forward, to eleven o'clock and one second: one second past the expiry. I do not wait. I just set the time.*
-
-*Now verify should throw: the message contains jwt expired. I wrap the call in an arrow function, as we learned.*
-
-*So the test proves two things: while valid, the token works, and after the expiry, it is refused. In a few milliseconds. Testing real expiry would take an hour.*
-
-**CLICK** *The clock moves. Nobody waits an hour.*
+*The clock moved, and nobody waited an hour. That is the power of controlling time in a test.*
 
 ## SLIDE 21 · Fake timers: three rules
 
-*Three rules for fake timers.*
+**ON THE SLIDE**
 
-*One: set the clock before signing the token, then move it past the expiry before verifying.*
+- Set the clock before signing the token, then move it past the expiry before verifying.
+- Restore the real clock in afterEach(() => vi.useRealTimers()) . A leaked fake clock disturbs every test after it.
+- Keep slow real-time work (the argon2 hash) outside fake-timer tests.
 
-*Two: restore the real clock in after each. A leaked fake clock disturbs every test after it.*
+*Three rules keep fake timers safe. Set the clock before creating the token, then move it past the expiry before checking. Always restore the real clock after each test, because a leaked fake clock disturbs every test that follows. And keep slow real-time work, like hashing, outside fake-timer tests.*
 
-*Three: keep slow real-time work, like the argon2 hash, outside fake-timer tests.*
+**CLICK**
 
-**CLICK** *A test that passes only because the clock was left fake by another test is worse than no test. Each test restores what it changed.*
+Appears:
 
-**DEEP DIVE · CORE** *Why set the clock before signing? The token records its creation time from the clock at the moment it is signed. If you sign it with the real clock, the token is created in the real present, and your fake dates in December of the future would make it look as if it were created in the future. By setting the fake time first, the token is created at the fake time, and everything is consistent.*
+- A test that passes only because the clock was left fake by another test is worse than no test. Each test restores what it changed.
 
-*Why restore in after each? The fake clock is global. If you leave it, every test that runs afterwards sees the fake time, and timers inside libraries stop working normally. Tests can fail in strange ways that depend on the order. The rule: whatever you change, put back.*
-
-*Why keep the hash outside? Argon2 does real work in the background, and a frozen clock may confuse anything that waits on timers. In our tests the hash test uses real time, and only the expiry test uses fake time.*
-
----
+*A test that passes only because another test left the clock fake is worse than no test at all. Each test must restore what it changed.*
 
 ## SLIDE 22 · The first integration test
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 test("GET /health answers ok", async () => {
   const app = createApp({
     store: {} as never, users: {} as never, secret: "test-secret",
@@ -574,26 +689,23 @@ test("GET /health answers ok", async () => {
 });
 ```
 
-**EXPLAIN THE CODE**
+Jessie's speech bubble: “The smallest integration test there is.”
 
+*The first integration test is tiny. It builds the app with empty placeholders for the stores, because the health route never uses them. It sends a request to the health route, and checks the status and the body.*
 
-*Imports: test and expect, supertest as request, and my create app.*
+**CLICK**
 
-*The test builds an app, with three things. A store, a user store, and a secret. For this test, health never touches the stores, so I give placeholders: an empty object, followed by as never. Never is TypeScript's type for something that cannot exist, and a value of type never can be assigned to any type. So as never silences the compiler: it is a cheat, but acceptable for a placeholder that is never used. The secret is a test string.*
+Appears:
 
-*Request of that app starts a Supertest request. Dot get of slash health sends a get. I await the result.*
+- The whole app, called like a client, with no port opened . {} as never is a placeholder for stores that /health never touches. The next step builds real fakes.
 
-*Then two checks. The status should be two hundred. And the body should equal the object status ok. To equal, because it is an object.*
+Jessie's speech bubble: “Five lines. No port opened.”
 
-**CLICK** *The whole app, called like a client, with no port opened. The placeholders with as never are for stores that slash health never touches. The next step builds real fakes.*
-
-*This is the smallest integration test there is. Say it: session five's decision pays off here.*
-
----
+*Five lines, no port opened, the whole app called like a client. The empty placeholders are fine for a route that does not touch the stores. For everything else, we need real fakes, which come next.*
 
 ## SLIDE 23 · A fake store
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 function createFakeStore(): Store {
@@ -614,28 +726,21 @@ function createFakeStore(): Store {
 }
 ```
 
-**EXPLAIN THE CODE**
+*A fake store is a store that keeps its data in a list instead of a database. It offers the same three abilities as the real one. Notice a clever detail: the fake even enforces the ownership rule, comparing the user, so that our tests can check that rule.*
 
+**CLICK**
 
-*The imports now include the types Book and Store, User and UserStore, as import type.*
+Appears:
 
-*Create fake store returns a Store. Typed as Store: that is the crucial part. Rows is an array that lives inside this function: each element has a user id and a book. It is the fake database.*
+- Same interface as the real store, backed by an array. Even the ownership rule ( r.userId === userId ) is in the fake.
 
-*List of user id: filter the rows to those with that user, and map them to just the book. So a user sees only their own books, exactly like the real store.*
-
-*Get of user id and id: find the first row where both the user and the book id match, and return its book. The question mark and dot gives the book if a row was found, or undefined if not. Same as the real one.*
-
-*Create: build a book with the next id, which is the number of rows plus one, and the fields of the input. Push a row with the user and the book. Return the book.*
-
-*It is about fifteen lines, and it behaves like the real store, including the ownership rule.*
-
-**CLICK** *Same interface as the real store, backed by an array. Even the ownership rule, user id equals user id, is in the fake.*
+*Because the fake has the same interface as the real store, the application cannot tell the difference. And it lives only inside tests.*
 
 ## SLIDE 24 · Fake users, and makeApp
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 function createFakeUsers(): UserStore {
   const users: User[] = [];
   return {
@@ -658,36 +763,22 @@ function makeApp() {
 }
 ```
 
-**EXPLAIN THE CODE**
-
-
-*Create fake users, typed as UserStore. An array of users inside.*
-
-*Find by email: find the user with that email.*
-
-*Create: if some user already has that email, return undefined: the same behaviour as the unique constraint in the real database. Otherwise create a user with the next id, the email, and the hash, push it, and return only the id and the email.*
-
-*Make app builds a complete app with a fresh fake store, fresh fake users, and a test secret. Every time I call it, I get a brand new world with no data. That is what gives each test its own isolated state.*
+*A fake for the users works the same way, including the rule that an email cannot be registered twice. And then a helper that builds a fresh app every time, with a fresh fake store, fake users and a test secret. Every test starts from an empty state, which is what keeps tests independent.*
 
 ## SLIDE 25 · A fake that cannot drift
 
-*Why type the fake as Store?*
+**ON THE SLIDE**
 
-**CLICK** *Leave out the get method.*
+- The routes never import the real store: they receive it.
+- The fakes are typed Store and UserStore , so the compiler checks them against the real contract.
 
-**CLICK** *The routes never import the real store. They receive it. The fakes are typed Store and UserStore, so the compiler checks them against the real contract. Tests run in milliseconds, need no database, and cannot damage anything.*
+Jessie's speech bubble: “Why type the fake as Store?”
 
-*This is the only place data lives in memory, and only inside tests. A test double. Not a storage design.*
+*Why type the fakes with the real interfaces? Because the routes never import the real store: they receive it. And the compiler checks our fakes against the real contract.*
 
-**DEEP DIVE · CORE** *A danger with fakes: drift. You write a fake that behaves one way, and later the real store changes: a new method, a new parameter. The tests keep passing with the fake, but the real thing is different, so the tests lie.*
+**CLICK**
 
-*Typing the fake as the interface defends against that. If the real interface changes, the fake no longer matches, and the compiler complains at once, in every fake. You must update the fake, and the tests keep telling the truth.*
-
-*The name for such a substitute is a test double. Fakes, stubs, mocks are all kinds of test doubles. A fake is a simple working implementation, like ours with an array.*
-
----
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+Appears:
 
 ```text
 $ npm run typecheck
@@ -695,9 +786,23 @@ error TS2741: Property 'get' is missing in type '{ list; create }'
 but required in type 'Store'.
 ```
 
+Jessie's speech bubble: “Leave out a method.”
+
+*If we leave out a method, the type check reports it immediately. The fake cannot drift away from the real thing without the compiler telling us.*
+
+**CLICK**
+
+Appears:
+
+- Tests run in milliseconds, need no database, and cannot damage anything. This is the only place data lives in memory, and only inside tests: a test double, not a storage design .
+
+Jessie's speech bubble: “The compiler stops you. The fake cannot drift.”
+
+*These tests run in milliseconds, need no database, and cannot harm anything. Data in memory is used only in tests, as a stand-in, not as a storage design.*
+
 ## SLIDE 26 · The auth flow, end to end
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 async function registerAndLogin(app: ReturnType<typeof makeApp>, email: string) {
@@ -721,49 +826,35 @@ test("register, log in, and call a protected route", async () => {
 });
 ```
 
-**EXPLAIN THE CODE**
+*Now an end-to-end test of the whole login flow, and the first thing to notice is the helper. It registers a user, logs in, and returns the token. Because every test needs a logged-in user, the helper keeps the tests short.*
 
-
-*The helper first. Register and login takes the app and an email, and returns a token. It is a helper because I need it in many tests.*
-
-*Credentials: the email, and a password long enough for our rule. Then three steps.*
-
-*Request of app, dot post of slash auth slash register, dot send of credentials: this sends a JSON body. Dot expect of two oh one: Supertest checks the status right there, and fails the test if it is not two oh one. Register must succeed.*
-
-*Then login, the same way, expecting two hundred. Login dot body dot token is the token from the response. As string tells TypeScript it is a string.*
-
-*So the helper does the full registration and login, and gives me the token.*
-
-*Dune is a valid book, defined once.*
-
-*Describe, the API. Two tests.*
-
-*The first: health, now with the real fakes. A fresh app from make app.*
-
-*The second is the full flow. Make app gives a fresh world. Register and login gives a token. Then I create a book: post slash books, with a header called Authorization, whose value is the word Bearer, a space, and the token, using a template string. Dot send of dune sends the body. I expect two oh one.*
-
-*Then I list: get slash books, with the same header. I expect two hundred. And the body should equal an array with one book: the id one, followed by the fields of dune. The spread copies title, author, and slug.*
-
-*Register. Log in. Take the token. Create a book. List it.*
+*The test then tells a story. Register and log in. Create a book using the token. Then list the books, and expect to see the one we created. It touches registration, login, protection, creating and listing, through HTTP, in a single test.*
 
 ## SLIDE 27 · Session 8, automated
 
-*Now the other tests. No token. A tampered token. A second user.*
+**ON THE SLIDE**
 
-**EXPLAIN THE CODE**
+| Test | Expect |
+|---|---|
+| no token | 401 |
+| tampered token (payload sub changed to "2" , old signature kept) | 401 |
+| user B asks for user A’s book | 404 |
 
+*These are the manual checks of session eight, now automated. No token gives four oh one. A tampered token gives four oh one. And one user asking for another user's book gets four oh four.*
 
-*No token: a fresh app, a get of slash books, with no Authorization header. I expect four oh one. This proves the route is protected.*
+**CLICK**
 
-*A second user. One app, two users, Nino and Luka, each with their own token. Nino creates a book. Then Luka asks for that book, by its id, with Luka's token. I use a template string to put the new id into the address. I expect four oh four: Luka cannot read Nino's book. This is the ownership test, from last session, automated. It would have caught the leak we created on purpose.*
+Appears:
 
-**CLICK** *Every by-hand check from session eight is now a test that runs in a second. A fresh make app in each test: no test depends on another's order.*
+- Every by-hand check from session 8 is now a test that runs in a second. A fresh makeApp() in each test : no test depends on another's order.
+
+*Every one of those checks used to take a minute in Thunder Client, and now takes milliseconds. And notice that each test builds a fresh app, so no test depends on the order of the others.*
 
 ## SLIDE 28 · The tampered token test
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 test("a tampered token gives 401", async () => {
   const app = makeApp();
   const token = await registerAndLogin(app, "nino@example.com");
@@ -779,22 +870,13 @@ test("a tampered token gives 401", async () => {
 });
 ```
 
-**EXPLAIN THE CODE**
-
-
-*I get a real token. Token dot split on a dot gives three parts, and I take them apart into header, payload, and signature, with destructuring.*
-
-*Now I forge. From the inside out: Buffer dot from of the payload, with base64url, and to string, decodes the payload into text. JSON dot parse makes it an object. I spread it into a new object, and override sub with the text two: I now claim to be user two. JSON dot stringify turns it back into text. Buffer dot from of that text, to string with base64url, encodes it again. The exclamation mark after payload is the non-null assertion: split gives possibly undefined parts.*
-
-*Then I call slash books with a header made of the original header, a dot, my forged payload, a dot, and the original signature. I expect four oh one.*
+*Here is the tampered token test. It logs in and takes the token. It decodes the payload, changes the user to someone else, and puts the token back together, keeping the old signature. Then it asks for the protected route with the forged token, and expects four oh one. This is the attack from session eight, running as a test.*
 
 ## SLIDE 29 · A bad body gives 400
 
-**EXPLAIN THE CODE**
+**ON THE SLIDE**
 
-**The code to explain:**
-
-```ts
+```js
 test("a bad body gives 400 and the field message", async () => {
   const app = makeApp();
   const token = await registerAndLogin(app, "nino@example.com");
@@ -809,21 +891,21 @@ test("a bad body gives 400 and the field message", async () => {
 });
 ```
 
-*I log in, and then I post a book that is the same as dune, except the slug is Bad Slug, which breaks our rule.*
+*A bad body test. We log in, then send a book with an invalid slug. We expect a four hundred, and we check the message for that exact field.*
 
-*I expect four hundred. And the body has a property details, which has a property slug, which should equal a list with exactly our custom message: use lowercase letters, digits and hyphens.*
+**CLICK**
 
-*So this test pins down the whole chain: the route validates, the schema message appears, and the error handler formats it.*
+Appears:
 
-**CLICK** *Session six's field-level messages, now guarded. If someone changes the schema message, this test says so.*
+- Session 6's field-level messages, now guarded: if someone changes the schema message, this test says so.
 
----
+*This protects the messages of session six. If someone changes the validation text, this test tells them.*
 
 ## SLIDE 30 · One test on the real database
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 // Runs only when a separate TEST database is configured.
 const url = process.env.DATABASE_URL_TEST;
 const maybe = url ? describe : describe.skip;
@@ -844,60 +926,36 @@ maybe("the PostgreSQL store (test database)", () => {
 });
 ```
 
-**EXPLAIN THE CODE**
+*The last test uses the real database. This test only runs when a separate test database is configured, so everyone's test run still passes without one. When it runs, it recreates the tables from the schema file, creates a user and a book through the real stores, and checks that the book comes back with its author.*
 
-
-*New imports: before all and after all, and the real stores.*
-
-*A very important idea: Database URL test. I read a separate environment variable, for a separate test database. Then the line with describe: if the variable exists, maybe is the normal describe. If not, maybe is describe dot skip, which skips the whole group. So if somebody has no test database, the tests are skipped instead of failing. And the comment warns: tests wipe tables.*
-
-*Inside the group: a pool connected to the test database.*
-
-*Before all runs once, before the first test of the group. It reads the schema file and runs it. Remember: the schema starts with drop table, so it wipes and rebuilds the tables. That gives the test a clean, known state.*
-
-*After all runs once at the end: close the pool, so the program can exit.*
-
-*The test: I create a real user in the real users table. I build the real PostgreSQL store. I create a book for that user. Then I list the user's books. Expect to have length one: exactly one book. And the first book should match an object with the title, the author, and the slug. That proves the whole SQL path works, including the join with the author and the transaction.*
-
-*If the variable is not set, the whole suite is skipped. So everyone's npm test still passes.*
+*The reason to include it: a fake can prove the routes, but only the real database can prove that the SQL is right.*
 
 ## SLIDE 31 · What a fake cannot prove
 
-*A fake store proves the routes are right. Only the real database proves the SQL is right.*
+**ON THE SLIDE**
 
-*Database URL test is a dedicated database. Schema dot sql drops and recreates the tables, so it must never be the development one.*
+- A fake store proves the routes are right. Only the real database proves the SQL is right.
+- DATABASE_URL_TEST is a dedicated database. schema.sql drops and recreates the tables, so it must never be the development one.
+- Variable unset: the suite is skipped , so everyone’s npm test still passes.
+- PowerShell: set $env:DATABASE_URL_TEST in the terminal before npm test . Close the pool in afterAll .
 
-*PowerShell: set dollar env colon DATABASE_URL_TEST in the terminal before npm test.*
+Jessie's speech bubble: “A fake proves the routes.”
 
-**CLICK** *Pointed at real data, this suite wipes it. Run it twice: the second run is the check that your tests are isolated.*
+*Let me spell out what a fake can and cannot prove. A fake proves the routes. Only the real database proves the SQL. The test database must be a dedicated one, because the schema file drops and recreates the tables. If the variable is not set, the test is skipped. And in PowerShell, the variable is set differently, with its own syntax.*
 
-**DEEP DIVE · IF TIME** *Why do we need a real database test at all, if the fake store works? Because the fake only proves that the routes call the store correctly. It does not prove that the SQL is right. A typo in a column name, a wrong join, a missing parameter: the fake does not run any SQL, so it cannot notice. Only a test that runs the real queries against a real database can.*
+**CLICK**
 
-*So a healthy test suite has many fast tests with fakes, and a few slower tests with the real database, for the SQL itself. That balance gives both speed and confidence.*
+Appears:
+
+- Pointed at real data, this suite wipes it. Run it twice: the second run is the check that your tests are isolated.
+
+Jessie's speech bubble: “Only the real database proves the SQL.”
+
+*If you point this at your real data, it wipes it. And a good check is to run the suite twice: the second run proves that your tests are isolated. Only the real database proves the SQL.*
 
 ## SLIDE 32 · Coverage, honestly
 
-**CLICK** *With PostgreSQL skipped, the demo run reported about sixty-seven percent of lines overall, and ninety-seven point five in app dot ts.*
-
-**CLICK** *It shows what is not tested. It does not show that what is tested is correct. Open coverage slash index dot html for the report by file. Aim at the paths that matter, not at the number. One hundred percent means every line ran, not that anything was checked.*
-
-*If you are short on time, say ten and eleven instead of showing them.*
-
-**DEEP DIVE · CORE** *Coverage measures which lines of your code ran while the tests ran. The table has columns: statements, branches, functions, and lines. Each is a percentage. The last column lists uncovered lines: the code that no test touched.*
-
-*Its real use is to show you what you forgot. If app dot ts is ninety-seven percent covered, the three percent is something to look at: maybe a branch that handles an unusual error. If the Postgres file is at zero, it is because we skipped that test.*
-
-*But coverage cannot tell you that the tests are good. A test with no assertions runs lines, and counts as coverage, and checks nothing. So do not chase one hundred percent. Chase the important paths: authentication, ownership, validation, errors.*
-
----
-
----
-
-# SHOW THE REST AFTER THE CODING SESSION
-
-*Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+**ON THE SLIDE**
 
 ```text
 $ npm run test:coverage
@@ -911,65 +969,253 @@ All files    |   63.54 |    57.89 |      65 |   67.44 |
  users.ts    |       0 |        0 |       0 |       0 | 16-35
 ```
 
+*Finally, coverage: how much of your code ran during the tests. In the table, each row is a file, and the numbers say how much of its code ran. The lines at zero, for example the database file, mean the tests never touched it, because the real database test was skipped.*
+
+**CLICK**
+
+Appears:
+
+- It shows what is not tested. It does not show that what is tested is correct.
+- With PostgreSQL skipped, the demo run reported 67.44% of lines overall and 97.5% in app.ts .
+- Open coverage/index.html for the report by file.
+
+*Coverage shows what is not tested. It cannot show that what is tested is correct. With the database skipped, the overall figure is about sixty-seven percent of lines, and the application file is above ninety-seven. Open the report to see exactly which lines were missed.*
+
+**CLICK**
+
+Appears:
+
+- Aim at the paths that matter, not at the number. One hundred percent means every line ran , not that anything was checked .
+
+*Aim at the paths that matter, not at a number. A hundred percent means every line ran. It does not mean anything was checked.*
+
+---
+
+# SHOW THE REST AFTER THE CODING SESSION
+
+*Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
+
+---
+
 ## SLIDE 33 · Failures you can show
 
-*A few failures to remember.*
+**ON THE SLIDE**
 
-*A wrong expectation: expected false to be true. A bare request with expect four oh four, with no await: it passed without sending a request. Always await. A typo in an import path: cannot find module. And a type imported with a plain import: erased, the test passes, and tsc raises an error. Use import type, and run both checks.*
+| What you do | What happens |
+|---|---|
+| wrong expectation | expected false to be true // Object.is equality , with the diff and line number |
+| a bare request(app).get("/health").expect(404) | passed without sending a request . Always await |
+| a typo in an import path | Cannot find module './does-not-exist' ( ERR_MODULE_NOT_FOUND ) |
+| import { Book } used only as a type | erased, the test passes, tsc raises TS1484. Use import type , run both checks |
+
+*Let us look at some failures on purpose, so you recognise them. A wrong expectation shows a diff. A request that is not awaited can pass without ever being sent. A typo in an import gives a module not found error. And importing a type as a normal import is erased silently, so the test passes while the type check complains. That is why you run both.*
 
 ## SLIDE 34 · The usual mistakes
 
-*Mistakes for later. Three to say aloud: a floating request that is not awaited. Tests that touch the development database. And leaking fake timers.*
+**ON THE SLIDE**
 
-## SLIDE 35 · Add tests (the checklist on screen)
+| Mistake | Why it hurts | Fix |
+|---|---|---|
+| a floating request or matcher | the check never runs | await or return it |
+| tests touching the development database | wipes data, passes for the wrong reason | DATABASE_URL_TEST or a fake |
+| tests that depend on each other’s order | one failure cascades | build state per test |
+| a fake that drifts from the real store | green tests, broken app | type it as Store |
+| testing what the library does | proves nothing of yours | test your schema |
+| a plain import of a type | erased silently | import type |
+| leaking fake timers | later tests break | afterEach(vi.useRealTimers) |
+| chasing the coverage number | false confidence | cover the paths that matter |
 
-*Your homework. About an hour.*
+*These are the mistakes to avoid. One idea sits behind most of them: a test must be trustworthy. If a test can pass without checking anything, because a request was not awaited, or fail because of another test's leftovers, or damage your real data, then it does not do its job. Keep tests independent, isolated, awaited, and meaningful, and the rest follows.*
 
-**CLICK** *A test dot each for your schema. Valid, invalid, and the regex field.*
+## SLIDE 35 · Add tests
 
-**CLICK** *A hash test, and an expired-token test with fake timers.*
+**ON THE SLIDE**
 
-**CLICK** *A fake store: login, two hundred on a protected route, four oh one, tampered four oh one, and ownership four oh four.*
+- test.each for your schema: valid, invalid, the regex field
+- A hash test and an expired-token test (fake timers)
+- Fake store: login, 200 on a protected route, 401, tampered 401, ownership 404
+- One bad-body test returning 400
+- Optional: one round trip on DATABASE_URL_TEST
+- What does "done" look like? →
 
-**CLICK** *One bad-body test returning four hundred.*
+Jessie's speech bubble: “Your homework!”
 
-**CLICK** *Optional: one round trip on database URL test.*
+*Your homework. Write the tests, in this order. A table for your schema, including your pattern rule. A hash test and an expiry test. Integration tests with a fake store: login, a protected route, no token, a tampered token, and ownership. One test for a bad body. And optionally, one round trip on a real test database.*
 
-**CLICK** *This is what done looks like. Npm test passes. Typecheck is clean. And no test touches the development database.*
+**CLICK**
 
-*Remember: your university courses come first. The homework is extra. If you have an exam this week, send me a message and we will make it smaller.*
+Appears:
+
+- ✓
+
+Jessie's speech bubble: “A test.each for your schema.”
+
+*First, the schema table.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “A hash test and an expiry test.”
+
+*Then the hash and expiry tests.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Integration tests with a fake store.”
+
+*Then the integration tests with a fake store.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “One bad-body test.”
+
+*Then the bad body test.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Optional: one real-database round trip.”
+
+*And optionally one real database round trip.*
+
+**CLICK**
+
+Appears:
+
+- acceptance
+
+```text
+$ npm test
+ ✓ schema table
+ ✓ hash or expiry
+ ✓ 401 and ownership
+$ npm run typecheck   (clean)
+no test touches the development database
+```
+
+Jessie's speech bubble: “That is what done looks like.”
+
+*This is what done looks like: the tests pass, the type check is clean, and no test touches your development database.*
 
 ## SLIDE 36 · Make it demo-ready
 
-*Also this week: make your project demo-ready. The demonstration is on Thursday.*
+**ON THE SLIDE**
 
-*Run it from a fresh clone, in a clean folder. Install. Copy dot env dot example. Set JWT secret. Create the database from schema dot sql. Run typecheck. Start it. If it does not start there, it will not start anywhere.*
+- Fresh clone, clean folder: install, copy .env.example , set JWT_SECRET , create the database from schema.sql , npm run typecheck , start. If it does not start there, it will not start anywhere.
+- The README says how to run it and has the endpoint table. .env.example has no real secrets.
+- Seed data or a seed script, so the demo is not an empty list.
+- The frontend sends the Authorization header and handles 400, 401, 404 , not only success. CORS_ORIGIN names where the frontend runs.
+- npm run typecheck and npm test pass.
+- Be ready to explain one design decision .
 
-*The README says how to run it and has the endpoint table. Dot env dot example contains no real secrets.*
+*One more thing this week: make your project demo-ready. The checklist is about being able to start it from scratch. A fresh clone must work: install, copy the settings example, set the secret, create the database, run the checks, start. If it does not start in a clean folder, it will not start anywhere. The README explains how to run it. Seed data, so the demo is not empty. A frontend that sends the token and handles errors. And be ready to explain one design decision.*
 
-*There is seed data, or a seed script, so the demo is not an empty list.*
+**CLICK**
 
-*The frontend sends the authorization header and handles four hundred, four oh one, and four oh four, not only success. CORS origin names where the frontend runs.*
+Appears:
 
-*Typecheck and npm test pass. And be ready to explain one design decision.*
+- The checklist is posted in the text channel. It doubles as the CS534 submission checklist. Optional: put it online. Do not start that on the 16th.
 
-**CLICK** *I will post this checklist in the text channel. It is also the CS534 submission checklist. Optional: put it online. Do not start that on the sixteenth.*
+*The checklist is posted in the text channel, and it doubles as the submission checklist for CS five thirty-four. Putting it online is optional. Do not start that on the sixteenth.*
 
 ## SLIDE 37 · Six myths, busted
 
-**CLICK** six times.
+**ON THE SLIDE**
 
-*Tests slow me down: checking by hand slows you down, every time. Hundred percent coverage means it works: every line ran, nothing says anything was checked. A fake store is a cheat: it proves the routes, a real-database test proves the SQL. A green test is a good test: break the code on purpose and see it go red. I should test Zod itself: test that your schema rejects a bad slug. Tests can use my dev database: they wipe tables.*
+- myth
+- “Tests slow me down.”
+- truth
+- Checking by hand slows you down, every single time.
+- myth
+- “100% coverage means it works.”
+- truth
+- Every line ran. Nothing says anything was checked.
+- myth
+- “A fake store is a cheat.”
+- truth
+- It proves the routes. A real-DB test proves the SQL.
+- myth
+- “A green test is a good test.”
+- truth
+- Break the code on purpose and see it go red.
+- myth
+- “I should test Zod itself.”
+- truth
+- Test that your schema rejects a bad slug.
+- myth
+- “Tests can use my dev database.”
+- truth
+- They wipe tables. Use a separate one.
+- Click to flip the myths →
 
-## SLIDE 38 · Checkpoint
+Jessie's speech bubble: “Think you know?”
 
-*You made it. Session nine is done.*
+*Six myths. Say the truth before I flip each card.*
 
-*Push your tests. Post in the homework channel as S9.*
+**CLICK**
 
-*Next session: demonstrations. You show your API, and explain one decision. Thank you.*
+Appears:
 
----
+Jessie's speech bubble: “Myth one…”
+
+*Tests do not slow you down. Checking by hand does, every time.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth two…”
+
+*A hundred percent coverage means every line ran, not that anything was checked.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth three…”
+
+*A fake store is not a cheat. It proves the routes. The real database proves the SQL.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth four…”
+
+*A green test is only good if it can fail. Break the code on purpose and see it go red.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth five…”
+
+*Do not test the library. Test that your schema rejects a bad slug.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Six myths, busted!”
+
+*Tests must never use your development database. They wipe tables.*
+
+## SLIDE 38 · You made it! Session 9 ✓
+
+**ON THE SLIDE**
+
+- Push your tests; post in #homework as S9
+- Stuck? Tag me: @Jessie
+- Next: demonstrations. Show your API, explain one decision
+
+*You made it! Push your tests and post in the homework channel with S nine. Next time: demonstrations. Show your API, and explain one decision. Thank you!*
+
 
 ---
 

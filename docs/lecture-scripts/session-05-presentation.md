@@ -14,12 +14,12 @@
 |---|---|
 | *Text in italics* | **Say this out loud**, word for word. Everything else is an instruction to you. |
 | **SLIDE 5** | Go to that slide. The number is in the bottom right of the deck. |
-| **CLICK** | Press the right arrow once. The next item appears. |
-| **EXPLAIN THE CODE** | The code is on the slide (or in the finished file). Explain it line by line from the italic text. The code is repeated here so you can read along. |
-| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
-| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
-| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+| **ON THE SLIDE** | What is on the screen right now, copied exactly: the text, the tables, and the code. It is there so you can see what the students see. Do not read it out. |
+| **CLICK** | Press the right arrow once. The lines under it are what appears. |
 | **ASK** | Ask the room, then count to five in your head. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+
+**Every code block in this script is a copy of a code block on a slide.** Nothing is shown here that is not on the screen, and nothing on the screen is missing here.
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
@@ -38,7 +38,7 @@
 |---|---|
 | 1 | Cover |
 | 2 | What we'll do |
-| 3 | "Does tsx check your types?" |
+| 3 | Does tsx check your types? |
 | 4 | tsx runs it. tsc checks it. |
 | 5 | Idea 1: annotations and inference |
 | 6 | Idea 2: interface, a contract |
@@ -55,95 +55,172 @@
 | 17 | A pipeline, and order |
 | 18 | Write one: (req, res, next) |
 | 19 | express.json() replaces twenty lines |
-| 20 | Three facts, three places |
+| 20 | Three facts, three places the compiler tells the truth |
 | 21 | Import the types, honestly |
 | 22 | Three files, one idea |
 | 23 | createApp({ store }) |
 | 24 | The Store contract |
 | 25 | The usual failures |
-| 26 | Homework (the checklist on screen) |
+| 26 | TypeScript, and your skeleton |
 | 27 | Six myths, busted |
-| 28 | Checkpoint |
+| 28 | You made it! Session 5 ✓ |
 
 ---
 
 ## SLIDE 1 · Cover
 
-*Welcome back. This is session five: Express, in TypeScript.*
+**ON THE SLIDE**
 
-*The pinned sentence: Express is a thin layer over what you built last session. Nothing magic happened.*
+- Node.js · JavaScript on the server
+- Session 5
+- Express, in TypeScript
+- Tue 1 Dec · 20:00
+- CS534 · optional workshop
+
+*Welcome to session five. Today we move to TypeScript, and we meet Express, which takes away most of the hard work from last time.*
+
+**CLICK**
+
+Appears:
+
+- Express is a thin layer over what you built last session. Nothing magic happened.
+
+*The sentence for today: Express is a thin layer over what you built last session. Nothing magic happened. Keep that in mind whenever a framework feels mysterious.*
 
 ## SLIDE 2 · What we'll do
 
-**CLICK** five times.
+**ON THE SLIDE**
 
-**CLICK** *One: TypeScript in five ideas. Tsx runs, tsc checks.*
+Jessie's speech bubble: “Welcome back!”
 
-**CLICK** *Two: Express over http. Routing, Express five, and what changed.*
+*Welcome back! Here is the plan.*
 
-**CLICK** *Three: middleware. A pipeline, and why order is everything.*
+**CLICK**
 
-**CLICK** *Four: Express's types. Request, Response, and why req dot body is any.*
+Appears:
 
-**CLICK** *Five: a structure built for testing. Create app with a store, and three files.*
+- 1
+- TypeScript, five ideas
+- tsx runs, tsc checks
 
-*Read two or three from the homework channel.* Then say:
+Jessie's speech bubble: “First: TypeScript, in ten minutes.”
 
-*Routing. Reading the body. Status codes. Headers. That is exactly today. Express removes most of that list.*
+*First, TypeScript in ten minutes. Five ideas, enough for everything we do in this course.*
 
----
+**CLICK**
 
-## SLIDE 3 · "Does tsx check your types?"
+Appears:
+
+- 2
+- Express over http
+- routing, Express 5, what changed
+
+Jessie's speech bubble: “Then: Express over http.”
+
+*Then Express, which is a nicer way to write what you already wrote by hand.*
+
+**CLICK**
+
+Appears:
+
+- 3
+- Middleware
+- a pipeline, and why order is everything
+
+Jessie's speech bubble: “Then: middleware and order.”
+
+*Then middleware, which is the idea that makes Express flexible, and which has one rule about order.*
+
+**CLICK**
+
+Appears:
+
+- 4
+- Express's types
+- Request , Response , req.body is any
+
+Jessie's speech bubble: “Then: types for Express.”
+
+*Then how the types for Express work, and where they cannot help you.*
+
+**CLICK**
+
+Appears:
+
+- 5
+- A structure built for testing
+- createApp({ store }) , three files
+
+Jessie's speech bubble: “Then: structure for testing.”
+
+*And finally a structure for your project that makes testing possible later.*
+
+## SLIDE 3 · Does tsx check your types?
+
+**ON THE SLIDE**
+
+Jessie's speech bubble: “Does tsx check your types?”
 
 *A question. Does tsx check your types?*
 
-**ASK** Wait.
+**ASK** *Type yes or no in the chat.* Wait.
 
-**CLICK** *Nope.*
+**CLICK**
 
-**CLICK** *Tsx strips the types and runs the file. Only tsc checks them. Node itself never does.*
+Appears:
 
-**DEEP DIVE · CORE** *First, what is TypeScript?*
+- Nope.
 
-*TypeScript is JavaScript with types added. A type is a label that says what kind of value something is: a number, a piece of text, a list of books. You write the labels in your code. A program called the compiler reads your code, checks that you use every value according to its label, and reports mistakes before you run anything.*
+Jessie's speech bubble: “Nope!”
 
-*Here is the important part: the types exist only while you write and check. When the code runs, the types are gone. They are erased. What runs is plain JavaScript. So TypeScript does not make your program faster, and it does not protect you at runtime from bad data that arrives from outside. It protects you from your own mistakes while you write.*
+*No.*
 
-*Why add it? Because most beginner bugs are of one kind: you assumed a value was one thing, and it was another. A typo in a property name. A function that expects a number, and you gave it text. A value that might be undefined, and you forgot. TypeScript finds these at once, in the editor, with a red line, instead of in front of a user.*
+**CLICK**
+
+Appears:
+
+- tsx strips the types and runs the file. Only tsc checks them. Node itself never does.
+
+Jessie's speech bubble: “It only runs your code.”
+
+*Tsx removes the types and runs your file. It never checks them. Only the TypeScript compiler checks types, and Node itself never does. So running your program successfully does not mean your types are correct.*
 
 ## SLIDE 4 · tsx runs it. tsc checks it.
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```bash
+- tsx: run
+
+```text
 npx tsx src/server.ts
 npm run dev    # tsx watch
 ```
 
-```bash
+- Removes the types and runs the file. Fast. Checks nothing . A type error still starts the server.
+- tsc: check
+
+```text
 npm run typecheck
 # tsc --noEmit
 ```
 
-*Two tools, two jobs.*
+- Reads every file, reports every type error, writes no files ( --noEmit ). Runs nothing.
 
-*Tsx runs your TypeScript. It removes the types and runs the file. It is fast. It checks nothing. A type error still starts the server.*
+*This is the first thing to understand about TypeScript tooling. There are two tools with two different jobs, and mixing them up causes confusion.*
 
-*Tsc checks. It reads every file, reports every type error, writes no files, and runs nothing. That is the dash dash no emit flag.*
+*The first one runs your code. It quickly erases the type annotations, since Node does not understand them, and runs what remains. It is fast, and it will happily run code with type errors. The second one only checks. It reads all your files, reports every mistake, and produces nothing. So during development you run with the first, and you check with the second, regularly.*
 
-**CLICK** *Two different jobs. Run npm run typecheck as a habit, before you push.*
+**CLICK**
 
-**DEEP DIVE · CORE** *Why two tools?*
+Appears:
 
-*Node cannot read TypeScript on its own, at least not the complete language. So we need something to turn it into JavaScript. Tsx does that. It uses a very fast tool that simply deletes the type labels, and then it hands the clean JavaScript to Node. Deleting is quick, which is why tsx is quick. But it means tsx never looks at whether your types are right.*
+- Two different jobs. Run npm run typecheck as a habit, before you push.
 
-*Tsc is the real TypeScript compiler. It does the slow and careful work: it analyses how every value flows through every file. That is the check. It can also write JavaScript files, but we turn that off with no emit, because tsx runs the code for us.*
-
-*So your daily routine: tsx runs your code while you develop. And you run the check, npm run typecheck, regularly. Many editors run the check in the background and show the red lines as you type.*
+*Make a habit: run the check before every push. Many editors also run it in the background and underline problems as you type, which gives you the same information earlier.*
 
 ## SLIDE 5 · Idea 1: annotations and inference
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 const port: number = 3000;           // annotation: you say the type
@@ -157,31 +234,29 @@ add(2, 3);        // 5
 add("2", 3);      // error: string is not assignable to number
 ```
 
-*Idea one. Annotations and inference.*
+Highlighted now: lines 1-2
 
-**CLICK** *Port colon number is an annotation. I tell TypeScript the type. Name equals Jessie is inference. TypeScript works out it is a string.*
+*The first idea of TypeScript: you can label values with their types, and TypeScript can often work them out itself. I will walk through the example in three steps, using the highlights.*
 
-**CLICK** *A function with typed parameters and a typed result. Add two and three is five.*
+*In the first two lines, one variable is labelled explicitly, and the other is left without a label. Both end up with a known type. The first is an annotation: you said it. The second is inference: TypeScript looked at the value and deduced it. Inference is why TypeScript code is not as heavy as people fear.*
 
-**CLICK** *But add the string two and three is an error. A string is not assignable to a number.*
+**CLICK**
 
-**CLICK** *Annotate function parameters and the edges of your code. Where the compiler can infer, leave it out.*
+Highlighted now: lines 4-6
 
-**DEEP DIVE · CORE** *Let us read the example slowly.*
+*Now a function. Functions are where labels matter most. Here the inputs are labelled, and so is the result. This is a contract: give me two numbers, I give you a number.*
 
-*Const port, colon, number, equals three thousand. The colon and the word number is the annotation. I am saying: port is a number. Later, if I try to put text into port, the compiler refuses.*
+**CLICK**
 
-*Const name equals Jessie. No annotation. But TypeScript looks at the value, a piece of text, and infers that name is a string. You get the safety without writing the label. This is called type inference, and it works in most places.*
+Highlighted now: lines 8-9
 
-*The function add takes a colon number and b colon number, and after the brackets, colon number again. That last one is the return type. So: add takes two numbers, and gives back a number.*
+*And now the payoff: calling the function with a text where a number is expected is an error, flagged at the exact line, before you run anything. The mistake that would have become a strange bug at runtime is caught while you type.*
 
-*The call add of two and three is fine. But add of the text two, and three, is an error: the argument of type string is not assignable to the parameter of type number. The compiler stops you, and the error is at the exact place.*
-
-*The rule of thumb: always write the types of function parameters, because there TypeScript cannot guess. Leave out the types where it can infer, like the type of a variable that you set to a value.*
+*A useful rule: always label function parameters, because there TypeScript cannot guess. Leave out labels where it can infer.*
 
 ## SLIDE 6 · Idea 2: interface, a contract
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 interface Book {
@@ -197,27 +272,25 @@ interface Store {
 }
 ```
 
-*Idea two. An interface is a contract.*
+Highlighted now: lines 1-5
 
-**CLICK** *A Book has an id, a title, an author.*
+*The second idea: an interface is a contract that describes the shape of an object. Start with the first one: a book has a number id and text for the title and the author. It is not code that runs. It is a description that the compiler uses.*
 
-**CLICK** *A Store has three methods: list, get, and create.*
+**CLICK**
 
-**CLICK** *An interface names a shape. Store is also a promise: anything that does not offer these three methods is rejected, at compile time.*
+Highlighted now: lines 7-11
 
-**DEEP DIVE · CORE** *What is an interface?*
+*The second interface is more interesting. It describes a store, which is a thing that has three abilities: list the books, find one by id, and create one. Notice that it says what a store can do, not how it does it. A promise of a book or undefined means: the book might not exist.*
 
-*An interface describes the shape of an object: which properties it has, and which types they are. Book says: an object with an id that is a number, a title that is a text, and an author that is a text. Once I have written it, I can say that a function takes a Book, and the compiler checks every use.*
+**CLICK**
 
-*An interface can also describe methods. Store says: an object with a method list that takes nothing and returns a promise of an array of books. A method get that takes an id, a number, and returns a promise of a book or undefined. And a method create that takes a new book and returns a promise of the stored book.*
+Highlighted now: all the lines
 
-*Two important facts. First: TypeScript checks the shape, not the name. Any object that has these three methods counts as a Store, whether it comes from a file, from a database, or from a test. This is called structural typing, and it is what makes our design work. Second: an interface exists only for the compiler. It disappears when the code runs.*
-
-*That is why this is a contract. Anyone who wants to be a store must offer those three methods, or the compiler says no.*
+*Put together, these are a contract. Anything that offers these three abilities is a store. Today our store reads a file. In session seven it will read a database. The rest of the application only depends on the contract, so changing the store will not break the routes.*
 
 ## SLIDE 7 · Idea 3: unions and narrowing
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 function title(book: Book | undefined): string {
@@ -234,60 +307,59 @@ function show(value: string | number) {
 }
 ```
 
-*Idea three. Unions and narrowing.*
+Highlighted now: lines 1
 
-**CLICK** *A book or undefined. Inside the function, book dot title would be an error: it might be undefined.*
+*The third idea: a union. A value that can be one of several types. The function on the slide receives a book, or maybe nothing at all. The comment warns us that using it directly would be an error, because it might be missing.*
 
-**CLICK** *So I check. If the book is undefined, return not found. After that check, TypeScript knows it is a Book.*
+**CLICK**
 
-**CLICK** *And a string or a number. If type of value is string, use string methods. Otherwise it has narrowed to a number.*
+Highlighted now: lines 3-9
 
-**CLICK** *A pipe B means one of them. A check tells the compiler which one it is now.*
+*The cure is to check. After we have excluded the missing case, TypeScript knows we have a book, so it allows us to use it. This is called narrowing: your checks teach the compiler what is safe.*
 
-**DEEP DIVE · CORE** *A union is a type made of alternatives. The vertical bar means "or". Book or undefined means: this value is either a Book, or it is undefined. That is the honest type of a lookup that may find nothing.*
+**CLICK**
 
-*Now, if I try to read the title of a value that might be undefined, the compiler stops me. Because at runtime that would crash with: cannot read properties of undefined. TypeScript found the crash before it happened. This single feature, the strict checking of undefined, prevents a huge number of real bugs.*
+Highlighted now: lines 11-14
 
-*How do I use the value then? I check. If book equals equals equals undefined, I return. After that if, in the rest of the function, TypeScript knows that book cannot be undefined, so it must be a Book. The type became narrower. That is called narrowing.*
-
-*Narrowing works with several checks. Type of value equals equals equals string narrows to string. Checking against undefined or null narrows the others. Inside the if, the type is the narrow one. After it, TypeScript keeps track.*
+*The second function receives text or a number. If we check which one it is, TypeScript narrows inside each branch, and we can use the right operations: text operations in one, number operations in the other. The compiler follows your logic.*
 
 ## SLIDE 8 · Idea 4: unknown, not any
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+- any: checker off
+
+```js
 const data: any = JSON.parse(text);
 data.titel.toUpperCase(); // typo, no error
 ```
 
-```ts
+- You can do anything with it. Bugs move to runtime.
+- unknown: check first
+
+```js
 const data: unknown = JSON.parse(text);
 data.title;                    // error
 if (typeof data === "object" && data !== null) { /* now narrow */ }
 ```
 
-*Idea four. Unknown, not any.*
+- "I do not know yet." The compiler forces a check before use.
 
-*Any switches the checker off. You can do anything with it. A typo like titel gives no error. The bug moves to runtime.*
+*The fourth idea is one that protects you from yourself. When you parse JSON, the result could be anything. You have two choices. Calling it any switches the checker off: you can do anything, including typos, and bugs move to runtime. Calling it unknown means: I do not know yet. Then the compiler forces you to check before using it.*
 
-*Unknown says: I do not know yet. The compiler forces you to check before you use it.*
+*Compare the two boxes. With the first, a typo in a property name is silently accepted. With the second, using the value without a check is an error.*
 
-**CLICK** *JSON dot parse and req dot body are exactly where this matters. Session six closes the gap with a schema.*
+**CLICK**
 
-**DEEP DIVE · CORE** *Let us compare them with a story.*
+Appears:
 
-*Any is a box with no label, and a sign that says: trust me, do whatever you want with what is inside. You can call any method on it, read any property, pass it anywhere. TypeScript stops checking. If you misspell a property, nothing warns you. The error appears at runtime, in front of a user.*
+- JSON.parse and req.body are exactly where this matters. Session 6 closes the gap with a schema.
 
-*Unknown is a box with a label that says: contents not known. You can put anything in. But you cannot use what is inside until you have checked what it is. If you try to read a property of an unknown value, the compiler refuses. You must first check, for example with type of, and then the type narrows.*
-
-*Where do unknown things come from? Everything from outside your program. JSON dot parse returns any, which is a danger, so we put it into unknown on purpose. A request body. A file. A network answer. All of them are unknown until verified.*
-
-*The habit: when you do not know the type, say unknown, and check. Never say any to silence a red line. Any hides the bug. It does not fix it.*
+*This matters a lot, because data from the network is exactly this case. Today we only learn the mindset. In session six, a schema will do the checking for us.*
 
 ## SLIDE 9 · Idea 5: generics, read only
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 const books: Promise<Book[]> = store.list();
@@ -298,70 +370,67 @@ const ids = new Set<number>();      // a Set of numbers
 const map = new Map<string, Book>();
 ```
 
-*Idea five. Generics. We only read them.*
+- Promise<Book[]> : a promise that resolves to a list of books
+- Array<T> , Set<T> , Map<K, V> : the angle brackets are the type "inside"
+- Nobody writes generics today. Everybody reads them.
 
-**CLICK** *Promise of Book array. A promise that resolves to a list of books.*
+Highlighted now: lines 1
 
-**CLICK** *Maybe of T. A type that takes another type.*
+*The fifth idea is only about reading, not writing. Angle brackets in a type mean: this type is built around another type. A promise of a list of books is a promise that will produce a list of books. A set of numbers, and a map from text to books, are the same idea. You will see these in every library, so recognise them even if you never create your own. First the promise.*
 
-**CLICK** *Set of number. Map of string and Book. The angle brackets are the type inside.*
+**CLICK**
 
-*Nobody writes generics today. Everybody reads them.*
+Highlighted now: lines 3
 
-**DEEP DIVE · CORE** *What is the idea?*
+*The second line defines a type that means a value or nothing. It shows that a type can take a parameter, like a function takes an argument.*
 
-*A generic is a type with a gap, and you fill the gap with another type. A box that can hold anything, but you say what, when you use it.*
+**CLICK**
 
-*Promise of Book array: a promise, whose value, when it arrives, is an array of Books. The angle brackets say what is inside the promise.*
+Highlighted now: lines 5-6
 
-*Set of number: a set that holds numbers. Map of string and Book: a map whose keys are strings and whose values are Books.*
-
-*You will see generics everywhere in libraries and in error messages. Today you only need to read them: the thing in angle brackets is the type inside. Writing your own generics is for later, and it is on the where-to-go-next list.*
+*And the last two show the built-in containers with their contents declared. That tells the compiler what can go in, and what comes out.*
 
 ## SLIDE 10 · What it earns, and what it can't
 
-*Why TypeScript on a back end?*
+**ON THE SLIDE**
 
-*Routes and storage meet at a boundary. Change one side, and the other breaks quietly. The compiler checks that boundary for free.*
+- Routes and storage meet at a boundary . Change one side and the other breaks quietly. The compiler checks that boundary for free.
+- Typos, wrong argument types, a missing method, a possibly- undefined value: caught before you run.
 
-**CLICK** *And what it cannot do. It does not replace tests. It cannot see what a client sends. Req dot body is whatever the network delivered.*
+Jessie's speech bubble: “Why TypeScript on a back end?”
 
-**DEEP DIVE · CORE** *Imagine the route calls store dot create with a title and an author. Next month you rename author to writer in the store. Without types, everything still runs, and the data silently gets undefined authors. With types, the compiler immediately shows a red line in every place that still says author.*
+*Why bother with all this on a back end? Because your routes and your storage meet at a boundary, and when one side changes, the other can break without any error message. Types make the compiler check that boundary for you. Typos, wrong argument types, missing methods, values that might be undefined: all caught before you run.*
 
-*But here is the limit, and I want you to remember it. TypeScript checks your code against your declarations. It cannot check the real world. If a client sends a body without a title, TypeScript has no idea. The types describe what you hope arrives. Only validation, which we do next session, checks what actually arrived.*
+**CLICK**
 
----
+Appears:
+
+- It does not replace tests, and it cannot see what a client sends. req.body is whatever the network delivered.
+
+Jessie's speech bubble: “The boundary between a route and a store breaks quietly.”
+
+*But be honest about the limits. Types do not replace tests, and they cannot see what a client really sends over the network. The request body is whatever arrived.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “The compiler checks it for free, but not what clients send.”
+
+*So types protect the inside of your program. For the outside, the boundary with the network, we need validation, which is next session.*
 
 ## SLIDE 11 · Set it up once
 
-**EXPLAIN THE CODE**
+**ON THE SLIDE**
 
-**The code to explain:**
-
-```
+```text
 npm init -y
 npm pkg set type=module
 npm install express
 npm install -D typescript tsx @types/node @types/express
 ```
 
-*Line one creates package dot json, as in session one.*
-
-*Line two. Npm pkg set changes a field in package dot json from the command line. Here it sets type to module. Same as editing the file by hand.*
-
-*Line three installs Express. It goes under dependencies, because the running program needs it.*
-
-*Line four installs four things, with dash capital D, which means dev dependencies: things needed only while developing. Typescript is the compiler. Tsx is the runner. And two packages whose names start with at types. These are type definitions. Node and Express are written in JavaScript, which has no types. The community writes separate packages that describe their types, in a project called DefinitelyTyped. Types node describes Node's modules, and types express describes Express. They contain only type information, no code.*
-
-*Why dev dependencies? Types are for you, while writing. The running program does not need them.*
-
-*Npm eleven may print install scripts warnings. They are not errors.*
-
-**EXPLAIN THE CODE**
-
-**The code to explain:**
-
-```json
+```text
 "scripts": {
   "dev": "tsx watch --env-file=.env src/server.ts",
   "start": "tsx src/server.ts",
@@ -369,17 +438,21 @@ npm install -D typescript tsx @types/node @types/express
 }
 ```
 
-*Three scripts.*
+*Setup, step by step. First you create the project and tell it to use modules. Then you install Express as a normal dependency, and the TypeScript tooling and type definitions as development dependencies, because only you need them, not the running server.*
 
-*Dev: tsx watch runs the file and restarts it every time a file changes. Dash dash env dash file loads the dot env file, as in session one. We will need that for the port. Dev is what you use all the time while developing.*
+*Then three scripts make everything one command: one to develop with automatic restart, one to start, and one to run the check.*
 
-*Start: tsx, without watch. Runs once. That is how a simple server would start in production.*
+**CLICK**
 
-*Typecheck: tsc, dash dash no emit. Check the types, write nothing.*
+Appears:
+
+- npm 11 may print install-scripts warnings. They are not errors. @types/express goes in with -D : types are for you, not for the host.
+
+*If npm prints warnings about install scripts, do not panic. They are warnings, not errors. And the type packages go in as dev dependencies, because types are for you, not for the host.*
 
 ## SLIDE 12 · tsconfig: five lines that matter
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```json
 {
@@ -393,71 +466,71 @@ npm install -D typescript tsx @types/node @types/express
 }
 ```
 
-**EXPLAIN THE CODE**
+| Option | What it does |
+|---|---|
+| strict | the full set of safety checks. Leave it on |
+| noEmit | tsc only checks, it writes no .js |
+| moduleResolution: "bundler" | imports need no .js extension |
+| erasableSyntaxOnly | forbids syntax that cannot just be erased: enum , namespace , constructor(public x) |
+| verbatimModuleSyntax | type-only imports must say import type |
 
+Highlighted now: lines 2-3
 
-*Tsconfig dot json is the settings file for the compiler. Each line is one setting.*
+*The TypeScript configuration file can have a hundred options. Five matter for us, and I will tell you the purpose of each. First, strict mode, which switches on all the safety checks. Leave it on, always. Second, no emit: the compiler checks but does not write JavaScript files, since our runner handles the running.*
 
-*Target es2022: which version of JavaScript the code may use. Module esnext: use the modern import and export. These two matter little, because we do not output code anyway.*
+**CLICK**
 
-*Module resolution bundler: how the compiler finds imported files. With bundler, we can write import from dot slash store without the dot js at the end. It is friendlier.*
+Highlighted now: lines 4
 
-*Strict true: the big switch. It turns on the full set of safety checks, including the check for undefined and null, and the rule that every parameter needs a type. Always leave it on.*
-
-*No emit true: the compiler only checks and writes no files.*
-
-**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
-
-*Skip lib check: do not check the type files inside node modules. Saves time, avoids errors that are not yours.*
-
-*Erasable syntax only: forbids a few TypeScript features that cannot be simply erased, like enum, namespace, and shortcut constructors. It keeps TypeScript as just JavaScript with labels on top. That is exactly the design for tsx and Node.*
-
-*Verbatim module syntax: the import type rule we talked about.*
-
-*Types, node: include the Node type definitions. And include src: check the files in the src folder.*
-
-*Five lines matter: strict, no emit, module resolution bundler, and the pair erasable syntax only and verbatim module syntax.*
-
----
+*Third, the module resolution setting lets you import without writing file extensions. Fourth, a setting that forbids syntax which cannot simply be erased, because our runner only strips types. And fifth, a setting that forces type-only imports to say so, which prevents a whole class of confusing errors. Each one stops you from writing code that the runner cannot handle.*
 
 ## SLIDE 13 · The compiler, live
 
-**EXPLAIN THE CODE**
+**ON THE SLIDE**
 
-
-*Same store as session three, with types. Let us go through what is new.*
-
-**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
-
-*The three interfaces. Book: id, title, author. New book: the same without the id, because the store creates the id. Store: the three methods, with promises, since file access is async. Notice get returns a promise of Book or undefined: it may find nothing.*
-
-*Create store takes a file path of type string, and returns a Store. The compiler will check that the object I return really has those three methods, with the right types.*
-
-*Inside, two private helper functions. Read all returns a promise of an array of Books. In the catch, the error is of unknown type, so I cannot just read err dot code. I narrow it: first, is it an Error? Does it have a property called code? Only then can I compare the code. This is the unknown habit from earlier. Write all takes the books and writes them.*
-
-*The returned object. List is simply read all. Get reads all and uses dot find, which returns the first book whose id matches, or undefined. And create reads all, makes the new book, and saves.*
-
-*The new id. Math dot max of zero and then three dots and books dot map of b arrow b dot id. Books dot map gives the list of all ids. The three dots spread that list into separate arguments for Math dot max. I include a zero so that, if there are no books, the maximum is zero rather than minus infinity. Then plus one. So the new id is one more than the highest existing id. That is better than counting the books, because it does not break after a deletion.*
-
-*Then the new book is the id, followed by three dots and input, which copies title and author into it. Push, write, and return the book.*
-
-**EXPLAIN THE CODE**
-
-**The code to explain:**
-
-```ts
+```js
 // src/oops.ts
 import { createStore } from "./store";
 await createStore("x.json").create(42);
 ```
 
-**CLICK** *Read it aloud with me. Argument of type number is not assignable to parameter of type NewBook. The compiler found it before I ran anything.*
+Jessie's speech bubble: “Convert store.js to store.ts.”
 
-**CLICK** *But tsx runs the broken line anyway. It even writes an x dot json. Only tsc checks.*
+*Let us see the compiler catch a real mistake. The file calls the store with a number where a new book is expected. We converted the store file to TypeScript first, so the contract exists.*
+
+**CLICK**
+
+Appears:
+
+- npm run typecheck : Argument of type 'number' is not assignable to parameter of type 'NewBook'.
+
+Jessie's speech bubble: “Pass a number where a NewBook is expected.”
+
+*Now we run the check, and the compiler says exactly what is wrong: a number is not a new book. The error names the argument and the expected type.*
+
+**CLICK**
+
+Appears:
+
+- npx tsx src/oops.ts : runs the broken line anyway. Only tsc checks.
+
+Jessie's speech bubble: “tsc names the problem.”
+
+*Good. The compiler names the problem.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “But tsx would have run it anyway!”
+
+*But watch this: running the file with tsx works anyway, and runs the broken line. This is the reason to run the check as a habit. A program that starts is not a program that is correct.*
 
 ## SLIDE 14 · A thin layer over http
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
+
+- Session 4: by hand
 
 ```js
 const url = new URL(req.url, "http://localhost");
@@ -466,47 +539,60 @@ if (match.status === 404) return send(res, 404, {...});
 // ...read chunks, JSON.parse, status, headers
 ```
 
-```ts
+- Express
+
+```js
 app.get("/books", async (req, res) => {
   res.json(await store.list());
 });
 ```
 
-*Now Express.*
+Jessie's speech bubble: “What is Express?”
 
-*On the left, session four, by hand: parse the URL, match the route, send errors, read chunks, parse JSON.*
+*Now Express. Compare the two boxes. On the left is what we wrote last session: parse the address, ask the router, handle the not-found case, then read chunks, parse, set the status and headers. On the right is the Express version of listing books: a route, and one line that sends the list as JSON. Express decides the status and the content type for you.*
 
-*On the right, Express. App dot get books, and res dot json of await store dot list.*
+**CLICK**
 
-**CLICK** *App dot listen returns the same http server you built last session. Nothing magic happened.*
+Appears:
 
-**DEEP DIVE · CORE** *What is Express?*
+- app.listen() returns the same http.Server you built last session. Say it early, repeat it.
 
-*Express is a library, a package of code, that sits on top of Node's http module. It does not replace it. It gives you a nicer way to do the things you did by hand: matching routes, reading the body, sending JSON, handling errors.*
+Jessie's speech bubble: “The same server object as last session.”
 
-*It is a framework in the sense that it organizes the shape of your program: you register routes and middleware, and Express calls them for you. But it is small. Under the hood, app dot listen creates the same http dot create server you wrote last session, and passes it a function that runs Express's logic.*
+*And remember what lies underneath: Express does not replace the http module. Its listen function returns the very same server object you made last week. Say it early and say it often: no magic.*
 
-*Why use it at all? Because the hard way takes more code, and every project repeats the same work. A tool that thousands of developers share has been tested, documented, and has many ready-made helpers. It is the most widely used Node web framework, so what you learn here you will meet everywhere.*
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Nothing magic happened.”
+
+*Everything Express does is a convenience layer. Nothing magic happened.*
 
 ## SLIDE 15 · Which Express? Version 5
 
-*Which Express? Version five.*
+**ON THE SLIDE**
 
-*Npm install express now installs Express five. Many old tutorials show Express four.*
+- npm install express now installs Express 5 . Many old tutorials show Express 4.
+- Async errors: in 5, a rejected promise or an error thrown in an async handler reaches the error middleware by itself . Tutorials for 4 teach a wrapper function. You do not need it.
+- Wildcards need a name: /*splat , not * .
+- req.body is undefined until a body parser runs (4 gave {} ).
 
-*One: async errors. In five, a rejected promise, or an error thrown in an async handler, reaches the error middleware by itself. Tutorials for four teach a wrapper function. You do not need it.*
+*A practical warning about versions. Express five is what npm gives you today, and most tutorials on the internet were written for Express four. The differences matter to you in four ways. First, errors in async handlers reach the error middleware automatically, and old tutorials teach a wrapper that you no longer need. Second, wildcard routes need a name. Third, the request body is undefined until a body parser runs, where version four gave an empty object. So code that works in a tutorial may behave differently here.*
 
-*Two: wildcards need a name. Slash star splat, not just a star.*
+**CLICK**
 
-*Three: req dot body is undefined until a body parser runs. In four it was an empty object.*
+Appears:
 
-**CLICK** *If a tutorial's code behaves differently from what is on screen, check which version it was written for.*
+- If a tutorial's code behaves differently from what is on screen, check which version it was written for.
+
+*When a tutorial's code behaves differently from what you see on screen, the first thing to check is which Express version it was written for.*
 
 ## SLIDE 16 · Verbs, paths, parameters
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
@@ -528,73 +614,77 @@ app.get("/books", async (req, res) => {
 });
 ```
 
-**CLICK** *Three routes. First: app dot get health.*
+Highlighted now: lines 1-3
 
-**CLICK** *Second: app dot get books slash colon id. A route parameter. It is always a string, so I convert it and check.*
+*Routes. Start with the simplest: when a client asks for the health path, answer with a small JSON saying everything is fine. That is a complete route: a method, a path, and a function.*
 
-**CLICK** *Third: app dot get books. The query string. It can be a string, or something else, so I check its type.*
+**CLICK**
 
-**CLICK** *Get, post, patch, delete: one method each. A wrong method on a known path is answered for you. Express dot Router splits routes across files. Today, optional.*
+Highlighted now: lines 5-12
 
-**DEEP DIVE · CORE** *Let us read the first three routes slowly.*
+*The second route has a parameter, the part after the colon. Express fills it with whatever the client wrote in that position. And an important detail from session four: it is always text. So we convert it to a number and check it. If it is not a whole number, we answer with a four hundred and stop. Another comment reminds us of the missing case: a four oh four when the book does not exist.*
 
-*App dot get takes a path and a function. It says: when a get request arrives for this path, call this function. The function receives req and res, the same two objects as in plain Node, but Express has added helpful things to them.*
+**CLICK**
 
-*Res dot json takes an object, converts it to JSON text, sets the content type header to application slash JSON, and sends it. That replaces our whole send helper in one call.*
+Highlighted now: lines 14-19
 
-*Notice the underscore in underscore req. When a function receives a parameter that it does not use, a common convention is to start its name with an underscore. It tells the reader, and the compiler, that I know I am not using it.*
-
-*The second route has a colon in the path: slash books slash colon id. The colon marks a route parameter: a part of the path that changes. A request for slash books slash seven matches, and Express puts the text seven into req dot params dot id. It is always a string. So I convert it with Number, and check Number dot is integer, as in session four. If it is not a whole number, I answer four hundred with res dot status of four hundred dot json. The status call sets the code and returns the response, so I can chain json after it.*
-
-*The third route reads the query string, which Express parses for me into req dot query. If limit is a string, I convert it. Otherwise it is undefined. I will explain in a moment why it can be something other than a string.*
-
-*What did Express do for me, compared with last session? It matched the method and the path, parsed the query, and gave me json and status helpers. And a wrong method on a known path gets a four oh four or a four oh five without my help.*
-
-**EXPLAIN THE CODE**
-
-
-*Health. As before.*
-
-*Get books. It is async, because the store is async. I await store dot list, and get all the books. Then the limit. Type of req dot query dot limit equals equals equals string is a check: is the limit a text? If yes, I convert it with Number. If not, I use books dot length, which means: everything. This question-mark-and-colon is the ternary operator. Then I send books dot slice of zero and limit, the first limit books.*
-
-*Notice that I check the type with typeof. That is narrowing: inside the true branch, TypeScript knows it is a string, so Number accepts it.*
-
-*Get books by id. Req dot params dot id is the part of the path that matched colon id. It is a string, so Number converts it. If it is not a whole number, I answer four hundred. Notice the word return after sending: without it, the code would continue and try to send twice. Express has no return needed at the end, but I stop early.*
-
-*Then I await store dot get of id. It returns a book or undefined. If not book, which means undefined, I answer four oh four, book not found, and return. After that if, TypeScript knows book is a Book, so I send it with res dot json.*
-
-*Post books. I create a book from req dot body dot title and req dot body dot author. Req dot body is any, so TypeScript allows this, but nothing checks that they exist. Session six closes that gap. I answer two oh one, with the created book.*
-
-*Remember: req dot params dot id is a string, which is why Number and the check. Route, then store. Session seven replaces only the store.*
-
+*The third route reads an optional value from the query string. The compiler knows a query value could be many things, so we check that it is text before converting it. The pattern is the same as in the previous session: values from outside are untrusted until checked.*
 
 ## SLIDE 17 · A pipeline, and order
 
-*Middleware. A pipeline, and order.*
+**ON THE SLIDE**
 
-**CLICK** *In the right order: logger, then express dot json, then the route. Each does its job, then calls next. The route answers last.*
+- registered in the right order
+- Client
+- ▶
+- logger
+- ▶
+- express.json()
+- ▶
+- route
+- ▶
+- Response
+- Each middleware does its job, then calls next(). The route answers last.
 
-**CLICK** *Now, express dot json registered after the routes. The route runs first. Req dot body is undefined.*
+Jessie's speech bubble: “Middleware is a pipeline.”
 
-**CLICK** *And a middleware that forgets next. The request stops there. Nobody answers. The client waits until it gives up. TypeScript cannot see this.*
+*Middleware is the central idea of Express, and the picture shows it well. A request enters from the left and passes through a chain of functions, each doing one job, until a route finally answers. Think of a security check at an airport: each station does one thing and either lets you pass or stops you.*
 
-**DEEP DIVE · CORE** *What is middleware?*
+**CLICK**
 
-*Middleware is a function that sits in the middle of the road between the request and your final route. Express keeps a list of such functions, in the order you registered them. When a request arrives, Express calls the first one. When that one finishes its job, it calls next, and Express calls the second one. And so on, until some function sends a response, which ends the journey.*
+Appears:
 
-*Think of an airport. Passport control, security check, boarding gate. Every passenger goes through them in order. Each station either lets you through, or stops you. If a station forgets to let you through, you wait there forever.*
+Jessie's speech bubble: “Each one gets req, res and next.”
 
-*A middleware gets three things: the request, the response, and next. It can look at the request or change it. For example, a body parser reads the body and puts the result into req dot body. It can send a response itself and stop the chain, for example to refuse a request. Or it can call next to pass the request on.*
+*Every middleware receives the request, the response, and a function called next. Calling next means: I am done, pass it to the next station.*
 
-*Order is everything. If you register the body parser after your routes, the route already ran, and the body was not parsed yet. If you register the logger after the routes, requests that a route already answered never reach it.*
+**CLICK**
 
-*And the one rule: a middleware must either send a response or call next. If it does neither, the request hangs, and the client waits until a timeout. There is no error anywhere, which makes it hard to find.*
+Appears:
+
+- express.json() registered AFTER the routes
+- The route runs first: req.body is undefined. express.json() never gets its turn for this request.
+
+Jessie's speech bubble: “Order is everything.”
+
+*Order is everything. If the body parser is registered after the routes, then the route runs first, and the body does not exist yet. The parser never gets its turn for that request.*
+
+**CLICK**
+
+Appears:
+
+- logger forgets next()
+- The request stops at the logger. Nobody answers. The client waits until it gives up. tsc cannot see this.
+
+Jessie's speech bubble: “Forget next() and the request hangs.”
+
+*And the other classic bug: a middleware that forgets to call next. The request stops there, nobody answers, and the client waits until it gives up. The compiler cannot see this, so it is up to you.*
 
 ## SLIDE 18 · Write one: (req, res, next)
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 function logger(req: Request, _res: Response, next: NextFunction) {
   console.log(`${req.method} ${req.url}`);
   next();                    // pass the request along
@@ -606,24 +696,27 @@ app.get("/health", (_req, res) => res.json({ status: "ok" }));  // routes
 app.use(errorHandler);       // last (session 6)
 ```
 
-**CLICK** *This is a middleware. Three arguments. It logs, then calls next.*
+Highlighted now: lines 1-4
 
-**CLICK** *The order matters: logger first, then the body parser, then the routes, then the error handler last. That is session six.*
+*This is a complete middleware, and it is only four lines, so you can see that there is no secret in it. It takes the request, ignores the response, and takes next. It prints the method and the address, so you get a log line for every request. Then it calls next, which passes the request along.*
 
-*A middleware either responds, or calls next. Never neither. It runs for every request that reaches it, in the order you registered it.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Highlighted now: lines 6-9
 
+*And this is how the order is arranged. The logger comes first, so it sees every request. Then the parser, so the body exists. Then the routes. And at the end a special handler for errors, which we write in session six.*
 
-*I import three types from Express, with import type: the request, the response, and the next function. They are only for the compiler.*
+**CLICK**
 
-*Logger is a normal function with three parameters. Req of type Request, underscore res of type Response, with an underscore because I do not use it, and next of type NextFunction.*
+Highlighted now: all the lines
 
-*Inside: console dot log prints the method and the url of every request, for example get slash health. Then next, with brackets. This is the line that passes the request on to the next middleware. Without it, the request would stop here.*
+*The whole chain, in order. Read it from top to bottom as the path a request takes.*
 
 ## SLIDE 19 · express.json() replaces twenty lines
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
+
+- Session 4
 
 ```js
 const chunks = [];
@@ -632,28 +725,30 @@ const body = JSON.parse(Buffer.concat(chunks).toString());
 // + try/catch for bad JSON
 ```
 
-```ts
+- Session 5
+
+```text
 app.use(express.json());
 // now: req.body
 ```
 
-*Session four, we wrote chunks, joined, parsed, and handled bad JSON. Session five: app dot use express dot json. And now there is req dot body.*
+*Compare the two boxes. Last session, reading a body took a loop, joining, parsing, and error handling, about twenty lines in total. Now it takes one line, which registers a ready-made parser. After that line, the body is available on the request.*
 
-**CLICK** *It limits the body to one hundred kilobytes by default. A security decision someone already made for you. A bad JSON body becomes a four hundred before your route runs.*
+**CLICK**
 
-*And if you register it after the routes, req dot body is undefined. The most common Express beginner bug. Watch for it.*
+Appears:
 
-**DEEP DIVE · CORE** *Express dot json is itself a middleware. It checks whether the request has a content type of JSON. If so, it reads the stream of chunks, joins them, parses the text, and stores the object in req dot body. Exactly what we wrote by hand. Then it calls next.*
+- It limits the body to 100 kilobytes by default: a security decision someone already made for you.
+- A bad JSON body becomes a 400 error before your route runs.
+- Registered after the routes, req.body is undefined . The most common Express beginner bug.
 
-*Why the hundred kilobyte limit? Imagine a stranger sends you a body of five gigabytes. If the server tried to read it all into memory, it would crash. A default limit protects you. If you need more, you can raise it on purpose.*
+*Three consequences to know. It limits the body to about a hundred kilobytes by default: a safety decision someone already made for you. If the JSON is invalid, it answers a four hundred before your route even runs. And if you register it after the routes, the body will be undefined, which is the most common Express beginner bug.*
 
-*And if the body is not valid JSON, the parser throws an error, and Express answers with four hundred before your route is called. That saves you from writing the try and catch.*
+## SLIDE 20 · Three facts, three places the compiler tells the truth
 
-## SLIDE 20 · Three facts, three places
+**ON THE SLIDE**
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
-
-```ts
+```text
 req.params.id      // string. Convert it: Number(req.params.id), then check for NaN
 
 req.query.limit    // string | string[] | ParsedQs | ParsedQs[] | undefined
@@ -663,27 +758,25 @@ req.body           // any. No type system can know what a client sent.
                    // Session 6 turns it into a checked type with a schema.
 ```
 
-*Express's types. Three facts.*
+Highlighted now: lines 1-3
 
-**CLICK** *Req dot params dot id is a string. Convert it, and check for NaN.*
+*Now, what Express's types can and cannot tell you. There are three facts, and each is a place where the compiler tells the truth. Start with the path parameters: always text. If you need a number, convert and check.*
 
-**CLICK** *Req dot query dot limit is a string, or an array, or an object, or undefined. A client can send limit equals one and limit equals two.*
+**CLICK**
 
-**CLICK** *Req dot body is any. No type system can know what a client sent. Session six turns it into a checked type.*
+Highlighted now: lines 5-7
 
-**CLICK** *Writing const limit colon number equals req dot query dot limit is a compile error. Read the long message aloud. Last session's limit equals abc bug now has a type.*
+*The query values are more surprising. A client can send the same name twice, so the type is a long list of possibilities, not just text. The compiler is being honest: you must handle all of them.*
 
-**DEEP DIVE · CORE** *Why is req dot query so complicated?*
+**CLICK**
 
-*A query string can repeat a name. Slash books question mark limit equals one ampersand limit equals two. What should limit be? The library that parses it gives you an array with both values. And a query can even have nested forms, like limit open bracket a close bracket equals one, which becomes an object. So the honest type is: a string, or an array of strings, or an object, or an array of objects, or undefined. That long type with ParsedQs in it is the compiler telling the truth about what a stranger could send.*
+Highlighted now: lines 9-10
 
-*This is a wonderful example of TypeScript catching a real bug. Last session, our code did Number of the limit. If someone sent two limits, we would convert an array to a number, which gives NaN. Today the compiler stops us from ignoring that case.*
-
-*Req dot body is any, because nobody can know what a stranger sends. TypeScript gives up here and says any. That is a gap, and we close it next session.*
+*And the body is any. No type system can know what a client will send, so the compiler gives up. Session six replaces this with a schema that actually checks the data.*
 
 ## SLIDE 21 · Import the types, honestly
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 import express from "express";
@@ -694,7 +787,7 @@ function logger(req: Request, _res: Response, next: NextFunction) {
 }
 ```
 
-```ts
+```js
 // protects nothing
 function logger(req: any, res: any, next: any) {}
 
@@ -705,64 +798,64 @@ const book = req.body as Book;
 import { Book } from "./store";
 ```
 
-*Import types honestly.*
+*This slide is about honesty with the compiler. On the left is the correct way: import the types explicitly with a type-only import, and use them to describe the middleware's parameters.*
 
-*Use import type for anything that is only a type. If you forget, TypeScript says: Book is a type, and must be imported using a type-only import.*
+*On the right are three tempting shortcuts. Typing everything as any removes the protection. Casting the body to a book makes the red line go away without making the data safe: you only promised something the compiler cannot verify. And a plain import of a type breaks under our settings. All three silence the compiler without fixing anything.*
 
-*The wrong ways: any, which protects nothing. And as Book, which removes the red line, not the bug.*
+**CLICK**
 
-**CLICK** *Any and as silence the compiler. They do not fix anything. Session six replaces the as Book with real validation.*
+Appears:
 
-**DEEP DIVE · CORE** *Two things.*
+- import type for anything that is only a type. tsc : 'Book' is a type and must be imported using a type-only import.
+- any and as silence the compiler. They do not fix anything. Session 6 replaces the as Book with real validation.
 
-*Import type. Types do not exist at runtime. If you import something that is only a type with a normal import, the compiler would have to guess whether to keep or delete the import. With the setting verbatim module syntax, we remove the guess: a normal import is always kept, and an import type is always deleted. So types must be imported with import type. It is a small habit, and the compiler reminds you.*
-
-*The word as. It is called a type assertion. Writing req dot body as Book tells the compiler: trust me, this is a Book. But a client can send anything. If it is not a Book, the compiler will not notice, and the bug appears later. A cast is a promise that nothing verifies. It makes the red line disappear. It does not make the code correct.*
+*Use import type for anything that is only a type. And remember that any and casts hide problems, they do not solve them. In session six we replace the cast with real validation.*
 
 ## SLIDE 22 · Three files, one idea
 
-*The structure. Three files.*
+**ON THE SLIDE**
 
-*Store dot ts: the Book and Store types, and the only code that touches data. It knows nothing about HTTP.*
+| File | Does | Does not |
+|---|---|---|
+| src/store.ts | the Book and Store types, the only code that touches data | know about HTTP |
+| src/app.ts | createApp({ store }) : builds and returns the Express app | call listen |
+| src/server.ts | creates the real store, calls createApp , calls listen | contain any routes |
 
-**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
+Jessie's speech bubble: “A structure built for testing.”
 
-*App dot ts: create app with a store. It builds and returns the Express app. It does not call listen.*
+*Structure matters, and I want you to think about it as a division of responsibility. Three files, three jobs. The first is the store: it defines the types and is the only code that touches the data, and it knows nothing about HTTP. The second builds the Express application from a store, and it never starts listening. The third creates the real store, builds the app, and starts listening, with no routes of its own.*
 
-*Server dot ts: creates the real store, calls create app, calls listen. No routes.*
+**CLICK**
 
-**CLICK** *Because app dot ts never listens, session nine can test the whole app without opening a port. Because the store is passed in, session seven can swap files for PostgreSQL without touching a route.*
+Appears:
 
-**DEEP DIVE · CORE** *This structure has a name, and a reason. The principle is: separate the parts that change for different reasons.*
+- Because app.ts never listens, session 9 can test the whole app without opening a port. Because the store is passed in, session 7 can swap files for PostgreSQL without touching a route.
 
-*The store changes when we change how data is saved. The app changes when we change the routes. The server file changes when we change how it starts. Keeping them apart means a change in one does not break the others.*
+Jessie's speech bubble: “app.ts builds the app and does not listen.”
 
-*Passing the store into create app, instead of letting the app create it, is called dependency injection. It sounds big, but it means only this: the app does not decide which store it uses. Whoever builds the app decides. Today we give it a file store. In session seven we give it a database store. In session nine we give it a fake store for tests. And the app code never changes.*
+*Why this strange arrangement? Because the app never listens, session nine can test the entire application without opening a port. And because the store is handed in rather than created inside, session seven can swap a file for a database without touching a single route.*
 
-*This is the most important design idea in the series. Remember it.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Appears:
 
+Jessie's speech bubble: “server.ts creates the real store and listens.”
 
-*Line one imports Express, a normal import. Line two imports only the type Store, with import type, because it is only a type.*
+*The server file is the only one that knows about the real world: the real store, the real port.*
 
-*Create app is an exported function. Its parameter is written in a special way: curly brackets with store inside. That is destructuring: the function receives an object, and takes the property store out of it. After the colon, the type of that parameter: an object with a property store of type Store.*
+**CLICK**
 
-*Inside: express with brackets creates the application, the thing that holds your routes. App dot use of express dot json registers the body parser middleware.*
+Appears:
 
-*Then the first route. App dot get, the path slash health, and a function. Res dot json sends the object status ok as JSON, with the right content type. One line replaces our whole send helper.*
+Jessie's speech bubble: “Passing the store in is what makes it testable.”
 
-*And finally, return app. Create app builds the app and gives it back. It does not start listening. Somebody else decides when.*
-
-*Look how short this is. About eighty percent of the manual code is gone.*
-
-*Notice import type. If I forget, TypeScript says: Store is a type and must be imported using a type-only import.*
+*Passing the store in, instead of creating it inside, is what makes the app testable. It is a simple trick with a big payoff.*
 
 ## SLIDE 23 · createApp({ store })
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 // src/app.ts
 export function createApp({ store }: { store: Store }) {
   const app = express();
@@ -781,28 +874,25 @@ const port = Number(process.env.PORT ?? 3000);
 app.listen(port, () => console.log(`http://localhost:${port}`));
 ```
 
-**CLICK** *In app dot ts: create app takes a store, builds an Express app, adds the logger and express dot json, adds routes that call the store, and returns it.*
+Highlighted now: lines 1-6
 
-**CLICK** *In server dot ts: build the data path from the file's own folder, create the store, create the app, and listen on a port from the environment.*
+*Here is that structure in code. The first part is the application file. It exports a function that takes a store and builds the Express app: it registers the logger and the parser, then the routes, which use the store, and returns the app. Notice that it never starts a server.*
 
-*Port comes from the environment, with a default for your laptop. One line now, and it matters on any host.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Highlighted now: lines 8-14
 
+*The second part is the server file. It builds the path to the data file, creates the real store, builds the app from it, reads the port from the environment with a default, and only then starts listening. This is the only file that actually starts anything.*
 
-*This file builds the real pieces and connects them.*
+**CLICK**
 
-*The port. Process dot env dot PORT is the value of the variable PORT, as text, or undefined if it is not set. The two question marks mean: if it is undefined, use three thousand. Number converts the result to a number. On your laptop, the port is three thousand. On a hosting service, the service sets PORT, and the same code works without edits.*
+Highlighted now: all the lines
 
-*App dot listen starts listening, and returns the same http server from last session. The function prints the address.*
-
-*App dot ts never calls listen, so session nine can test it without a port.*
-
-*This is the skeleton. Everyone builds their own version of it.*
+*Both files together. The app is a function of a store, and the server wires the real pieces to it.*
 
 ## SLIDE 24 · The Store contract
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 interface Store {
@@ -815,17 +905,61 @@ createStore(file): Store     // today: a JSON file (session 3)
 createPgStore(pool): Store   // session 7: PostgreSQL, same three methods
 ```
 
-**CLICK** *The Store interface. List, get, create.*
+Highlighted now: lines 1-5
 
-**CLICK** *Today it is a JSON file. Session seven is PostgreSQL. Same three methods.*
+*This is the contract between routes and storage, and it is the most important type of the session. It lists the three things the store must be able to do. Everything the routes need is here, and nothing else.*
 
-*Routes ask for what they need, not how it is stored. Leave one method out and typecheck refuses. And await the store calls: a missing await on a write answers the client before the file is written.*
+**CLICK**
+
+Highlighted now: lines 7-9
+
+*Two implementations will satisfy it. Today, one that reads a file. In session seven, one that talks to PostgreSQL with the same three methods. The routes will not know the difference.*
+
+**CLICK**
+
+Highlighted now: all the lines
+
+*That is a contract: the routes depend on the promise, not on the implementation. That is why a change inside the store cannot break a route.*
 
 ## SLIDE 25 · The usual failures
 
-*Five usual failures, with the fix for each. Look at them later. Remember two: express dot json after the routes, and listen inside app dot ts.*
+**ON THE SLIDE**
 
----
+| Symptom | Cause | Fix |
+|---|---|---|
+| req.body is undefined | express.json() registered after the routes | register it before |
+| the request hangs, no error | a middleware neither answers nor calls next() | call next() |
+| stale data on the next request | writeAll / create not awaited | await it |
+| session 9 tests cannot start | app.listen() inside app.ts | move it to server.ts |
+| Cannot find module on a type | plain import of a type | import type |
+
+Jessie's speech bubble: “Four ways this goes wrong.”
+
+*These are the failures to look out for. Four of them are worth a story. Symptom: the body is undefined. Cause: the parser is registered after the routes. Fix: register it first.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “json after the routes.”
+
+*Symptom: the request hangs and there is no error. Cause: a middleware that neither answers nor calls next. Fix: always do one of the two.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “A middleware with no next.”
+
+*Symptom: tests cannot start in session nine. Cause: listen was called inside the app file. Fix: move it to the server file.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “listen inside app.ts.”
+
+*The other two are quick. Stale data on the next request usually means a write was not awaited. And a module not found error on a type usually means a plain import where a type-only import is needed.*
 
 ---
 
@@ -833,39 +967,168 @@ createPgStore(pool): Store   // session 7: PostgreSQL, same three methods
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
-## SLIDE 26 · Homework (the checklist on screen)
+---
 
-*Your homework. About an hour and a quarter. Two parts.*
+## SLIDE 26 · TypeScript, and your skeleton
 
-**CLICK** *First, convert your own store dot js and try store dot js to TypeScript. About twenty-five minutes.*
+**ON THE SLIDE**
 
-**CLICK** *Typed honestly. An Item type and a Store interface for your subject. No any. No as cast to make an error go away.*
+- Convert store.js and try-store.js to TypeScript
+- Typed honestly: Item + Store types, no any, no as cast
+- src/app.ts with createApp({ store }), src/server.ts
+- GET list, GET one (404 if missing), POST create
+- Port from process.env.PORT; data survives a restart
+- npm run typecheck: zero errors. Push it
+- What does "done" look like? →
 
-**CLICK** *Then your skeleton: app dot ts with create app, server dot ts.*
+Jessie's speech bubble: “Your homework, in two parts!”
 
-**CLICK** *Get list, get one with a 404, and post create.*
+*Your homework has two parts, and the second one grows from the first. First, convert your store and its check to TypeScript, and be honest with the types: your own item type, no any, no casts. Second, build the skeleton of the application: the app file with its factory function, the server file, and three routes. List everything, get one with a four oh four if it is missing, and create.*
 
-**CLICK** *The port from process dot env dot PORT. And data survives a restart.*
+*Then the port comes from the environment, and your data survives a restart. And finally the type check has zero errors.*
 
-**CLICK** *Npm run typecheck with zero errors. Push it.*
+**CLICK**
 
-*Remember: your university courses come first. The homework is extra. If you are short on time, send me a message and we will make it smaller.*
+Appears:
+
+- ✓
+
+Jessie's speech bubble: “Convert store.js to TypeScript.”
+
+*Start with the conversion.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Typed honestly: no any.”
+
+*Keep the types honest: no any, no casts.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Set up your skeleton.”
+
+*Then the skeleton.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “GET list, GET one with a 404, POST.”
+
+*Three routes: list, get with a four oh four, and create.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Push it!”
+
+*And push it.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “That is what done looks like.”
+
+*When it is done, the check shows zero errors, the server starts, a missing book returns four oh four, and the data is still there after you stop and start the server.*
 
 ## SLIDE 27 · Six myths, busted
 
-**CLICK** six times.
+**ON THE SLIDE**
 
-*Tsx checks my types: no. Any fixes the red line: it removes the line, not the bug. Express does something clever: something convenient. Express four code works in five: mostly, but check. A middleware can just log: it must answer or call next. Req dot body is typed: it is any.*
+- myth
+- “tsx checks my types.”
+- truth
+- It only runs the code. npm run typecheck is the check.
+- myth
+- “any fixes the red line.”
+- truth
+- It removes the line, not the bug. Use unknown and narrow.
+- myth
+- “Express does something clever.”
+- truth
+- Something convenient. app.listen() is still http.
+- myth
+- “Express 4 code works in 5.”
+- truth
+- Mostly, but async errors and wildcards changed. Check the tutorial version.
+- myth
+- “A middleware can just log.”
+- truth
+- It must answer or call next(), or the request hangs.
+- myth
+- “req.body is typed.”
+- truth
+- It is any. A cast is a promise nothing verifies.
+- Click to flip the myths →
 
-## SLIDE 28 · Checkpoint
+Jessie's speech bubble: “Think you know?”
 
-*You made it. Session five is done.*
+*Six myths. Say the correction in your head before I show it.*
 
-*Push your skeleton and post it in the homework channel as S5.*
+**CLICK**
 
-*Next session: REST, validation, errors, and API safety. Thank you.*
+Appears:
 
----
+Jessie's speech bubble: “Myth one…”
+
+*The runner does not check types. The check command does.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth two…”
+
+*Any removes the red line, not the bug. Use unknown, and narrow.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth three…”
+
+*Express is not clever. It is convenient. The listen call is still the same http server.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth four…”
+
+*Express four code mostly works in five, but async errors and wildcards changed.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth five…”
+
+*A middleware must answer or call next. Logging alone leaves the request hanging.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Six myths, busted!”
+
+*The request body is not typed. A cast is only a promise that nothing verifies.*
+
+## SLIDE 28 · You made it! Session 5 ✓
+
+**ON THE SLIDE**
+
+- Push your skeleton and post it in #homework as S5
+- Stuck? Tag me: @Jessie
+- Next: REST, validation, errors and API safety
+
+*You made it! Push your skeleton and post it in the homework channel with S five. Next time: REST, validation, errors, and API safety. Thank you!*
+
 
 ---
 

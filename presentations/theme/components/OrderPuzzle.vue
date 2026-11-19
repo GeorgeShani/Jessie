@@ -8,7 +8,7 @@ const c = computed(() => $clicks.value);
 
 const out = [
   { text: "1. sync", why: "the file runs top to bottom first" },
-  { text: "5. sync, end of file", why: "still the same synchronous run" },
+  { text: "4. sync, end of file", why: "still the same synchronous run" },
   { text: "3. promise", why: "a microtask: runs before the next phase" },
   { text: "2. setTimeout 0", why: "a timer: waits for the next loop turn" },
 ];
@@ -28,7 +28,7 @@ Promise.resolve().then(() =&gt; {
   console.log(<span class="s">"3. promise"</span>);
 });
 
-console.log(<span class="s">"5. sync, end"</span>);</pre>
+console.log(<span class="s">"4. sync, end"</span>);</pre>
     </div>
     <div class="j-term">
       <div class="j-term-bar"><i /><i /><i /><span>node order.js</span></div>

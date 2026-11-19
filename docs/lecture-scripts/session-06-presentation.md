@@ -14,12 +14,12 @@
 |---|---|
 | *Text in italics* | **Say this out loud**, word for word. Everything else is an instruction to you. |
 | **SLIDE 5** | Go to that slide. The number is in the bottom right of the deck. |
-| **CLICK** | Press the right arrow once. The next item appears. |
-| **EXPLAIN THE CODE** | The code is on the slide (or in the finished file). Explain it line by line from the italic text. The code is repeated here so you can read along. |
-| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
-| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
-| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+| **ON THE SLIDE** | What is on the screen right now, copied exactly: the text, the tables, and the code. It is there so you can see what the students see. Do not read it out. |
+| **CLICK** | Press the right arrow once. The lines under it are what appears. |
 | **ASK** | Ask the room, then count to five in your head. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+
+**Every code block in this script is a copy of a code block on a slide.** Nothing is shown here that is not on the screen, and nothing on the screen is missing here.
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
@@ -38,7 +38,7 @@
 |---|---|
 | 1 | Cover |
 | 2 | What we'll do |
-| 3 | "Is REST a rulebook?" |
+| 3 | Is REST a rulebook? |
 | 4 | Three things that actually matter |
 | 5 | URL design: nouns, plural, shallow |
 | 6 | Methods: safe and idempotent |
@@ -63,153 +63,277 @@
 | 25 | A limit per client, per window |
 | 26 | Three limits to know |
 | 27 | An undocumented API is a private API |
-| 28 | Homework (the checklist on screen) |
+| 28 | Your project, with a contract |
 | 29 | Six myths, busted |
-| 30 | Checkpoint |
+| 30 | You made it! Session 6 ✓ |
 
 ---
 
 ## SLIDE 1 · Cover
 
-*Welcome back. This is session six: REST design, validation, errors, and API safety.*
+**ON THE SLIDE**
 
-*The pinned sentence: every field from a client is hostile until you check it.*
+- Node.js · JavaScript on the server
+- Session 6
+- REST Design,
+- Thu 3 Dec · 20:00
+- CS534 · optional workshop
+
+*Welcome to session six. This is the heaviest session of the series: how to design an API, how to defend it from bad input, how to report errors, and how to keep it safe. We go step by step.*
+
+**CLICK**
+
+Appears:
+
+- REST Design, Validat
+- Every field from a client is hostile until you check it.
+
+*The sentence for today: every field from a client is hostile until you check it. I do not mean that clients are evil. I mean that you cannot know, so you must check.*
 
 ## SLIDE 2 · What we'll do
 
-**CLICK** six times.
+**ON THE SLIDE**
 
-**CLICK** *One: REST design. Nouns, verbs, status codes, URLs.*
+Jessie's speech bubble: “Welcome back!”
 
-**CLICK** *Two: validation. Zod, the schema as the type, regex, and a regex that can freeze a server.*
+*Welcome back! Here is the plan for a long session.*
 
-**CLICK** *Three: errors. One class, one middleware, one shape.*
+**CLICK**
 
-**CLICK** *Four: CORS. The browser's rule, and the preflight.*
+Appears:
 
-**CLICK** *Five: rate limiting. The four twenty-nine response, and its three limits.*
+- 1
+- REST design
+- nouns, verbs, status codes, URLs
 
-**CLICK** *Six: documentation. A README with an endpoint table.*
+Jessie's speech bubble: “REST, honestly.”
 
-*A quick review of session five. I look for: a subject that is too large, we negotiate it down. Express dot json registered after the routes. Listen inside app dot ts. And data kept in a global variable instead of the store.*
+*First REST: how to name things and use the web's vocabulary properly.*
 
-## SLIDE 3 · "Is REST a rulebook?"
+**CLICK**
 
-*A question. Is REST a rulebook?*
+Appears:
 
-**ASK** Wait.
+- 2
+- Validation
+- Zod, the schema as the type, regex, ReDoS
 
-**CLICK** *Nope.*
+Jessie's speech bubble: “Validation with Zod, and regex.”
 
-**CLICK** *It is a style. Almost nothing that calls itself REST is fully RESTful. Three things matter in practice.*
+*Then validation: letting a library check input, and how a pattern can accidentally freeze a server.*
 
-**DEEP DIVE · CORE** *What does REST mean?*
+**CLICK**
 
-*REST stands for representational state transfer. It is a way of thinking about web APIs that comes from a research paper from the year two thousand. The idea: your API is a collection of things, called resources, each with an address, and clients use the standard HTTP verbs to work with them.*
+Appears:
 
-*The paper has many strict rules, and almost no real API follows all of them. So when someone says a REST API, they usually mean: an API that uses URLs for things, HTTP methods for actions, and status codes for results. Three simple habits, which we learn now.*
+- 3
+- Errors
+- one class, one middleware, one shape
+
+Jessie's speech bubble: “Errors, in one place.”
+
+*Then errors: one way to fail, so that clients can rely on it.*
+
+**CLICK**
+
+Appears:
+
+- 4
+- CORS
+- the browser's rule, and the preflight
+
+Jessie's speech bubble: “CORS: the browser's rule.”
+
+*Then CORS, a browser rule that confuses everyone at first.*
+
+**CLICK**
+
+Appears:
+
+- 5
+- Rate limiting
+- 429, and its three limits
+
+Jessie's speech bubble: “Rate limiting.”
+
+*Then rate limiting: protecting the server from being overwhelmed.*
+
+**CLICK**
+
+Appears:
+
+- 6
+- Documentation
+- a README with an endpoint table
+
+Jessie's speech bubble: “And your contract!”
+
+*And finally documentation: your API's contract.*
+
+## SLIDE 3 · Is REST a rulebook?
+
+**ON THE SLIDE**
+
+Jessie's speech bubble: “Is REST a rulebook?”
+
+*A question. Is REST a rulebook that you must follow exactly?*
+
+**ASK** *Type yes or no in the chat.* Wait.
+
+**CLICK**
+
+Appears:
+
+- Nope.
+
+Jessie's speech bubble: “Nope!”
+
+*No.*
+
+**CLICK**
+
+Appears:
+
+- A style. Almost nothing that calls itself REST is fully RESTful. Three things matter in practice.
+
+Jessie's speech bubble: “It is a style.”
+
+*REST is a style, not a law. Almost nothing that calls itself REST follows every rule. What matters is a handful of habits that make an API easy to guess and easy to use, and today I will give you three of them.*
 
 ## SLIDE 4 · Three things that actually matter
 
-**CLICK** *One: resources are nouns. A book. A user. A review. The URL names the thing: slash books slash seven.*
+**ON THE SLIDE**
 
-**CLICK** *Two: HTTP methods are the verbs. Get reads. Post creates. Patch changes. Delete removes. The URL never contains the verb.*
+*(only the title)*
 
-**CLICK** *Three: status codes carry meaning. Two oh one, created. Four oh four, not found. Four hundred, your input was wrong. The client reads the number before the body.*
+*The three habits.*
 
-**DEEP DIVE · CORE** *Let us go through each with an example.*
+**CLICK**
 
-*Nouns. Imagine a library application. The things are books, authors, members. Each type of thing gets a path: slash books, slash authors, slash members. A single book is slash books slash seven. The path says what, never how.*
+Appears:
 
-*Verbs. The action is not in the path, it is in the method. To read the book: get slash books slash seven. To create a book: post slash books. To change a field of book seven: patch slash books slash seven. To remove it: delete slash books slash seven. Same path, four different actions. You do not need paths like get book, create book, or delete book. The method already says it.*
+- Resources are nouns. A book, a user, a review. The URL names the thing: /books/7 .
 
-*Status codes. The result of every action is a number, and the number has a standard meaning. A client can react without reading the body: show a success message, show a not found page, ask the user to log in. That is why we chose them carefully last session.*
+*First, think in nouns. Your API exposes things, books or users or reviews, and each thing has an address. The address names the thing, never an action.*
+
+**CLICK**
+
+Appears:
+
+- HTTP methods are the verbs. GET reads, POST creates, PATCH changes, DELETE removes. The URL never contains the verb.
+
+*Second, the action is the HTTP method. Reading, creating, changing and removing are the four verbs, and they are not part of the address. That keeps addresses short and predictable.*
+
+**CLICK**
+
+Appears:
+
+- Status codes carry meaning. 201 created, 404 not found, 400 your input was wrong. The client reads the number before the body.
+
+*Third, the status code carries the meaning. A client reads the number first, so it must be precise.*
 
 ## SLIDE 5 · URL design: nouns, plural, shallow
 
-*Here are bad and good URLs.*
+**ON THE SLIDE**
 
-*Get slash get books: the method already says get. Use get slash books.*
+| Bad | Good | Why |
+|---|---|---|
+| GET /getBooks | GET /books | the method already says "get" |
+| POST /createBook | POST /books | same |
+| GET /book/7 | GET /books/7 | plural collection, then an id |
+| GET /getBookReviews?id=7 | GET /books/7/reviews | nest the relation |
+| /authors/1/books/7/reviews/3/likes | /reviews/3/likes | nest at most two levels |
+| DELETE /books/7/delete | DELETE /books/7 | verb in the URL again |
 
-*Post slash create book: same. Use post slash books.*
+*Here is the same idea as examples. Look at the left column: addresses that put the verb inside the address. They work, but every API would invent different verbs. The right column shows the pattern: the noun in the plural, the method as the verb.*
 
-*Slash book slash seven: use plural. Slash books slash seven.*
+*Two of the rows deserve a comment. When one thing belongs to another, as reviews belong to a book, nest it in the address. But stop at two levels: deeper nesting becomes unreadable, and you can address the inner thing directly instead.*
 
-*Get book reviews with a query: nest the relation. Slash books slash seven slash reviews.*
+**CLICK**
 
-*A long chain of authors, books, reviews, likes: nest at most two levels. Slash reviews slash three slash likes.*
+Appears:
 
-*And delete slash books slash seven slash delete: the verb is in the URL again.*
+- A client developer should guess your URLs without opening the docs.
 
-**CLICK** *A client developer should guess your URLs without opening the docs.*
-
-**DEEP DIVE · CORE** *Why plural? Because slash books is the collection, and slash books slash seven is one member of it. If you write book in some places and books in others, nobody can guess. Pick plural and keep it.*
-
-*Why shallow? A path like authors, one, books, seven, reviews, three, likes is long, fragile, and hard to use. Every extra level adds a piece the client must know. The rule: nest to show a relationship, at most two levels. If a thing has its own identity, give it its own top-level path: slash reviews slash three.*
-
-*A good test: could a developer who has never seen your API guess the URL for the reviews of a book? If yes, the design is good.*
+*A good test: could another developer guess your addresses without opening the documentation? If yes, the design is good.*
 
 ## SLIDE 6 · Methods: safe and idempotent
 
-*Two words. Safe: it changes nothing. Idempotent: doing it twice is the same as doing it once.*
+**ON THE SLIDE**
 
-*Get is both. Post is neither: a repeated post creates a second book. Put and delete are idempotent. Patch is usually.*
+| Method | Does | Safe (no change) | Idempotent (twice = once) | Success status |
+|---|---|---|---|---|
+| GET | read | yes | yes | 200 |
+| POST | create | no | no | 201 |
+| PUT | replace everything | no | yes | 200 |
+| PATCH | change some fields | no | usually | 200 |
+| DELETE | remove | no | yes | 204 (no body) |
 
-*Success statuses: two hundred, two oh one for post, two oh four with no body for delete.*
+*Different methods have different promises, and the two properties on the slide are about retries. A safe method does not change anything: you can call it a thousand times. An idempotent one can change something, but calling it twice gives the same result as once. Reading is both. Deleting is idempotent: after the first delete the thing is gone, and the second changes nothing. Creating is neither: calling it twice creates two things.*
 
-**CLICK** *This matters when the network retries. A repeated post creates a second book. A repeated delete leaves the same result.*
+**CLICK**
 
-**DEEP DIVE · CORE** *Let us make these two words clear.*
+Appears:
 
-*Safe means: calling it does not change anything on the server. Get is safe. A browser or a search engine can call get any number of times, and no data changes. That is why you must never change data in a get handler.*
+- Idempotent matters when the network retries: a repeated POST creates a second book, a repeated DELETE leaves the same result.
 
-*Idempotent means: calling it many times has the same effect as calling it once. Delete is idempotent: after the first call the book is gone, and further calls leave it gone. Put replaces the whole thing with the same content, so repeating it changes nothing further.*
-
-*Post is not idempotent. Each call creates another new thing. Why does this matter? Networks fail. A client sends a post, the connection drops, and it does not know if the server received it. A client can safely retry an idempotent request. If it retries a post, it may create a duplicate. Real systems add special ids to protect against that, but now you know why.*
+*This matters because networks fail and clients retry. If a create is retried after a timeout, the user might end up with two books. Knowing which methods are safe to retry is a real design tool.*
 
 ## SLIDE 7 · Lists: never return a million rows
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 // GET /books?limit=20&offset=40   -> 20 books, starting after the first 40
 const limit = Number(req.query.limit ?? 20);
 const offset = Number(req.query.offset ?? 0);
 ```
 
-*One more REST point. Lists.*
+- ?limit= and ?offset= let the client ask for a page. Without them, one request can load your whole table.
+- Validate them too: ?limit=abc is NaN , and ?limit=-5 makes no sense. Answer 400 .
+- Cap the maximum (for example 100), even when the client asks for more.
 
-*Limit and offset let the client ask for a page. Without them, one request can load your whole table.*
+*A rule for lists: never return everything. Imagine a table with a million rows. One request would load all of it into memory and send it over the network. So let the client ask for a page: how many, and where to start.*
 
-*Validate them too. Limit equals abc is NaN. Limit equals minus five makes no sense. Answer four hundred.*
-
-*And cap the maximum, for example a hundred, even when the client asks for more.*
-
-**DEEP DIVE · IF TIME** *This is called pagination. Limit is how many items to return. Offset is how many to skip. Limit twenty, offset forty means: skip forty, return the next twenty, which is the third page of twenty.*
-
-*Why cap the maximum? If a client can ask for limit equals one billion, one request can load your whole table into memory and freeze the server. A maximum, say a hundred, makes sure no single request can be too big.*
+*The code reads both values with sensible defaults. And remember our previous lesson: query values are text, so you must check them. A limit that is not a number, or a negative one, deserves a four hundred. And choose a maximum, for example a hundred, even if the client asks for more, because a client can always ask for more.*
 
 ## SLIDE 8 · A perimeter, not a courtesy
 
-*Now validation.*
+**ON THE SLIDE**
 
-*Everything from outside is untrusted. The body, the query string, the headers, the URL parameters.*
+- Everything from outside is untrusted : the body, the query string, the headers, the URL parameters.
+- Validate at one boundary , once. Inside it, the data is trusted and typed.
+- Validating in three places means three places to forget.
 
-*Validate at one boundary, once. Inside it, the data is trusted and typed. Validating in three places means three places to forget.*
+Jessie's speech bubble: “Validation is a perimeter.”
 
-**CLICK** *A field you did not check is a field the client controls.*
+*Now validation. The idea is a perimeter: a fence around your program. Everything that comes from outside is untrusted: the body, the query, the headers, the address parameters. Inside the fence, data can be trusted and typed.*
 
-**DEEP DIVE · CORE** *Imagine a castle with a wall. Inside the wall, everything is safe. All the guards stand at one gate, at the wall, and check everyone who enters. Once inside, nobody checks again. That is a perimeter.*
+*So you check at one place, once, at the border. Validating in three places means three places to forget.*
 
-*Your API is the castle. The gate is the place where data enters: the route handler, right after the request arrives. There, one schema checks everything. If the data passes, the rest of the code can trust it, and TypeScript knows its type. If it fails, we answer four hundred, and nothing reaches the inside.*
+**CLICK**
 
-*The opposite is checking a little here, a little there. A check in the route, a check in the store, a forgotten check in a new route. A stranger finds the one place that was forgotten. And a field you did not check is a field the client controls. They can make a title a million characters long, or an object instead of a text, or a negative number.*
+Appears:
 
----
+- A field you did not check is a field the client controls.
+
+Jessie's speech bubble: “Not a courtesy.”
+
+*A field that you did not check is a field the client controls, and a client can send anything.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Check at the boundary, once.”
+
+*So choose the boundary, and check there, once.*
 
 ## SLIDE 9 · Scattered checks, one schema
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
+
+- Four ifs
 
 ```ts
 const bad = (msg: string) => res.status(400).json({ error: msg });
@@ -220,31 +344,28 @@ if (req.body.title.length > 100) return bad("title is too long");
 if (!req.body?.author) return bad("author is required");
 ```
 
-```ts
+- One schema
+
+```js
 const NewBook = z.object({
   title: z.string().min(1).max(100),
   author: z.string().min(1),
 });
 ```
 
-*Here are the scattered checks. Four ifs. Is there a title? Is it a string? Is it too long? Is there an author?*
+*Compare the two approaches. On the left are the checks you would write by hand: one condition for each rule, each with its own message. It grows with every field, and it is easy to forget one. On the right, the same rules described as a schema: a title as text of a certain length, an author as non-empty text. You describe what is valid, and the library does the checking and writes the messages.*
 
-*And on the right, one schema. A title of at least one character and at most a hundred. An author of at least one.*
+**CLICK**
 
-**CLICK** *Declarative. You describe the shape. Zod does the checking and writes the messages.*
+Appears:
 
-**EXPLAIN THE CODE**
+- Declarative: you describe the shape, Zod does the checking and writes the messages.
 
-
-*Look at how this works. First: is there a title? Req dot body with a question mark and dot title. The question mark protects against a missing body: if req dot body is undefined, it stops and gives undefined instead of crashing. If there is no title, answer four hundred.*
-
-*Second: is the title a string? A client could send a number or an object. Third: is it too long? Fourth: is there an author?*
-
-*Four lines for two fields. And each line repeats the same pattern: check, answer, return. Add the slug, a price, a date, and it gets longer and longer. And I have not even checked the type of the author, or the length.*
+*The key word is declarative. You say what valid data looks like, not how to detect each way it can be invalid.*
 
 ## SLIDE 10 · The schema is the type
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 import { z } from "zod";
@@ -264,37 +385,38 @@ if (!parsed.success) { /* 400 */ }
 const book = await store.create(parsed.data);    // parsed.data: NewBook
 ```
 
-**EXPLAIN THE CODE**
+Highlighted now: lines 1-8
 
+*Here is the full schema, and there is a very nice idea in it. First, look at the structure: each field has rules, and each rule can carry a message for the client. The last field is a slug, which has a pattern rule, which we study in a minute.*
 
-*Line one imports z from Zod. Z is the object that holds all the tools.*
+**CLICK**
 
-*New book is a schema: a description of what a valid new book looks like. Z dot object says: an object with these fields. Each field has its own rule.*
+Highlighted now: lines 10
 
-*Title: z dot string means it must be text. Dot min of one with a message: at least one character, and if it fails, the message is "title is required". Dot max of a hundred: at most a hundred characters. Notice you chain rules, one after another.*
+*Then one line turns the schema into a type. The type is produced from the schema, so there is only one description, and the check and the type can never disagree. That is why people like this approach.*
 
-*Author: text, at least one character.*
+**CLICK**
 
-*Slug: text that matches a regular expression. A slug is the url-friendly name of a book, like dune dash messiah. Dot regex takes the pattern and a message. We will explain the pattern in a few minutes.*
+Highlighted now: lines 12-16
 
-*The last line is a clever trick. Z dot infer of type of new book asks Zod: what TypeScript type does this schema describe? And it gives it back, as a type with the same name. So the type is generated from the schema. I write the rules once, and I get both the runtime check and the compile time type. They can never disagree.*
-
-**CLICK** *One definition. It checks at runtime, and gives a type at compile time.*
-
-**CLICK** *In the route, req dot body was any. It becomes a trusted NewBook only after safe parse succeeds.*
-
-*Here is how it is used in a route. Safe parse takes any value. It returns an object with a property success. If success is true, the object has data, which is typed as NewBook. If success is false, the object has an error, with all the problems.*
+*And in the route, we parse the body with the schema. If it fails, we answer a four hundred. If it succeeds, the result is typed, which means the any from earlier is gone: the data is safe, and the compiler knows it.*
 
 ## SLIDE 11 · Field-level messages
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```text
 if (!parsed.success) {
   throw new AppError(400, "invalid book",
     z.flattenError(parsed.error).fieldErrors);
 }
 ```
+
+*When validation fails, the client needs to know what to fix. So we throw our own error with a four hundred, and we attach the messages grouped by field name.*
+
+**CLICK**
+
+Appears:
 
 ```json
 {
@@ -307,127 +429,138 @@ if (!parsed.success) {
 }
 ```
 
-**CLICK** *If the check fails, I throw an app error four hundred, with the flattened field errors.*
+*This is what the client receives: an error message, and a list per field. A form in the frontend can show each message next to its input.*
 
-**CLICK** *The client gets one message per field. Title, author, slug.*
+**CLICK**
 
-**CLICK** *The frontend can show each next to its input. Custom messages are the second argument of a rule.*
+Appears:
 
-**DEEP DIVE · CORE** *What does flatten error do? Zod's error contains a list of every problem, each with a path and a message. Z dot flatten error turns it into a simple object: field errors maps each field name to a list of messages. For example title, with the message "title is required". A frontend developer can show each message next to the right input box. That is much more useful than a single message saying invalid.*
+- One message per field: the frontend can show each next to its input. Custom messages are the second argument of a rule.
 
-*Notice also the message for the author field in the example: Invalid input: expected string, received undefined. That is Zod's default message, because we did not write a custom one for the type check. Custom messages are the second argument of a rule, as we did.*
-
----
+*That is the benefit: one message per field, ready to display. Custom messages are just the second argument of a rule, so you can write them for humans.*
 
 ## SLIDE 12 · Five ideas cover most API needs
 
-*Regular expressions. Five ideas.*
+**ON THE SLIDE**
 
-*Literal characters: abc matches exactly abc. A character class: a to z and zero to nine, one lowercase letter or digit. A quantifier: plus, one or more. Star, zero or more. A group, in parentheses. And anchors: caret for start, dollar for end. The whole string.*
+| Idea | Example | Matches |
+|---|---|---|
+| literal characters | abc | exactly abc |
+| character class | [a-z0-9] | one lowercase letter or digit |
+| quantifier | + one or more, * zero or more, {2,5} two to five | [a-z]+ is dune |
+| group | (...) | (-[a-z0-9]+)* is -messiah-two |
+| anchors | ^ start, $ end | the whole string |
 
-**CLICK** *The slug rule: caret, letters and digits, optionally joined by single hyphens, dollar. Read it with me.*
+*Now regular expressions, which many people avoid, but for an API you need only five ideas. The table lists them from simple to powerful. Literal characters match themselves. A set in square brackets matches one character from it. A quantifier says how many times. A group treats several characters as one unit. And anchors tie the pattern to the beginning and the end.*
 
-**DEEP DIVE · CORE** *A regular expression, or regex, is a small pattern language for describing text. You give it a pattern, and it tells you whether a text matches.*
+**CLICK**
 
-*Let us read the slug rule one piece at a time. Caret: start of the text. Open square bracket a dash z zero dash nine close bracket: one character, lowercase letter or digit. Plus: one or more of those. So far: at least one letter or digit.*
+Appears:
 
-*Then a group in parentheses with a question mark and colon at the start. The question mark colon just means: group, but do not remember it. Inside the group: a hyphen, then one or more letters or digits. And after the group, a star: zero or more times. So: any number of pieces of the form hyphen plus letters.*
+- The slug rule: ^[a-z0-9]+(?:-[a-z0-9]+)*$ . Letters and digits, optionally joined by single hyphens.
 
-*Finally, dollar: end of the text.*
-
-*Put together: letters and digits, optionally followed by hyphen-and-more-letters, repeated. Dune matches. Dune dash messiah matches. Dune dash dash messiah, with two hyphens, does not, because after a hyphen there must be at least one letter. A leading hyphen does not match, because the text must start with a letter or digit. A trailing hyphen does not match either.*
+*Combining them gives our slug rule: letters and digits, optionally joined by single hyphens. Read it as a sentence, not as symbols.*
 
 ## SLIDE 13 · Always anchor
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+- No anchors
+
+```text
 /[a-z]+/.test("abc123")   // true
 ```
 
-```ts
+- Matches a piece of the input. "Letters only" accepts abc123 .
+- Anchored
+
+```text
 /^[a-z]+$/.test("abc123") // false
 ```
 
-*Always anchor.*
+- ^ and $ force the whole string to match.
 
-*Without anchors, a pattern matches a piece of the input. A rule that says letters only accepts abc one two three.*
+*The most common mistake is forgetting the anchors, so look at the two boxes. Without anchors, the pattern says: somewhere inside there are letters. So a string of letters and digits passes a check that was meant to accept only letters. With anchors at both ends, the whole string must match.*
 
-*With caret and dollar, the whole string must match.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Appears:
 
+- Print a console.table of valid and invalid values. Delete the anchors and watch a row that should fail pass.
+- Use a regex for a field with a fixed shape : a slug, a postcode, a phone like +995 5XX XXX XXX .
+- For things with real standards, use the built-in: z.email() . Never write your own email regex.
 
-*I import the schema. Then a list of test values: three good ones, and five bad ones, including a space, a trailing hyphen, a leading hyphen, a double hyphen, and an empty text.*
+*In practice: test your pattern with a table of values, including ones that should fail. Remove the anchors on purpose, and watch a bad value slip through.*
 
-**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
-
-*Then the table. For each value, I create an object with two properties: the value, and valid. New book dot shape gives access to the schemas of the individual fields. So new book dot shape dot slug is just the slug rule by itself. Safe parse of the value returns an object, and I read its success property: true or false.*
-
-*So the table shows each value and whether the slug rule accepts it.*
-
-**CLICK** *Print a table of valid and invalid values. Use a regex for a field with a fixed shape: a slug, a postcode, a phone number. For things with real standards, use the built-in. Never write your own email regex.*
-
-*In session nine, this table becomes a real test.*
-
-**IF A STUDENT ASKS** *"Why not write my own email regex?"*
-
-*Because the real rules for an email address are surprisingly complicated, and almost every home-made pattern rejects some valid addresses and accepts some invalid ones. Worse, a clever pattern can be slow, as we will see. Use the built-in, z dot email, written by people who thought about it.*
+*Use a regex when a field has a fixed shape, like a slug or a postcode. For things with real standards, like an email, use the built-in check, and never write your own.*
 
 ## SLIDE 14 · ReDoS: a regex that freezes the server
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```js
+```text
 /^(a+)+$/.test("a".repeat(28) + "!");   // 28 characters
 ```
 
-*Now a regex that freezes a server.*
+Jessie's speech bubble: “Regexes can freeze a server.”
 
-*Look at this pattern: caret, open paren, a plus, close paren, plus, dollar.*
+*Now a surprising danger. This one line looks harmless: a pattern with a repetition inside a repetition, tested against a string of the letter a, followed by a character that makes the match fail. It has only twenty-eight characters. Regexes can freeze a server.*
 
-**EXPLAIN THE CODE**
+**CLICK**
 
+Appears:
 
-*Inside the loop, for the numbers twenty-two, twenty-four, twenty-six and twenty-eight: I note the time. Then I test the pattern caret, open paren, a plus, close paren, plus, dollar, against a text made of n letters a, followed by an exclamation mark. A repeat of n gives a string with the letter a, n times. Then I print n and how many milliseconds the test took.*
+| Characters | Time (this machine) |
+|---|---|
+| 22 | 198 ms |
+| 26 | 390 ms |
+| 28 | 1644 ms |
+| the anchored slug pattern, 28 characters | 0 ms |
 
-*The pattern says: one or more groups, each made of one or more a letters, until the end. A text of all a letters matches easily. But the exclamation mark at the end cannot match, so the engine must conclude: no match. And to be sure, it tries every possible way to split the a letters into groups. That number of ways doubles with each extra letter.*
+Jessie's speech bubble: “Nested repetition explodes.”
 
-*After the loop, I test the real slug pattern on the same nasty input, and time it.*
+*Look at the times. Twenty-two characters, two hundred milliseconds. Twenty-six, four hundred. Twenty-eight, over a second and a half. Each time we add a couple of characters, the time multiplies. And the safe, anchored pattern takes no time at all.*
 
-**CLICK** *The table on the slide shows the numbers from the checked machine. Twenty-two characters: one hundred ninety-eight milliseconds. Twenty-eight: sixteen hundred forty-four. The slug pattern: zero.*
+**CLICK**
 
-**CLICK** *Nested repetition, like a plus inside a plus, takes exponential time on a nasty input. The regex runs on the one thread from session two: one request can freeze every user.*
+Appears:
 
-*Your numbers will differ. The curve climbs.*
+- Nested repetition, like (a+)+ , takes exponential time on a nasty input. The regex runs on the one thread from session 2: one request can freeze every user.
 
-**DEEP DIVE · CORE** *Why does this happen?*
+Jessie's speech bubble: “28 characters: over a second.”
 
-*Most regex engines work by trying. They try to match, and if a path fails, they go back and try another. This is called backtracking. For simple patterns, there are only a few paths. But a pattern with a repetition inside a repetition, like a plus inside a plus, has an enormous number of ways to divide the same text. On an input that cannot match, the engine tries every single way before giving up. The number of ways grows exponentially: add one character, and the time doubles.*
+*The cause is that the engine tries every possible way to divide the letters between the two repetitions, and the number of ways explodes. And remember session two: this runs on our single thread. One attacker sending one nasty string freezes every user.*
 
-*This kind of attack is called ReDoS, regular expression denial of service. An attacker sends a short text, thirty characters, that makes your server spin for minutes. And remember session two: the regex runs on the single thread. While it spins, nobody else is served.*
+**CLICK**
 
-*The safe slug pattern does not nest repetitions in an ambiguous way, so it takes no time at all, even on the same nasty input.*
+Appears:
+
+Jessie's speech bubble: “Keep patterns simple.”
+
+*So keep your patterns simple.*
 
 ## SLIDE 15 · Rules for safe patterns
 
-*Four rules for safe patterns.*
+**ON THE SLIDE**
 
-*Keep patterns simple and anchored. No repetition inside repetition.*
+- Keep patterns simple and anchored . No repetition inside repetition.
+- Never pass a user-supplied string to new RegExp(...) . The client would choose the pattern.
+- Limit the input length first: .max(100) in the schema runs before the regex gets a long string.
+- Prefer a built-in ( z.email() , z.uuid() ) over a clever pattern.
 
-*Never pass a user-supplied string to new RegExp. The client would choose the pattern.*
+*Four rules protect you. Keep patterns simple and anchored, and avoid repetition inside repetition. Never build a pattern from something a user sent, because then the user chooses the pattern. Limit the length first, so that the regex never sees a long string. And prefer a built-in check to a clever pattern.*
 
-*Limit the input length first. Max one hundred in the schema runs before the regex gets a long string.*
+**CLICK**
 
-*Prefer a built-in over a clever pattern.*
+Appears:
 
-**CLICK** *Session two's blocked loop, caused by a regex. Same cure: do not give the loop to the client.*
+- Session 2's blocked loop, caused by a regex. Same cure: do not give the loop to the client.
 
----
+*This is session two again: a blocked loop, caused this time by a pattern. The cure is the same: do not hand control of your one thread to a client.*
 
 ## SLIDE 16 · One class: AppError
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 export class AppError extends Error {
@@ -444,36 +577,35 @@ export class AppError extends Error {
 throw new AppError(404, "book not found");
 ```
 
-*Errors. One class.*
+Jessie's speech bubble: “One class, one middleware, one shape.”
 
-**EXPLAIN THE CODE**
+*Now errors. The goal is that every error from your API looks the same, so that a client developer needs only one piece of code to handle all of them.*
 
+*The class on the slide is a small extension of the normal error. It carries two extra things: the status number, and optional details. Then, anywhere in your code, you throw it with a status and a message, and you are done. You do not decide how to format it, you only decide what happened.*
 
-*Let us start with the class. App error extends Error. Extends means: it is a special kind of Error. It has everything an Error has, like a message and a stack trace, and I add things.*
+**CLICK**
 
-*It declares two extra properties. Status: a number, the HTTP status to use. And details with a question mark: optional, of the unknown type. It is where field messages go.*
+Appears:
 
-*The constructor runs when you create one with new. It receives the status, a message, and optional details. The first line must be super of message, which calls the Error constructor and sets the message. Then I store the status and the details.*
+- Fields are written out because erasableSyntaxOnly forbids constructor(public status: number) .
 
-*So now I can write: throw new app error four oh four, book not found. One line, with a status and a message.*
+Jessie's speech bubble: “Every endpoint answers errors the same way.”
 
-**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
+*The fields are written out in full because our compiler setting forbids the shortcut in a constructor. It is a little longer, but explicit. The result: every endpoint answers errors in the same way.*
 
-*Now the error handler. It is a normal function with four parameters. Error of the unknown type, because anything can be thrown. Then request, response, next.*
+**CLICK**
 
-*If the error is an instance of app error, it is one of ours, an expected problem. So I answer with its status, and a JSON body with the error message and the details.*
+Appears:
 
-*Otherwise, it is something unexpected, a bug. I print the whole error with console dot error, so I can see it in my terminal. And I answer five hundred with a generic message: something went wrong. The client never sees the real error.*
+Jessie's speech bubble: “Client developers remember you for it.”
 
-**CLICK** *The fields are written out, because erasable syntax only forbids the shortcut with public in the constructor.*
-
-*An app error has a status, a message, and optional details. Throw app error four oh four, book not found.*
+*And client developers remember you for it. A predictable API is a gift.*
 
 ## SLIDE 17 · One middleware, one shape
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 function errorHandler(
   err: unknown, _req: Request, res: Response, _next: NextFunction,
 ) {
@@ -486,58 +618,80 @@ function errorHandler(
 }
 ```
 
-**CLICK** *The error handler. If the error is an app error, answer with its status, its message, and its details.*
+Highlighted now: lines 1-7
 
-**CLICK** *Otherwise, it is a bug. Log the full error on the server, and answer five hundred with a generic message.*
+*Now the single place that turns errors into answers: a middleware. It decides between two cases. If the error is one of our own, we know it has a status and a message that is safe to show, so we send them.*
 
-*Every endpoint now answers errors the same way: error, and details if there are any. Client developers remember you for consistency, in one direction or the other.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Highlighted now: lines 8-10
 
+*Everything else is a surprise: a bug, a failure in the database. For those, we log the full error on the server, where we can read it, and send the client only a generic message with a five hundred. The client does not need to know about our file paths and our mistakes.*
 
-*Safe parse checks the body. If it did not succeed, I throw an app error with status four hundred, the message invalid book, and the details: the field errors from Zod. I do not answer myself. I throw. The error goes to the error handler, which builds the response.*
+**CLICK**
 
-*If it succeeded, parsed dot data is typed as NewBook, trusted. I give it to the store, and answer two oh one.*
+Highlighted now: all the lines
 
-*Notice there is no try and catch. In Express five, an error thrown in an async handler reaches the error handler by itself.*
+*So expected errors get their message, and surprises get a safe answer. Two cases, one place.*
 
 ## SLIDE 18 · The signature is the registration
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+- 4 parameters: error middleware
+
+```text
 (err, req, res, next) => { ... }
 ```
 
-```ts
+- Express calls it when something throws or calls next(err) .
+- 3 parameters: ordinary middleware
+
+```text
 (err, req, res) => { ... }
 ```
 
-*A trap. Four parameters.*
+- Express treats it as normal middleware and ignores the error . The client gets Express’s own HTML error page.
 
-**CLICK** *With four parameters, Express knows it is an error middleware.*
+Jessie's speech bubble: “Four parameters.”
 
-**CLICK** *With three, Express treats it as an ordinary middleware, and ignores the error. The client gets Express's own HTML error page.*
+*A detail that has surprised many people: Express recognises an error handler by the number of its parameters. A function with four parameters is an error handler. Express calls it when something throws.*
 
-*TypeScript does not flag the three-parameter version. Register the error handler as the last app dot use.*
+*A function with only three parameters is an ordinary middleware, and Express will ignore the error completely. The client then receives Express's own default error page, with details we never wanted to show.*
 
-**DEEP DIVE · CORE** *How does Express know a function is an error handler? By counting its parameters. A function with four parameters is an error handler. This is a very unusual design, and it surprises everyone.*
+**CLICK**
 
-*If you remove the fourth parameter, even though you do not use it, Express sees three and treats the function as an ordinary middleware. Ordinary middleware is called for normal requests, with the request first, not the error. So your error handler is never called for errors, and Express falls back to its own default page, an ugly HTML page. And TypeScript cannot warn you, because a function with fewer parameters is valid.*
+Appears:
 
-*That is why we keep the underscore next parameter, even though we do not use it. The parameter exists to be counted.*
+- tsc does not flag the three-parameter version. Register the error handler as the last app.use .
+
+Jessie's speech bubble: “The signature is the registration.”
+
+*The compiler does not flag the three-parameter version, because it is valid code. So you must remember: four parameters, and register it as the very last middleware.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Three parameters: Express ignores it.”
+
+*Four parameters means an error handler. Three means Express ignores it.*
 
 ## SLIDE 19 · Express 5: async throws just work
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+- Express 4 tutorials
+
+```text
 app.get("/books/:id", asyncHandler(async (req, res) => {
   // wrapper needed
 }));
 ```
 
-```ts
+- Express 5
+
+```js
 app.get("/books/:id", async (req, res) => {
   const book = await store.get(id);
   if (!book) throw new AppError(404, "book not found");
@@ -545,98 +699,132 @@ app.get("/books/:id", async (req, res) => {
 });
 ```
 
-*In Express four tutorials, async handlers needed a wrapper. In Express five, they do not. An error thrown in an async handler reaches the error middleware by itself.*
+*In older tutorials, an async route needs a wrapper, because an error inside it would otherwise get lost. In Express five, that is solved: you can throw from an async function, and Express carries the error to your handler. So the code on the right is the style to use, with the simple logic: fetch the book, throw if it does not exist, send it otherwise.*
 
-**CLICK** *Do not copy the wrapper from an old tutorial.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Appears:
 
+- An error thrown or a promise rejected inside an async handler reaches the error middleware by itself. Do not copy the wrapper from an old tutorial.
 
-*A route that does nothing but throw a normal Error. Not an app error. It simulates a bug in my own code.*
+*When you copy from an old tutorial, do not copy the wrapper. It is not needed any more, and it hides how simple the new code is.*
 
 ## SLIDE 20 · Operational vs programmer errors
 
-*Two kinds of errors.*
+**ON THE SLIDE**
 
-*Operational: bad input, a missing record, a duplicate. The client or the data is at fault. Status four hundred, four oh four, four oh nine. The client sees a useful message. You handle it.*
+- Operational
+- Programmer
+- What
+- bad input, a missing record, a duplicate email
+- a bug: undefined.title , a typo
+- Who is at fault
+- the client or the data
+- you
+- Status
+- 400 , 404 , 409
+- 500
+- What the client sees
+- a useful message
+- Something went wrong
+- What you do
+- handle it, tell the client
+- log it loudly , fix the bug
 
-*Programmer: a bug. You are at fault. Status five hundred. The client sees: something went wrong. You log it loudly, and fix the bug.*
+*Not all errors are the same kind, and the table separates two kinds. Operational errors come from the outside world: bad input, a missing record, a duplicate. They are normal, so you handle them and give a helpful answer. Programmer errors are bugs: a typo, a value that was not there. They are not normal, so you log them loudly and fix the code, and the client gets only a generic message.*
 
-**CLICK** *A stack trace never reaches the client. It leaks file paths and versions. The full error goes to the server log, always.*
+*The other rows follow: who is at fault, what status, what the client sees, what you do.*
 
-**DEEP DIVE · CORE** *Why does the client not get the stack trace? A stack trace shows the file names, the folder structure of your server, the names of your functions, and the versions of libraries. An attacker reads that like a map. It tells them exactly what software you run, and where to look for weaknesses.*
+**CLICK**
 
-*So we separate the two audiences. The client gets a short, safe message. The developer, in the server log, gets everything. And we never switch that on or off by environment: it is always the same.*
+Appears:
+
+- A stack trace never reaches the client. It leaks file paths and versions. The full error goes to the server log, always, in every environment.
+
+*A stack trace never reaches a client. It reveals your file paths and library versions, which help an attacker. The full error always goes to your log, in every environment.*
 
 ## SLIDE 21 · Status codes: use them precisely
 
-*Status codes, precisely.*
+**ON THE SLIDE**
 
-*Body fails the schema: four hundred. No such record: four oh four. Duplicate: four oh nine. A bug in your code: five hundred. Too many requests: four twenty-nine.*
+| Situation | Code |
+|---|---|
+| body fails the schema | 400 |
+| no such record | 404 |
+| duplicate (unique violation) | 409 |
+| bug in your code | 500 |
+| client sent too many requests | 429 |
 
-**CLICK** *Never two hundred with an error in the body. Never five hundred for the client's mistake. The status is the first thing every client reads.*
+*Choose the status carefully, because it is the first thing every client reads. The table maps situations to codes. A body that fails validation is four hundred. A thing that does not exist is four oh four. A duplicate is four oh nine. A bug is five hundred. Too many requests is four twenty-nine. When in doubt, ask whose fault it is: the client's, or yours.*
 
----
+**CLICK**
+
+Appears:
+
+- Never 200 with an error in the body, and never 500 for the client's mistake. The status is the first thing every client reads.
+
+*Never send a success status with an error inside, and never blame the server for the client's mistake. The status tells the truth first.*
 
 ## SLIDE 22 · The browser's rule, not yours
 
-*CORS. The browser's rule, not yours.*
+**ON THE SLIDE**
 
-*On the left, a page at localhost five five zero zero. In the middle, the browser, the referee. On the right, your API at three thousand.*
+- Page
+- :5500
+- Browser
+- the referee
+- API
+- :3000
+- fetch('http://localhost:3000/books') from http://localhost:5500
 
-**CLICK** *The page fetches your API. The server receives it, runs the route, and answers two hundred with the data.*
+Jessie's speech bubble: “CORS is the browser's rule.”
 
-**CLICK** *But the browser looks for access control allow origin. It is missing. The browser refuses to give the page the answer. That is a CORS error.*
+*Now CORS, the browser rule that confuses everyone, so I will walk through it slowly. The picture has three actors: a web page on one address, an API on another, and the browser in the middle acting as a referee. The page tries to read from the API, but they are on different origins, which here means different ports.*
 
-**CLICK** *The server names an allowed origin. The browser compares it with the page's origin. The same. The page gets the answer.*
+**CLICK**
 
-*The request reached the server. The browser refused to hand over the answer.*
+Appears:
 
-**DEEP DIVE · CORE** *Let us understand why CORS exists, step by step.*
+- The server receives it, runs the route and answers 200 with the data.
 
-*An origin is the combination of three things: the scheme, the host, and the port. The page at http colon slash slash localhost colon five five zero zero has the origin localhost, port five five zero zero. Your API at localhost, port three thousand, is a different origin, because the port is different. Even a different port makes a different origin.*
+Jessie's speech bubble: “The request reaches your server.”
 
-*Browsers have a security rule called the same-origin policy. A page may freely talk to its own origin. But when a page tries to read an answer from a different origin, the browser stops it, unless that other server says it is okay.*
+*First surprise: the request reaches your server. Your server does its job and answers, successfully.*
 
-*Why? Imagine you are logged in to your bank in one tab. You open a malicious page in another tab. Without this rule, that page could send requests to your bank, with your login, and read your account. The rule protects you.*
+**CLICK**
 
-*CORS, cross-origin resource sharing, is how a server says: I allow this origin. It does it with a response header called Access control allow origin. The browser reads the header, and if the page's origin matches, it hands over the answer.*
+Appears:
 
-*An important detail: the request still reaches your server, and your server still runs the code. It is the browser that refuses to give the answer to the page. We will see that in the Network tab.*
+- The browser looks for Access-Control-Allow-Origin. Missing. It refuses to give the page the answer: a CORS error.
 
-**EXPLAIN THE CODE**
+Jessie's speech bubble: “The browser refuses to hand over the answer.”
 
+*Then the browser, the referee, checks the answer for a permission header. If it is not there, the browser refuses to give the answer to the page and shows an error. The server was not at fault, and the request was not blocked on the way.*
 
-*This is a small web page. Two buttons and a text area.*
+**CLICK**
 
-*Const api is the address of my API: localhost three thousand. Const out finds the text area by its id.*
+Appears:
 
-*The function call takes a path and some options, and sends a fetch to the API. Inside a try, I await the response, and put the status and the text of the answer into the text area. If fetch fails, in a catch, I show the message that the browser blocked it. When the browser refuses a cross-origin answer, fetch throws an error.*
+- Access-Control-Allow-Origin: http://localhost:5500 The browser compares it with the page's origin: same. The page gets the answer.
 
-*The first button calls slash books with a get. The second calls slash books with a post, a JSON content type header, and a JSON body: a valid new book.*
+Jessie's speech bubble: “One header allows it.”
 
-**EXPLAIN THE CODE**
-
-
-*Cors is a middleware, from the cors package. I call it with an options object. Origin is the one address that is allowed to read my answers: the page's address, localhost five five zero zero. The middleware adds the allow origin header to every response, and it also answers the preflight requests for me.*
+*The fix is one header from the server, naming the page's origin. The browser compares it with the page's address, sees a match, and gives the page the answer.*
 
 ## SLIDE 23 · Simple requests and preflights
 
-**CLICK** *A simple request: a plain get with no special headers. Sent straight away. The browser checks the allow origin header on the response.*
+**ON THE SLIDE**
 
-*A preflighted request: a JSON content type, or an authorization header in session eight. The browser first sends an options request asking: may I? Then the real one.*
+- Simple
+- A plain GET , no special headers. Sent straight away. The browser checks Access-Control-Allow-Origin on the response .
+- Preflighted
+- A JSON Content-Type , or an Authorization header (session 8). The browser first sends an OPTIONS request asking "may I?" , then the real one.
 
-**CLICK** *This is the preflight. Options slash books, with the origin, and the method it wants. The server answers two oh four, with the allowed origin and headers.*
+*There are two situations. A simple request, like a plain read, is sent straight away, and the browser checks the permission on the answer. But a request that sends JSON, or carries an Authorization header, is first preceded by a question: may I? That question is a separate request with a special method, and the real request is only sent if the server agrees.*
 
-**DEEP DIVE · CORE** *Why a preflight?*
+**CLICK**
 
-*Some requests could change things on the server, for example a post with JSON, or a delete. Before sending one, the browser asks the server first, with a harmless request using the OPTIONS method: I want to send a post, from this origin, with these headers. Is that okay? The server answers with the list of what it allows. If the answer is yes, the browser sends the real request. If not, it never sends it.*
-
-*Simple requests, like a plain get, are sent immediately, and only the response is checked.*
-
-*This is a good thing to see in the Network tab. When you press the post button, there are two requests: the options, and then the post.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+Appears:
 
 ```text
 OPTIONS /books
@@ -649,91 +837,111 @@ Access-Control-Allow-Origin: http://localhost:5500
 Access-Control-Allow-Headers: content-type
 ```
 
+*Here is that preliminary question and its answer. The browser describes what it wants to do, and the server replies with what it allows. A library handles this for you, so you only need to understand it when you debug.*
+
 ## SLIDE 24 · The cors package
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 import cors from "cors";
 
 // the ONE origin your frontend runs on
 app.use(cors({ origin: "http://localhost:5500" }));
 ```
 
-*The cors package answers the preflight for you. You give it the allowed origin. The server always replies with that one origin. The browser does the comparing. Do not use a star on an API with logins.*
+- It answers the preflight for you. You give it the allowed origin.
+- The server always replies with that one origin; the browser does the comparing.
+- Do not use origin: "*" on an API with logins.
 
-**CLICK** *Now what CORS is not. It is not security for your API. Thunder Client, curl, and other servers ignore it. It only tells browsers which pages may read the answers. That is why only a browser can show you this error.*
+*In practice, you install a package, and give it the one origin where your frontend runs. It answers the preliminary question for you. The server always replies with the same allowed origin, and the browser does the comparing.*
 
-**IF A STUDENT ASKS** *"So can anyone call my API?"*
+*One warning: do not allow every origin on an API that has logins.*
 
-*Yes. CORS is only a browser rule. A script, curl, or any other program can call your API without any restriction. Protecting the API is the job of authentication, which we do in session eight, and of validation and rate limits. CORS only decides which web pages are allowed to read the answers in a browser.*
+**CLICK**
 
----
+Appears:
+
+- CORS is not security for your API. Thunder Client, curl and other servers ignore it. It only tells browsers which pages may read the answers. That is why only a browser can show you this error.
+
+*A very important point: CORS is not security for your API. Tools like Thunder Client, curl, and other servers do not obey it. It only tells browsers which pages may read the answers. That is why you only see this error in a browser.*
 
 ## SLIDE 25 · A limit per client, per window
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 import { rateLimit } from "express-rate-limit";
 
 app.use(rateLimit({ windowMs: 60_000, limit: 100 }));  // 100 per minute
 ```
 
-**EXPLAIN THE CODE**
+*Rate limiting protects you from too many requests: from loops that were written by mistake, from scrapers, from someone guessing passwords. The package counts requests per client within a time window, and the setting here allows a hundred per minute.*
 
+**CLICK**
 
-*Rate limit is a middleware. I call it with options.*
+Appears:
 
-*Window ms is the length of the time window, in milliseconds. Sixty thousand milliseconds is one minute. The underscore is just a digit separator for readability.*
+- the 4th request, with limit: 3
 
-*Limit is how many requests one client may make in that window. For the demo I use three. A normal value would be a hundred.*
+```text
+HTTP/1.1 429 Too Many Requests
+RateLimit-Policy: 3;w=60
+RateLimit: limit=3, remaining=0, reset=60
+Retry-After: 60
+```
 
-**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
+*When the limit is exceeded, the client receives a four twenty-nine with headers that say what the limit was, how much is left, and when to retry. With a limit of three, the fourth request gets this answer.*
 
-*Standard headers draft seven tells it to add the modern rate limit headers to responses. Legacy headers false turns off the old style ones.*
+**CLICK**
 
-*Every client is counted by its network address. Each request adds one to its counter. When the counter passes the limit, the middleware answers with a four twenty-nine, without calling the route.*
+Appears:
 
-**CLICK** *This is the response of the fourth request with limit three.*
+- It stops accidental loops, scrapers and password guessing from taking the service down.
+- Register it before the routes. A limit of 3 is for the demo: set it back, or you lock yourself out.
 
-*Look at the headers. Rate limit policy: three per sixty seconds. Rate limit: the limit is three, none remaining, and it resets in sixty seconds. And retry after: sixty, the standard header that tells a client how long to wait.*
-
-**CLICK** *It stops accidental loops, scrapers, and password guessing from taking the service down. Register it before the routes.*
-
-*A limit of three is for the demo. Leaving it there in development is how you lock yourself out. I say it before it happens.*
+*Register it before the routes, so it runs first. And a practical warning: a limit of three is only for the demo. Set it back, or you will lock yourself out of your own API.*
 
 ## SLIDE 26 · Three limits to know
 
-*Three limits to know.*
+**ON THE SLIDE**
 
-*Counters live in memory. They reset when the server restarts, and are not shared between copies of it.*
+| Limit | Meaning |
+|---|---|
+| Counters live in memory | they reset when the server restarts, and are not shared between copies of it |
+| Client = IP address | many students behind one network share one limit |
+| Behind a proxy | every request looks like it comes from the proxy until the app is told to trust it (Part VIII, hosting) |
 
-*The client is an IP address. Many students behind one network share one limit.*
+*Rate limits have three limitations that are good to know. The counters live in memory, so they reset on restart, and they are not shared between several copies of the server. The client is identified by an address, so many students on one network share the same limit. And behind a proxy, every request appears to come from the proxy, until the app is told to trust it.*
 
-*Behind a proxy, every request looks like it comes from the proxy, until the app is told to trust it.*
+**CLICK**
 
-**CLICK** *A good start, not a security system. Session eight adds a stricter limit on login only.*
+Appears:
 
-**DEEP DIVE · IF TIME** *Let us explain the three.*
+- A good start, not a security system. Session 8 adds a stricter limit on login only.
 
-*In memory: the counters are kept in the server's own memory. If you restart the server, everyone's counter is zero again. And if you run two copies of your server for more capacity, each copy counts separately, so a client could use the limit twice.*
-
-*By address: a limit per client means per IP address. If a whole university shares one network, all of its students share one limit, and one heavy user can block the others.*
-
-*Behind a proxy: many hosting services put a proxy in front of your server. Every request then arrives from the proxy's address. Without telling Express to trust the proxy and read the real address from a header, every user looks like the same one. We mention this again when we talk about hosting.*
-
----
+*So think of it as a good start, not a complete security system. In session eight we add a much stricter limit to the login route only.*
 
 ## SLIDE 27 · An undocumented API is a private API
 
-*One last thing before homework. Documentation.*
+**ON THE SLIDE**
 
-*Here is a table for your README. Method, path, body, success status, errors.*
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| GET | /books | - | 200 list | 400 bad limit |
+| GET | /books/:id | - | 200 book | 400 bad id, 404 |
+| POST | /books | { title, author, slug } | 201 book | 400 with field messages |
 
-**CLICK** *Plus how to run it: install, dot env dot example, npm run dev.*
+*An undocumented API is a private API. Nobody can use something they cannot understand. So you document it with a simple table: the method, the path, what to send, what you get on success, and which errors can occur. The three rows shown are enough for a small API.*
 
-*If nobody can learn how to use your API without asking you, it is a private API. Documentation is not a luxury. It is part of the product. In the demonstration session, I will want to see this table.*
+**CLICK**
+
+Appears:
+
+- A README table: method, path, body, success status, errors.
+- Plus how to run it: install, .env.example , npm run dev .
+
+*Put the table in your README. Add a few lines about how to run the project: install, copy the settings example, and start. That is the whole documentation of a small API.*
 
 ---
 
@@ -741,45 +949,175 @@ app.use(rateLimit({ windowMs: 60_000, limit: 100 }));  // 100 per minute
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
-## SLIDE 28 · Homework (the checklist on screen)
+---
 
-*Your homework. About an hour. Seven items.*
+## SLIDE 28 · Your project, with a contract
 
-**CLICK** *Zod on post: four hundred with field messages, one regex rule.*
+**ON THE SLIDE**
 
-**CLICK** *A central error handler. No stack traces in responses.*
+- Zod on POST: 400 with field messages, one regex rule
+- Central error handler: no stack traces in responses
+- 404 for missing records
+- express-rate-limit on the whole API (before the routes)
+- CORS for the origin your frontend runs from
+- README endpoint table
+- npm run typecheck passes. Push it
+- What does "done" look like? →
 
-**CLICK** *Four oh four for missing records.*
+Jessie's speech bubble: “Your homework!”
 
-**CLICK** *Express rate limit on the whole API, before the routes.*
+*Your homework brings the whole session together. The API validates input and answers clearly when it is wrong. It has one error handler that never leaks stack traces. Missing things give a four oh four. It has a rate limit. It allows the origin of your frontend. And it has a README table. Do the items in order and check each in Thunder Client.*
 
-**CLICK** *CORS for the origin your frontend runs from.*
+**CLICK**
 
-**CLICK** *A README endpoint table.*
+Appears:
 
-**CLICK** *Npm run typecheck passes. Push it.*
+- ✓
 
-**CLICK** *This is what done looks like.*
+Jessie's speech bubble: “Zod validation with field messages.”
 
-*Stretch, optional: limit and offset on your list endpoint.*
+*First, validation with clear messages.*
 
-*And remember: university courses come first. The homework is extra. If you are short on time, message me and we will make it smaller.*
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “A regex rule.”
+
+*One field with a pattern rule.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “The error handler, no stack traces.”
+
+*One error handler, and no stack traces.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “404 and a rate limiter.”
+
+*A four oh four for missing things, and the rate limiter.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “CORS for your frontend's origin.”
+
+*Your frontend's origin for CORS.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “The README table.”
+
+*The README table.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “That is what done looks like.”
+
+*And this is what done looks like: all the items complete, the type check clean, and a final push.*
 
 ## SLIDE 29 · Six myths, busted
 
-**CLICK** six times.
+**ON THE SLIDE**
 
-*CORS protects my API: it only tells browsers which pages may read answers. Curl ignores it. A regex without anchors is fine: abc one two three passes a letters-only check. I will write my own email regex: use z dot email. Two hundred with an error inside is fine: use four hundred, four oh four, five hundred. Send the stack trace, it helps: it helps attackers. Log it, send a generic message. Req dot body as NewBook is typed: a cast promises, a schema checks.*
+- myth
+- “CORS protects my API.”
+- truth
+- It only tells browsers which pages may read answers. curl ignores it.
+- myth
+- “A regex without anchors is fine.”
+- truth
+- abc123 passes a letters-only check. Anchor with ^ and $.
+- myth
+- “I will write my own email regex.”
+- truth
+- Use z.email(). Clever patterns are wrong and can hang.
+- myth
+- “200 with an error inside is fine.”
+- truth
+- Use 400, 404, 500. The status is the first thing read.
+- myth
+- “Send the stack trace, it helps.”
+- truth
+- It helps attackers. Log it, send a generic message.
+- myth
+- “req.body as NewBook is typed.”
+- truth
+- A cast promises. A schema checks. Parse, then use the result.
+- Click to flip the myths →
 
-## SLIDE 30 · Checkpoint
+Jessie's speech bubble: “Think you know?”
 
-*You made it. Session six is done.*
+*Six myths. Say the truth to yourself before I flip each card.*
 
-*Push your project and post it in the homework channel as S6.*
+**CLICK**
 
-*Next: PostgreSQL and real persistence. Please install PostgreSQL before Tuesday. Thank you.*
+Appears:
 
----
+Jessie's speech bubble: “Myth one…”
+
+*CORS protects browsers, not your API. A tool like curl ignores it.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth two…”
+
+*A pattern without anchors accepts strings that only contain the right part.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth three…”
+
+*Do not write your own email pattern. Use the built-in check.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth four…”
+
+*A success status with an error inside is a lie. Use a real status.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth five…”
+
+*A stack trace helps attackers. Log it, and send a generic message.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Six myths, busted!”
+
+*A cast promises, a schema checks. Parse the body, then use the result.*
+
+## SLIDE 30 · You made it! Session 6 ✓
+
+**ON THE SLIDE**
+
+- Push your project and post it in #homework as S6
+- Stuck? Tag me: @Jessie
+- Next: PostgreSQL (install it before Tuesday)
+
+*You made it! Push your project and post it in the homework channel with S six. Next time: PostgreSQL. Please install it before Tuesday. Thank you!*
+
 
 ---
 

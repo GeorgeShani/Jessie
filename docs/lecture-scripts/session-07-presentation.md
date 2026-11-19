@@ -14,12 +14,12 @@
 |---|---|
 | *Text in italics* | **Say this out loud**, word for word. Everything else is an instruction to you. |
 | **SLIDE 5** | Go to that slide. The number is in the bottom right of the deck. |
-| **CLICK** | Press the right arrow once. The next item appears. |
-| **EXPLAIN THE CODE** | The code is on the slide (or in the finished file). Explain it line by line from the italic text. The code is repeated here so you can read along. |
-| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
-| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
-| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+| **ON THE SLIDE** | What is on the screen right now, copied exactly: the text, the tables, and the code. It is there so you can see what the students see. Do not read it out. |
+| **CLICK** | Press the right arrow once. The lines under it are what appears. |
 | **ASK** | Ask the room, then count to five in your head. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+
+**Every code block in this script is a copy of a code block on a slide.** Nothing is shown here that is not on the screen, and nothing on the screen is missing here.
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
@@ -38,7 +38,7 @@
 |---|---|
 | 1 | Cover |
 | 2 | What we'll do |
-| 3 | "Is a JSON file a database?" |
+| 3 | Is a JSON file a database? |
 | 4 | The file store, under load |
 | 5 | Four limits of a file |
 | 6 | Tables, rows, columns |
@@ -62,162 +62,242 @@
 | 24 | Only the store changes |
 | 25 | Same test, different store |
 | 26 | The usual mistakes |
-| 27 | Homework (the checklist on screen) |
+| 27 | Real tables |
 | 28 | Six myths, busted |
-| 29 | Checkpoint |
+| 29 | You made it! Session 7 ✓ |
 
 ---
 
 ## SLIDE 1 · Cover
 
-*Welcome back. This is session seven: PostgreSQL and real persistence.*
+**ON THE SLIDE**
 
-*The pinned sentence: the ORM will faithfully execute your bad schema. We will see why at the end.*
+- Node.js · JavaScript on the server
+- Session 7
+- PostgreSQL and Real Persistence
+- Tue 8 Dec · 20:00
+- CS534 · optional workshop
+
+*Welcome to session seven. Today we replace the JSON file with a real database, PostgreSQL, and learn how to design the data that goes into it.*
+
+**CLICK**
+
+Appears:
+
+- The ORM will faithfully execute your bad schema.
+
+*The sentence for today: the O R M will faithfully execute your bad schema. A tool cannot rescue a bad design. So most of today is about designing the data well.*
 
 ## SLIDE 2 · What we'll do
 
-**CLICK** six times.
+**ON THE SLIDE**
 
-**CLICK** *One: why a database. The limits of a JSON file, shown, not told.*
+Jessie's speech bubble: “Welcome back!”
 
-**CLICK** *Two: model the data. Tables, types, keys, constraints, relationships.*
+*Welcome back! The plan for today.*
 
-**CLICK** *Three: SQL. Select, insert with returning, and a join.*
+**CLICK**
 
-**CLICK** *Four: connect from Node. The pg package, a pool, and database URL.*
+Appears:
 
-**CLICK** *Five: parameterized queries. SQL injection, then the fix.*
+- 1
+- Why a database
+- the JSON file's limits, shown, not told
 
-**CLICK** *Six: indexes and transactions. One paragraph each, one demo.*
+Jessie's speech bubble: “First: why a database.”
 
-*A quick review of session six. I look for two things. A regex with no anchors. And a rate limiter registered after the routes.*
+*First we break our file store, to see with our own eyes why we need a database.*
 
-## SLIDE 3 · "Is a JSON file a database?"
+**CLICK**
+
+Appears:
+
+- 2
+- Model the data
+- tables, types, keys, constraints, relationships
+
+Jessie's speech bubble: “Then: tables, keys, constraints.”
+
+*Then modelling: tables, keys, rules, and relationships.*
+
+**CLICK**
+
+Appears:
+
+- 3
+- SQL
+- SELECT , INSERT ... RETURNING , JOIN
+
+Jessie's speech bubble: “Then: SQL and a JOIN.”
+
+*Then SQL itself, the language for asking questions of data, including joining tables.*
+
+**CLICK**
+
+Appears:
+
+- 4
+- Connect from Node
+- pg , a pool, DATABASE_URL
+
+Jessie's speech bubble: “Then: connect from Node.”
+
+*Then connecting from Node, with a pool of connections.*
+
+**CLICK**
+
+Appears:
+
+- 5
+- Parameterized queries
+- SQL injection, then the fix
+
+Jessie's speech bubble: “Then: injection, and transactions.”
+
+*Then the most important safety rule: never put user input into SQL text. We will see the attack first.*
+
+**CLICK**
+
+Appears:
+
+- 6
+- Indexes and transactions
+- one paragraph each, one demo
+
+Jessie's speech bubble: “And your schema!”
+
+*And indexes and transactions, briefly. Your homework is to design your own schema.*
+
+## SLIDE 3 · Is a JSON file a database?
+
+**ON THE SLIDE**
+
+Jessie's speech bubble: “Is a JSON file a database?”
 
 *A question. Is a JSON file a database?*
 
-**ASK** Wait.
+**ASK** *Type yes or no in the chat.* Wait.
 
-**CLICK** *Nope.*
+**CLICK**
 
-**CLICK** *Let us break it first, then explain why.*
+Appears:
+
+- Nope.
+
+Jessie's speech bubble: “Nope!”
+
+*No.*
+
+**CLICK**
+
+Appears:
+
+- Let's break it first, then explain why.
+
+Jessie's speech bubble: “It breaks when requests overlap.”
+
+*It looks like one, and for one user at a time it behaves like one. But let us break it first, and then I will explain why it breaks.*
 
 ## SLIDE 4 · The file store, under load
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 // Twenty POST /books requests, sent at the same moment (Promise.all)
 const statuses = await Promise.all(
   Array.from({ length: 20 }, (_, i) => post({ title: `Book ${i + 1}` })),
 );
 ```
 
-*Here is a script. It sends twenty post requests, all at the same moment, with Promise dot all.*
+*Here is the experiment. We send twenty creation requests at the same moment, which is exactly what happens when twenty users click at the same second. The code uses the all pattern from session two to start them together, and creates one book per request.*
 
-*And then it counts how many were stored.*
+**CLICK**
 
-**CLICK** *Every request said created. Two hundred one. But stored: one of twenty. The file holds one book.*
-
-**CLICK** *All twenty handlers read the same old file. Each added one book. And the last write wiped out the rest. This is session two's event loop, interleaving real work.*
-
-*We will run this live in a moment. First, why a database.*
-
-**DEEP DIVE · CORE** *Let me explain exactly how the data is lost, step by step, because it is the heart of this session.*
-
-*Each request does three things: read the whole file, add its book to the list in memory, and write the whole list back. Each step takes time, and while one request waits for the file, the event loop starts another request.*
-
-*So twenty requests arrive together. All twenty read the file, and all see the same empty list. Each one adds its own single book to its own copy of the list. Then each one writes back its list, which contains exactly one book. The first write saves one book. The second write replaces the file with a different list with one book. And so on. The last writer wins, and the file ends with one book. Nineteen books are lost.*
-
-*And every request answered two oh one. Every client was told: created. Nobody knows that the data is gone. That is the worst kind of bug: silent data loss.*
-
-*It is not a bug in Node. It is a fact about reading a whole file, changing it, and writing it back, when several things happen at the same time. A database is built to solve this.*
-
-**EXPLAIN THE CODE**
-
-
-*Base is the address of the server. It can be overridden by an environment variable, otherwise localhost three thousand.*
-
-*Then twenty requests. Array dot from with an object that has length twenty creates an array of twenty empty slots. The second argument is a function that runs for each slot: underscore for the unused value, and i for the index, from zero to nineteen. For each slot I send a fetch: a post to slash books, with a JSON header, and a JSON body: a book with the title Book, number i plus one, an author, and a slug book dash number. Dot then takes only the status number from the response. So I get twenty promises, each resolving to a status.*
-
-*Promise dot all waits for all twenty, which were started at the same moment. Statuses is the array of twenty status numbers.*
-
-*Then I fetch the list of books and parse the JSON. As, in curly brackets, is a type assertion for the result: I say it is a list of objects with a slug. Here it is fine, because it is a demo script.*
-
-*Then two prints. First, the distinct statuses: new Set of statuses removes duplicates, and the three dots turn it back into an array, and join makes it text. So if all twenty were two oh one, it prints just 201. Second: how many of the stored books have a slug starting with book dash. That is the count of stored books out of twenty.*
-
-**CLICK** *(slide 4)* *All twenty handlers read the same old file. Each added one book. The last write wiped out the rest. This is session two, the event loop, interleaving real work.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+Appears:
 
 ```text
 statuses: 201            every request said "created"
 stored:   1 of 20        the file holds ONE book
 ```
 
+*Look at the result. Every one of the twenty requests got a success answer, a created. But when we look at the file, only one book is in it.*
+
+**CLICK**
+
+Appears:
+
+- All twenty handlers read the same old file , each added one book, and the last write wiped out the rest . This is session 2's event loop, interleaving real work.
+
+*Here is what happened. All twenty handlers read the same old file, each added its own book to its own copy, and each wrote the file back, so each write replaced the previous one. The last one won and the nineteen others vanished, silently. This is the event loop of session two interleaving real work, and it shows that a file store cannot handle simultaneous writes.*
+
 ## SLIDE 5 · Four limits of a file
 
-*Four limits of a file.*
+**ON THE SLIDE**
 
-*One: every save rewrites the whole file. One book changed, ten thousand written.*
+- Every save rewrites the whole file. One book changed, ten thousand written.
+- Overlapping requests lose writes (the demo you just saw).
+- A crash mid-write leaves a broken file. Half a JSON document does not parse.
+- No way to ask a question. To find one book you load all of them.
 
-*Two: overlapping requests lose writes. You just saw it.*
+*A file has four limitations. Each time you save, you rewrite the entire file, even for a change of one value. Overlapping writes can lose data, as we just saw. A crash in the middle of writing leaves a corrupted half file, which cannot be parsed. And you cannot ask a question: to find one thing, you have to load everything.*
 
-*Three: a crash mid-write leaves a broken file. Half a JSON document does not parse.*
+**CLICK**
 
-*Four: no way to ask a question. To find one book, you load all of them.*
+Appears:
 
-**CLICK** *A database gives you safe concurrent writes, querying without loading everything, rules that refuse bad data, and surviving a crash.*
+- A database gives you: safe concurrent writes, querying without loading everything, rules that refuse bad data, and surviving a crash.
 
-**DEEP DIVE · CORE** *What is a database, really?*
-
-*A database is a separate program, a server, whose only job is to store data safely and answer questions about it. Your Node program does not touch the data files. It sends requests to the database server over the network, even if it is on the same computer, and the database answers. PostgreSQL is one of the most respected databases in the world. It is free, open source, and over thirty years old.*
-
-*It is a relational database. Relational means the data lives in tables, with rows and columns, and the tables are related to each other. You talk to it in a language called SQL, structured query language.*
-
-*The key promises: it handles many clients at the same time, without losing data. It can find one row among millions using an index, without reading everything. It enforces rules about the data. And it writes to disk in a way that survives a crash: if the power fails in the middle of a write, either the write fully happened, or it did not happen at all.*
-
-*That is limit number two, live. A file cannot do this safely.*
-
----
+*A database solves all four: it handles simultaneous writes safely, answers questions without loading everything, refuses invalid data, and survives crashes.*
 
 ## SLIDE 6 · Tables, rows, columns
 
-*Tables, rows, columns.*
+**ON THE SLIDE**
 
-*A table is one kind of thing. Books. A row is one book. A column is one fact about every book, with one type.*
+| id | title | slug | author_id |
+|---|---|---|---|
+| 1 | Dune | dune | 1 |
+| 2 | Dune Messiah | dune-messiah | 1 |
+| 3 | Solaris | solaris | 2 |
 
-*Every column has a type. The database refuses a value of the wrong type.*
+- A table is one kind of thing ( books ). A row is one book. A column is one fact about every book, with one type .
+- Every column has a type. The database refuses a value of the wrong type.
 
-**CLICK** *One table per noun. If you are tempted to put two things in one table, you want two tables.*
+*Now the vocabulary. A table is a collection of one kind of thing, here books. A row is one specific book. A column is one fact that every book has, such as the title, and every column has a type. The example table has an id for each book, a title, a short name for use in addresses, and the id of the author. The database refuses a value of the wrong type.*
 
-**DEEP DIVE · CORE** *Think of a spreadsheet. A table is one sheet. The columns are the headings at the top, each with a fixed type: text, whole number, date. Each row below is one record.*
+**CLICK**
 
-*But unlike a spreadsheet, the database enforces the types and the rules. You cannot put the word banana in a number column. And you can ask questions across many sheets at once, which we do with a join.*
+Appears:
 
-*Why one table per noun? Because mixing two kinds of things in one table causes repetition and mistakes. If the book table also holds the author's name and birth year, and an author has ten books, you store the same name ten times. If it changes, you must update ten rows, and you will forget one. Putting authors in their own table, and pointing to them, solves it.*
+- One table per noun. If you are tempted to put two things in one table, you want two tables.
+
+*One table for each kind of thing. If you feel tempted to put two different things into one table, it is a sign that you need two tables.*
 
 ## SLIDE 7 · Types worth knowing
 
-*Types worth knowing.*
+**ON THE SLIDE**
 
-*Text, for names, titles, slugs. Integer, for counts and ids. Boolean for yes or no. Numeric with two decimals for money, never float for money. And timestamp with time zone, for any point in time. Always with time zone.*
+| Type | For | Note |
+|---|---|---|
+| text | names, titles, slugs | no length limit to guess |
+| integer | counts, ids | whole numbers |
+| boolean | yes/no flags | true / false |
+| numeric(10,2) | money | exact decimals. Never float for money |
+| timestamptz | any point in time | always with time zone |
+| uuid | ids that must not be guessable | random, 36 characters |
 
-**CLICK** *The one rule: never store time as text, and never without a time zone.*
+*The types you will use most are in this table. I will highlight the choices that people get wrong. Text has no length limit to guess, so use it for names and titles. Never store money as a floating point number, because small rounding errors appear. Use an exact decimal type. And always store a moment in time with its time zone, never as plain text.*
 
-**DEEP DIVE · CORE** *A few details.*
+**CLICK**
 
-*Text. In PostgreSQL, text holds any length of text. You do not need to guess a maximum length, like in some other databases.*
+Appears:
 
-*Integer holds whole numbers up to about two billion. For bigger, there is big integer.*
+- Never store a time as text or without a time zone. timestamptz , every time.
 
-*Numeric for money, with exact decimals. Floating point numbers, like in JavaScript, cannot represent some decimals exactly. Zero point one plus zero point two is not exactly zero point three. For money, a tiny error is unacceptable. So we use numeric, which is exact.*
-
-*Timestamp with time zone. It stores a moment in time, internally in UTC, the universal time. When you read it, it can be shown in any time zone. A timestamp without a time zone is just a clock reading with no meaning: is it Tbilisi time, or London time? You will get wrong answers when two places are involved. The rule is simple: always use timestamp with time zone. We write it as timestamptz.*
+*A good rule: time is always stored with the time zone, everywhere, every time.*
 
 ## SLIDE 8 · Keys: primary and foreign
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```sql
 CREATE TABLE authors (
@@ -232,23 +312,27 @@ CREATE TABLE books (
 );
 ```
 
-*Keys.*
+Highlighted now: lines 1-4
 
-**CLICK** *A primary key identifies one row. It is unique and never empty.*
+*Now keys. Look at the first table. Each author has an id that the database generates automatically, and this id is the primary key: the unique identity of that row. The name must exist and must be unique, so no two authors are the same.*
 
-**CLICK** *A foreign key points at a row in another table. It is how tables are linked. And referential integrity means: a foreign key must point at something that exists. No book points at an author who is gone.*
+**CLICK**
 
-**DEEP DIVE · CORE** *The primary key is the identity of a row. Like a passport number. No two rows have the same, and it is never empty. It is how everything else refers to the row. In our tables it is a column called id, a whole number that the database assigns itself, one, two, three.*
+Highlighted now: lines 6-12
 
-*A foreign key is a column that holds the primary key of another table's row. In the books table, author id holds the id of a row in the authors table. That is the link. We say: references authors. The database then guarantees that the link is valid: you cannot save a book with an author id that does not exist, and you cannot delete an author that still has books. That guarantee is called referential integrity.*
+*The second table, the books, has its own id and a title that must exist. The last column is the interesting one: it stores the id of an author, and it is declared to refer to the authors table. That is a foreign key: a promise that this number is the id of a real author.*
 
-*Without it, your data rots slowly. Books pointing at deleted authors. Orders pointing at users who do not exist. You discover it months later, when a page crashes. A foreign key makes it impossible.*
+**CLICK**
+
+Highlighted now: all the lines
+
+*Together, the two tables express a relationship, and the database enforces it. It will not allow a book to point to an author that does not exist.*
 
 ## SLIDE 9 · Constraints: the database refuses
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```sql
+```text
 title      text NOT NULL,                       -- a value is required
 slug       text NOT NULL UNIQUE,                -- no two rows share it
 CHECK (length(title) > 0),                      -- a rule about the value
@@ -256,31 +340,46 @@ slug       text CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),   -- a regex rule
 created_at timestamptz NOT NULL DEFAULT now()   -- filled in if you omit it
 ```
 
-*Constraints. The database refuses bad data.*
+Highlighted now: lines 1
 
-**CLICK** *Not null: a value is required. Unique: no two rows share it. Check: a rule about the value. Check length of title greater than zero. And a regex rule for the slug. Created at: a default of now.*
+*Constraints are rules that the database itself enforces, so even a buggy program cannot break them. The first example says that a value is required. Each rule guards against a different mistake.*
 
-**CLICK** *The point: the database refuses bad data even when your code forgets. Session eight relies on unique for email addresses.*
+**CLICK**
 
-**DEEP DIVE · CORE** *A constraint is a rule that the database enforces on every write.*
+Highlighted now: lines 2
 
-*Not null means the column must have a value. Unique means no two rows may have the same value in that column. A check is a condition that must be true, for example the length of the title is greater than zero. A default is the value used when you do not provide one, for example now for the creation time.*
+*The second says that no two rows may have the same value in this column, which is what we want for a short name that appears in addresses.*
 
-*Why repeat rules that your code already checks with Zod? Because your code is not the only way data enters. A script, a colleague with a SQL client, a bug in another service. The database is the last line of defence. Rules in the database cannot be forgotten and cannot be bypassed. We call this defence in depth.*
+**CLICK**
+
+Highlighted now: lines 3
+
+*The third checks a condition about the value, here that the title is not empty. And the others on the slide are more of the same: a pattern rule using a regular expression, and a column that fills itself with the current time if you leave it out. Constraints are your last line of defence, behind validation.*
 
 ## SLIDE 10 · Relationships: one-to-many
 
-*One-to-many.*
+**ON THE SLIDE**
 
-*One author, many books. The foreign key lives on the many side: books dot author id. This is the most common relationship there is.*
+- one author, many books
+- authors (1) ← books (many)
+- The foreign key lives on the "many" side : books.author_id .
+- This is the most common relationship there is.
+- what it cannot be
+- An author’s books cannot be a column in authors holding a list. A cell holds one value.
 
-**CLICK** *And what it cannot be: an author's books cannot be a column in authors holding a list. A cell holds one value.*
+*The most common relationship is one-to-many: one author has many books. And the rule for where to put the link is the important part. The reference is stored on the many side: each book holds the id of its author. Why not the other way around? Because a single cell holds a single value, so you cannot store a list of books in one author's row.*
 
-*Rule of thumb: ask, how many of X does one Y have? The foreign key goes on the table with many.*
+**CLICK**
+
+Appears:
+
+- Rule of thumb: ask "how many of X does one Y have?" The foreign key goes on the table with many .
+
+*A useful rule of thumb: ask how many of one thing does the other thing have? The reference goes in the table whose rows are the many.*
 
 ## SLIDE 11 · Many-to-many: a junction table
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```sql
 -- a book can have many tags, a tag can be on many books
@@ -291,31 +390,18 @@ CREATE TABLE book_tags (
 );
 ```
 
-*Many-to-many. A book can have many tags. A tag can be on many books.*
+- Never
+- tags = "scifi,classic" in one column. It looks convenient and breaks fast: no integrity, no search, no counting.
+- Always
+- A junction table with two foreign keys. There is no other way to model it.
 
-*The only way is a junction table, with two foreign keys.*
+*What about many-to-many, like books and tags? A book can have many tags, and a tag can be on many books. The solution is a third table, called a junction table, whose rows are pairs: one book, one tag. Each side is a reference, and the two together make the key.*
 
-**CLICK** *Never store tags as a comma list in one column. It looks convenient and breaks fast. No integrity, no search, no counting.*
-
-**DEEP DIVE · IF TIME** *A junction table has one row for each pair. To say that book seven has the tag classic, you add a row with book id seven and tag id two. A book with three tags has three rows. A tag on five books has five rows.*
-
-*Both columns are foreign keys, so both sides must exist. And the pair is usually the primary key, so you cannot add the same tag twice to the same book.*
-
-*Why not a comma-separated list, like classic comma scifi? Because you cannot ask the database for all books tagged classic, without parsing text in every row. You cannot count tags. You cannot make sure a tag exists. And renaming a tag means rewriting every row. The junction table makes all of these simple.*
+*The right side warns against the shortcut: putting a comma separated list into a single column. It looks convenient, and breaks quickly. There is no integrity, you cannot search properly, and you cannot count. A junction table is the only correct way.*
 
 ## SLIDE 12 · schema.sql, in full
 
-*Now we design a schema together. I share a blank file.*
-
-*For the demo: a book has a title, a slug, and one author. An author has a name, and can have many books.*
-
-**ASK** *What tables do we need? What goes in each?* Let two students disagree. Adjudicate openly. The arguing is the lesson.
-
-*Include a unique or a check constraint.*
-
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**ON THE SLIDE**
 
 ```sql
 DROP TABLE IF EXISTS books;
@@ -335,39 +421,21 @@ CREATE TABLE books (
 );
 ```
 
-*Line one and two. Drop table if exists removes a table, if it is there, so I can run the file again and again. I drop books first, because books depends on authors. You must drop the dependent table first.*
+*This is the complete schema for the demo, and it brings together everything we have discussed. Look at the second table: every column has a type, and several have rules. The title must exist and must not be empty. The short name must be unique and must match a pattern. The author reference must exist. And the creation time fills itself in.*
 
-*Create table authors. A table with two columns.*
+*The two lines at the top drop the tables if they exist, so that we can run the file repeatedly during development.*
 
-*Id: integer, generated always as identity, primary key. Generated always as identity means the database creates the number itself, one, two, three, automatically. You never write it. Primary key means it identifies the row, unique and not empty.*
+**CLICK**
 
-*Name: text, not null, unique. Required, and no two authors with the same name.*
+Appears:
 
-*Create table books. Seven things.*
+- The DROP lines are for development: the data is fake. Real data would need a migration.
 
-*Id, the same as before.*
-
-*Title: text, not null, and a check: the length of the title is greater than zero. So an empty title is refused by the database.*
-
-*Slug: text, not null, unique, and a check with the tilde operator. In PostgreSQL, the tilde means: matches this regular expression. It is the same slug pattern from session six. So the database repeats the rule from our Zod schema.*
-
-*Author id: integer, not null, references authors of id. That is the foreign key. This column holds the id of a row in authors. And the database checks that it exists.*
-
-*Created at: timestamp with time zone, not null, default now. If I do not provide a time, the database writes the current moment.*
-
-*Read it out. The foreign key lives on the many side. Timestamp with time zone, never text, for a time. And the database repeats the slug rule, so it refuses bad data even when the code forgets.*
-
-**CLICK** *The drop table lines are there because in development the data is fake. Real data would need a migration.*
-
-**IF A STUDENT ASKS** *"What is a migration?"*
-
-*A script that changes an existing database from one structure to the next, while keeping the data. For example, adding a column to a table that already has thousands of rows. In production you never drop and recreate. Migrations are a topic for later, and tools like Prisma and Drizzle help with them.*
-
----
+*Dropping tables is acceptable in development because the data is fake. With real data, you would need a migration, which is outside this course.*
 
 ## SLIDE 13 · Reading: SELECT
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```sql
 SELECT id, title, slug        -- which columns
@@ -377,29 +445,25 @@ ORDER BY title                -- in what order
 LIMIT 20;                     -- how many
 ```
 
-**CLICK** *Select the columns you want.*
+Highlighted now: lines 1
 
-**CLICK** *From which table.*
+*Now to the language for asking questions. A select statement reads like a request in English. First you say which columns you want.*
 
-**CLICK** *Where: which rows.*
+**CLICK**
 
-**CLICK** *Order by: in what order.*
+Highlighted now: lines 2
 
-**CLICK** *Limit: how many.*
+*Then from which table.*
 
-*Five clauses, and you can ask a database almost any question.*
+**CLICK**
 
-**DEEP DIVE · CORE** *SQL reads almost like English. Select id, title, slug: which columns I want. From books: from which table. Where author id equals one: only the rows that satisfy this condition. Order by title: sorted by title. Limit twenty: at most twenty rows.*
+Highlighted now: lines 3
 
-*The clauses always come in this order: select, from, where, order by, limit. Everything after select is optional except from.*
-
-*Where can use comparisons: equals, greater than, and combinations with and, or, not. And there are helpers like like for text patterns, and in for a list of values.*
-
-*Notice that SQL says what you want, not how to get it. The database decides the best way. That is called declarative, and it is why SQL has lasted fifty years.*
+*Then which rows, with a condition. And the rest of the query, sorting and a limit, are optional extras. The order is always the same, so once you know the pattern, you can read any query.*
 
 ## SLIDE 14 · Writing: INSERT, UPDATE, DELETE
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```sql
 INSERT INTO books (title, slug, author_id)
@@ -413,64 +477,25 @@ WHERE id = 1;                         -- without WHERE: every row
 DELETE FROM books WHERE id = 1;       -- without WHERE: every row
 ```
 
-*Writing.*
+Highlighted now: lines 1-3
 
-*Insert adds rows. Update changes rows. Delete removes rows.*
+*Writing is the second half. An insert adds a row. The interesting part is the last line: it asks the database to give back the new row, which is how you learn the id that the database generated.*
 
-**CLICK** *And one trick: returning. Insert, with returning id, gives you back the new row's id in the same query.*
+**CLICK**
 
-*Always put a where on update and delete. Without it, you change or delete every row.*
+Highlighted now: lines 5-7
 
-**DEEP DIVE · CORE** *Insert into books, the list of columns, values, and the list of values. If a column has a default, or the database fills it, like the id, you leave it out.*
+*An update changes existing rows. Pay attention to the comment: without a condition, it changes every row in the table. It is one of the most expensive mistakes in databases.*
 
-*Update books set title equals something where id equals one. Set says what to change. Where says which rows. Forget the where, and every row in the table changes. That is a classic disaster. Always type the where first, then the set.*
+**CLICK**
 
-*Delete from books where id equals one. Same warning.*
+Highlighted now: lines 9
 
-*And returning is a PostgreSQL feature that saves a trip. After an insert, you usually need the new id. Instead of inserting and then asking, you write returning id at the end, and the database sends back the id of the row it just created, in the same answer.*
-
-**EXPLAIN THE CODE**
-
-
-*Import pg. Then I create a new pool, with one option: the connection string, read from the environment. The pool is exported, so other files can import it. This is the only place where connections are created.*
-
-*Nothing connects yet. The pool opens connections lazily, when the first query runs.*
-
-**EXPLAIN THE CODE**
-
-
-*This script applies the schema without needing the psql program.*
-
-*It reads the text of schema dot sql, built from this file's own folder. Pool dot query sends that SQL text to the database, which runs all the statements in it. Then I print a message. And pool dot end closes all the connections. Without it, the script would not end, because open connections keep the program alive.*
-
-**EXPLAIN THE CODE**
-
-
-*The first statement adds two authors. I name the column, name, and give two rows of values, separated by a comma. The id is not written: the database generates it, so Frank Herbert is one, and Stanislaw Lem is two.*
-
-*The second adds three books. The columns are title, slug, and author id. Dune and Dune Messiah point to author one. Solaris points to author two. The foreign key checks that those authors exist. Created at is not written: its default is now.*
+*And delete removes rows, with the same warning. Always write the condition first, then the rest.*
 
 ## SLIDE 15 · JOIN: two tables, one answer
 
-*A join. Two tables, one answer.*
-
-*Select title and name. From books. Join authors on authors dot id equals books dot author id.*
-
-**CLICK** *Each book appears next to its author's name.*
-
-**CLICK** *The join follows the foreign key.*
-
-**CLICK** *One join is enough for today.*
-
-**DEEP DIVE · CORE** *Our data lives in two tables, but a question often needs both: the title of the book, and the name of its author. A join combines rows from two tables, matching them on a condition.*
-
-*From books b join authors a on a dot id equals b dot author id. B and a are short names, aliases, for the two tables, so I do not repeat the long names. The word on introduces the matching rule: take each book, and find the author whose id equals the book's author id. The result is one row per book, with the columns from both tables side by side.*
-
-*A book with no author would not appear, because there is nothing to match. In our schema, every book has an author, because the foreign key is not null.*
-
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**ON THE SLIDE**
 
 ```sql
 SELECT b.title, a.name
@@ -479,39 +504,100 @@ JOIN authors a ON a.id = b.author_id
 ORDER BY b.title;
 ```
 
-*Select the book's title and the author's name. From books, called b. Join authors, called a, matching rows where the author's id equals the book's author id. Order by title.*
+Jessie's speech bubble: “A JOIN answers a real question.”
+
+*Now the feature that makes relational databases powerful: a join. The question we want to answer is: which author wrote each book? The books table has only an author number, and the name is in the authors table. The query matches each book to its author using the foreign key.*
+
+**CLICK**
+
+Appears:
+
+| title | name |
+|---|---|
+| Dune | Frank Herbert |
+| Dune Messiah | Frank Herbert |
+| Solaris | Stanislaw Lem |
+
+Jessie's speech bubble: “Match each book to its author.”
+
+*And here is the result: each book next to the name of its author. Two tables turned into one useful answer.*
+
+**CLICK**
+
+Appears:
+
+- Every book next to its author. b and a are short names (aliases). ON says which columns match.
+
+Jessie's speech bubble: “Rows from two tables, side by side.”
+
+*The short names in the query are called aliases, which save typing. And the condition after the join keyword says which columns must match.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “The foreign key does the matching.”
+
+*The foreign key does the matching. This is why we designed the tables carefully.*
 
 ## SLIDE 16 · The key refuses
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```sql
+```text
 DELETE FROM authors WHERE id = 1;     -- Frank Herbert still has books
 ```
 
-**CLICK** *That refusal is a feature. No book is left pointing at an author who is gone.*
+Jessie's speech bubble: “Delete a parent that has children.”
 
-**CLICK** *The same family of errors for the other constraints: books title check, books slug check, books slug key.*
+*Let us see the database protect us. We try to delete an author who still has books.*
 
----
+**CLICK**
+
+Appears:
+
+- psql
+
+```text
+ERROR: update or delete on table "authors" violates foreign
+key constraint "books_author_id_fkey" on table "books"
+```
+
+Jessie's speech bubble: “The foreign key refuses.”
+
+*The database refuses, and the error even names the constraint that was violated.*
+
+**CLICK**
+
+Appears:
+
+- No book is left pointing at an author who is gone. The same family of errors for the other constraints: books_title_check , books_slug_check , books_slug_key .
+
+Jessie's speech bubble: “That refusal is a feature.”
+
+*Nothing is left pointing at an author who is gone. This refusal is a feature, not a problem. The same family of errors appears for every other constraint we declared, and the error message names the exact rule.*
 
 ## SLIDE 17 · An index is a sorted shortcut
 
-*Indexes. One paragraph.*
+**ON THE SLIDE**
 
-*An index is a sorted shortcut to rows. It is used by columns you filter or join on. A primary key and a unique constraint create one for you.*
+- Without an index, WHERE slug = 'dune' reads every row. With one, it jumps to the row.
+- A primary key and a UNIQUE constraint create one for you.
+- Add one on columns you often filter or join on : CREATE INDEX ON books (author_id);
 
-**CLICK** *Do not index everything. Each index slows every write. Index what you filter or join on.*
+*Indexes in one idea. Without an index, finding a row means checking every row. With an index, the database can jump straight to the right place, like the index of a book. Primary keys and unique rules create one for you. You add one yourself for columns that you often filter or join on.*
 
-**DEEP DIVE · IF TIME** *Imagine looking for a name in a phone book. If the names are in alphabetical order, you can jump to the right page. If they are in random order, you must read every line. An index is that alphabetical order, kept up to date by the database.*
+**CLICK**
 
-*Without an index, a query like where slug equals dune reads every row in the table. With ten rows, nobody notices. With ten million, it takes seconds. With an index on slug, it jumps straight to the row.*
+Appears:
 
-*The cost: every insert, update, and delete must also update the index. So an index makes reads faster and writes slower, and uses space. Index the columns you search or join by often, not everything.*
+- Do not index everything. Every index makes every write slower, because it must be updated too.
+
+*But do not index everything. Every index must be updated on every write, so too many indexes make writes slower.*
 
 ## SLIDE 18 · All or nothing
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```sql
 BEGIN;
@@ -521,53 +607,54 @@ ROLLBACK;                         -- the new author is gone too
 -- COMMIT;                        -- would make both permanent
 ```
 
-*Transactions. One paragraph.*
+Highlighted now: lines 1
 
-**CLICK** *Two writes that must succeed together go between begin and commit.*
+*Transactions: all or nothing. The example has four steps. First we say: start a transaction.*
 
-**CLICK** *If anything fails, rollback leaves nothing behind. In pg, that means taking one client from the pool, running the statements on it, and releasing it.*
+**CLICK**
 
-**DEEP DIVE · CORE** *A classic example: moving money. Take a hundred from account A, and add a hundred to account B. If the program crashes after the first step, the money has vanished. A transaction makes both steps one unit: all or nothing.*
+Highlighted now: lines 2-3
 
-*You write begin, then the statements, then commit. If anything goes wrong, you write rollback, and the database undoes everything since begin, as if it never happened. During the transaction, other users do not see half-done changes.*
+*Then two changes: create an author, and then a book. The book fails because its short name already exists.*
 
-*In our app, creating a book can mean two writes: insert the author, if new, and insert the book. If the second fails, we do not want a leftover author. A transaction guarantees it.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Highlighted now: lines 4
 
-
-*First I print the list of authors. Then I try to create a book with a brand new author, Brand New Author, but with a slug that already exists, dune. The first insert, the author, will succeed. The second insert, the book, will fail, because the slug must be unique.*
-
-*In the catch, I print the error message. Then I print the authors again.*
-
-*If there were no transaction, Brand New Author would be left in the table, an author with no books. With the transaction, the failure triggered the rollback, and the author insert was undone.*
+*Because of the failure, we undo everything. The new author, which was created successfully, disappears as well. A transaction makes several steps behave like one: either all of them happen or none.*
 
 ## SLIDE 19 · A pool, not a connection per request
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 import pg from "pg";
 
 // One pool for the whole program
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 ```
 
-*Connecting from Node. The pg package.*
+- Opening a connection is slow and the server allows only so many. A pool keeps a few open and lends them out.
+- pool.query(...) borrows one, runs the query, returns it. pool.connect() borrows one for a transaction .
+- The connection string lives in .env as DATABASE_URL , never in the code.
 
-*Use a pool. One pool for the whole program, not one connection per request. A new connection per request exhausts the database.*
+*Now Node. The first rule: one pool of connections for the entire program. Opening a connection is slow, and a database accepts only a limited number of them. A pool keeps some open and lends them out. Using the pool to run a query borrows a connection and returns it. For a transaction, you borrow one and hold it until the end.*
 
-**DEEP DIVE · CORE** *Opening a connection to a database takes time, and the database can only handle a limited number of connections at once. If each web request opened a new connection, a busy server would soon exceed the limit.*
+*The address of the database comes from the environment, never from the code.*
 
-*A pool is a small set of connections, opened once, and shared. When your code runs a query, it borrows a connection, uses it, and gives it back automatically. The next query reuses it. By default the pg pool keeps up to ten connections. Requests wait for a free one if all are busy.*
+**CLICK**
 
-*So: one pool for the whole program, created once at startup, in one file, imported everywhere.*
+Appears:
+
+- A new client per request exhausts the connections fast. Everything hangs.
+
+*A new connection for every request is a classic bug. The connections run out quickly, and everything hangs.*
 
 ## SLIDE 20 · The environment, again
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```bash
+```text
 # .env            (never committed)
 DATABASE_URL=postgres://user:password@localhost:5432/books
 
@@ -575,25 +662,22 @@ DATABASE_URL=postgres://user:password@localhost:5432/books
 DATABASE_URL=postgres://user:password@localhost:5432/books
 ```
 
-```json
+```text
 "db:init": "tsx --env-file=.env src/init-db.ts"
 ```
 
-*The connection string goes in the environment. Database URL. Never in the code. It goes in dot env, which dot gitignore already covers, and an entry goes in dot env dot example, with no real password.*
+- npm run db:init applies schema.sql without needing psql .
+- A hosted database (Neon, Supabase) gives you a connection string to paste: same variable.
 
-**DEEP DIVE · CORE** *Let us read a connection string: postgres colon slash slash user colon password at localhost colon five four three two slash books.*
-
-*Postgres: the protocol. User and password: the login. At localhost: the computer where the database runs. Five four three two: the port, the default for PostgreSQL. And slash books: the name of the database. It is one text that holds everything a program needs to connect.*
-
-*It contains a password, so it is a secret: it lives in dot env and never in Git, exactly as in session one.*
-
----
+*The address of your database contains a password, so it follows the rules from session one. The real value goes in the settings file that is never committed. A copy without real values goes in the example file that is committed. And a small script can create the tables from the schema file without needing any other tool. A hosted database provider simply gives you an address to paste.*
 
 ## SLIDE 21 · The client writes your SQL
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+- Concatenation
+
+```js
 const slug = "nope' OR '1'='1";
 pool.query(
   `SELECT title FROM books
@@ -601,49 +685,56 @@ pool.query(
 );
 ```
 
-```ts
+- Parameterized
+
+```sql
 pool.query(
   "SELECT title FROM books WHERE slug = $1",
   [slug],
 );
 ```
 
-*Now the scary part. SQL injection.*
+Jessie's speech bubble: “Parameterized queries.”
 
-**EXPLAIN THE CODE**
+*This is the most important security lesson of the day. On the left, a query that builds its text by inserting a value from outside. The value in the example is not a normal name: it is crafted to close the quote and add a condition that is always true.*
 
+*On the right, the same query with a placeholder. The query text contains only a marker, and the value is sent separately.*
 
-*Evil is a text that an attacker could type into a form field. Look at it: nope, then a single quote, then OR, then a quote, one, a quote, equals, a quote, one. The attacker wrote it to break out of the quotes in my query.*
+**CLICK**
 
-*The first call builds the SQL by gluing the text into a template string. After the substitution, the query is: select title from books where slug equals quote nope quote, OR, quote one quote equals quote one quote. The first quote of the attacker's text closed my quote. And then OR one equals one became part of the query itself. One equals one is always true. So the condition is true for every row. The query returns every book.*
+Appears:
 
-*The second call uses a placeholder, dollar one, and passes the value separately as a parameter. The database receives the SQL text and the value as two different things. It never mixes them. The value is only ever data. The whole evil text is compared to the slug as one string. No book has that slug, so none is returned.*
+- Rows returned
+- string concatenation
+- every book (3)
+- parameterized
+- none (0)
 
-*Run is a small helper that calls pool dot query and prints the rows.*
+Jessie's speech bubble: “Concatenation: the client writes your SQL.”
 
-**CLICK** *Concatenation: the value became part of the SQL text. The attacker's text turned into a condition that is always true. Every book returned.*
+*The result. The first returns every book, because the crafted value changed the meaning of the query. The second returns none, because the database treated the value as a value, nothing more.*
 
-**CLICK** *Parameterized: the value is data, never part of the SQL text. None returned.*
+**CLICK**
 
-**CLICK** *Pass values separately. Dollar one, dollar two. Never build SQL with plus or a template string.*
+Appears:
 
-*This demo should feel slightly alarming. It is. It is also the most common way real sites get broken.*
+- The value is data, never part of the SQL text. Every value goes in through $1 , $2 . Never build SQL with + or a template string.
 
-**DEEP DIVE · CORE** *Imagine something worse than returning all the books. With the same trick, an attacker can add semicolon and a second statement, for example drop table users. Or read data from other tables, like passwords. All from a single text box in your form. This attack has been used to steal millions of records from big companies. It has been well known for twenty-five years, and it still happens, always for the same reason: somebody glued text into a query.*
+Jessie's speech bubble: “One quote breaks out.”
 
-*The cure is always the same: parameters. The database driver sends the query with its placeholders to the database first, and the values separately. The database has already decided what the query means before it sees the values. The values can never change the meaning. Not by quotes, not by anything.*
+*The rule: a value is data, and never part of the SQL text. Pass every value through a placeholder. Never build SQL with plus or with a template string. One single quote can break out of the string.*
 
-*So the rule has no exceptions. Never glue user data into SQL. Use dollar one, dollar two. Always.*
+**CLICK**
 
-**IF A STUDENT ASKS** *"Can I escape the quotes myself?"*
+Appears:
 
-*Please do not. Hand-written escaping always misses a case. Parameters are the only safe tool.*
+Jessie's speech bubble: “Pass values separately.”
 
----
+*Pass values separately, always.*
 
 ## SLIDE 22 · list and get: real queries
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```ts
 const SELECT_BOOKS = `
@@ -661,46 +752,35 @@ async get(id) {
 },
 ```
 
-*Now the real store. The routes do not change. Only the store passed to create app does.*
+Highlighted now: lines 1-5
 
-**EXPLAIN THE CODE**
+*Now the store, rewritten for PostgreSQL. First, there is one base query that finds books together with their author names, and it is reused so that every read is consistent.*
 
+**CLICK**
 
-*First the types. I import the type Pool from pg, and Book and Store from my store file. This function must return a Store, with the same three methods as the file store.*
+Highlighted now: lines 7-14
 
-*Select books is a constant with the SQL text that I reuse: select the book's id, title, and slug, and the author's name, renamed with as author, so the property is called author, exactly like our Book type. From books, joined with authors. I keep it in one place so list and get use the same query.*
+*Listing adds an ordering to that base query. Getting one adds a condition on the id, passed as a parameter, and returns the first row or nothing. Notice that nothing here builds SQL from input.*
 
-*List. Pool dot query runs the SQL. I append order by id. Query of Book is a generic: it tells the compiler that the rows are Books. The result has a property rows, an array. I destructure it and return the rows.*
+**CLICK**
 
-*Get. The same query, with where b dot id equals dollar one. The dollar one is a placeholder: a hole that will be filled with the first value of the array I pass as the second argument: the id. This is a parameterized query. I explain why in the injection demo. It returns rows, and I return the first one, or undefined if there are none. Matching the Store interface, which says Book or undefined.*
+Highlighted now: all the lines
 
-*Create. This is the long one. It needs two inserts that must succeed together, so I use a transaction, and a transaction needs a single connection, not the pool at large. Pool dot connect borrows one client from the pool.*
+*Both methods together.*
 
-*In the try block, I send begin. Then the first insert, the author. Insert into authors, the name, dollar one. Then on conflict, name, do update set name equals excluded dot name. This is called an upsert. If an author with that name already exists, which would violate the unique constraint, instead of failing, do a harmless update that sets the name to the same value. Excluded means: the row I tried to insert. The point of that odd update is to make the next part work: returning id gives me the id of the author, either the new one or the existing one.*
+**CLICK**
 
-*Then the second insert, the book, with three placeholders: title, slug, and the author's id. The author's id comes from author dot rows at zero dot id. The exclamation mark is the non-null assertion: I know the row exists, because returning always gives a row here. Returning id gives me the new book's id.*
+Appears:
 
-*Then commit, which makes both inserts permanent. And I return an object with the new book's id, and everything from the input, using the spread.*
+- The API still takes and returns an author string. Underneath it is now a row in authors , found or created by name.
 
-*In the catch: if anything failed, send rollback, which undoes both inserts, and throw the error again so the route reports it.*
-
-*In the finally block: client dot release. This always runs, whether it succeeded or failed. It gives the connection back to the pool. If I forget it, the pool slowly runs out of connections, and every request hangs.*
-
-*Say what is new.*
-
-*The API still takes and returns an author string. Underneath, it is now a row in authors, found or created by name.*
-
-*List and get use the join from earlier. Every value goes in through dollar one, dollar two. Never into the string.*
-
-**CLICK** *(on slide 22)* *List and get.*
-
-**CLICK** *Create uses a transaction, because it does two inserts.*
+*The API outside still uses a plain author name as a text. Underneath, it is now a row in a separate table, found or created by name.*
 
 ## SLIDE 23 · create: a transaction, released
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 async create(input) {
   const client = await pool.connect();
   try {
@@ -724,50 +804,116 @@ async create(input) {
 }
 ```
 
-*Look at the create function.*
+Highlighted now: lines 1-3
 
-*Begin. Insert the author, or find it. Insert the book. Commit. If anything fails, rollback, and throw. And in the finally block, release the client. Always.*
+*Creating a book is more complicated, because it touches two tables, so it needs a transaction. We borrow a connection, because a transaction must stay on one connection. Then we start.*
 
-**CLICK** *(slide 23, step by step as the code highlights)*
+**CLICK**
 
-**CLICK** *Forget the release, and the pool runs dry after a few requests. Everything hangs.*
+Highlighted now: lines 4-9
+
+*Inside, we first make sure the author exists: we insert it, and if the name is already there, we just take the existing row. Either way, we get the author's id.*
+
+**CLICK**
+
+Highlighted now: lines 10-14
+
+*Then we insert the book, using that id, and we commit, making both changes permanent. We return the new book.*
+
+**CLICK**
+
+Highlighted now: lines 15-20
+
+*If anything fails, we undo everything and pass the error on. And whatever happens, in the end, we give the connection back.*
+
+**CLICK**
+
+Highlighted now: all the lines
+
+*The whole function reads like a story: begin, two inserts, commit. If anything goes wrong, roll back. And always release.*
+
+**CLICK**
+
+Appears:
+
+- finally { client.release() } : forget it and the pool runs dry. Everything hangs.
+
+*The final release is the part that people forget. Without it, the pool runs dry, and the whole program hangs.*
 
 ## SLIDE 24 · Only the store changes
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
-```ts
+```js
 // server.ts: one line
 // was: createApp({ store: createStore(file) })
 const app = createApp({ store: createPgStore(pool) });
 ```
 
-*Two TypeScript points.*
+Jessie's speech bubble: “The routes do not change.”
 
-*One: pool dot query of Book tells the compiler what to expect. It is not a check. The database knows nothing about Book. A column renamed in schema dot sql would still compile.*
+*This is the payoff of session five's structure. To switch from the file to the database, we change one line: the store that we pass into the app. We do not touch any route.*
 
-*Two: if I leave one method out of create pg store, the compiler refuses at once. That is what the Store interface was for.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Appears:
 
+- Leave one method out of createPgStore and npm run typecheck refuses at once: Property 'create' is missing in type … but required in type 'Store'.
+- pool.query<Book>(...) tells the compiler what to expect. It is not a check : the database knows nothing about Book . A column renamed in schema.sql still compiles.
 
-*The imports: the app, the pool, and the new store. The old file store import is gone.*
+Jessie's speech bubble: “Only the store passed to createApp does.”
 
-*Then the port and listen, as before.*
+*And the compiler is on our side: if our new store forgets any method, the type check immediately refuses. One caution: telling the compiler what shape to expect for the rows is not a check. The database knows nothing about our book type, so if you rename a column, the code still compiles but may break at runtime. The schema is the truth.*
 
-**CLICK** *One line changed. Create pg store of pool, instead of create store of file. The routes did not change.*
+**CLICK**
 
-**CLICK** *The Store interface makes the swap safe. If I forget create, typecheck says: property create is missing.*
+Appears:
 
-**CLICK** *Session five's structure is what this was for.*
+- Retire the JSON store and its check script together: one source of truth.
+
+Jessie's speech bubble: “That is what session 5's structure was for.”
+
+*Remove the old file store and its checking script together, so there is only one source of truth. That is what the structure was designed for.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “The Store interface makes the swap safe.”
+
+*The Store interface made the swap safe.*
 
 ## SLIDE 25 · Same test, different store
 
-**CLICK** *The file kept one.*
+**ON THE SLIDE**
 
-**CLICK** *PostgreSQL keeps all twenty. All twenty requests answered created. Same routes, same twenty dot ts. Only the store changed.*
+- JSON file store
+- PostgreSQL store
 
-*This is the point of the session.*
+Jessie's speech bubble: “The same twenty requests, again.”
+
+*Remember the experiment that failed at the beginning? We run the same twenty requests again, first on the file store, and then on PostgreSQL. Same routes, same test. Only the store changes.*
+
+**CLICK**
+
+Appears:
+
+- 1 of 20 stored
+- All twenty requests answered 201 . Same routes, same twenty.ts . Only the store changed.
+
+Jessie's speech bubble: “The file kept one.”
+
+*The file store kept one of twenty books, even though all twenty answers were successful.*
+
+**CLICK**
+
+Appears:
+
+- 20 of 20 stored
+
+Jessie's speech bubble: “PostgreSQL keeps all twenty!”
+
+*And PostgreSQL kept all twenty. That is why we use a database.*
 
 ---
 
@@ -775,43 +921,174 @@ const app = createApp({ store: createPgStore(pool) });
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
+---
+
 ## SLIDE 26 · The usual mistakes
 
-*Mistakes for later. The three I say aloud: a new connection per request. String-concatenated SQL. And forgetting to release the client after a transaction.*
+**ON THE SLIDE**
 
-## SLIDE 27 · Homework (the checklist on screen)
+| Mistake | Why it hurts | Fix |
+|---|---|---|
+| a new connection per request | exhausts the pool | one shared Pool |
+| string-concatenated SQL | injection | $1 , $2 everywhere |
+| timestamps as text or without time zone | wrong across zones | timestamptz |
+| no foreign keys "for flexibility" | orphaned rows | always REFERENCES |
+| many-to-many in a comma-separated column | no integrity | junction table |
+| no client.release() after a transaction | the pool runs dry | finally |
+| a password or connection string in code | leaked secret | process.env.DATABASE_URL |
+| treating query<Book> as proof | compiles, still wrong | the schema is the truth |
 
-*Your homework. About an hour. Five items.*
+*These are the mistakes to avoid. I will give you one that includes the others: you must treat the database as the owner of the truth. Let it enforce keys and rules, do not rebuild those rules in the application. And always use placeholders, one shared pool, and release your connections. Everything on the table is a variation of those two ideas.*
 
-**CLICK** *Design your schema. Two tables, keys, one constraint.*
+## SLIDE 27 · Real tables
 
-**CLICK** *Commit schema dot sql. It runs on an empty database.*
+**ON THE SLIDE**
 
-**CLICK** *Replace the JSON store. Parameterized everywhere.*
+- Design your schema: two tables, keys, one constraint
+- Commit schema.sql: it runs on an empty database
+- Replace the JSON store: parameterized everywhere
+- DATABASE_URL from .env; entry in .env.example
+- Retire the JSON store and its check script. Push it
+- What does "done" look like? →
 
-**CLICK** *Database URL from dot env. An entry in dot env dot example.*
+Jessie's speech bubble: “Your homework!”
 
-**CLICK** *Retire the JSON store and its check script. Push it.*
+*Your homework is to design your own schema, and the order is important. First, think about the data: two tables, with keys, and at least one constraint. Write the schema into a file, and make sure it runs on an empty database. Then replace the JSON store with real queries, using placeholders everywhere. The address comes from the environment, with an example entry. Finally, retire the old store and its check.*
 
-**CLICK** *This is what done looks like: db init says schema applied, your twenty-request script says twenty of twenty, and typecheck is clean.*
+**CLICK**
 
-*Remember: your university courses come first. If you are short on time, message me.*
+Appears:
+
+- ✓
+
+Jessie's speech bubble: “Design your schema: two tables, keys, one constraint.”
+
+*Design the schema first: two tables, keys, one constraint.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Commit schema.sql.”
+
+*Commit the schema file.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Replace the JSON store with real queries.”
+
+*Replace the store with real queries.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “DATABASE_URL from the environment.”
+
+*The address from the environment.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “That is what done looks like.”
+
+*And this is what done looks like: the schema runs from scratch, the app works against the database, and the old store is gone.*
 
 ## SLIDE 28 · Six myths, busted
 
-**CLICK** six times.
+**ON THE SLIDE**
 
-*A JSON file is fine for a small app: until two requests overlap. I will sanitize the input myself: use parameters. Foreign keys slow me down: they stop orphaned rows. Store tags as a comma list: use a junction table. Query of Book checks the rows: it only tells the compiler what to expect. Index every column: each index slows every write.*
+- myth
+- “A JSON file is fine for a small app.”
+- truth
+- Until two requests overlap. Then writes vanish.
+- myth
+- “I will sanitize the input myself.”
+- truth
+- Use parameters. Escaping by hand always misses a case.
+- myth
+- “Foreign keys slow me down.”
+- truth
+- They stop orphaned rows. Skipping them is how data rots.
+- myth
+- “Store tags as a comma list.”
+- truth
+- It looks fine, then breaks. Use a junction table.
+- myth
+- “query<Book> checks the rows.”
+- truth
+- It only tells the compiler what to expect.
+- myth
+- “Index every column.”
+- truth
+- Each index slows every write. Index what you filter or join on.
+- Click to flip the myths →
 
-## SLIDE 29 · Checkpoint
+Jessie's speech bubble: “Think you know?”
 
-*You made it. Session seven is done.*
+*Six myths. Think of the truth before I show it.*
 
-*Push your schema and store. Post in the homework channel as S7.*
+**CLICK**
 
-*Next session: authentication. Please run the install check first: npm install argon2 jsonwebtoken. Thank you.*
+Appears:
 
----
+Jessie's speech bubble: “Myth one…”
+
+*A JSON file is fine until two requests overlap. Then writes vanish.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth two…”
+
+*Do not sanitize by hand. Use placeholders.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth three…”
+
+*Foreign keys do not slow you down. They stop orphaned rows.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth four…”
+
+*A comma separated list of tags breaks. Use a junction table.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth five…”
+
+*The row type you give the query is not a check. It only tells the compiler what to expect.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Six myths, busted!”
+
+*Do not index every column. Each index slows every write.*
+
+## SLIDE 29 · You made it! Session 7 ✓
+
+**ON THE SLIDE**
+
+- Push your schema and store; post in #homework as S7
+- Stuck? Tag me: @Jessie
+- Next: authentication (run the install check first)
+
+*You made it! Push your schema and store, and post in the homework channel with S seven. Next time: authentication. Please run the install check first. Thank you!*
+
 
 ---
 

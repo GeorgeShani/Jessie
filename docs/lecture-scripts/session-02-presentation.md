@@ -14,12 +14,12 @@
 |---|---|
 | *Text in italics* | **Say this out loud**, word for word. Everything else is an instruction to you. |
 | **SLIDE 5** | Go to that slide. The number is in the bottom right of the deck. |
-| **CLICK** | Press the right arrow once. The next item appears. |
-| **EXPLAIN THE CODE** | The code is on the slide (or in the finished file). Explain it line by line from the italic text. The code is repeated here so you can read along. |
-| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
-| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
-| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+| **ON THE SLIDE** | What is on the screen right now, copied exactly: the text, the tables, and the code. It is there so you can see what the students see. Do not read it out. |
+| **CLICK** | Press the right arrow once. The lines under it are what appears. |
 | **ASK** | Ask the room, then count to five in your head. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+
+**Every code block in this script is a copy of a code block on a slide.** Nothing is shown here that is not on the screen, and nothing on the screen is missing here.
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
@@ -39,94 +39,178 @@
 | 1 | Cover |
 | 2 | What we'll do |
 | 3 | Session 1, the common slips |
-| 4 | "Does async make code faster?" |
+| 4 | Does async make code faster? |
 | 5 | The same job, three ways |
 | 6 | What prints, in what order? |
+| 7 | The answer, and why |
 | 8 | I/O is slow |
 | 9 | One thread, one loop |
 | 10 | Microtasks jump the queue |
-| 11 | process.nextTick |
+| 11 | process.nextTick: name it, move on |
 | 12 | "Single-threaded" is a half-truth |
 | 13 | Waiting is fine. Working blocks. |
+| 14 | Two handlers: wait and work |
+| 15 | Two requests, same moment |
 | 16 | One request poisons everyone |
 | 17 | Sequential by accident |
 | 18 | Five seconds or one |
 | 19 | Pick the tool for the failure |
 | 20 | When one of them fails |
 | 21 | A timeout with race |
-| 22 | "A promise rejects and nobody catches it" |
+| 22 | A promise rejects and nobody catches it... |
 | 23 | The promise nobody catches |
 | 24 | The usual mistakes |
 | 25 | The starter script |
 | 26 | Make it fast |
 | 27 | Six myths, busted |
-| 28 | Checkpoint |
+| 28 | You made it! Session 2 ✓ |
 
 ---
 
 ## SLIDE 1 · Cover
 
-*Welcome back, everyone. This is session two. Today is the session I care about most.*
+**ON THE SLIDE**
 
-*The pinned sentence: one thread, thousands of users, because nobody waits. By the end you will know exactly what that means.*
+- Node.js · JavaScript on the server
+- Session 2
+- Async, and Where It Actually Runs
+- Thu 19 Nov · 20:00
+- CS534 · optional workshop
+
+*Welcome to session two. Last time we learned what Node is. Today we learn how it waits, and why that one skill is what lets Node serve many people at the same time.*
+
+**CLICK**
+
+Appears:
+
+- One thread, thousands of users — because nobody waits.
+
+*Keep this sentence in your head: one thread, thousands of users, because nobody waits. By the end, you will be able to explain it, and show it with a few lines of code.*
 
 ## SLIDE 2 · What we'll do
 
-**CLICK** five times, one row each.
+**ON THE SLIDE**
 
-**CLICK** *One: predict the output of some mixed code. Sync, timers, and promises.*
+Jessie's speech bubble: “Welcome back!”
 
-**CLICK** *Two: the event loop. One thread, thousands of users.*
+*Welcome back! Let me tell you the shape of today before we start.*
 
-**CLICK** *Three: blocking the loop. This is how a Node server dies.*
+**CLICK**
 
-**CLICK** *Four: running many things together, and what happens when one fails.*
+Appears:
 
-**CLICK** *Five: your homework. A script to make fast, with five files, one of them missing.*
+- 1
+- Predict the output
+- sync, timers and promises, in what order?
+
+Jessie's speech bubble: “First: a puzzle.”
+
+*We begin with a puzzle: in what order does code actually run? Most people guess wrong, and that is the point.*
+
+**CLICK**
+
+Appears:
+
+- 2
+- The event loop
+- one thread, thousands of users
+
+Jessie's speech bubble: “Then: where async really runs.”
+
+*Then the event loop: the machine that decides what runs next.*
+
+**CLICK**
+
+Appears:
+
+- 3
+- Blocking the loop
+- how a Node server dies
+
+Jessie's speech bubble: “Then: what freezes a server.”
+
+*Then blocking: the one mistake that kills a Node server, and I will show you how to cause it on purpose.*
+
+**CLICK**
+
+Appears:
+
+- 4
+- Together, and failing together
+- all , allSettled , race
+
+Jessie's speech bubble: “Then: many tasks at once.”
+
+*Then doing many things together, and what happens when some of them fail.*
+
+**CLICK**
+
+Appears:
+
+- 5
+- Homework: make it fast
+- five files, one of them missing
+
+Jessie's speech bubble: “And a script to speed up!”
+
+*And the homework: a slow script that you will make fast.*
 
 ## SLIDE 3 · Session 1, the common slips
 
-*First, a quick review of last session. Ten minutes.*
+**ON THE SLIDE**
 
-*Here are the four slips I see most.*
+| You see | Why | Fix |
+|---|---|---|
+| wrong argument read | process.argv[0] is node, [1] is the script, [2] is your first argument | read process.argv[2] |
+| crash with no argument | nobody handled the empty case | check, print usage, process.exit(1) |
+| Cannot use import statement | no "type": "module" in package.json | add it |
+| node_modules or .env in the repo | not in .gitignore | ignore both, remove from Git |
 
-*One: reading the wrong argument. Process dot argv index zero is the Node binary, one is the script, two is your first argument.*
+*Before we start, a review of session one. This table is made from your real homework. Do not read it as a list of rules. Read it as a list of symptoms. Each row starts with something you saw on the screen, then the cause, then the fix.*
 
-*Two: a crash when there is no argument. A good program checks for it, prints how to use it, and exits with code one.*
+*The one I want you to remember is the first. Argv index zero is Node itself, so your own first argument is index two. Everyone makes that mistake once. The rest follow the same pattern: an error message, a cause, a one-line fix.*
 
-*Three: the error "cannot use import statement". It means package dot json has no type module, so Node treats the file as the old CommonJS style.*
+**CLICK**
 
-*Four: node modules or dot env in your repository. Both must go in dot gitignore. If a real secret was committed, treat it as leaked.*
+Appears:
 
-**CLICK** *I will put one anonymised homework on the screen, and we fix it together.*
+- One anonymised homework goes on screen and we fix it together. Check your own repository for node_modules and .env now.
 
-**IF YOU BLANK:** *Let us look at what the code does when no argument is given.*
+*I will put one anonymised homework on the screen and we fix it together. And please, right now, check your own repository for node modules and dot env. A secret in Git is hard to take back.*
 
-*Please check your own repository for node modules and dot env right now.*
+## SLIDE 4 · Does async make code faster?
 
----
+**ON THE SLIDE**
 
-## SLIDE 4 · "Does async make code faster?"
+Jessie's speech bubble: “Does async make code faster?”
 
-*A question to start. Does async make code faster?*
+*A question I want a quick answer to. If I make my code asynchronous, does it run faster?*
 
-**ASK** Wait for a few answers.
+**ASK** *Type yes or no in the chat.* Wait.
 
-**CLICK** *Nope.*
+**CLICK**
 
-**CLICK** *It makes code non-blocking. Other work can run while you wait. The work itself takes the same time.*
+Appears:
 
-**DEEP DIVE · CORE** *Let me make that difference concrete, with a kitchen.*
+- Nope.
 
-*A cook puts a pot of water on the stove. The water needs ten minutes to boil. A synchronous cook stands and stares at the pot for ten minutes. A non-blocking cook chops vegetables during those ten minutes, and comes back when the water boils.*
+Jessie's speech bubble: “Nope!”
 
-*The water did not boil faster. The cook just stopped wasting time. That is async. It does not speed up the waiting. It lets other work happen during the waiting.*
+*No. And many of you guessed yes, so let me explain why.*
 
-*In a server, the cook is your single thread, the pot is a database call or a file read, and the vegetables are other users' requests. The thread never stands and stares. That is how one thread serves thousands of users.*
+**CLICK**
+
+Appears:
+
+- It makes code non-blocking: other work can run while you wait. The work itself takes the same time.
+
+Jessie's speech bubble: “It makes it non-blocking.”
+
+*If a job takes two seconds, it takes two seconds, with or without async. What async changes is what the program does during those two seconds: instead of standing still, it can do other work. So async does not make anything faster. It stops one slow thing from blocking everything else. This is the sentence the whole session rests on.*
 
 ## SLIDE 5 · The same job, three ways
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 // 1. callback
@@ -144,38 +228,99 @@ const text = await readFileAsync("package.json", "utf-8");
 console.log("await:   ", text.length, "characters");
 ```
 
-*A five-minute recap. Not more. You have probably seen this in CS534. I am only confirming it.*
+*A recap of what you know from CS five thirty-four. Here is one job, reading a file, written three ways. Do not study the syntax. Look at how the style changes.*
 
-*The same job, reading a file, written three ways.*
+*In the first, you hand Node a function and say: call this when you are done. That is a callback. In the second, the same call gives you a promise, an object that stands for a result that has not arrived yet, and you attach what to do next with dot then. In the third, await lets you write it as if it were normal top to bottom code, while Node still does not block.*
 
-*One: a callback. Two: a promise with then. Three: await.*
+*These are three ways of saying the same thing: do this slow job, and continue with the result later. Today we care about what happens in the meantime.*
 
-**EXPLAIN THE CODE**
+**CLICK**
 
+Appears:
 
-*First two lines: two imports. Both come from node colon fs, which is the file system module. The first is the old callback version of read file. The second, from fs slash promises, is the promise version. I rename it with the word "as", to read file async, so the two names do not clash.*
+- All three print the same number, but not in the order they are written : on the checked machine it was callback, await, promise. That is a first hint of what today is about. Callbacks, then promises, then async / await : you are confirming this, not learning it.
 
-*The callback version. I call read file with three things: the file name, the encoding utf-8, which says "give me text, not raw bytes", and a function. That function is the callback. Node calls it later, when the reading is finished. It receives two things: err, which holds an error if something failed, and text, which holds the content. If there is an error, I throw it. Otherwise I print how many characters the file has.*
-
-*The promise version. The promise version of read file does not take a callback. It returns a promise right away. A promise is an object that stands for a value that is not ready yet. I call dot then on it, and give it a function that runs when the value is ready.*
-
-*The await version. I write await in front of the call. Await pauses this function, not the whole program, until the promise has a value. Then the value goes into the variable text. Notice I am using await at the top level of the file. That is allowed in ES modules, and that is why we set type module last session.*
-
-**CLICK** *All three print the same number. But they do not come out in the order they were written. That is a first hint of what today is about.*
-
-*Callbacks, then promises, then async and await. You are confirming this, not learning it.*
-
-**DEEP DIVE · CORE** *A promise has exactly three states.*
-
-*Pending: the work is not finished yet. Fulfilled: the work finished, and there is a value. Rejected: the work failed, and there is an error. A promise starts pending, and moves to fulfilled or rejected exactly once. After that it never changes.*
-
-*Dot then runs when it is fulfilled. Dot catch runs when it is rejected. And an async function is simply a function that always returns a promise. Whatever you return becomes the value, and whatever you throw becomes the rejection.*
-
-*Await is only a nicer way to write then. It makes asynchronous code read from top to bottom, like normal code. But under the hood it is still promises, and still the event loop.*
+*Here is the surprise. All three print the same number, but not in the order they were written. On the machine where I checked, the callback came first, then await, then the promise. Why is the order not the order of the code? That is exactly today's question.*
 
 ## SLIDE 6 · What prints, in what order?
 
-*(this code is on slide 7 of the deck)*
+**ON THE SLIDE**
+
+- order.js
+
+```js
+console.log("1. sync");
+
+setTimeout(() => {
+  console.log("2. setTimeout 0");
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("3. promise");
+});
+
+console.log("4. sync, end");
+```
+
+- node order.js
+- Predict the order first →
+
+Jessie's speech bubble: “Predict first!”
+
+*Now a puzzle, and I want you to commit to a guess before we run anything. The code has four prints: two plain, one inside a timer with a delay of zero, and one inside a promise.*
+
+*Think about it: a delay of zero sounds like run right now. And a promise that is already finished sounds like run right now too. So which one is first, the timer or the promise?*
+
+**ASK** *In what order do the four lines print? Write your guess in the chat.* Wait. Count to five in your head.
+
+**CLICK**
+
+Appears:
+
+- 1. sync
+- the file runs top to bottom first
+
+Jessie's speech bubble: “Sync code goes first.”
+
+*The plain code goes first, from top to bottom, because nothing else can run until the file has finished running. Everything scheduled is only registered at this point, not executed.*
+
+**CLICK**
+
+Appears:
+
+- 4. sync, end of file
+- still the same synchronous run
+
+Jessie's speech bubble: “Still sync.”
+
+*Next, the last plain line. Same reason: we are still inside the original run of the file.*
+
+**CLICK**
+
+Appears:
+
+- 3. promise
+- a microtask: runs before the next phase
+
+Jessie's speech bubble: “The promise beats the timer!”
+
+*Now the first scheduled thing: the promise callback. Promise callbacks are called microtasks, and Node empties that queue as soon as the current code finishes, before it looks at anything else.*
+
+**CLICK**
+
+Appears:
+
+- 2. setTimeout 0
+- a timer: waits for the next loop turn
+- Written second , printed last . Promise callbacks jump the queue.
+
+Jessie's speech bubble: “Written second, printed last.”
+
+*And last, the timer. A delay of zero does not mean right now. It means: as soon as the loop gets to the timers step, which comes after the microtasks. Written second, printed last.*
+
+## SLIDE 7 · The answer, and why
+
+**ON THE SLIDE**
 
 ```js
 console.log("1. sync");
@@ -184,27 +329,11 @@ Promise.resolve().then(() => console.log("3. promise"));
 console.log("4. sync, end of file");
 ```
 
-*Now a puzzle. Predict first.*
+*Same program, written compactly. I show it again so you can see that the order does not depend on the formatting, only on what kind of thing each line schedules.*
 
-*Look at this code. A sync log. A set timeout of zero. A promise that resolves and logs. And another sync log.*
+**CLICK**
 
-**ASK** *What prints, in what order? Type your guess in the chat.* Wait.
-
-**CLICK** *First line: one, sync. The file runs top to bottom first.*
-
-**CLICK** *Next: the last sync line. Still the same synchronous run.*
-
-**CLICK** *Then, the promise. A microtask. It runs before the next phase.*
-
-**CLICK** *Last: the timer, even with a delay of zero. It waits for the next turn of the loop.*
-
-*Written second, printed last. Promise callbacks jump the queue.*
-
-*We will type this ourselves in a few minutes. First, why this happens.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
-
-*(this code is on slide 7 of the deck)*
+Appears:
 
 ```text
 1. sync
@@ -213,125 +342,212 @@ console.log("4. sync, end of file");
 2. setTimeout 0
 ```
 
+*The answer. If you got it wrong, good. It means you are one of the many people for whom this is not obvious.*
+
+**CLICK**
+
+Appears:
+
+- Sync code first. Then microtasks (promise callbacks). Then the timer. A timer of 0 ms still waits for the next trip around the loop.
+
+*The rule in one sentence: plain code, then promise callbacks, then timers. A timer of zero is a request for the next trip around the loop, not for this one. Keep it, we will use it all session.*
+
 ## SLIDE 8 · I/O is slow
 
-*Why do we need async at all? Because waiting is slow.*
+**ON THE SLIDE**
 
-*A CPU does a step in about a nanosecond.*
+- CPU does a step in about a nanosecond.
 
-**CLICK** *A database call, or a network call, takes milliseconds. That is roughly a million times longer.*
+Jessie's speech bubble: “Why is waiting the problem?”
 
-**CLICK** *In a browser, waiting freezes one tab. On a server, waiting freezes every user.*
+*Why does Node work this way at all? Think about speed. A processor does one step in about a nanosecond.*
 
-*So on a server, one wait must not stop everyone.*
+**CLICK**
 
-**DEEP DIVE · CORE** *Let me put numbers on it, so it is not just a slogan.*
+Appears:
 
-*A nanosecond is one billionth of a second. A modern processor does a simple step in about a nanosecond, or less.*
+- A database or network call takes milliseconds: roughly a million times longer .
 
-*Reading from memory takes about a hundred nanoseconds. Reading from a fast solid state disk takes roughly a hundred microseconds. That is a thousand times slower than memory.*
+Jessie's speech bubble: “A database call is a million times slower than the CPU.”
 
-*A network call inside the same data centre takes about half a millisecond. A call across the world takes a hundred milliseconds or more. A database query is usually somewhere from one to fifty milliseconds.*
+*Now compare. A database call or a network call takes milliseconds. A millisecond is a million nanoseconds. So while we wait for a database, the processor could have done a million steps. Waiting is expensive.*
 
-*If a step of your program were one second, then a network call would take days. That is the scale. A program that stands and waits for the network wastes millions of steps.*
+**CLICK**
 
-*I O means input and output: anything that talks to the world outside the processor. Files, network, databases, user input. All of it is slow compared to thinking.*
+Appears:
+
+- In a browser, waiting freezes one tab . On a server it freezes every user .
+
+Jessie's speech bubble: “On a server, one wait must not stop everyone.”
+
+*In a browser, waiting freezes one tab and one person is annoyed. On a server, if we wait the wrong way, we freeze every user at once. So a server must be able to wait for one person without making everybody else wait. That is the problem Node's design solves.*
 
 ## SLIDE 9 · One thread, one loop
 
-*This is the event loop. I will keep it simple.*
+**ON THE SLIDE**
 
-**CLICK** *The loop takes callbacks from queues, and runs them, forever. Phase one: timers.*
+- 1
+- timers
+- 2
+- I/O callbacks
+- 3
+- setImmediate
+- 4
+- close handlers
+- ↻ ...and round again, forever
+- microtasks
+- Promise callbacks. The whole queue empties between every step above .
 
-**CLICK** *Phase two: I/O callbacks.*
+Jessie's speech bubble: “This is the loop.”
 
-**CLICK** *Phase three: set immediate.*
+*This is the event loop. Think of it as a very organised waiter in a restaurant with one waiter. He walks the same circle all day: check timers, check finished I O, and so on. He never stands at the kitchen door waiting for one dish. If a dish is not ready, he goes to the next table.*
 
-**CLICK** *Phase four: close handlers. Then it goes round again, forever.*
+**CLICK**
 
-**CLICK** *And here is the special box. Microtasks. Promise callbacks. The whole queue empties between every step above.*
+Appears:
 
-*That is why a promise always beats a timer of zero.*
+Jessie's speech bubble: “Timers first.”
 
-**DEEP DIVE · CORE** *Let us go slowly through the loop, one phase at a time.*
+*First stop: timers. If a timer's time has come, run its function.*
 
-*Your JavaScript runs on one thread, in one place. When your file starts, Node runs it from the top to the bottom. When that run ends, the event loop starts. The loop is a never-ending cycle. In each turn it visits several phases, and each phase has a queue of callbacks waiting.*
+**CLICK**
 
-*Timers. This phase runs callbacks from set timeout and set interval, whose time has come.*
+Appears:
 
-*I O callbacks. In the real system there is a phase called poll. This is where the loop collects results of finished file and network operations, and runs their callbacks. If there is nothing to do, it can wait here, until something arrives. That waiting is cheap: the thread sleeps and uses no processor.*
+Jessie's speech bubble: “Then I/O callbacks.”
 
-*Set immediate. A phase right after poll, which runs callbacks scheduled with set immediate.*
+*Second stop: I O callbacks. These are the results that came back from the outside world: a file was read, a network answer arrived.*
 
-*Close handlers. Cleanup callbacks, for example when a connection closes.*
+**CLICK**
 
-*Then the loop starts a new turn. It continues until there is nothing left to wait for, and then the program ends. That is why a server that is listening never ends: it always has something to wait for.*
+Appears:
 
-*The key point: the loop runs one callback at a time. While your callback runs, nothing else on the thread runs. So callbacks must be short.*
+Jessie's speech bubble: “Then setImmediate and close.”
 
-*Between every callback, and between phases, Node first empties the microtask queue. Microtasks are promise callbacks, the functions you give to then, and the code after an await. They always run before the loop moves on.*
+*Third and fourth: set immediate, and close handlers. Rarely important, but now you know the circle exists. And then the arrow says: round again, forever.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Microtasks empty between every step!”
+
+*The special part is at the bottom. Microtasks, which means promise callbacks, are not a stop on the circle. They are emptied between every single step. That is why a promise always beats a timer.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “One thread, thousands of users.”
+
+*And here is the one thread, thousands of users idea. One waiter, one circle, and no waiting at any table.*
 
 ## SLIDE 10 · Microtasks jump the queue
 
-*Say it in three bullets.*
+**ON THE SLIDE**
 
-*The loop runs timers, then I/O callbacks, then set immediate, then close handlers.*
+- The loop takes callbacks from queues and runs them, forever: timers , then I/O callbacks , then setImmediate , then close handlers .
+- Promise callbacks ( microtasks ) drain completely between every phase .
+- That is why Promise.resolve().then() always beats setTimeout(fn, 0) , whichever was scheduled first.
 
-*Promise callbacks, the microtasks, drain completely between every phase.*
+*This slide is the explanation in words, so I will not read it. I will give you the reason it is useful. To predict the order of any piece of async code, you do not need to know how Node is built. You need to know three things: plain code first, promises next, timers after. The phases on the previous slide are just the proof.*
 
-*That is why promise resolve then always beats set timeout zero, whichever was scheduled first.*
+**CLICK**
 
-**CLICK** *Keep this simple. You need the order of the phases to predict the output. You do not need to memorise libuv.*
+Appears:
 
-**DEEP DIVE · IF TIME** *A detail about timers.*
+- Keep this at a useful level of detail. You need the order of phases to predict output, not to memorise libuv.
 
-*Set timeout of zero does not mean "run now". It means "run as soon as possible, after the current work, and after at least about one millisecond". Node treats a delay of zero as one millisecond. And it only runs when the loop reaches the timers phase. So a timer is a promise to run no earlier than a time, never exactly at that time. If the thread is busy, the timer waits.*
+*Keep it at that level. You need the order of the phases to predict your output. You do not need to memorise how libuv is implemented.*
 
-## SLIDE 11 · process.nextTick
+## SLIDE 11 · process.nextTick: name it, move on
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 process.nextTick(() => console.log("5. nextTick"));
 ```
 
-*One more. Process dot next tick. I name it and move on.*
+- In a "type": "module" project (every student’s), 5. nextTick prints after 3. promise : the file itself runs inside a promise job.
+- In a CommonJS file the order is the reverse, which is what most tutorials show.
 
-*In a project with type module, which is every one of your projects, next tick prints after the promise. In an old CommonJS file the order is the reverse. That is what most tutorials show.*
+*One more tool, and I only mention it so you will recognise it. Process dot next tick is a way to jump the queue even more than a promise does.*
 
-**CLICK** *Next tick jumps even further ahead. You will rarely need it. Please do not use it to settle a bet about ordering.*
+*The two notes explain a trap: in a project like yours, with type module, a next tick prints after the promise. In an old CommonJS file it prints before. Same code, opposite order, depending on the file type. That is a good reason never to rely on this order.*
 
-**DEEP DIVE · IF TIME** *Why does the order differ?*
+**CLICK**
 
-*Node has a special queue just for next tick callbacks, and it runs before the promise queue. In a CommonJS file, your code runs as normal code, and after it ends Node checks the next tick queue first, then the promises. In an ES module, the whole file itself already runs inside a promise job. So by the time your code finishes, Node is already in the promise queue, and it drains the promises before looking at next tick.*
+Appears:
 
-*The practical rule: do not depend on the order between them. If you want something to run later, use a promise or set immediate.*
+- nextTick jumps even further ahead of the queue. You will rarely need it. Do not use it to settle a bet about ordering.
+
+*So: name it, recognise it, and do not use it to win arguments about ordering. In real code you will almost never need it.*
 
 ## SLIDE 12 · "Single-threaded" is a half-truth
 
-*You have heard Node is single-threaded. That is half true.*
+**ON THE SLIDE**
 
-**CLICK** *Your JavaScript runs on one thread.*
+- Your JavaScript runs on one thread .
 
-**CLICK** *But libuv keeps a thread pool for file and crypto work.*
+Jessie's speech bubble: “Single-threaded is a half-truth.”
 
-**CLICK** *And network I/O is handled by the operating system, not by threads. Nobody waits for you.*
+*People say Node is single-threaded. That is a half-truth, and it matters to get it right. Your own JavaScript really does run on one thread. Only one function of yours runs at any moment.*
 
-**DEEP DIVE · CORE** *Let me explain each part of that.*
+**CLICK**
 
-*Your JavaScript really does run on one thread. That is why two pieces of your code never run at the same time inside one process. It also removes a whole family of bugs, like two threads changing the same variable.*
+Appears:
 
-*But Node as a whole is not single-threaded. Libuv keeps a pool of worker threads. By default there are four. They do jobs that the operating system cannot do without waiting, such as some file operations, some compression, and password hashing with crypto. When a worker finishes, it tells the event loop, and your callback runs on the main thread.*
+- But libuv keeps a thread pool for file and crypto work...
 
-*Network is different. The operating system itself has tools, with names like epoll on Linux, kqueue on macOS, and I O completion ports on Windows. They let one thread watch thousands of connections at once, and be told when any of them has data. No extra threads are needed. That is why a Node server can hold ten thousand connections open and still use very little memory.*
+Jessie's speech bubble: “libuv keeps a thread pool for files and crypto.”
 
-*So the picture is: one thread runs your code, a few helper threads do some work in the background, and the operating system watches the network. Nobody waits for you.*
+*But Node does not do everything on that thread. For work like reading files and hashing passwords, there is a pool of helper threads that you never see. Your thread hands the job over and goes back to the loop.*
 
----
+**CLICK**
+
+Appears:
+
+- ...and network I/O is handled by the operating system , not by threads. Nobody waits for you.
+
+Jessie's speech bubble: “Network I/O belongs to the operating system.”
+
+*And for network traffic, not even helper threads are used: the operating system tells Node when data arrives. This is why one Node process can hold thousands of connections. In the coding session we will see the thread pool with our own eyes.*
 
 ## SLIDE 13 · Waiting is fine. Working blocks.
 
-*(this code is on slide 14 of the deck)*
+**ON THE SLIDE**
+
+- /async: waiting
+- /blocking: working
+
+Jessie's speech bubble: “Two handlers: one waits, one works.”
+
+*Now the dangerous part. We have a server with two kinds of request: one that waits, and one that works. Waiting means the thread is free. Working means the thread is busy doing calculations. I will show the result first, and the code on the next slide.*
+
+**CLICK**
+
+Appears:
+
+- Both answered after 2 s
+
+Jessie's speech bubble: “Waiting: both done in 2 seconds.”
+
+*Two users ask for the waiting one at the same time. Both are answered after two seconds. The server overlapped them: while the first was waiting, it started the second.*
+
+**CLICK**
+
+Appears:
+
+- The second one waited: 4 s
+- Blocking one request froze everyone .
+
+Jessie's speech bubble: “Working: the second request waits!”
+
+*Now two users ask for the working one. The second user's answer takes four seconds, not two. Why? The first request kept the only thread busy for two full seconds, so the second request could not even start until the first was done. One user's work blocked another user.*
+
+## SLIDE 14 · Two handlers: wait and work
+
+**ON THE SLIDE**
 
 ```js
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -354,7 +570,23 @@ const server = http.createServer(async (req, res) => {
 });
 ```
 
-*(this code is on slide 15 of the deck)*
+*Here is the server that produced those numbers. Let me tell you what it does, not what each word says.*
+
+*It has two helpers. One is a sleep, a pause that does not block anything. The other is a loop that does nothing useful but keeps running until the clock says time is up. That loop is a stand-in for real heavy work, like compressing an image or looping over a million records.*
+
+*Then the server decides by the URL. For the async path it awaits the pause, which is waiting: the thread is free during that time. For the blocking path it runs the busy loop, which is working: the thread is stuck. The comments in the code say exactly that. Same two seconds of duration, completely different effect on everybody else.*
+
+**CLICK**
+
+Appears:
+
+- Do not explain the server. On Thursday you build one from nothing.
+
+*Do not worry about how to build a server yet. On Thursday you will build one from nothing. Today only the two behaviours matter.*
+
+## SLIDE 15 · Two requests, same moment
+
+**ON THE SLIDE**
 
 ```js
 // hit.js: send two requests at once, time both
@@ -368,72 +600,32 @@ await Promise.all([
 console.timeEnd(`two requests to /${path}`);
 ```
 
-*Now the dangerous one. Two handlers.*
+*This is the tool that measures the difference. It sends the same request twice at once, then prints how long both took.*
 
-**EXPLAIN THE CODE**
+*The interesting part is the middle. We start two fetches without awaiting them one by one, put them in a Promise dot all, and wait for both. That way the two requests really are sent at the same moment, exactly like two users arriving together. Console dot time and time end are just a stopwatch. And the first line lets us choose which path to hit from the command line, with async as the default.*
 
+**CLICK**
 
-*Do not worry about the server part. Thursday, in session four, we build one from nothing. Today, I want you to see two handlers.*
-
-*The sleep function. It returns a new promise. A promise is created with a function that receives resolve. Inside, I call set timeout, and I give it resolve as the function to run after ms milliseconds. So sleep of two thousand gives me a promise that becomes fulfilled after two seconds. And while the timer is waiting, the thread is free. This is waiting, done the right way.*
-
-*The block for function. It is the opposite. It reads the current time, in milliseconds, with Date dot now, and adds the duration to get an end time. Then a while loop runs as long as the current time is less than the end. The curly brackets are empty: the loop does nothing. It just spins, burning processor, doing nothing useful, for two seconds. Nothing else on the thread can run during that time. This is working, done the wrong way.*
-
-*Create server. I give it a function that Node calls for every request. It receives req, the request, and res, the response. I mark it async so I can use await inside.*
-
-*If the url is slash async, I await sleep of two thousand. The function pauses, but the thread is free. Then I answer with res dot end, and the text async done.*
-
-*If the url is slash blocking, I call block for two thousand. The thread spins for two seconds. Then I answer.*
-
-*For any other url, I answer immediately with ok.*
-
-*Server dot listen starts the server on port three thousand. A port is like a door number on the computer. The function in the second argument runs when the server is ready, and prints the address.*
-
-**SLIDE 14** (go to the code slide if you want to show the same code)
-
-**EXPLAIN THE CODE**
-
-
-*Line one reads the first argument, from process dot argv at index two. The two question marks are the nullish coalescing operator. It means: if the value on the left is undefined or null, use the value on the right. So if I give no argument, the path is "async".*
-
-*Line two builds the full address with a template string, slash and the path.*
-
-*Console dot time starts a timer with a label. Console dot time end, with the same label, stops it and prints how many milliseconds passed. It is the easiest way to measure how long something takes.*
-
-*The middle line sends two requests. Fetch sends an HTTP request and returns a promise. Dot then of r arrow r dot text turns the response into text, which is also asynchronous. I put two such promises into an array. Promise dot all takes an array of promises and waits until all of them are done. Both requests start at the same moment, because I created both before awaiting.*
-
-*So this script sends two requests at the same time, and measures how long it takes until both are finished.*
-
-**CLICK** *Async: two requests, both done in two seconds. They interleaved. The loop was free.*
-
-**CLICK** *Blocking: the second request waited for the first. Four seconds.*
-
-*Blocking one request froze everyone.*
-
-**DEEP DIVE · CORE** *Let me explain why the numbers are two and four.*
-
-*In the async case, the first request arrives and the handler hits await sleep. The thread is free, so Node accepts the second request immediately. It also hits await sleep. Now two timers are ticking at the same time. After two seconds, both fire, and both are answered. Total: two seconds.*
-
-*In the blocking case, the first request arrives, and the thread starts spinning for two seconds. The second request arrives during that time. But the thread is busy, and cannot even accept it. It waits in line. When the first finishes, the thread accepts the second, and spins again for two seconds. Total: four seconds.*
-
-*Now imagine this on a real server with a hundred users. A hundred requests that each block for two seconds would take two hundred seconds. The last user waits more than three minutes. That is what blocking means.*
-
-*The lesson: waiting is cheap, because the thread is free during the wait. Working is expensive, because the thread is occupied. And any code that works for a long time on the main thread is a danger to everyone.*
-
----
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
-
-*(this code is on slide 15 of the deck)*
+Appears:
 
 ```text
 $ node hit.js async       two requests to /async: 2.07s
 $ node hit.js blocking    two requests to /blocking: 4.05s
 ```
 
+*Here are the measurements. About two seconds for the async path, and about four for the blocking one.*
+
+**CLICK**
+
+Appears:
+
+- Async: both done in 2 seconds, they interleaved. Blocking: the second request waited for the first .
+
+*The numbers say what we predicted. With waiting, requests overlap. With working, they queue up behind each other.*
+
 ## SLIDE 16 · One request poisons everyone
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 // poison.js: start a blocking request, then time one that should be instant
@@ -445,59 +637,63 @@ console.timeEnd("GET / (should be instant)");
 await slow;
 ```
 
-**EXPLAIN THE CODE**
+*It gets worse. This script is a poison test. It starts a request that blocks the server, then, a moment later, asks for something that should be instant, and times it.*
 
+*The trick is the order. We start the slow request without awaiting it, so it is running in the background. We pause briefly, to be sure the server has started working on it. Then we time a plain, trivial request. If the server were healthy, that would take a few milliseconds.*
 
-*First, the same sleep helper. Then I start a request to slash blocking, and I store the promise in a variable called slow. I do not await it yet. So the request is in flight, and my script continues.*
+**CLICK**
 
-*Then I await sleep of two hundred milliseconds. That gives the server a moment to receive the request and start spinning.*
-
-*Then I start the timer, and I send a request to the home page, which is slash, and which should be instant, because it only answers ok. I time it.*
-
-*At the end, I await the slow promise so the script waits for everything to finish.*
-
-*The question is: how long does the instant request take?*
-
-**CLICK** *An instant request took almost two seconds, because someone else's request was working.*
-
-*This is how a Node server dies in production. Await was never the problem. CPU work is.*
-
-**DEEP DIVE · CORE** *What kinds of code block the loop in real life?*
-
-*A big synchronous loop over a million items. Parsing or generating a huge JSON in one go. A slow regular expression, which we meet in session six. Heavy encryption done synchronously. Resizing images or processing video on the main thread. Any function that takes more than a few milliseconds, in a place where many users share the thread.*
-
-*What are the cures? First, never use the synchronous versions of file functions, like read file sync, in a server. Second, break big work into small pieces, and let the loop breathe between them. Third, move heavy work to worker threads, which are separate threads that can run JavaScript in parallel, or to a separate process or service. Fourth, use libraries that do heavy work in native code, on the thread pool.*
-
-*We will not code worker threads today. You only need to know the problem exists, and to recognise it.*
-
----
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+Appears:
 
 ```text
 GET / (should be instant): 1.8s
 ```
 
+*It took almost two seconds.*
+
+**CLICK**
+
+Appears:
+
+- An instant request took almost two seconds, because another user's request was working . This is how a Node server dies in production. await was never the problem. CPU work is.
+
+*A trivial request waited almost two seconds because a different user's request was hogging the thread. This is exactly how Node servers die in production, and it is not the fault of await. It is the fault of heavy work running on the one thread. Remember this picture, because in session six we will meet a regular expression that does the same thing by accident.*
+
 ## SLIDE 17 · Sequential by accident
 
-**EXPLAIN THE CODE**
+**ON THE SLIDE**
 
+- for (...) await task()
+- await Promise.all(tasks)
 
-*The sleep helper again. Then task. It is an async function that takes a number n. It waits one second, and then returns a string, "task", and the number. So each task simulates one second of waiting, like a database call.*
+Jessie's speech bubble: “Five tasks, one second each.”
 
-*The second block. I start another timer. Then I take the array one to five and call dot map, and I pass task as the function. Map calls task for every number, immediately, one after another, without waiting. Each call returns a promise. So I get an array of five promises, all already running. I pass this array to Promise dot all, and await it. Promise dot all waits until all five are done, and gives back an array with their results, in the same order.*
+*Now the second half of the day: doing several things together. Imagine five tasks that each need one second of waiting, like five database calls. The slide shows two ways of organising them.*
 
-*Because all five tasks started at the same time, they finish at about the same time. Total: about one second.*
+**CLICK**
 
-*Console dot log prints the five results.*
+Appears:
 
-**CLICK** *Five seconds, in a row.*
+- 5 seconds
 
-**CLICK** *One second, together. Independent work should start together.*
+Jessie's speech bubble: “One after another: 5 seconds.”
+
+*In the first, each task starts only after the previous one is done, because an await sits inside a loop. The waits add up to five seconds. Nothing here is slow in the processor sense. We are simply standing in a queue for no reason.*
+
+**CLICK**
+
+Appears:
+
+- 1 second
+- Independent work should start together .
+
+Jessie's speech bubble: “Together: 1 second.”
+
+*In the second, we start all five first and then wait for all of them. The waits overlap, like five people boiling water on five stoves instead of one person boiling on one stove five times. The total is the longest single task: one second. The rule: if the tasks do not depend on each other, start them together.*
 
 ## SLIDE 18 · Five seconds or one
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 const task = async (n) => { await sleep(1000); return `task ${n}`; };
@@ -513,68 +709,75 @@ const results = await Promise.all([1, 2, 3, 4, 5].map(task));
 console.timeEnd("together");                       // about 1 s
 ```
 
-*Same point on a slide.*
+*Here is the code behind that picture. The task is a stand-in for a one-second wait. The only real difference between the two blocks is where the await is.*
 
-**CLICK** *Await in a loop over independent work is sequential by accident. It is the most common performance bug in backend code.*
+*In the first block, the await is inside the loop, so the loop cannot move to the next number until the current task is completely finished. In the second block, map calls the task for every number immediately. Each call returns a promise, so we get five promises, all already running, and Promise dot all is simply the place where we wait for the last of them.*
 
-**CLICK** *And a related one: await inside for each does not wait at all. For each ignores the promises. Use for-of, or Promise dot all with map.*
+*The comments give the timings: about five seconds and about one.*
 
-**DEEP DIVE · CORE** *Let us look at the key word: independent.*
+**CLICK**
 
-*The tasks in our example do not depend on each other. Task three does not need the result of task two. So there is no reason to wait. But if task three did need the result of task two, then waiting is correct, and the sequential loop is right.*
+Appears:
 
-*This is the discussion I want you to have with yourself every time you write await in a loop: does each step need the result of the previous one? If not, start them together.*
+- await in a loop over independent work is sequential by accident: the most common backend performance bug there is.
 
-*Why does for each not work with await? For each calls your function for each item, but it ignores whatever the function returns. If the function is async, it returns a promise, and for each throws it away. So for each fires all the calls and finishes immediately, and your code after the for each runs before the work is done. Use a for of loop when you want to wait one by one, or Promise dot all with map when you want to run them together.*
+*This mistake has a name: sequential by accident. It looks perfectly correct, it gives the right answer, and it is five times slower than necessary. It is the most common performance bug in backend code.*
 
-**IF A STUDENT ASKS** *"Is there a limit to how many I can start together?"*
+**CLICK**
 
-*Yes, in practice. A thousand requests to the same server at once can overload it, or you hit rate limits. For large lists, you start them in groups. There are small libraries for it. For today, five or ten is fine.*
+Appears:
 
----
+- await inside forEach does not wait at all: forEach ignores the promises. Use for...of or Promise.all with map .
+
+*And its cousin, which is even sneakier. Await inside for each looks like it waits, but for each throws away the promises its function returns, so it does not wait at all. The code after it runs too early. Use for of if you need the order, or map with Promise dot all if you want everything together.*
 
 ## SLIDE 19 · Pick the tool for the failure
 
-**EXPLAIN THE CODE**
+**ON THE SLIDE**
 
+Jessie's speech bubble: “And when one fails?”
 
-*Task now waits three hundred milliseconds times n, so the tasks finish at different times: task one after a short time, task five after one and a half seconds. And if n equals three, it throws an error. In an async function, a thrown error turns the promise into a rejected promise.*
+*Next question. We start five things together, and one of them fails. What happens to the other four? There are three tools, and which one you choose is a decision about what a failure means in your program.*
 
-*The first block. I wrap the call in try and catch. I run the five tasks together with Promise dot all. Promise dot all has one rule: if any promise rejects, the whole thing rejects immediately, with that error. So the await throws, and control goes to catch, which prints "Promise dot all rejected" and the error message. What about the other four results? They are lost. Even the ones that succeeded. You never see them.*
+**CLICK**
 
-**NOTE:** the slide shows only part of this code. The next paragraphs also explain code that is **not on the slide**. Say them as background, or skip them.
+Appears:
 
-*The second block. Promise dot all settled is different. It never rejects. It waits until every promise is finished, successful or not. It returns an array with one object per promise. Each object has a status, which is either "fulfilled" or "rejected". A fulfilled one has a value. A rejected one has a reason, which is the error.*
+- Promise.all
+- one fails
+- rejects at once. The other results are lost.
 
-*I print that array in a friendly way. I use map to go through each result, s. If the status is fulfilled, I show the value. Otherwise I show the word FAILED and the error message from s dot reason dot message. The question mark and colon in the middle is a short if-else, called the ternary operator: condition, question mark, value if true, colon, value if false.*
+Jessie's speech bubble: “all: everything is lost.”
 
-*Task three fails on purpose.*
+*Promise dot all is all or nothing. The moment one fails, it fails, and you lose the results of the others even if they succeeded. Right for a case like: I need all five parts to build one page.*
 
-**ASK** *Which one do you want, and why?* Let two or three people answer.
+**CLICK**
 
-**SLIDE 19** (the animation)
+Appears:
 
-**CLICK** *Promise all: one fails, it rejects at once. The other results are lost.*
+- Promise.allSettled
+- waits for all and reports every outcome.
 
-**CLICK** *All settled: waits for all, reports every outcome.*
+Jessie's speech bubble: “allSettled: every outcome.”
 
-**CLICK** *Race: the first to finish wins. That is how a timeout is built.*
+*All settled never fails. It waits for everything and gives you a report of what succeeded and what failed. Right for independent jobs, like sending five emails: one failure should not cancel the other four.*
 
-*The choice is a decision about what a failure means.*
+**CLICK**
 
-**DEEP DIVE · CORE** *How do you choose?*
+Appears:
 
-*Use Promise dot all when all the results are required together. For example, to show a page you need the user, and the settings, and the orders. If any one is missing, the page cannot be built, so failing fast is right.*
+- Promise.race
+- first to finish
+- wins. This is how a timeout is built.
+- The choice is a decision about what a failure means .
 
-*Use Promise dot all settled when the tasks are independent, and one failure should not stop the others. For example, sending a notification to a hundred users. If one send fails, you still want the other ninety-nine to go, and you want a report of who failed. This is also the tool for your homework.*
+Jessie's speech bubble: “race: the first one wins.”
 
-*Use Promise dot race when you want the first answer, whatever it is. For example, ask three servers and use whoever answers first. Or build a timeout.*
-
-*There is also Promise dot any. It returns the first one that succeeds, and ignores failures until all have failed. I mention it so you recognise the name.*
+*Race is a competition: the first to finish, win or lose, decides the result. Its best use is a timeout, which we see in a moment. Choose the tool by asking: what should happen if one of them fails?*
 
 ## SLIDE 20 · When one of them fails
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 const task = async (n) => {
@@ -594,24 +797,32 @@ console.log(settled.map((s) =>
   s.status === "fulfilled" ? s.value : `FAILED (${s.reason.message})`));
 ```
 
-*The same code, on the slide.*
+*Let me show all and all settled on the same tasks, so you can see the difference in the output. The tasks take longer the bigger their number, and number three is rigged to fail.*
 
-**CLICK** *Promise all lost the other four. All settled reported all five.*
+*The first block uses Promise dot all inside a try, so we catch the failure. The second block uses all settled on the very same tasks and prints one line per task, saying either its value or that it failed.*
 
-**CLICK** *Which one is right depends on what a failure should mean for your program.*
+**CLICK**
 
----
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+Appears:
 
 ```text
 Promise.all rejected: task 3 failed
 [ 'task 1', 'task 2', 'FAILED (task 3 failed)', 'task 4', 'task 5' ]
 ```
 
+*All rejected with the message from task three, and nothing else. All settled returned five entries, four good and one marked as failed.*
+
+**CLICK**
+
+Appears:
+
+- all loses the other four results. allSettled reports all five. Which do you want? That depends on what a failure should mean for your program.
+
+*Notice what all threw away: four perfectly good results, because of one failure. Whether that is acceptable depends on your program. There is no right answer, only a right answer for your case.*
+
 ## SLIDE 21 · A timeout with race
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 const timeout = (ms) =>
@@ -627,70 +838,60 @@ try {
 }
 ```
 
-**EXPLAIN THE CODE**
+*Race is how you build a timeout. The idea is a competition between the real work and a clock that is built to lose. The timeout helper is a promise that never succeeds. It only fails, after some milliseconds, with the message timed out.*
 
+*We race a slow job, two seconds, against a timeout of half a second. The timeout finishes first, by failing, so race fails, and our catch prints timed out. Change the numbers and the real work wins instead.*
 
-*Sleep as before. Then a new helper, timeout. It also returns a new promise, but this time the function receives two things: the first one I do not need, so I name it with an underscore, which is a convention for "ignored". The second is reject. Inside, I set a timer. When the time comes, I call reject with a new error whose message is "timed out". So this promise does nothing for ms milliseconds, and then fails.*
+**CLICK**
 
-*Now the race. I create two promises. The first is sleep of two thousand, followed by dot then, which turns its result into the text "slow result". It represents the real work, which takes two seconds. The second is timeout of five hundred: it fails after half a second.*
+Appears:
 
-**CLICK** *Race takes the first to finish, win or lose. Race the real work against a failing timer, and you have a timeout in five lines.*
+- race takes the first to finish , win or lose. Race the real work against a rejecting timer and you have a timeout in about five lines.
 
-**DEEP DIVE · IF TIME** *One honest warning.*
+*Remember the rule: race gives the first result, whether good or bad. Real work against a failing timer is a timeout in about five lines, with no special library.*
 
-*The race tells you the answer arrived too late. But it does not cancel the slow work. In our example the sleep of two thousand keeps going in the background, and finishes anyway. For real network requests, there is a separate tool called an abort signal, which can cancel the request. We will not use it today, but remember: a timeout with race stops waiting, it does not stop working.*
+## SLIDE 22 · A promise rejects and nobody catches it...
 
----
+**ON THE SLIDE**
 
-## SLIDE 22 · "A promise rejects and nobody catches it"
+Jessie's speech bubble: “No catch is not 'ignore it'.”
 
-*One last question. A promise rejects, and nobody catches it. What happens?*
+*A question about a dangerous silence. A promise fails, and nobody wrote a catch for it. What happens?*
 
-**ASK** Wait.
+**CLICK**
 
-**CLICK** *Crash.*
+Appears:
 
-**CLICK** *Not a warning. The process exits with an error.*
+- Crash.
+
+Jessie's speech bubble: “It is 'crash'.”
+
+*The process crashes.*
+
+**CLICK**
+
+Appears:
+
+- Not a warning: the process exits with an error. Handle it, or decide what should happen.
+
+Jessie's speech bubble: “An unhandled rejection kills the process.”
+
+*Many people expect a quiet warning and the program continuing. It does not. Node treats a failure that nobody handled as a serious bug and stops the whole process. Not having a catch is not the same as ignoring the error. It means crash.*
 
 ## SLIDE 23 · The promise nobody catches
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 Promise.reject(new Error("nobody catches me"));
 setTimeout(() => console.log("this line never prints"), 1000);
 ```
 
-**EXPLAIN THE CODE**
+*Two lines to prove it. The first creates a failed promise that nobody handles. The second is a timer that would print a message after one second, if the program were still alive.*
 
+**CLICK**
 
-*Line one creates a promise that is already rejected, with an error. And I do not attach any catch, or any then with a failure handler. Nobody is listening for the failure.*
-
-*Line two sets a timer for one second, which would print a message.*
-
-*The question is: does the message ever print?*
-
-**CLICK** *The process exits with an error, and exit code one.*
-
-**CLICK** *Try and catch works around await. No catch is not "ignore it". It is "crash".*
-
-**DEEP DIVE · CORE** *Why does Node crash here?*
-
-*A rejection that nobody handles means an error happened, and no code is responsible for dealing with it. Continuing as if nothing happened would hide a real bug, and could leave the program in a strange state. So since Node fifteen, the default is to crash with exit code one, loudly.*
-
-*In a server, that means the process dies, and every user loses their connection. That is why every await in a place that can fail should be inside a try and catch, or the caller should handle it. And it is also why you should run servers under a tool that restarts them when they crash.*
-
-*If you are short on time, say this step instead of showing it.*
-
----
-
----
-
-# SHOW THE REST AFTER THE CODING SESSION
-
-*Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+Appears:
 
 ```text
 Error: nobody catches me
@@ -698,53 +899,221 @@ $ echo $?
 1
 ```
 
+*Here is what happens: the error, and an exit code of one. Remember exit codes from session one: nonzero means failure.*
+
+**CLICK**
+
+Appears:
+
+- The process exits with an error and exit code 1 ; the second line never prints. try / catch works around await . No catch is not "ignore it". It is "crash".
+
+*The second line never prints, because the process was already dead. So in real programs, decide where each promise's errors are handled. Try and catch works with await, and a catch on the chain works without it.*
+
+---
+
+# SHOW THE REST AFTER THE CODING SESSION
+
+*Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
+
+---
+
 ## SLIDE 24 · The usual mistakes
 
-*Here are the mistakes I see every time. Look at them later.*
+**ON THE SLIDE**
 
-*The two to remember: await in a loop over independent work, and await inside for each.*
+| Mistake | Why it hurts | Fix |
+|---|---|---|
+| "async makes code faster" | it only makes it non-blocking | say which one you mean |
+| await in a loop over independent work | sequential by accident | Promise.all |
+| await inside forEach | does not wait at all | for...of , or map + Promise.all |
+| setTimeout(fn, 100) expected at exactly 100 ms | it is no earlier than 100 ms | never rely on exact timing |
+| Promise.all where one failure should not cancel the rest | the other results are lost | allSettled |
+| a catch that only logs | the program carries on as if nothing happened | decide what happens next |
+
+*These are the mistakes you will meet in your own code. I will not read the table. I will tell you the three that cost the most.*
+
+*Await in a loop over independent work. It gives right answers slowly, so nobody notices. Await inside for each. It gives wrong answers, sometimes only on busy days. And a catch that only logs. The program carries on as if nothing happened, with a half-finished result. Everything else in the table is a variation of those three.*
 
 ## SLIDE 25 · The starter script
 
-*Now your homework. I am pushing a starter script to the shared repository.*
+**ON THE SLIDE**
 
-*It is called process files dot js. It has a data folder with four small files. It lists five files. One does not exist.*
+- process-files.js plus a data/ folder with four small files.
+- It lists five files; missing.txt does not exist.
+- It waits 1.6 seconds per file: five files take about eight seconds .
+- As provided it crashes at the missing file after about five seconds. You see the crash first and the slowness second. Both are the task.
 
-*It waits one point six seconds per file, so five files take about eight seconds. As provided, it crashes at the missing file after about five seconds. You will see the crash first, and the slowness second. Both are part of the task.*
+*Now your homework, and I want you to see it as a story. I give you a starter script that lists five files, and one of them does not exist. It waits one point six seconds per file, so five files take eight seconds. And because of the missing file, it crashes after about five.*
 
-**CLICK** *Then, in three sentences in your README, explain why it was slow. "It wasn't async" is not an answer. Name the mechanism.*
+*So you will see two problems in that order: first the crash, then the slowness. Both are your task.*
 
-*A good answer says what the script was doing: awaiting independent operations one after another, in sequence, so the waits added up, instead of waiting for all of them together.*
+**CLICK**
+
+Appears:
+
+- In three README sentences, explain why it was slow . "It wasn't async" is not an answer: name the mechanism.
+
+*And one thing is required in writing. In three sentences in your README, explain why it was slow, and name the mechanism. "It was not async" is not enough, because it does not say what was actually waiting for what. If you can explain it, you understood today.*
 
 ## SLIDE 26 · Make it fast
 
-**CLICK** (four times) *Process the five files together, not one by one.*
+**ON THE SLIDE**
 
-*One file is missing: survive it. The other four must still be processed.*
+- Process the five files together, not one by one
+- One file is missing: survive it
+- Report the failure at the end
+- README: why was it slow? Name the mechanism
+- What does "done" look like? →
 
-*Report the failure at the end.*
+Jessie's speech bubble: “Your homework!”
 
-*README: why was it slow? Name the mechanism.*
+*Here is the homework as a checklist. There are four items. Make it process the files together, make it survive the missing file, report that failure at the end instead of crashing, and write the three README sentences. Do them in that order, and run the script after each step, so you can see what each change does.*
 
-**CLICK** *Done looks like this: about one point six seconds instead of eight, the four files counted, and the missing one reported at the end.*
+**CLICK**
 
-*Remember: if you have an exam or a deadline, that comes first. This homework is extra. Message me if you need it smaller.*
+Appears:
+
+- ✓
+
+Jessie's speech bubble: “Make it faster.”
+
+*Step one is the speed-up. Remember this morning's rule: independent work should start together.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Survive the missing file.”
+
+*Step two: survive the missing file. Think about which of the three tools from today you want.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Report the failure at the end.”
+
+*Step three: the report. The failure should not disappear. It should be printed at the end.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Three sentences: why was it slow?”
+
+*And the explanation. Write it after the code works, because then you will know what you actually fixed.*
+
+**CLICK**
+
+Appears:
+
+- acceptance
+
+```js
+console.time: 8 s → about 1.6 s
+a.txt: 12 words
+b.txt: 9 words
+c.txt: 14 words
+e.txt: 7 words
+FAILED: missing.txt (ENOENT)
+```
+
+Jessie's speech bubble: “That is what done looks like.”
+
+*This is what done looks like: the time goes from about eight seconds to about one point six, and the output has one line per good file, plus one line for the failure at the end. Compare your output to this.*
 
 ## SLIDE 27 · Six myths, busted
 
-**CLICK** six times, read each.
+**ON THE SLIDE**
 
-*Async makes code faster: no, it makes it non-blocking. Await in a loop is fine: it is sequential by accident. Await inside for each waits: it does not. Set timeout a hundred runs at a hundred: no earlier than. Promise all keeps the other results: it does not. A catch that logs is handling it: decide what the program does next.*
+- myth
+- “Async makes code faster.”
+- truth
+- It makes it non-blocking. The work takes the same time.
+- myth
+- “await in a loop is fine.”
+- truth
+- For independent work it is sequential by accident. Use Promise.all.
+- myth
+- “await inside forEach waits.”
+- truth
+- forEach does not wait for anything. Use for...of or Promise.all with map.
+- myth
+- “setTimeout(fn, 100) runs at 100 ms.”
+- truth
+- No earlier than 100 ms. Never exactly.
+- myth
+- “Promise.all keeps the other results.”
+- truth
+- It rejects at once. Use allSettled to get every outcome.
+- myth
+- “A catch that logs is handling it.”
+- truth
+- Decide what the program does after the failure.
+- Click to flip the myths →
 
-## SLIDE 28 · Checkpoint
+Jessie's speech bubble: “Think you know?”
 
-*You made it. Session two is done.*
+*Six myths. Before I flip each card, try to say in your head whether it is true. Most of the cards sum up today in one sentence.*
 
-*Push your faster script to your repository and post it in the homework channel, starting with S2.*
+**CLICK**
 
-*Next session: files and streams. Thank you.*
+Appears:
 
----
+Jessie's speech bubble: “Myth one...”
+
+*The first myth is the one we started with: async does not make code faster, only non-blocking.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth two...”
+
+*Await in a loop is correct code that is accidentally slow when the work is independent.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth three...”
+
+*Await inside for each does not wait at all, because for each ignores the promises.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth four...”
+
+*Set timeout of a hundred means no earlier than a hundred, never exactly a hundred. The loop is busy with other work.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth five...”
+
+*Promise dot all loses the successful results when one fails. All settled keeps everything.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Six myths, busted!”
+
+*And a catch that only logs does not handle the problem. Decide what the program does next.*
+
+## SLIDE 28 · You made it! Session 2 ✓
+
+**ON THE SLIDE**
+
+- Push your faster script to your repo and post it in #homework as S2
+- Stuck? Tag me: @Jessie
+- Next: Files and Streams
+
+*You made it! Push your faster script and post it in the homework channel with S two. If you are stuck, tag me. Next time: files and streams. Thank you!*
+
 
 ---
 

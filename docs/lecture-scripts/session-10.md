@@ -13,13 +13,14 @@
 | You see | It means |
 |---|---|
 | *Text in italics* | **Say this out loud**, word for word. Everything else is an instruction to you. |
-| **SLIDE 5** | Go to that slide (number in the bottom right). |
-| **CLICK** | Press the right arrow once. |
+| **SLIDE 5** | Go to that slide. The number is in the bottom right of the deck. |
+| **ON THE SLIDE** | What is on the screen right now, copied exactly: the text, the tables, and the code. It is there so you can see what the students see. Do not read it out. |
+| **CLICK** | Press the right arrow once. The lines under it are what appears. |
 | **DO** | An action for you. |
-| **DEEP DIVE · CORE** | A deeper explanation. Say it. |
-| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
-| **IF A STUDENT ASKS** | A ready answer to a common question. |
 | **ASK** | Ask the room, then count to five in your head. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+
+**Every code block in this script is a copy of a code block on a slide.** Nothing is shown here that is not on the screen, and nothing on the screen is missing here.
 
 **Rules for nerves.** Short sentences, one breath each. You may read everything. Today most of the talking is the students'. You mostly listen and smile.
 
@@ -45,149 +46,306 @@
 
 ---
 
+## The slides in this part
+
+| Slide | Topic |
+|---|---|
+| 1 | Cover |
+| 2 | What we'll do |
+| 3 | Today teaches nothing new |
+| 4 | The rules, said once |
+| 5 | A demo in two minutes |
+| 6 | With a frontend, or without a login |
+| 7 | Questions, gently |
+| 8 | Pick one decision |
+| 9 | The S10 · Shipped badge |
+| 10 | Who goes first? |
+| 11 | Ten sessions, ten badges |
+| 12 | What you actually learned |
+| 13 | Not backend in fifteen hours |
+| 14 | After today |
+| 15 | Seven directions |
+| 16 | TypeScript, further |
+| 17 | Authentication, further |
+| 18 | Testing, and ORMs |
+| 19 | Ship it, scale it |
+| 20 | 18 and 19 December |
+| 21 | Last housekeeping |
+| 22 | You shipped it! Session 10 ✓ |
+
+---
+
 # 0 to 5 minutes · How it works
 
 ## SLIDE 1 · Cover
 
-*Welcome, everyone. This is session ten. The last one.*
+**ON THE SLIDE**
 
-*Today is different. Today I teach nothing new. Today you show your work.*
+- Node.js · JavaScript on the server
+- Session 10
+- Demonstrations
+- Thu 17 Dec · 20:00
+- CS534 · optional workshop
 
-*The pinned sentence: explaining your own work out loud is where you find out what you understood.*
+*Welcome to session ten, the last one. Today is for you: you will show what you built.*
+
+**CLICK**
+
+Appears:
+
+- Explaining your own work out loud is where you find out what you understood.
+
+*The sentence for today: explaining your own work out loud is where you find out what you understood.*
 
 ## SLIDE 2 · What we'll do
 
-**CLICK** four times.
+**ON THE SLIDE**
 
-**CLICK** *One: how it works. Five minutes, the rules said once.*
+Jessie's speech bubble: “Last session!”
 
-**CLICK** *Two: demonstrations. Your API, working, and one decision explained.*
+*Last session! Here is how today goes.*
 
-**CLICK** *Three: the close. What you built, and what comes next.*
+**CLICK**
 
-**CLICK** *Four: where to go from here. Seven directions, posted in the text channel.*
+Appears:
 
-## SLIDE 3 · "Today teaches nothing new"
+- 1
+- How it works
+- five minutes, the rules said once
 
-*Today teaches nothing new.*
+Jessie's speech bubble: “First: how today works.”
 
-**CLICK** *It is a demonstration session and a short close. Explaining your own work out loud is where you find out what you understood.*
+*First, five minutes about how today works, so there are no surprises.*
 
-**DEEP DIVE · CORE** *Why do we do this at all? There is a known effect in learning. When you only read or watch something, you feel that you understand it. But when you have to explain it to another person, out loud, in your own words, you discover the gaps. Every teacher knows this: you really learn a subject the day you teach it.*
+**CLICK**
 
-*So today is not an exam. It is the last and best exercise of the course. You will say, out loud, why you chose a schema, a status code, a structure. And in the middle of the sentence you may realise: oh, I did not actually know why. That is not a failure. That is the exact moment when learning happens.*
+Appears:
+
+- 2
+- Demonstrations
+- your API, working, and one decision explained
+
+Jessie's speech bubble: “Then: your demonstrations.”
+
+*Then your demonstrations: your API, running, and one decision explained.*
+
+**CLICK**
+
+Appears:
+
+- 3
+- The close
+- what you built, what comes next
+
+Jessie's speech bubble: “Then: a short close.”
+
+*Then a short close: what you built and what comes next.*
+
+**CLICK**
+
+Appears:
+
+- 4
+- Where to go from here
+- seven directions, posted in the text channel
+
+Jessie's speech bubble: “And where to go next!”
+
+*And last, where to go from here.*
+
+## SLIDE 3 · Today teaches nothing new
+
+**ON THE SLIDE**
+
+Jessie's speech bubble: “Ten sessions. You are here!”
+
+*Ten sessions, and you are here. I want to start with a promise: today I will teach you nothing new.*
+
+**CLICK**
+
+Appears:
+
+- It is a demonstration session and a short close. Explaining your own work out loud is where you find out what you understood.
+
+Jessie's speech bubble: “Nothing new gets taught today.”
+
+*Today is a demonstration and a short close. The reason is simple: explaining your own work out loud is where you find out what you really understood. That is more valuable than any new topic I could add.*
 
 ## SLIDE 4 · The rules, said once
 
-*The rules. I say them once.*
+**ON THE SLIDE**
 
-*About five minutes each. Four, if more than twelve people stay. A timer is on the screen.*
+- About five minutes each (four, if more than twelve people stay). A timer is on screen.
+- Show the API working , then explain one design decision: why that schema, why that status code, why that structure.
+- Volunteers go first. The rest go in the order people ask.
 
-*Show the API working. Then explain one design decision. Why that schema. Why that status code. Why that structure.*
+*Let me say the rules once, and then I will not repeat them. Each demonstration is about five minutes, or four if many people stay, and a timer is visible. Show your API working, and then explain one design decision, a choice and the reason for it. Volunteers go first, and then people in the order they ask.*
 
-*Volunteers go first. The rest go in the order people ask.*
+**CLICK**
 
-**CLICK** *This is not a defense, and nothing is graded. There is no homework. No preparation beyond what is already in your repository.*
+Appears:
 
-**CLICK** *An unfinished project may be shown as it is. Someone with the first six sessions' work and no login still demonstrates a real API.*
+- It is not a defense and nothing is graded . No homework, no preparation beyond what is already in your repository.
 
-**CLICK** *If you share your screen: close private tabs and notifications first, and make sure your dot env is not on screen.*
+*This is not an exam and nothing is graded. There is no preparation beyond what is already in your repository. The point is to speak, not to perform.*
 
-**DEEP DIVE · CORE** *Let me explain each rule, so nobody is worried.*
+**CLICK**
 
-*Five minutes is short on purpose. It is not a presentation. It is a quick look: start the server, make four or five requests, and talk for a minute or two about one choice.*
+Appears:
 
-*One decision is enough. You do not need to explain everything. Choose the thing you understood best, or the thing that you found most interesting.*
+- An unfinished project may be shown as it is. Someone with the first six sessions' work and no login still demonstrates a real API.
 
-*No grade, no defense. I am not looking for mistakes. I am curious. What you show may be rough, it may be incomplete, and that is fine.*
+*An unfinished project is welcome. Someone who has the first six sessions and no login still demonstrates a real API, and that is a real achievement.*
 
-*And the dot env warning is a real safety habit. When you share your screen, a secret on screen is a secret leaked: to the room, and to the recording. Close it.*
+**CLICK**
+
+Appears:
+
+- If you are sharing your screen: close private tabs and notifications first, and make sure your .env is not on screen.
+
+*A practical tip if you share your screen: close private tabs and notifications first, and make sure your settings file is not visible, because it contains secrets.*
 
 ## SLIDE 5 · A demo in two minutes
 
-*Here is what a demo can look like. You do not need a frontend. Thunder Client is enough.*
+**ON THE SLIDE**
 
-*One: get health. It is running. Two: post register, with an email and a long enough password. Registration, and no response contains a hash. Three: post login. A token comes back. Four: get books, with no token. Four oh one. Five: post books with the authorization header. Two oh one. Six: get books with the token. The book is there. Seven: post books with a bad body. Four hundred and a useful message. Eight: get books slash nine nine nine. Four oh four.*
+| # | Request | What it shows |
+|---|---|---|
+| 1 | GET /health | it is running |
+| 2 | POST /auth/register with an email and a long enough password | registration, and that no response contains a hash |
+| 3 | POST /auth/login with the same body | a token comes back |
+| 4 | GET /books with no token | 401 |
+| 5 | POST /books with Authorization: Bearer <token> and a valid body | 201 |
+| 6 | GET /books with the token | the book is there |
+| 7 | POST /books with a bad body | 400 and a useful message |
+| 8 | GET /books/999 with the token | 404 |
 
-**CLICK** *Your routes will differ. That is fine.*
+*If you are not sure what to show, here is a demonstration that fits in two minutes. It follows the life of a request: start with a health check, register, log in, try the protected route without a token and see it refused, create something with a token, list it, send a bad body and see a helpful error, and ask for something that does not exist. Each step shows one idea from the course.*
 
-**DEEP DIVE · CORE** *Look at what these eight requests prove, together.*
+**CLICK**
 
-*The health check proves the server runs. Register and login prove the account flow, and that no password hash is ever returned. The request without a token shows the door is locked. The request with a token shows the key works. The bad body shows validation and a useful error. And the last request shows an honest not found.*
+Appears:
 
-*In two minutes, you demonstrate authentication, validation, error handling, and status codes: most of what we learned. And you do it without a frontend. A tool like Thunder Client is a perfectly good way to demonstrate an API.*
+- Your routes will differ. Nobody needs a frontend: Thunder Client against your own API is enough.
+
+*Your routes will be different from these, and that is fine. Nobody needs a frontend. Thunder Client against your own API is enough.*
 
 ## SLIDE 6 · With a frontend, or without a login
 
-*If you built a frontend: show the page doing the same things. And the Network tab for the one request you want to talk about. It sends the authorization header, and handles four hundred, four oh one and four oh four, not only success.*
+**ON THE SLIDE**
 
-*If you have no login yet: show the API from the first six sessions. That is a real API, and a real demonstration. Attendance and effort in an optional workshop is already the win.*
+- You built a frontend
+- Show the page doing the same things, and the Network tab for the one request you want to talk about.
+- It sends the Authorization header and handles 400, 401 and 404, not only success.
+- You have no login yet
+- Show the first-six-sessions API. That is a real API and a real demonstration.
+- Attendance and effort in an optional workshop is already the win.
 
-**CLICK** *I never make an unfinished project a public failure. We look at what runs.*
+*Two situations deserve a word. If you built a frontend, show it doing the same things, and show the Network tab for the one request you want to talk about. If you have no login yet, show the API from the first six sessions. Attendance and effort in an optional workshop is already a success, and that API is a real one.*
 
-**DEEP DIVE · CORE** *A note for those with a frontend. The Network tab in the browser's developer tools is the best place to show what is happening. It shows each request, its status, its headers, and its answer. If you click on one request, you can show the Authorization header you send, and the JSON you get back. That is a very clear way to connect the page to the API.*
+**CLICK**
 
-*And a note for those without a login yet. A working server with a few routes, a store, validation, and errors is a real achievement. Many working developers started exactly there. Show what runs, explain what you chose, and say what you would do next. That is a perfect demonstration.*
+Appears:
+
+- Never make an unfinished project a public failure. We look at what runs.
+
+*I will never turn an unfinished project into a public failure. We look at what runs, and we celebrate it.*
 
 ## SLIDE 7 · Questions, gently
 
-*How I ask questions. Gently, and curious.*
+**ON THE SLIDE**
 
-*Why did you split those into two tables? What happens if someone posts an empty title? How does the second user get blocked from the first user's data? What would you change if you rebuilt it?*
+- "Why did you split those into two tables ?"
+- "What happens if someone posts an empty title ?"
+- "How does the second user get blocked from the first user’s data?"
+- "What would you change if you rebuilt it ?"
 
-**CLICK** *Never anything that sounds like an exam. And never anything that compares one student with another.*
+Jessie's speech bubble: “How questions are asked.”
 
-**DEEP DIVE · CORE** *Why these questions? Each one invites the student to explain a reason, not to recite a fact. Why did you choose this? What happens if? How does this work? What would you change? None has a single right answer, and all of them are things you can answer if you really built it.*
+*Let me tell you how I will ask questions, so you know what to expect. They are curious, and about your choices: why two tables, what happens with an empty title, how the second user is kept out, what you would change if you started again. They are never trick questions, and they are never comparisons between people.*
 
-*And the rule I will keep: I ask only one question per student. I will not corner anybody. If someone does not know, I say: that is a good thing to look at next. I never say: you should know that.*
+**CLICK**
 
-*To the audience: please be kind too. Unmute to cheer. Do not comment on other people's work in a way that compares. We are all at different points, and all of us have worked hard.*
+Appears:
+
+- Never anything that sounds like an exam, and never anything that compares one student with another.
+
+Jessie's speech bubble: “Gently, and curious.”
+
+*If a question feels like an exam, it is my mistake, and you can say so. I will ask gently and be curious.*
 
 ## SLIDE 8 · Pick one decision
 
-*Pick one decision to explain.*
+**ON THE SLIDE**
 
-*If you built the schema: why two tables, and which side holds the foreign key. A route: why that status code. The structure: why create app takes the store as an argument. Validation: why Zod at the edge, and what the field messages say. Auth: why a generic login error, and where ownership is checked. Tests: why a fake store for routes and one real-database test.*
+| If you built | A decision worth explaining |
+|---|---|
+| the schema | why two tables, and which side holds the foreign key |
+| a route | why that status code: 201, 204, 404 or 409 |
+| the structure | why createApp({ store }) takes the store as an argument |
+| validation | why Zod at the edge, and what the field messages say |
+| auth | why a generic login error, and where ownership is checked |
+| tests | why a fake store for routes and one real-database test |
 
-**CLICK** *The point is the why, in your own words. "It is what the tutorial did" is a fine place to start, and a better place to leave.*
+*If you wonder which decision to explain, here are ideas matched to what you built. About the schema: why two tables, and where the foreign key lives. About a route: why that status code. About structure: why the app is built from a store. About validation: why check at the edge. About authentication: why a generic login error, and where you check ownership. About tests: why a fake store for routes and one real database test.*
 
-**DEEP DIVE · IF TIME** *Here are some possible reasons, in case somebody wants help forming a sentence.*
+**CLICK**
 
-*Schema: I used two tables because an author can have many books, so the author's name lives in one place, and the foreign key sits on the book, the many side.*
+Appears:
 
-*Status code: I returned two oh one on create, and not two hundred, because something new was created, and clients can tell the difference.*
+- The point is the why , in your own words. "It is what the tutorial did" is a fine place to start and a better place to leave.
 
-*Structure: create app takes the store as an argument, so I can swap the file for a database, and use a fake in tests, without touching the routes.*
-
-*Validation: I check the body at one boundary with Zod, so inside the app the data is trusted and typed.*
-
-*Auth: the login returns the same message for a wrong email and a wrong password, so an attacker cannot find out which emails exist.*
-
-*Tests: routes use a fake store, so tests are fast and safe, and one test uses a real database, to prove the SQL.*
+*The point is the why, in your own words. Saying it is what the tutorial did is a fine place to start, and a better place to leave.*
 
 ## SLIDE 9 · The S10 · Shipped badge
 
-*The Shipped badge.*
+**ON THE SLIDE**
 
-*It goes to everyone who demonstrates, finished or not. It marks that you stood up and showed working, or not quite working, code to the room. That is the actual milestone.*
+- It goes to everyone who demonstrates, finished or not .
+- It marks that you stood up and showed working, or not quite working, code to the room. That is the actual milestone.
+- It is not a grade and has nothing to do with CS534: it lives only in this Discord server.
 
-*It is not a grade. It has nothing to do with CS534. It lives only in this Discord server.*
+Jessie's speech bubble: “The Shipped badge!”
 
-**CLICK** *I award it afterwards with Jessie's badge command. Jessie never awards it by herself.*
+*A word about the last badge. It goes to everyone who demonstrates, finished or not. It is not a grade and it has nothing to do with CS five thirty-four: it only exists in this Discord server. What it recognises is that you stood in front of the room and showed working, or almost working, code. That is the real milestone of this series.*
 
-**DEEP DIVE · IF TIME** *Why a badge for showing, and not for being right? Because the hardest part of this whole series is not any one technique. It is putting your own work in front of other people. Many developers never get comfortable with that. The first time is the hardest. After today, you will have done it once, and every later time is easier.*
+**CLICK**
 
-*That is also why it is for everyone who demonstrates, finished or not. The milestone is the standing up, not the perfection.*
+Appears:
 
-## SLIDE 10 · "Who goes first?"
+- I award it afterwards with Jessie's /badge command. Jessie never awards it by herself.
 
-*So. Who goes first?*
+Jessie's speech bubble: “For everyone who demonstrates.”
 
-**ASK** Wait. Give volunteers a few seconds. If nobody volunteers, ask a person you know is ready (or start the reference API yourself).
+*I give it afterwards, with Jessie's badge command. Jessie never gives it on her own. It is for everyone who shows something.*
 
-**CLICK** *Volunteers!*
+## SLIDE 10 · Who goes first?
 
-**CLICK** *Show it running, then one decision. Five minutes each. Everyone else: unmute and cheer.*
+**ON THE SLIDE**
+
+Jessie's speech bubble: “Demonstration time!”
+
+*Demonstration time!*
+
+**CLICK**
+
+Appears:
+
+- Volunteers!
+
+Jessie's speech bubble: “Volunteers first.”
+
+*Volunteers first, please.*
+
+**CLICK**
+
+Appears:
+
+- Show it running, then one decision. Five minutes each. Everyone else: unmute and cheer.
+
+Jessie's speech bubble: “Timer on the screen.”
+
+*Show it running, then one decision. Five minutes each. And everyone else, please unmute and cheer. The timer is on the screen.*
 
 ---
 
@@ -247,193 +405,292 @@
 
 ## SLIDE 11 · Ten sessions, ten badges
 
-*Let us close. Look at what you built.*
+**ON THE SLIDE**
 
-**CLICK** *Sessions one to five. Runtime Explorer. Loop Reader. File Handler. Wire Protocol. Middleware Hand.*
+- S1
+- Runtime Explorer
+- what Node is
+- S2
+- Loop Reader
+- async, the event loop
+- S3
+- File Handler
+- files and streams
+- S4
+- Wire Protocol
+- HTTP from scratch
+- S5
+- Middleware Hand
+- Express, in TypeScript
+- S6
+- Contract Keeper
+- REST, validation, errors
+- S7
+- Query Writer
+- PostgreSQL
+- S8
+- Gatekeeper
+- authentication, JWT
+- S9
+- Safety Net
+- testing with Vitest
+- S10
+- Shipped
+- you showed it
 
-**CLICK** *Sessions six to nine. Contract Keeper. Query Writer. Gatekeeper. Safety Net.*
+Jessie's speech bubble: “Look what you built!”
 
-**CLICK** *And session ten. Shipped. Today. Congratulations.*
+*Let us close. Look at what you built over ten sessions. Each session had a badge, and each badge is a milestone with a name. The early ones are about understanding the machine: the runtime, the loop, files, the wire. The middle ones are about building a proper API: middleware, contracts, queries. And the last ones are about trust: authentication and tests. The final badge is today's.*
 
-**DEEP DIVE · CORE** *Let me walk through the journey in one minute, so you see it as one story.*
+**CLICK**
 
-*In session one, you learned that JavaScript is a language, and Node is a runtime that gives it files and processes. In session two, you learned the event loop: one thread, and nobody waits. In session three, you learned files and streams: memory that stays flat. In session four, you built a server from nothing, and saw that HTTP is just text.*
+Appears:
 
-*In session five, you met Express and TypeScript, and a structure that you could swap parts of. In session six, you learned that every field from a client is hostile until checked, and gave your API a contract. In session seven, you moved to real tables, and saw twenty of twenty requests saved. In session eight, you learned to hash passwords, sign tokens, and check ownership. And in session nine, you wrote tests that run in a second.*
+Jessie's speech bubble: “Runtime Explorer to Safety Net.”
 
-*One project, built piece by piece, from an empty folder to a tested API with login. That is not a small thing.*
+*From the first badge to the ninth, that is a lot of ground.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Nine badges, nine homeworks.”
+
+*Nine badges, nine homeworks. Each was a small piece of real work.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “And Shipped is today. Congratulations!”
+
+*And Shipped is today's. Congratulations!*
 
 ## SLIDE 12 · What you actually learned
 
-*Here is what you can now explain, and what you built.*
+**ON THE SLIDE**
 
-*What a runtime is, and what Node adds to V8. A project with modules, package dot json, and a dot env file.*
+| You can now explain | And you built |
+|---|---|
+| what a runtime is, and what Node adds to V8 | a project with modules, package.json , .env |
+| where asynchronous code actually runs | a script that fails gracefully and runs together |
+| how files and streams keep memory flat | a store and a streaming line counter |
+| how HTTP works under the framework | a server with no framework at all |
+| what Express and TypeScript buy you | a typed, structured API |
+| what a contract is: validation, errors, CORS, limits | an API that fails the same way every time |
+| how data is modelled , and why SQL is parameterized | real tables and real queries |
+| how a login is built without fooling yourself | hashing, JWT, ownership |
+| how to tell that it still works | tests that run in a second |
 
-*Where asynchronous code actually runs. A script that fails gracefully and runs together.*
-
-*How files and streams keep memory flat. A store, and a streaming line counter.*
-
-*How HTTP works under the framework. A server with no framework at all.*
-
-*What Express and TypeScript buy you. A typed, structured API.*
-
-*What a contract is: validation, errors, CORS, limits. An API that fails the same way every time.*
-
-*How data is modelled, and why SQL is parameterized. Real tables and real queries.*
-
-*How a login is built without fooling yourself. Hashing, JWT, ownership.*
-
-*And how to tell that it still works. Tests that run in a second.*
+*Here is what you can now do, in pairs. On the left, something you can explain. On the right, something you built to prove it. For example, you can explain where asynchronous code actually runs, and you built a script that fails gracefully and runs tasks together. You can explain what a contract is, with validation, errors and limits, and you built an API that fails the same way every time. You can explain how a login is built honestly, and you built hashing, tokens and ownership. Each row is a real skill, with real work behind it.*
 
 ## SLIDE 13 · Not backend in fifteen hours
 
-*I want to be honest with you.*
+**ON THE SLIDE**
 
-*You did not learn backend development in fifteen hours. Nobody does.*
+- You did not learn backend development in fifteen hours. Nobody does.
+- You learned the models : what a runtime is, where async runs, how HTTP works, how data is modelled, how a login is built honestly, how to tell it still works.
+- Those models transfer to Go, to Python, to whatever comes next.
 
-*You learned the models. What a runtime is. Where async runs. How HTTP works. How data is modelled. How a login is built honestly. How to tell it still works.*
+Jessie's speech bubble: “You did not learn backend in fifteen hours.”
 
-*Those models transfer. To Go. To Python. To whatever comes next.*
+*I want to be honest with you. You did not learn backend development in fifteen hours. Nobody does. What you learned is the models: what a runtime is, where asynchronous code runs, how HTTP works, how data is modelled, how a login is built honestly, how to tell that something still works. Those models are not specific to Node. They carry over to other languages and frameworks.*
 
-**CLICK** *They are what make the next framework take a weekend instead of a semester.*
+**CLICK**
 
-**DEEP DIVE · CORE** *Let me explain what a mental model is, and why they matter more than syntax.*
+Appears:
 
-*Syntax is the exact words you type. It changes from language to language, and from year to year. A mental model is your picture of how things work underneath. The event loop. A request and a response. A table and a foreign key. A token and a signature. These do not change when you change the language.*
+- They are what makes the next framework take a weekend instead of a semester .
 
-*When you learn Python or Go, the syntax is new, but the picture is the same: a server waits for requests, parses them, validates them, talks to a database, answers with a status code. You already know the picture. So you only learn the new words.*
+Jessie's speech bubble: “You learned how it works. That transfers!”
 
-*That is why I say the next framework will take a weekend. You will not be learning backend from zero. You will be learning where the same pieces are placed.*
-
-*And it is also honest to say what you do not yet know: deployment, scale, monitoring, many security topics, and the ecosystem of tools. That is normal, and that is what the next slides are about.*
+*They are what makes the next framework take a weekend instead of a semester. You learned how it works, and that transfers.*
 
 ## SLIDE 14 · After today
 
-*What happens after today.*
+**ON THE SLIDE**
 
-*The repository stays up. You can clone any session tag.*
+- The repository stays up. Clone any session-NN tag.
+- The chat stays open. Ask questions after the series ends, in the text channels or by tagging @Jessie .
+- Thank you for staying through ten sessions of an optional course in the middle of a busy term.
 
-*The chat stays open. Ask questions after the series ends. In the text channels, or by tagging Jessie.*
+*What happens after today. The repository stays up, and you can clone the state of any session. The chat stays open: ask questions after the series ends, in the text channels or by tagging Jessie. And thank you. Staying through ten sessions of an optional course, in the middle of a busy term, is not a small thing.*
 
-*And thank you. Thank you for staying through ten sessions of an optional course in the middle of a busy term. I know how much else you had.*
+**CLICK**
 
-**CLICK** *Numbers fall in an optional course. The few who stay are the reason this was worth doing.*
+Appears:
+
+- Numbers fall in an optional course. The few who stay are the reason this was worth doing.
+
+*Numbers fall in an optional course. The few who stay are the reason this was worth doing.*
 
 ## SLIDE 15 · Seven directions
 
-*Now, where to go from here. Seven directions.*
+**ON THE SLIDE**
 
-*TypeScript, further. Authentication, further. Testing, further. ORMs. Deployment. Streams, further. NestJS and Fastify.*
+| Direction | Why now |
+|---|---|
+| TypeScript , further | you used the part that pays most |
+| Authentication , further | you built the foundation, not a whole system |
+| Testing , further | mocks, CI, and measuring what matters |
+| ORMs | easy to judge now that you know what they hide |
+| Deployment | Docker, CI, logging, monitoring |
+| Streams , further | production code uses them for exports, uploads, proxies |
+| NestJS and Fastify | structure and speed, when Express stops being enough |
 
-**CLICK** *Nobody is taught anything new today. I will post the full list in the text channel, so you can come back to it.*
+Jessie's speech bubble: “Where to go next.”
 
-*(Say a short line on each of the next four slides; do not read every bullet.)*
+*Where to go next. Each of these seven directions matches something you already touched, so you will not start from zero. TypeScript, because you used the part that pays most. Authentication, because you built a foundation and not a whole system. Testing, because there is more to measure than coverage. O R Ms, which are easy to judge now that you know what they hide. Deployment, to put your work online. Streams, which production code uses a lot. And frameworks that give more structure and speed.*
+
+**CLICK**
+
+Appears:
+
+- Nobody is taught anything new today: the full list goes in the text channel, so you can come back to it.
+
+Jessie's speech bubble: “Seven directions. Posted in the text channel.”
+
+*Nobody is taught anything new today. The complete list goes into the text channel, so you can come back to it whenever you want.*
 
 ## SLIDE 16 · TypeScript, further
 
-*TypeScript. You already have the part that pays most: interfaces, unknown, narrowing, and a schema that gives a type.*
+**ON THE SLIDE**
 
-*Next: generics, discriminated unions, satisfies, and building to plain JavaScript with tsc instead of running through tsx. That is what larger teams do.*
+- You already have
+- Interfaces, unknown , narrowing, and a schema that gives a type: the part that pays most.
+- Next
+- generics
+- discriminated unions
+- satisfies
+- building to plain JavaScript with tsc instead of running through tsx , which is what larger teams do
 
-**DEEP DIVE · IF TIME** *Let me explain the new words.*
-
-*Generics let you write one function or type that works with many types, while staying type-safe. You have read them, for example Promise of Book array. Writing your own is the next step.*
-
-*Discriminated unions are a way to model something that can be in several different forms, each with its own fields, and a label that tells which one it is. For example, a result that is either a success with data, or a failure with an error. TypeScript then narrows automatically by that label.*
-
-*Satisfies is a small operator that checks that a value fits a type, without losing its more specific type.*
-
-*And building with tsc means compiling your TypeScript to plain JavaScript files, and running those with plain Node, with no tsx. It is faster to start, and it is the usual way to deploy.*
+*On TypeScript: you already have the most useful part, interfaces, unknown with narrowing, and schemas that give a type. The next steps are the rest of the type system, and a way to build to plain JavaScript, which is what larger teams do instead of running through the helper tool.*
 
 ## SLIDE 17 · Authentication, further
 
-*Authentication. You built the correct foundation, not a complete system.*
+**ON THE SLIDE**
 
-*Next: refresh tokens, logout and revocation, password reset by email, OAuth and sign in with Google, rate limits per account, and helmet for security headers.*
+- You already have
+- Hashed passwords, signed expiring tokens, ownership in the SQL, a limited login. The correct foundation .
+- Next
+- refresh tokens , logout and revocation
+- password reset by email
+- OAuth and "sign in with Google"
+- rate limits per account
+- helmet for security headers
 
-**CLICK** *Read carefully before shipping anything real. For a product, consider a maintained service before writing your own.*
+*On authentication: you have the correct foundation, hashed passwords, signed expiring tokens, ownership, and a limited login. A real product also needs ways to renew and revoke tokens, password reset, signing in through other services, and better protection of the API. Each of these is a project on its own.*
 
-**DEEP DIVE · IF TIME** *What each one is.*
+**CLICK**
 
-*Refresh tokens, and revocation: short-lived access tokens, plus a longer one that the server stores and can cancel. That fixes the problem that a plain token cannot be cancelled.*
+Appears:
 
-*Password reset by email: a one-time link, with a short expiry, that lets the user choose a new password.*
+- Read carefully before shipping anything real. For a product, consider a maintained service before writing your own.
 
-*OAuth, and sign in with Google: letting another service prove who the user is, so you never handle their password.*
-
-*Rate limits per account: not only per address, so an attacker cannot guess one account's password from many addresses.*
-
-*Helmet: a small Express package that sets a bundle of security headers on every response, which makes browsers behave more safely.*
-
-*And the honest advice at the end: authentication is one of the easiest things to get subtly wrong, and one of the most costly. For a real product, many teams use a managed service for it, and focus on their own work.*
+*Read carefully before you ship anything real. For a product, consider using a maintained service instead of writing your own.*
 
 ## SLIDE 18 · Testing, and ORMs
 
-*Testing. Next: mocking, test databases in CI, and measuring what matters, not the coverage number.*
+**ON THE SLIDE**
 
-*ORMs. Prisma and Drizzle. They are much easier to judge now that you know what they hide: the SQL, the pool, the transaction, the schema.*
+- Testing, further
+- mocking
+- test databases in CI
+- measuring what matters , not the coverage number
+- ORMs
+- Prisma and Drizzle .
+- Much easier to evaluate now that you know what they hide: the SQL, the pool, the transaction, the schema.
 
-**CLICK** *Remember: an ORM will faithfully execute your bad schema.*
+*On testing and O R Ms. In testing, the next topics are replacing parts with mocks, running tests in an automated pipeline, and measuring what matters, rather than the coverage number. O R Ms like Prisma and Drizzle become much easier to evaluate now, because you know what they hide: the SQL, the pool, the transactions, and the schema.*
 
-**DEEP DIVE · IF TIME** *Testing, further. Mocking means replacing a part with a stand-in that records how it was used. CI means continuous integration: a service that runs your tests automatically on every push, in a clean environment. And a test database in CI means the service creates a fresh database for each run.*
+**CLICK**
 
-*ORMs. An ORM, object relational mapper, lets you describe your tables as code, and work with them through methods. Prisma has its own schema language and generates types. Drizzle stays close to SQL and TypeScript. Both help with migrations: changes to the structure over time. Because you know SQL now, you can tell what they are doing, and when they do something wasteful. And the pinned sentence is the warning: they will run exactly the schema you design, good or bad.*
+Appears:
+
+- Remember: an ORM will faithfully execute your bad schema.
+
+*And remember: an O R M will faithfully execute your bad schema.*
 
 ## SLIDE 19 · Ship it, scale it
 
-*Deployment. Docker, continuous integration, environment configuration, logging and monitoring.*
+**ON THE SLIDE**
 
-*Streams, further. Object mode, Readable dot from, web streams, streaming responses and uploads.*
+- Deployment
+- Docker , continuous integration, environment configuration, logging and monitoring.
+- The short version is take-home material.
+- Streams, further
+- Object mode, Readable.from , web streams, streaming API responses and uploads .
+- You met the idea in sessions 3 and 4.
+- NestJS, Fastify
+- Structure and speed , when Express stops being enough.
 
-*NestJS and Fastify. Structure and speed, when Express stops being enough.*
+*Three more directions. Deployment: packaging with containers, automated checks on every push, configuration per environment, and logs and monitoring. It is take-home material for you. Streams, in more depth: you met the idea in sessions three and four, and production code uses it for exports, uploads and proxies. And frameworks like NestJS and Fastify, which provide structure and speed when Express stops being enough.*
 
-**CLICK** *Optional: put your API online. Do not start that on the eighteenth.*
+**CLICK**
 
-**DEEP DIVE · IF TIME** *Deployment means taking your program off your laptop and running it on a computer that stays on, so other people can reach it. Docker packages your app and everything it needs into a container, so it runs the same everywhere. Logging and monitoring tell you what happened and whether it is healthy, when you are not watching.*
+Appears:
 
-*Streams, further. You met streams in session three and four. Production code uses them for exports, uploads, and proxies, with more tools around them.*
+- Optional: put your API online. Do not start that on the 18th.
 
-*NestJS is a larger framework that gives a strong structure, popular in big teams. Fastify is a faster, lighter alternative to Express. Both are natural next steps when Express stops being enough.*
+*Putting your API online is optional. Please do not start it on the eighteenth.*
 
 ## SLIDE 20 · 18 and 19 December
 
-*Now, the two days after.*
+**ON THE SLIDE**
 
-*The series ends today. The CS534 submission is on Saturday the nineteenth.*
+- The series ends today. The CS534 submission is on Saturday the 19th .
+- Be honest: that is short. The checklist posted after session 9 is the work , and most of it should already be done.
 
-*I will be honest: that is short. The checklist I posted after session nine is the work. And most of it should already be done.*
+Jessie's speech bubble: “The two days after.”
 
-**CLICK** *Connecting your frontend to the API is yours to do. The fetch you write produces exactly the request your server now understands.*
+*A practical note about the next two days. The series ends today, but the CS five thirty-four submission is on Saturday the nineteenth. Let me be honest: that is short. The checklist that I posted after session nine is the real work, and most of it should already be done.*
 
-**CLICK** *Fresh clone, clean folder. Install. Copy dot env dot example. Set JWT secret. Create the database. Typecheck. Test. Start. If it does not start there, it will not start anywhere.*
+**CLICK**
 
-*And remember: your other courses matter too. Do not stay up all night for this. A working demo and a good night's sleep beats a clever feature.*
+Appears:
+
+- Connecting your frontend to the API is yours to do : the fetch() you write produces exactly the request your server now understands.
+
+Jessie's speech bubble: “The submission is on the 19th.”
+
+*Connecting your frontend to your API is your job. And you already understand it: the request that your frontend sends is exactly the one your server now knows how to receive.*
+
+**CLICK**
+
+Appears:
+
+- Fresh clone, clean folder: install, copy .env.example , set JWT_SECRET , create the database, npm run typecheck , npm test , start. If it does not start there, it will not start anywhere.
+
+*One last advice: try your project from a fresh clone in a clean folder, with the whole list: install, settings, secret, database, checks, start. If it does not start there, it will not start anywhere.*
 
 ## SLIDE 21 · Last housekeeping
 
-*Last housekeeping.*
+**ON THE SLIDE**
 
-*I tag session ten and push the final state of the demo project.*
+- git tag session-10 and push: the final state of the demo project.
+- The recording is posted, like every session.
+- Badges: if you demonstrated, you get S10 · Shipped . If you did not get to, tell me and I will add you.
+- The next-steps list is in the text channel.
 
-*The recording is posted, like every session.*
+*A little housekeeping. I will tag the final state of the demo project and push it. The recording will be posted, like for every session. If you demonstrated, you will receive the last badge. If you did not get a chance, tell me and I will add you. And the next steps list is in the text channel.*
 
-*Badges: if you demonstrated, you get S10 Shipped. If I missed you, tell me and I will add you.*
+**CLICK**
 
-*The next-steps list is in the text channel.*
+Appears:
 
-**CLICK** *Thank you for ten sessions. Questions after the series ends are always welcome.*
+- Thank you for ten sessions. Questions after the series ends are always welcome.
 
-## SLIDE 22 · You shipped it!
+*Thank you for ten sessions. Questions after the series are always welcome.*
 
-*You shipped it. Session ten is done.*
+## SLIDE 22 · You shipped it! Session 10 ✓
 
-*Ten sessions. One API. Congratulations.*
+**ON THE SLIDE**
 
-*Questions any time: tag Jessie, or the text channel.*
+- Ten sessions. One API. Congratulations.
+- Questions any time: tag @Jessie or the text channel
+- Good luck with CS534 on Saturday
 
-*And good luck with CS534 on Saturday.*
-
-*Thank you, everyone.*
+*You shipped it! Ten sessions, one API. Congratulations. Ask me anything, any time, in the text channel or by tagging Jessie. And good luck with CS five thirty-four on Saturday.*
 
 ---
 

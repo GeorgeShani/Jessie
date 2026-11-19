@@ -327,7 +327,7 @@ clicks: 2
   "scripts": {
     "start": "node info.js"
   }
-  }
+}
 ```
 
 </div>

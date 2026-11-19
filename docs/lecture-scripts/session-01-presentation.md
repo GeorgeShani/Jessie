@@ -13,12 +13,12 @@
 |---|---|
 | *Text in italics* | **Say this out loud**, word for word. Everything else is an instruction to you. |
 | **SLIDE 5** | Go to that slide. The number is in the bottom right of the deck. |
-| **CLICK** | Press the right arrow once. The next item appears. |
-| **EXPLAIN THE CODE** | The code is on the slide (or in the finished file). Explain it line by line from the italic text. The code is repeated here so you can read along. |
-| **DEEP DIVE · CORE** | A deeper explanation of the topic. Say it. |
-| **DEEP DIVE · IF TIME** | An even deeper layer. Say it only if you are on schedule. |
-| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+| **ON THE SLIDE** | What is on the screen right now, copied exactly: the text, the tables, and the code. It is there so you can see what the students see. Do not read it out. |
+| **CLICK** | Press the right arrow once. The lines under it are what appears. |
 | **ASK** | Ask the room, then count to five in your head. |
+| **IF A STUDENT ASKS** | A ready answer to a common question. Read it only if somebody asks. |
+
+**Every code block in this script is a copy of a code block on a slide.** Nothing is shown here that is not on the screen, and nothing on the screen is missing here.
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
@@ -38,7 +38,7 @@
 | 1 | Cover |
 | 2 | What we'll do |
 | 3 | What this is |
-| 4 | "Is JavaScript a browser feature?" |
+| 4 | Is JavaScript a browser feature? |
 | 5 | Same language, different powers |
 | 6 | What's inside Node? |
 | 7 | V8 only runs JavaScript |
@@ -60,245 +60,390 @@
 | 23 | A package, and what appears |
 | 24 | Settings live in the environment |
 | 25 | Settings, and what stays out of Git |
-| 26 | Is a package for three lines a good trade? |
+| 26 | Is a package for a three-line function a good trade? |
 | 27 | Every package is a decision |
 | 28 | The usual mistakes |
-| 29 | Homework |
+| 29 | the info project |
 | 30 | What done looks like |
 | 31 | Six myths, busted |
-| 32 | Checkpoint |
+| 32 | You made it! Session 1 ✓ |
 
 ---
 
 ## SLIDE 1 · Cover
 
-*Hello everyone, and welcome. I am glad you are here.*
+**ON THE SLIDE**
 
-*This is session one of ten. Today is about what Node.js actually is, and how a project is put together.*
+- Node.js · JavaScript on the server
+- Session 1
+- What Node.js Actually Is, and How a Proje
+- Tue 17 Nov · 20:00
+- CS534 · optional workshop
 
-*Before we start, there is one sentence I want you to remember for the whole series. I will put it in the text channel too.*
+*Welcome, everyone! This is session one of the Node dot JS workshop. It is optional, it sits next to CS five thirty-four, and today we start from the very beginning.*
 
-*JavaScript is a language. The runtime decides what it can touch.*
+**CLICK**
 
-*By the end of today you will understand that sentence, and you will have your first real project.*
+Appears:
+
+- What Node.js Actually Is, and How a Project Is Pu
+- JavaScript is a language. The runtime decides what it can touch.
+
+*One sentence for the whole day: JavaScript is a language, and the runtime decides what it can touch. We will keep coming back to it. If you remember only this, today worked.*
 
 ## SLIDE 2 · What we'll do
 
-**CLICK** once for each row. Read the row, then click.
+**ON THE SLIDE**
 
-*Here is today. Five parts.*
+Jessie's speech bubble: “Hi! I am Jessie.”
 
-**CLICK** *One: engine versus runtime. What V8 is, and what Node adds.*
+*Hi! I am Jessie, and I will be with you for all ten sessions. Here is today's plan.*
 
-**CLICK** *Two: what disappears, and what appears, when JavaScript leaves the browser.*
+**CLICK**
 
-**CLICK** *Three: meet the process object. Arguments, exit codes, and two kinds of output.*
+Appears:
 
-**CLICK** *Four: how a project is put together. Modules, package dot json, and a dot env file.*
+- 1
+- Engine vs runtime
+- what V8 is, and what Node adds
 
-**CLICK** *Five: your homework. Your first real npm project.*
+Jessie's speech bubble: “First: what is inside Node?”
+
+*First we open Node and look inside. What is it made of?*
+
+**CLICK**
+
+Appears:
+
+- 2
+- What disappears, what appears
+- no window, but a filesystem
+
+Jessie's speech bubble: “Then: what changes on a server.”
+
+*Then we see what changes when JavaScript moves from the browser to a server. Some things disappear, and some new things appear.*
+
+**CLICK**
+
+Appears:
+
+- 3
+- Meet process
+- argv, exit codes, stdout vs stderr
+
+Jessie's speech bubble: “Then: meet process.”
+
+*Then we meet one object called process, which is how your program talks to the outside world.*
+
+**CLICK**
+
+Appears:
+
+- 4
+- How a project is put together
+- modules, package.json , .env
+
+Jessie's speech bubble: “Then: how a project is put together.”
+
+*Then how a real project is organised: files, packages, settings.*
+
+**CLICK**
+
+Appears:
+
+- 5
+- Homework: the info project
+- your first real npm project
+
+Jessie's speech bubble: “And your first npm project!”
+
+*And the homework: your first real project, which you will keep growing for ten sessions.*
 
 ## SLIDE 3 · What this is
 
-*First, what this is. Ten optional sessions, up to ninety minutes each.*
+**ON THE SLIDE**
 
-*There are no grades. There is no attendance. It has no effect on your university courses.*
+- Ten optional sessions of up to ninety minutes. No grades, no attendance, no effect on CS534.
+- By session 10 you will have a working, tested API with login , on GitHub, that you can explain.
+- Two voice channels: this one for sessions, and Collab Room for working together any time. I am not in Collab Room.
 
-*By session ten you will have a working, tested API with a login, on GitHub, that you can explain.*
+*First, what this workshop is, and what it is not. There are no grades, no attendance and no effect on CS five thirty-four. By the end you will have a small but working API with login, on GitHub, that you can explain to someone. That is the goal: not a certificate, but something you built and understand.*
 
-*There are two voice channels. This one is for sessions. Collab Room is for working together, any time. I am not in Collab Room. It is yours.*
+*Two voice channels exist. This one is for sessions. Collab Room is for working together at any time, and I am not there, so you can ask each other freely.*
 
-**CLICK** *Now the most important thing I will say today.*
+**CLICK**
 
-*Your university courses come first. Always.*
+Appears:
 
-*CS534, the JavaScript course, has no homework. So the homework here is extra work, on top of everything else you have.*
+- Your university courses come first. CS534 has no homework, so the homework here is extra work on top. Your other subjects do have deadlines and exams: if you have to choose, choose them.
 
-*Your other subjects do have deadlines and exams. If you ever have to choose, choose them. You do not need to tell me why. Skipping my homework for a deadline is the correct decision, and I will never ask you to explain.*
+*And please hear this clearly. Your university courses come first. CS five thirty-four has no homework, so what we assign here is extra, on top of everything else. Your other subjects have deadlines and exams. If you have to choose between them and this, choose them. Nobody here will think less of you.*
 
-*The series also pauses around the CS534 final exam.*
+**CLICK**
 
-**CLICK** *Now a quick environment check.*
+Appears:
 
-**EXPLAIN THE CODE**
+- Environment check right now: node -v , npm -v , git --version . Anyone broken gets paired up.
 
+*Now, right now, an environment check. Open a terminal and run three small commands to see whether Node, npm and Git are installed. If anything fails, say so, and we will pair you up. It is much better to find out now than at midnight.*
 
-*Three commands, one idea: ask each tool for its version.*
+## SLIDE 4 · Is JavaScript a browser feature?
 
-*Node dash v prints the version of Node. It looks like v, then a number, for example v26 point something. That number tells us which features we can use.*
+**ON THE SLIDE**
 
-*Npm dash v prints the version of npm. Npm is the package manager. It comes installed together with Node.*
+Jessie's speech bubble: “Hmm... is it?”
 
-*Git dash dash version prints the version of Git, which we use to save and share our code.*
+*Let us start with a question. Is JavaScript a browser feature?*
 
-*If a command says "not recognised" or "not found", that tool is not installed, or your terminal does not know where it is. That is the problem we fix first.*
+**ASK** *Type yes or no in the chat.* Wait.
 
-**ASK** *Is anyone stuck?* Wait. Pair anyone who is broken with someone who is fine, or fix them after the session.
+**CLICK**
 
-*If you are broken, do not worry. Follow along by watching today. We will fix it after.*
+Appears:
 
----
+- Nope.
 
-## SLIDE 4 · "Is JavaScript a browser feature?"
+Jessie's speech bubble: “Nope!”
 
-*Here is a question. Is JavaScript a browser feature?*
+*No.*
 
-**ASK** Wait for answers.
+**CLICK**
 
-**CLICK** *Nope.*
+Appears:
 
-**CLICK** *It never was. Node gives the same language a different set of powers.*
+- It never was. Node gives the same language a different set of powers.
 
-**DEEP DIVE · CORE** *A short history, so you see where this comes from.*
+Jessie's speech bubble: “Told you so!”
 
-*JavaScript was created in nineteen ninety-five, in about ten days, by Brendan Eich at Netscape. It was made to add small interactions to web pages. Nobody planned it to run servers.*
-
-*The language itself is described in a standard called ECMAScript. The standard describes things like variables, functions, objects, and loops. It does not describe a window, a page, or a file. Those are not part of the language.*
-
-*In two thousand and eight, Google released Chrome with a very fast JavaScript engine called V8. In two thousand and nine, Ryan Dahl took V8 out of the browser, added the ability to read files and open network connections, and called the result Node dot js.*
-
-*So the same language now lives in two places: inside browsers, and inside Node. The language is the same. What each place gives the language to work with is different. That is today's whole lesson.*
+*JavaScript was born inside the browser, so it feels like part of it. But it is just a language, a set of rules. Node takes the same language and puts it in a different environment, with different tools.*
 
 ## SLIDE 5 · Same language, different powers
 
-*Look at these two boxes.*
+**ON THE SLIDE**
 
-*In the browser, your code is a guest on a stranger's machine. It is sandboxed. It gets a page, a window, and the document.*
+- Browser
+- Your code is a guest on a stranger’s machine , sandboxed accordingly. A page, a window, the DOM.
+- Server (Node)
+- Your code owns the machine . A filesystem, arguments, environment variables, a socket you listen on.
 
-*On a server, with Node, your code owns the machine. It gets a file system, arguments, environment variables, and a socket it can listen on.*
+*Look at the difference between the two worlds. In the browser, your code is a guest. The browser lets it draw a page, react to clicks, store a little data, and nothing more, because the user did not trust you. In Node, your code is the owner of the machine. It can read any file the user can read, open a network port, and see the environment it was started in.*
 
-**CLICK** *So: same language, different standard library, different threat model. That is the sentence from the beginning. The runtime decides what the language can touch.*
+*Same grammar, very different power. That is why this is more than a technical detail, and it is also why a bug on a server can be much more serious than a bug on a page.*
 
-**DEEP DIVE · CORE** *Let me unpack three words from that sentence.*
+**CLICK**
 
-*Sandbox. A browser does not trust the web page you visit. So it puts the page's code inside a sandbox. The code can draw on the page, but it cannot read your files, and it cannot start programs. That protects you.*
+Appears:
 
-*Standard library. This means the tools that come with the environment. In the browser, the tools are about pages: the document, the window, fetch, local storage. In Node, the tools are about the machine: files, processes, network sockets, the operating system.*
+- Same language, different standard library, different threat model . Pinned sentence: JavaScript is a language; the runtime decides what it can touch.
 
-*Threat model. This means: who might hurt whom. In the browser, the danger is that a stranger's code hurts you, so the browser limits the code. On a server, the code is yours, so it is trusted. But it also means a bug of yours can delete files, leak data, or crash for every user. The power is bigger, so the responsibility is bigger.*
+*So the language is the same, the standard library is different, and the risks are different. Here is the sentence again: JavaScript is a language, and the runtime decides what it can touch.*
 
 ## SLIDE 6 · What's inside Node?
 
-*Let us build Node up, one layer at a time.*
+**ON THE SLIDE**
 
-**CLICK** *First, V8. V8 is an engine. It parses and runs JavaScript. That is all it does.*
+Jessie's speech bubble: “Let us build it up.”
 
-**CLICK** *Next, libuv. This handles the event loop, the thread pool, and sockets. We come back to it on Thursday.*
+*Let us look inside Node. I will build it up in layers, because the layers explain a lot of the surprises you will meet later.*
 
-**CLICK** *Then the Node APIs: fs, http, process, path. These are what give JavaScript the outside world.*
+**CLICK**
 
-*Together, V8 plus libuv plus the APIs is what we call the runtime. Node dot js is an engine plus the outside world.*
+Appears:
 
-**CLICK** *And your code, like console dot log hi, runs down through all of it.*
+- V8 engine
+- parses & runs JavaScript
 
-**DEEP DIVE · CORE** *Let us look closer at each layer.*
+Jessie's speech bubble: “V8 first.”
 
-*V8. It is written in C plus plus. When you give it JavaScript text, it does three things. It reads the text and builds a tree of the program, which is called parsing. It turns the tree into simple instructions, called bytecode, and runs them. And for code that runs many times, it turns the hot parts into fast machine code while the program is running. That last step is called just-in-time compilation. It is why modern JavaScript is fast.*
+*The first layer is V8, the engine from Chrome. It knows how to read JavaScript and run it. Fast, but it knows nothing about files, networks or the keyboard.*
 
-*V8 also manages memory. It gives you space for your variables and objects, and it cleans up what you no longer use. That cleaning is called garbage collection. You never free memory by hand in JavaScript.*
+**CLICK**
 
-*Libuv. This is a library written in C. Its job is to talk to the operating system in a way that works on Windows, macOS, and Linux. It runs the event loop. It keeps a small pool of threads for work that the operating system cannot do without waiting, like some file operations. And it handles network sockets and timers. We will study it properly on Thursday.*
+Appears:
 
-*The Node APIs. These are the modules you import: fs for files, http for servers, path for file paths, os for the operating system, and process for the running program. They are written partly in JavaScript and partly in C plus plus, and they connect your code to libuv and the operating system.*
+- libuv
+- event loop · thread pool · sockets
 
-**DEEP DIVE · IF TIME** *One more picture to keep in mind. When you write fs dot readFile, your JavaScript runs in V8. V8 calls into Node's file system code. Node hands the job to libuv. Libuv asks the operating system. When the answer comes back, libuv tells the event loop, and the event loop runs your callback in V8 again. The data takes a trip down and up through every layer.*
+Jessie's speech bubble: “Then libuv.”
+
+*The second layer is libuv. It is what lets Node wait for things without freezing: the event loop, the thread pool, network sockets. This is the subject of Thursday.*
+
+**CLICK**
+
+Appears:
+
+- Node APIs
+- fs · http · process · path
+- RUNTIME
+- = Node.js: an engine plus the outside world
+
+Jessie's speech bubble: “Then the Node APIs.”
+
+*The third layer is the Node APIs: the built-in modules for files, servers, paths, and the process object. This is the layer you will use every day. All three together make the runtime.*
+
+**CLICK**
+
+Appears:
+
+- console.log("hi")
+
+Jessie's speech bubble: “Your code runs through all of it.”
+
+*And your code sits on top. When you run a single console dot log, it travels through all of these layers.*
 
 ## SLIDE 7 · V8 only runs JavaScript
 
-*Let me be exact about this.*
+**ON THE SLIDE**
 
-*An engine parses and executes JavaScript. That is all.*
+- An engine parses and executes JavaScript. That is all it does.
+- It cannot open a file or listen on a port. It has no concept that such things exist.
+- A runtime wraps an engine and hands it the outside world.
+- Node is V8 plus libuv (the event loop and I/O), plus the Node APIs. We come back to libuv on Thursday.
 
-*It cannot open a file. It cannot listen on a port. It does not even know such things exist.*
+*An engine is simpler than people think. It takes JavaScript text, understands it, and runs it. That is all. It cannot open a file because it does not even know files exist. A runtime is the thing that wraps the engine and gives it a world to act on.*
 
-*A runtime wraps an engine and hands it the outside world.*
+*So whenever you hear "Node is V8", you can correct it gently: V8 is one part inside Node. Node adds the world around it.*
 
-*Node is V8, plus libuv, plus the Node APIs.*
+**CLICK**
 
-**CLICK** *One thing to remember: people say "V8 is Node". That is wrong. They are different things, and one contains the other. I will correct this every time I hear it.*
+Appears:
 
-**IF A STUDENT ASKS** *"Then what is Chrome?"*
+- "V8 is Node" is wrong: they are different things, and one contains the other. Worth correcting every time.
 
-*Chrome is another runtime built around V8. It gives V8 a page, a window, and the document. Node gives V8 files and sockets. So V8 is the shared engine, and Chrome and Node are two different runtimes.*
+*It is a small correction but an important one, and it saves you from confusion later, for example when someone asks why Chrome and Node are different even though both use V8.*
 
 ## SLIDE 8 · Engines and runtimes
 
-**CLICK** *First engine: V8. It runs Chrome, Node, and Deno.*
+**ON THE SLIDE**
 
-**CLICK** *Second: SpiderMonkey. That is Firefox.*
+Jessie's speech bubble: “Engines first...”
 
-**CLICK** *Third: JavaScriptCore. That is Safari, and also Bun.*
+*Why am I telling you this? Because the engine and the runtime are separate choices. The same engine can live in different runtimes, and that explains a lot about the JavaScript world. Let me show you who uses which.*
 
-**DEEP DIVE · CORE** *A word about the others.*
+**CLICK**
 
-*Deno was created by Ryan Dahl himself, the same person who made Node, to fix things he regretted. It uses V8, it is written in Rust, it runs TypeScript directly, and by default it asks permission before reading files or using the network.*
+Appears:
 
-*Bun is newer. It uses JavaScriptCore, the engine from Safari, and it is written in Zig. It tries to be very fast, and it bundles a package manager and a test runner.*
+- V8
+- ▶▶▶
+- Chrome
+- Node.js
+- Deno
 
-*Are they better than Node? Not simply because they are newer. They make different trade-offs. We use Node because it is the incumbent. It has the biggest ecosystem, the most tutorials, the most jobs, and the most hosting support. Everything you learn here transfers to Deno and Bun anyway.*
+Jessie's speech bubble: “V8 runs Chrome, Node and Deno.”
+
+*V8 powers Chrome and Node, and a newer runtime called Deno.*
+
+**CLICK**
+
+Appears:
+
+- SpiderMonkey
+- Firefox
+
+Jessie's speech bubble: “Firefox runs SpiderMonkey.”
+
+*Firefox uses a different engine, SpiderMonkey.*
+
+**CLICK**
+
+Appears:
+
+- JavaScriptCore
+- Safari
+- Bun
+- Newer isn't better just for being newer.
+
+Jessie's speech bubble: “Bun uses JavaScriptCore!”
+
+*Safari uses JavaScriptCore, and so does a newer runtime called Bun. And one note on the slide I agree with: newer is not automatically better. We use Node because it is mature and used everywhere.*
 
 ## SLIDE 9 · What changes on a server
 
-**CLICK** *In the browser you have document, window, the DOM, alert, and local storage. On a server, all of these are gone.*
+**ON THE SLIDE**
 
-*Every browser habit that assumed a page is now a runtime error.*
+- In the browser
+- document
+- window
+- the DOM
+- alert()
+- localStorage
+- ▶
+- On a server
 
-**CLICK** *And what do you gain? A file system. The process object. A socket you can listen on, instead of only calling out.*
+Jessie's speech bubble: “What does a server lose?”
 
-*Same language. Different powers. In the browser you are a guest in a sandbox. On the server you own the machine.*
+*So what actually changes when we move from the browser to a server? On the left you see what the browser gives you: a page, a window, a way to store small things, a way to show pop-ups. All of it exists because there is a user looking at a screen.*
 
-*That means you are also responsible. A server can delete files. We will keep that in mind all series.*
+**CLICK**
 
-**DEEP DIVE · CORE** *Let us name what each lost thing was for.*
+Appears:
 
-*Window is the browser tab itself. It holds the size of the screen, the address, the history. A server has no screen and no tab.*
+Jessie's speech bubble: “Goodbye, window!”
 
-*Document and the DOM are the page, the tree of elements like headings and buttons. A server does not draw a page. It sends data.*
+*On a server, nobody is looking at a screen, so all of it disappears.*
 
-*Alert is a pop-up box for the user. A server has no user sitting in front of it.*
+**CLICK**
 
-*Local storage is a small box of saved data inside the visitor's browser. A server stores data in files or databases instead.*
+Appears:
 
-*What did we gain? A file system: you can read, write, and delete real files. The process object: information about the running program, which we meet in a few minutes. And sockets: a server can wait, listening on a port, for other programs to connect to it. In the browser you can only call out, you cannot wait for a call.*
+- a filesystem
+- process
+- a socket to listen on
+- Same language. Different powers. In the browser you're a guest in a sandbox; on the server you own the machine.
 
----
+Jessie's speech bubble: “...and gains a filesystem.”
+
+*And things appear that the browser never allowed: reading and writing files, information about your own running program, and a socket, which is a door that other programs can knock on. Same language, completely different powers.*
 
 ## SLIDE 10 · Predict the output
 
-*Now we try it. Three lines.*
+**ON THE SLIDE**
 
-**ASK** *Before I run it, predict. In the browser, what does type of window print? Type of document? Type of process?* Wait. Take a few answers in the chat.
+- three-lines.js
 
-*A hint: type of is an operator that gives you the type of a value, as a word, like "object" or "undefined". And it has a special property: if you ask for the type of a name that does not exist at all, it does not crash. It just gives you the word undefined.*
+```js
+console.log(typeof window);
+console.log(typeof document);
+console.log(typeof process);
+```
 
-**CLICK** *This is the real browser, running those three lines right now. Window is object. Document is object. Process is undefined.*
+- Browser
+- Node
+- this browser, live
+- predict first
 
-**CLICK** *And this is Node.*
+Jessie's speech bubble: “Predict first!”
 
-*Undefined, undefined, object. The exact opposite.*
+*Let us test that with the smallest possible experiment. Three lines, each asking: does this exist here? Type of is a safe way to ask, because if a name does not exist, it does not crash, it just answers with the word undefined.*
 
-**EXPLAIN THE CODE**
+**ASK** *Before I show you: what do you think each line prints in the browser? And in Node?* Wait.
 
+**CLICK**
 
-*Console dot log prints something to the terminal, or to the browser console. Whatever is inside the brackets is printed.*
+Appears:
 
-*Type of is an operator, not a function. You write it before a value. Type of window gives back a string describing what window is.*
+- > object
+- > object
+- > undefined
 
-*Why do I use type of, and not just console dot log window? Because if window does not exist, writing just window is an error. A name that does not exist crashes the program. But type of window is safe: it quietly says undefined. That makes it the right tool to check whether something exists.*
+Jessie's speech bubble: “A browser has a window, no process.”
 
-*So three lines, three questions: do you have a window, do you have a document, do you have a process?*
+*This is the real browser, running those lines right now. Window and document exist. Process does not. A browser has no idea what a process is.*
 
-**DEEP DIVE · CORE** *Why is process an object in Node?*
+**CLICK**
 
-*Because Node creates it for you before your code starts. It is a global, which means you can use it anywhere without importing it. It represents the program that is running right now, and it holds facts about it: the arguments you started it with, the folder it runs in, the operating system, the memory it uses, and more. We will use it a lot today.*
+Appears:
 
-*Why is window an object in the browser? Same reason, mirrored. The browser creates window and document before your code starts.*
+- node, recorded
 
-*One more detail. In Node, the closest thing to window is called globalThis, or global. It is the box that holds all the global names. In the browser, globalThis is window. In Node, globalThis is a different object, without window or document in it.*
+Jessie's speech bubble: “Node has a process, no window.”
+
+*And this is Node. It is the exact opposite. No window, no document, but a process. The same three lines gave opposite answers, and the only thing that changed is the runtime.*
 
 ## SLIDE 11 · The same three lines, two places
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 // three.js
@@ -307,42 +452,75 @@ console.log(typeof document);
 console.log(typeof process);
 ```
 
-*Here is the same table as a summary. Leave it on screen for a moment.*
+*The same experiment, but now as a file you can run yourself. This time I want you to notice the file name in the comment, because from now on we will run real files with Node.*
 
-*The browser has a window and a document, but no process. Node has a process, but no window and no document.*
+**CLICK**
+
+Appears:
+
+| Where | window | document | process |
+|---|---|---|---|
+| browser console | object | object | undefined |
+| node three.js | undefined | undefined | object |
+
+*Here is the result in one table. If you only remember one thing from this slide: the browser has window and document, Node has process, and they never overlap.*
+
+**CLICK**
+
+Appears:
+
+- The output difference is the entire session in one screen . Ask for predictions before pressing Enter.
+
+*This table is the entire session in one screen. When you teach this to someone else, always ask for predictions before you press Enter.*
 
 ## SLIDE 12 · Ask Node for a document
 
-*Now a different thing. Let us ask Node for a document, on purpose.*
+**ON THE SLIDE**
 
-**EXPLAIN THE CODE**
+- page.js
 
+```text
+$ node page.js
+```
 
-*This is one line. It tries to print the document.*
+Jessie's speech bubble: “Run it...”
 
-*Notice: I am not using type of this time. I am using the name document directly. In Node, there is no such name. So when the program reaches this line, it cannot find the name, and it stops with an error.*
+*Now let us ask Node for a document on purpose and see what failure looks like. Reading errors is a skill, and this is a good first one to practice.*
 
-**CLICK** *(on the slide, this is the same error)*
+**CLICK**
 
-**DEEP DIVE · CORE** *Let us read the error word by word.*
+Appears:
 
-*Reference error is the kind of error. It means: you used a name, and that name was not found anywhere.*
+```text
+$ node page.js
 
-*Document is not defined is the message. The name document is not defined. Nobody declared it.*
+/home/nino/page.js:1
+console.log(document)
+            ^
 
-*Below that, Node shows a line like "at file oops dot js, line one". That is the place in your code that caused it. Learning to read error messages from top to bottom is the most useful habit in programming. First the kind of error, then the message, then the place.*
+ReferenceError: document is not defined
+```
 
-**CLICK** *This error is the whole lesson. There is no page here. If you ever see this error, you wrote browser code that is running on a server.*
+Jessie's speech bubble: “Whoa!”
+
+*Here is the error. Read it from top to bottom, because that is the order of importance. First the place: the file and the line where it happened. Then a small arrow pointing at the exact word that caused it. Then the kind of error, reference error, and the reason, document is not defined. Never skip the place, because it tells you where to look.*
+
+**CLICK**
+
+Appears:
+
+- This error is the whole lesson.
+- There's no page. No window , no document . Nothing to draw on.
+
+Jessie's speech bubble: “That is the lesson.”
+
+*This error is the whole lesson. There is no page here. If you ever see this in your own code, it almost certainly means you wrote browser code that is running on a server.*
 
 ## SLIDE 13 · The whole stack, the REPL
 
-*Now let us look at the whole stack in one command.*
+**ON THE SLIDE**
 
-**EXPLAIN THE CODE**
-
-**This part of the code, now:**
-
-```
+```text
 $ node -p "process.versions"        # point at v8 and uv
 $ node                              # the REPL
 > 2 + 2
@@ -352,119 +530,151 @@ $ node                              # the REPL
 5
 ```
 
-*Node, dash p. The dash p flag means: evaluate this piece of JavaScript, and print the result. So it runs the text inside the quotes, and shows what it gives back.*
+*Now let us look at the whole stack with one command, and then meet a tool you will use all the time. The first command prints the versions of everything inside Node. Look for two lines in the output: V8, the engine, and uv, which is libuv. You can see the layers we just drew, with their version numbers.*
 
-*The text is process dot versions. Process is the object we just met. Versions is a property of it, and it is itself an object listing the versions of everything inside Node.*
+*The second tool is the REPL. It is an interactive mode, like a calculator for JavaScript. You type a line, Node runs it and prints the result immediately. It is perfect for testing a small idea without creating a file. Notice that defining a function prints nothing, because a definition has no value, but calling it does.*
 
-*Look for two lines. V8, which is the engine. And uv, which is libuv. They are both inside this one program, and here are their version numbers.*
+**CLICK**
 
-*You will also see other lines, like zlib for compression, and openssl for encryption. Node is made of many parts, and this list is its ingredient label.*
+Appears:
 
-*Now the REPL. REPL means read, evaluate, print, loop. It is an interactive mode. You type a line, Node reads it, evaluates it, prints the result, and waits for the next line.*
+- Move the same code into add.js and run node add.js : a file, not a page .
+- Install Node with a version manager ( fnm install --lts ), not the system package manager: you choose the version, and updates do not break other projects.
 
-**EXPLAIN THE CODE**
-
-
-*First line: two plus two. The REPL prints the result, four.*
-
-*Second line: I define a function called add. It takes two numbers and returns their sum. Why does the REPL print undefined? Because a declaration, like const, does not produce a value. The REPL always prints the value of what you typed, and here there is no value, so it prints undefined. It is not an error.*
-
-*Third line: I call add with two and three. The result is five.*
-
-*The REPL is perfect for trying small ideas quickly. Two things you can use there. The underscore character holds the result of the last line. And typing dot help lists special commands. To leave, press Control and C twice, or type dot exit.*
-
-**EXPLAIN THE CODE**
-
-
-*The first line defines add as an arrow function. The part before the arrow, a and b, is the list of inputs. The part after the arrow is the result: a plus b.*
-
-*The second line calls add with two and three, and prints the answer with console dot log.*
-
-*Why did I need console dot log here, and not in the REPL? Because the REPL prints results automatically. A file does not. A file only prints what you ask it to print.*
-
-**DEEP DIVE · CORE** *A word about where Node came from on your computer.*
-
-*Node came to my machine from a version manager, with a command called fnm install dash dash lts. Not from the system package manager.*
-
-*Why? Because different projects need different Node versions. A version manager lets you install several versions and switch between them in one command. A system package manager usually gives you one version, often an old one, and an update can break other projects.*
-
-*Lts means long term support. Node releases a new major version regularly, and some of them are marked lts. An lts version gets bug fixes and security fixes for years. For real projects, always use an lts version. Today's examples use a current lts.*
-
----
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
-
+*Two tips. When an idea grows beyond a few lines, move it into a file and run the file. A file is how real programs are made. And install Node with a version manager rather than the system's package manager, because then you choose the version per project, and an update never breaks your other work.*
 
 ## SLIDE 14 · Arguments live in argv
 
-**EXPLAIN THE CODE**
+**ON THE SLIDE**
 
+- terminal
+- $
+- node
+- info.js
+- Nino
+- ▼ process.argv
+- [
+- 0
+- ...
+- 1
+- ...
+- 2
+- ...
+- ]
 
-*One line. Process dot argv.*
+Jessie's speech bubble: “node info.js Nino”
 
-*Argv is short for argument vector. It is an array, a list, of everything that was typed on the command line to start this program.*
+*Now the object I promised: process. Let me start with the simplest part of it, the arguments. When you run a program in the terminal, everything you type after the command is available to the program. The diagram shows a command with three words, and below it the list your program receives.*
 
-**CLICK** *I type node, info dot js, Nino.*
+**CLICK**
 
-**CLICK** *Node splits that into pieces, separated by spaces. The first piece, index zero, is the Node binary: the full path to the node program itself.*
+Appears:
 
-**CLICK** *Index one is your script: the full path of the file that is running.*
+- '/usr/bin/node'
+- ← the Node binary
 
-**CLICK** *And index two, finally, is your first argument. Your arguments start at two. Everyone gets this wrong once.*
+Jessie's speech bubble: “argv[0] is the binary.”
 
-**DEEP DIVE · CORE** *Why does the array start with two things you did not type?*
+*The first item is the path of Node itself, because Node is the program that was started.*
 
-*Because Node is just a program too. When you run "node info dot js Nino", the operating system starts the program called node, and hands it the whole list of words you typed. Node puts the first two into the array as well, so that your code can know which Node binary is running, and which script it was asked to run. Your own arguments come after them.*
+**CLICK**
 
-*Every argument is a string. If you run "node info dot js 42", process dot argv at index two is the string forty-two, not the number. If you need a number, you convert it yourself. Remember that.*
+Appears:
 
-*Why use arguments at all? They let one program behave differently without editing the code. Think of the commands you use already: git commit dash m, and a message. The word commit and the message are arguments.*
+- '/home/nino/info.js'
+- ← your script
+
+Jessie's speech bubble: “argv[1] is the script.”
+
+*The second is the path of your script, because Node needs to know which file to run.*
+
+**CLICK**
+
+Appears:
+
+- 'Nino'
+- ← your arguments start here
+
+Jessie's speech bubble: “argv[2] is YOUR argument!”
+
+*And only the third item is what you typed after the file name. This is the most common beginner mistake in Node, so I will say it again: your own first argument is at index two, not index zero.*
 
 ## SLIDE 15 · process.argv in practice
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
 
 ```js
 // info.js
 console.log(process.argv);
 ```
 
-*This is the same thing on a slide, for reference. The array has three entries. The user's argument is the third one.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
-
 ```text
 $ node info.js Nino
 [ '/usr/bin/node', '/home/you/session-01/info.js', 'Nino' ]
 ```
 
+*Here is the smallest program that proves it. One line prints the whole list. And below you see the result when we run it with the word Nino. Look at the three entries and match them to what we just discussed.*
+
+**CLICK**
+
+Appears:
+
+- Index 0 is the Node binary, 1 is the script, your arguments start at 2 . Everyone hits this once.
+
+*Everyone makes the index mistake once. Now you have seen it before it bites you.*
+
 ## SLIDE 16 · Two pipes, one screen
 
-*Now two pipes. A program has two ways to talk to you.*
+**ON THE SLIDE**
 
-**CLICK** *One: console dot log goes to standard output. Stdout.*
+- your
+- program
+- stdout
+- stderr
+- terminal
+- console.log("Hello, Nino!")
+- console.error("no name given")
+- Same screen, two different pipes. Errors belong on stderr , so scripts and shells can tell them apart.
 
-**CLICK** *Two: console dot error goes to standard error. Stderr.*
+Jessie's speech bubble: “Two pipes out of a program.”
 
-*On your screen they look the same. But they are different pipes, and that matters later.*
+*A program has two ways to speak to the terminal, and the diagram shows them as two pipes. One is for normal output, called stdout. The other is for errors, called stderr. On your screen they look the same, but to the system they are separate channels, and that is useful: you can save the results into a file, while the errors still appear on the screen for a human.*
 
-**CLICK** *Finally, the exit code. Zero means success. Anything else means failure. Process dot exit one means: I failed.*
+**CLICK**
 
-**DEEP DIVE · CORE** *Let us understand pipes properly.*
+Appears:
 
-*Every program that starts gets three channels from the operating system. Channel zero is standard input, where data comes in. Channel one is standard output, where normal results go. Channel two is standard error, where problems go. These three are numbered, and they exist for every program on every operating system.*
+- "Hello, Nino!"
+- Hello, Nino!
 
-*Console dot log writes to channel one. Console dot error writes to channel two.*
+Jessie's speech bubble: “console.log goes to stdout.”
 
-*Why two channels? Imagine a program that produces a list, and you want to save that list in a file. You send channel one into the file. But if something goes wrong, you do not want the error message to end up inside your data. So errors travel on their own channel, and still appear on your screen. You will see this in a minute.*
+*Console dot log writes to the normal pipe.*
 
-*The exit code is a number the program hands back to the operating system when it ends. Zero means everything went fine. Any other number means something went wrong. Scripts, build tools, and deployment systems all use this number to decide whether to continue. A program that fails but exits with zero is lying to every tool that depends on it.*
+**CLICK**
+
+Appears:
+
+- "no name given"
+- no name given
+
+Jessie's speech bubble: “console.error goes to stderr.”
+
+*Console dot error writes to the error pipe. The message looks the same on the screen, but it travelled a different way.*
+
+**CLICK**
+
+Appears:
+
+- process.exit(1) → echo $? prints 1
+
+Jessie's speech bubble: “Exit code 1 means it failed.”
+
+*And there is a third way a program communicates: its exit code. When a program stops, it returns a number to whoever started it. Zero means everything went well. Anything else means failure. You can read it in the terminal right after the run.*
 
 ## SLIDE 17 · Exit codes and two pipes
 
-**EXPLAIN THE CODE**
-
-**The code to explain:**
+**ON THE SLIDE**
 
 ```js
 const name = process.argv[2];
@@ -477,51 +687,98 @@ if (!name) {
 console.log(`Hello, ${name}!`);               // stdout
 ```
 
-*Line one. Const name equals process dot argv at index two. I take the third entry of the array, the first real argument, and store it in a variable called name. If the user typed no argument, there is no entry at index two, and the value is undefined.*
+*This is a small, complete example of a well-behaved command line program. Read it as a story. It takes the name the user typed. If there is no name, it complains on the error channel and stops with a failure code. If there is, it greets the name on the normal channel.*
 
-*Line three. If, open bracket, exclamation mark, name. The exclamation mark means "not". Not name is true when name is undefined, or an empty string. In JavaScript we call such values falsy. So this line reads: if no name was given.*
+*The two comments are the important part: errors go to stderr, results go to stdout, and a non-zero exit code means failure. That is the contract of a good command line tool, and tools like Git and npm follow it.*
 
-*Line four. Console dot error prints a message on the error channel. I print: error, name required. A clear message that says what went wrong.*
+**CLICK**
 
-*Line five. Process dot exit one stops the program immediately, with exit code one. One means failure. Nothing after this line runs.*
+Appears:
 
-*Line eight. The normal case. Console dot log, with backticks. Backticks make a template string. Inside it, dollar and curly brackets let me place a variable in the text. So it prints the word Hello, then the value of name, then an exclamation mark.*
+| Command | Screen | out.txt |
+|---|---|---|
+| node info.js Nino > out.txt | nothing | Hello, Nino! |
+| node info.js > out.txt | the error | empty |
 
-*So the program has two paths: a failure path that explains and exits with one, and a success path that greets.*
+*The table shows why the channels matter. When we save the normal output into a file, the greeting lands in the file. When there is no name, the file is empty and the error is still on the screen, because it used the other pipe. That is exactly what you want from a tool.*
 
-**DEEP DIVE · IF TIME** *Two more ways to stop a program.*
+**CLICK**
 
-*Process dot exit stops immediately, even if other work is pending. In larger programs, it is often better to let the program end naturally and set process dot exit code instead. That sets the code without cutting off pending work. For today, process dot exit is fine.*
+Appears:
 
-*And another useful fact: a program ends by itself when there is nothing left to do. A script that only prints and finishes ends with exit code zero automatically. You do not have to write it.*
+- The error went down the other pipe . Exit code: echo $? on macOS and Linux, $LASTEXITCODE in PowerShell (say both once). Use > only: 2> behaves differently in PowerShell.
 
----
+*One practical detail: to read the exit code, use the dollar question mark on macOS and Linux, and the dollar LASTEXITCODE variable in PowerShell. And use a single greater-than sign for saving, because the double version behaves differently in PowerShell.*
 
 ## SLIDE 18 · Two module styles
 
-*Now: how a project is put together. First, how code is split into files.*
+**ON THE SLIDE**
 
-**CLICK** *The modern way is ES Modules. Import and export. You switch it on with type module in package dot json.*
+- ES Modules
 
-**CLICK** *The older way is CommonJS. Require and module dot exports. It is the default. Half the ecosystem still uses it, so you will meet it immediately.*
+```js
+import { greet }
+  from "./greet.js";
 
-**CLICK** *What happens if you mix them up? You get an error. One project, one style. We will use import.*
+export { greet };
+```
 
-*You will see modules again in your CS534 lectures, from a different angle. That is deliberate. Node needs them now.*
+- The modern way. Switched on with "type": "module" .
+- CommonJS
 
-**DEEP DIVE · CORE** *Why are there two systems?*
+```js
+const { greet } =
+  require("./greet.js");
 
-*When Node was created in two thousand and nine, JavaScript had no module system at all. It had been made for small scripts in a page. So Node invented its own: CommonJS, with require and module dot exports. It worked well, and a huge ecosystem was built on it.*
+module.exports = { greet };
+```
 
-*In two thousand and fifteen, the language itself got an official module system: import and export. That is ES Modules. It is the future, and browsers use it too.*
+- The default. Half the ecosystem still uses it.
 
-*Node now supports both, which is why you must tell it which one a project uses. The type field in package dot json does this. With type module, files use import and export. Without it, Node treats files as CommonJS.*
+Jessie's speech bubble: “Two ways to split code into files.”
 
-*Why split code into modules at all? Because one big file becomes impossible to read. A module is a file with a clear job, which exports only what others need. That keeps names from clashing, and lets you reuse the same code in many places.*
+*Let me explain a question that confuses almost every beginner: why are there two ways to split code into files? JavaScript did not have a module system for a long time. So Node invented its own, called CommonJS, which uses require. Later the language itself got an official one, ES modules, which uses import and export.*
+
+*On the slide you see the same idea written both ways: getting a function from another file, and sharing one. Both are in use today, which is why you will meet both in tutorials.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “import and export: the modern way.”
+
+*Import and export: the modern way, and the one we use.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “require: the older way.”
+
+*Require: the older way. Many packages still use it.*
+
+**CLICK**
+
+Appears:
+
+- "type": "commonjs"
+
+```text
+$ node info.js
+SyntaxError: Cannot use import statement outside a module
+```
+
+- One project, one style . Add "type": "module" and write import .
+
+Jessie's speech bubble: “Pick one per project!”
+
+*The danger is mixing them. If Node expects one style and you write the other, it refuses with a syntax error. So the rule is one project, one style. We will choose the modern one by adding a single setting to package dot json.*
 
 ## SLIDE 19 · Make it a project
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
+
+- package.json
 
 ```json
 {
@@ -531,8 +788,10 @@ console.log(`Hello, ${name}!`);               // stdout
   "scripts": {
     "start": "node info.js"
   }
-  }
+}
 ```
+
+- greet.js
 
 ```js
 export function greet(name, word = "Hello") {
@@ -540,233 +799,357 @@ export function greet(name, word = "Hello") {
 }
 ```
 
-*Let us make our script a real project.*
+*Now let us turn a script into a project. A project needs two files at least. The first, package dot json, is the project's identity card: its name, the module style, and its commands. The second is a small file that shares a function, to show modules working.*
 
-**EXPLAIN THE CODE**
+*In the first file, the setting called type module switches on the modern module style. And the scripts section gives a name to a command, so that anyone who clones your project can run it with npm start without knowing which file is the entry point.*
 
+*In the second file, we export a function that builds a greeting, and the word has a default value, so a caller can leave it out.*
 
-*Npm init creates a package dot json file for the project. The dash y flag means: answer yes to every question, so it uses the defaults. You can always edit the file afterwards.*
+**CLICK**
 
-**EXPLAIN THE CODE**
+Appears:
 
-
-*This is JSON, a text format for data. Keys in double quotes, then a colon, then a value. Curly brackets hold an object.*
-
-*Name: the name of the project. It must be lowercase, with no spaces.*
-
-*Version: the version of the project. One point zero point zero follows a convention called semantic versioning: major, minor, patch. Major changes break things. Minor changes add features. Patch changes fix bugs.*
-
-*Type module: this is the switch. It tells Node that the files in this project use import and export.*
-
-*Scripts: a group of named commands. I define one, called start, whose command is node info dot js. Now anybody can run my project with npm start, without needing to know which file to run.*
-
-**EXPLAIN THE CODE**
-
-
-*This is a function in its own file. The word export in front makes it available to other files. Without export, it would stay private to this file.*
-
-*Greet takes two inputs. Name has no default. Word has a default value: the equals sign and "Hello". If the caller does not give a second argument, word becomes Hello.*
-
-*The function returns a template string, with the word, a comma, the name, and an exclamation mark.*
-
-*Notice: this function does not print anything. It only returns text. That is a good habit. A function that returns a value is easy to reuse and easy to test. Printing is done by whoever calls it.*
-
-**EXPLAIN THE CODE**
-
-
-*Import, in curly brackets, the name greet, from a path. The curly brackets mean: take this specific named export.*
-
-*The path starts with dot slash, which means: in the same folder as this file. And notice that I write the full file name, with dot js. In ES Modules the extension is required. Node does not guess it.*
-
-**EXPLAIN THE CODE**
-
-
-*The first line calls greet with the name, and prints the result. So the greeting text is now built in greet dot js, not here.*
-
-*The second line prints three facts about the system, using three properties of the process object. Let me explain each one, because each is useful.*
-
-*Process dot version. It is a string with the version of Node that is running, for example v26 point one three point zero. It starts with a v.*
-
-*Process dot platform. It is a string naming the operating system. On Windows it says win32. Yes, win32, even on a modern sixty-four bit Windows. That is a historical name that never changed. On macOS it says darwin, which is the name of the core of macOS. On Linux it says linux.*
-
-*Why would a program need this? Because systems differ. Windows paths use backslashes and macOS paths use forward slashes. A program can check the platform, and behave differently.*
-
-*Process dot arch. It is a string naming the CPU architecture, which is the instruction set of the processor. X64 means an Intel or AMD processor with sixty-four bit instructions. Arm64 means an ARM processor, like Apple's M one, M two, and M three chips, many phones, and some cloud servers. You may also see ia32, which is the old thirty-two bit Intel.*
-
-*Why does it matter? Some compiled packages, like argon2 which we use in session eight, ship different binary files for different architectures. Knowing the architecture helps when an install fails.*
-
-*Three facts: which Node, which operating system, which processor.*
-
-**EXPLAIN THE CODE**
-
-**This part of the code, now:**
-
-```
+```text
 $ npm start -- Nino
 $ node --watch info.js Nino      (edit greet.js, save: it restarts)
 ```
 
-*Npm start runs the start script from package dot json, which runs node info dot js.*
+*Two ways to run it. The first uses npm, which finds the start command in package dot json. The second runs the file directly with a watch flag, which restarts the program every time you save. That is very useful during development.*
 
-*Notice the two dashes, and then Nino. Without the two dashes, npm would try to use the argument Nino itself. With them, npm passes everything after them to my script. So it runs node info dot js Nino.*
+**CLICK**
 
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
+Appears:
 
+- The -- matters: without it npm swallows the argument. In info.js : import { greet } from "./greet.js"; and console.log(greet(name));
+
+*A detail that will bite you: the two dashes in npm start matter. Without them, npm keeps your argument for itself instead of passing it to your script. And inside the main file, you import the function and call it.*
 
 ## SLIDE 20 · What's in package.json
 
-*Let us look at what is in this file.*
+**ON THE SLIDE**
 
-**CLICK** *Type. Which module style. Module means import.*
+```json
+{
+  "name": "info",
+  "type": "module",
+  "scripts": {
+    "start": "node info.js"
+  },
+  "dependencies": {
+    "chalk": "^6.0.1"
+  },
+  "devDependencies": {
+    "vitest": "5.1.0"
+  }
+}
+```
 
-**CLICK** *Scripts. Named commands. Npm start runs the start one.*
+- What does each field do? →
 
-**CLICK** *Dependencies. Code your program needs to run.*
+Jessie's speech bubble: “Meet package.json.”
 
-**CLICK** *Dev dependencies. Code you only need while building and testing. We will use this from session five.*
+*A package dot json grows as the project grows. This example has a name, the module type, a script, and two kinds of dependencies. Let us understand what each part is for.*
 
-**DEEP DIVE · CORE** *Two details about scripts.*
+**CLICK**
 
-*Some script names are special. Start, and test, can be run with just npm start and npm test. For any other name, like dev or build, you must write npm run, then the name: npm run dev.*
+Appears:
 
-*And about the version numbers you will see in dependencies, like caret one point two point three. The caret means: I accept this version, and any newer version that does not change the first number. So caret one point two point three accepts one point nine point zero, but not two point zero point zero. That is because, by the convention, a change in the first number may break things.*
+- type
+- Which module style: import (module) or require (the default).
+
+Jessie's speech bubble: “type picks the module style.”
+
+*The type decides which module style the project uses.*
+
+**CLICK**
+
+Appears:
+
+- scripts
+- Named commands. npm start runs the start one.
+
+Jessie's speech bubble: “scripts are named commands.”
+
+*The scripts are shortcuts. A project with many commands, like test, build and start, becomes easy to use for any newcomer.*
+
+**CLICK**
+
+Appears:
+
+- dependencies
+- Code your program needs to run.
+
+Jessie's speech bubble: “dependencies: needed to run.”
+
+*Dependencies are packages your program needs while it runs. If they are missing, it will not work.*
+
+**CLICK**
+
+Appears:
+
+- devDependencies
+- Code you only need while building and testing (Vitest, from session 9).
+
+Jessie's speech bubble: “Dev ones: only while building!”
+
+*Dev dependencies are tools you only need during development, like a test runner. The running server never needs them. This difference will matter when we deploy, and when we meet testing in session nine.*
 
 ## SLIDE 21 · Two module errors
 
-*Now two errors you will definitely see.*
+**ON THE SLIDE**
 
-**EXPLAIN THE CODE**
+| You do | You read |
+|---|---|
+| "type": "commonjs" , then import | SyntaxError: Cannot use import statement outside a module |
+| require(...) in a "type": "module" project | ReferenceError: require is not defined in ES module scope |
 
+*Two errors that every beginner meets. Let me explain where each comes from rather than just listing them. The first happens when the project says commonjs but the file uses import. Node reads the file the old way and does not understand the new syntax. The second is the opposite: the project says module, but the file uses require, which only exists in the old style.*
 
-*This line uses require, the CommonJS way. But our project is an import project. In an import project, require does not exist. So Node says: require is not defined in ES module scope.*
+**CLICK**
 
-*The fix: use import. Thirty seconds, now I delete it.*
+Appears:
 
-**CLICK** (on the slide, the note) *One more detail. If there is no type field at all, newer Node only prints a warning. Older Node fails. So always set the field.*
+- The second one is the mistake students really make. Show it in a scratch file, thirty seconds, then delete it.
+
+*The second is the mistake students really make, because many old tutorials use require. I will cause it on purpose in a scratch file for thirty seconds, so you recognise the message when you see it.*
+
+**CLICK**
+
+Appears:
+
+- A package.json with no "type" field only prints a MODULE_TYPELESS_PACKAGE_JSON warning on Node 24 and 26, but older Node versions fail on it. Always set the field.
+
+*And one more note: a package dot json without a type field only gives a warning in the newest Node versions, but older versions fail. So always set the field, so your project works for everybody.*
 
 ## SLIDE 22 · What goes into Git
 
-*What is in this folder, and what goes into Git?*
+**ON THE SLIDE**
 
-**CLICK** *Your code and package dot json, yes.*
+- ✓
+- info.js
+- your code
+- ✓
+- greet.js
+- your code
+- ✓
+- package.json
+- the recipe
+- ✓ goes into Git ✗ stays out
 
-**CLICK** *Node modules: never. npm can rebuild it. It is huge.*
+Jessie's speech bubble: “What goes into Git?”
 
-**CLICK** *Package lock dot json: always commit it. It pins exact versions.*
+*Now an important habit: what to put into Git and what to keep out. The first three items are your work: your own code, and the recipe that describes the project. These belong in the repository.*
 
-**CLICK** *And the dot env file, which holds your secrets: never. We commit dot env dot example, with names and no values. A dot gitignore lists what stays out.*
+**CLICK**
 
-**DEEP DIVE · CORE** *Why exactly?*
+Appears:
 
-*Node modules contains the code of every package you installed, and every package they need. It can have thousands of files and hundreds of megabytes. It is not your work. Anybody can recreate it from package dot json, by running npm install. Committing it only makes the repository slow and noisy.*
+- ✗
+- node_modules/
+- npm can rebuild it: never commit
 
-*Package lock dot json records the exact version of every package that was installed, and a checksum for each. If you commit it, everyone who installs gets exactly the same code. If you do not, two people can get different versions, and a bug appears for one and not the other. Always commit the lock file.*
+Jessie's speech bubble: “node_modules is huge. Keep it out!”
 
-*Dot env holds real values: passwords, keys, tokens. Once something is committed to Git, it stays in the history, even if you delete the file later. So if a real secret is ever committed, treat it as leaked, and change it. Even in a private repository.*
+*The folder where installed packages live is huge, and it can be rebuilt at any time with one command, so it never goes into Git. If it were there, every clone would be gigantic.*
+
+**CLICK**
+
+Appears:
+
+- package-lock.json
+- exact versions: always commit
+
+Jessie's speech bubble: “The lock file pins exact versions.”
+
+*The lock file is different. It records the exact version of every package, so everyone installs the very same tree. Commit it, because it is what makes your project reproducible.*
+
+**CLICK**
+
+Appears:
+
+- .env
+- your secrets: never commit
+- .env.example
+- the names, no values
+- .gitignore
+- lists node_modules and .env
+
+Jessie's speech bubble: “Secrets stay out too. .gitignore keeps it tidy.”
+
+*And the last group is secrets. The file with real settings must never be committed, a list of its names, without values, is safe to commit, and the ignore file is the tool that keeps the secret one out. We come back to this in a minute.*
 
 ## SLIDE 23 · A package, and what appears
 
-*Let us install a package and see what appears.*
+**ON THE SLIDE**
 
-**EXPLAIN THE CODE**
-
-**The code to explain:**
-
-```
+```text
 $ npm install chalk
 ```
 
-*Npm install, and a package name, downloads that package from the npm registry. The registry is a giant public store of JavaScript packages. Chalk is a small package for coloring terminal text.*
+- node_modules : look how big it is.
+- package-lock.json : exact versions, so everyone installs the same tree.
+- A new line in dependencies .
 
-*Three things happen. The package goes into a folder called node modules. Its name and version are added to package dot json, under dependencies. And package lock dot json is created or updated.*
+*Let us see what installing a package really does. I install a small one, and three things appear. A huge folder, which is why we do not commit it. A lock file, with exact versions. And a new entry in the dependencies. Each package you add is also a package that someone else wrote, and that you now trust.*
 
-*Look how big node modules is. For one small package. A package can depend on other packages, and those on others. The whole family is installed, and we call them transitive dependencies. You asked for one, and you got many.*
+**CLICK**
 
-*The lock file records exact versions, so everyone installs the same thing. And package dot json has a new line under dependencies.*
+Appears:
 
-**CLICK** *Dependencies are needed to run. Dev dependencies only while building. Commit the lock file. Never commit node modules.*
+- dependencies are needed to run. devDependencies only while building (this starts to matter in session 5). Commit the lock file; never commit node_modules . Then npm uninstall chalk : the project stays clean.
+
+*Remember the difference: dependencies are needed to run, dev dependencies only while building. Commit the lock file, never the folder. And uninstalling is as easy as installing, so you can always clean up after an experiment.*
 
 ## SLIDE 24 · Settings live in the environment
 
-*Where do settings live? Not in the code.*
+**ON THE SLIDE**
 
-**CLICK** *Here is a line that reads a variable called GREETING. If it is missing, I use Hello.*
+- info.js
 
-**CLICK** *Let me show the variable is missing.*
+```js
+const word = process.env.GREETING ?? "Hello";
+```
 
-**DEEP DIVE · CORE** *What is the environment?*
+Jessie's speech bubble: “Where do settings live?”
 
-*Every program runs with a set of named values from the operating system, called environment variables. Things like the path to your home folder, your username, and the language of the system. Any program can read them. In Node, they live in process dot env, which is an object. Each variable is a property, and the value is always a string.*
+*Where do settings live? Imagine a program that greets with the word Hello. Today you want Hi, and tomorrow on another computer you want something else. You should not change the code each time. The line shown reads the word from the environment, and falls back to Hello when nothing is set.*
 
-*Why use them for settings? Because a setting like a port number, a database address, or a secret key changes from one computer to another. Your laptop uses one database. The real server uses another. If the value is written inside the code, you have to edit the code for each place, and secrets end up in Git. If the code reads it from the environment, the same code works everywhere, and each place supplies its own values.*
+**CLICK**
 
-*That is a rule you will follow all series. Settings and secrets in the environment. Never in the code.*
+Appears:
 
-**CLICK** *And now with a dot env file.*
+- terminal
+
+```text
+$ node -p "process.env.GREETING"
+undefined
+```
+
+Jessie's speech bubble: “Not in the code!”
+
+*First, we check: nothing is set, so the answer is undefined. Settings come from outside the code.*
+
+**CLICK**
+
+Appears:
+
+```text
+$ node -p "process.env.GREETING"
+undefined
+
+$ node --env-file=.env info.js Nino
+Hi, Nino!
+```
+
+- .env
+
+```text
+GREETING=Hi
+```
+
+Jessie's speech bubble: “A .env file keeps them in one place.”
+
+*The practical way to provide them is a small file with one setting per line, and an option that tells Node to load it before starting. Same code, different behaviour, and nothing was changed in the program.*
+
+**CLICK**
+
+Appears:
+
+- Never commit .env . Commit .env.example : the names, no values.
+
+Jessie's speech bubble: “And it never goes into Git.”
+
+*Because that file may contain passwords and keys, it never goes into Git. What you do commit is a copy with the names only, so a newcomer knows which settings to provide.*
 
 ## SLIDE 25 · Settings, and what stays out of Git
 
-**THE CODE ON THE SLIDE** (exactly what the slide shows; read it from here, then explain it):
+**ON THE SLIDE**
+
+- info.js
 
 ```js
 console.log(greet(name, process.env.GREETING));
 ```
 
-**EXPLAIN THE CODE**
+- Missing: GREETING is undefined , so you still get Hello .
+- .env
 
-
-*I pass a second argument to greet: the value of process dot env dot GREETING. If the variable exists, greet uses it as the word. If it does not exist, the value is undefined, and the default Hello takes over. Remember: a default only applies when the argument is undefined.*
-
-**EXPLAIN THE CODE**
-
-**This part of the code, now:**
-
-```
+```text
 GREETING=Hi
 ```
-
-*A dot env file is a plain text file. One variable per line. The name, an equals sign, and the value. No quotes needed, no spaces around the equals sign.*
-
-**EXPLAIN THE CODE**
-
-
-*A dot gitignore file lists names that Git must ignore. One per line. Node modules, so Git never tracks the packages. Dot env, so Git never tracks my secrets.*
-
-**CLICK** (on the slide) *One detail: if the file is missing, dash dash env dash file stops with not found. Newer Node also has env file if exists. I mention it once.*
-
-*At this point your folder has info dot js, greet dot js, package dot json, the lock file, dot gitignore, dot env dot example, and your own dot env. That is exactly the homework project.*
-
-**ALSO ON THE SLIDE** (terminal or output; it appears after the clicks, so do not read it before the room has had a chance to guess):
-
 
 ```text
 $ node --env-file=.env info.js Nino
 Hi, Nino!
 ```
 
-## SLIDE 26 · Is a package for three lines a good trade?
+*The same idea, step by step. The program now passes the environment's value to the greeting function. If the setting is missing, the value is undefined, and the function falls back to its default Hello. So the program works with or without the settings file. Then we add the settings file, load it, and the greeting changes.*
 
-*A question. Is a package for a three-line function a good trade?*
+**CLICK**
 
-**CLICK** *Nope.*
+Appears:
 
-**CLICK** *Installed code runs with your permissions. Every dependency is a decision, not a convenience.*
+| File | Content | In Git? |
+|---|---|---|
+| .gitignore | node_modules and .env | yes |
+| .env.example | GREETING= (names, no values) | yes |
+| .env | the real values | never |
+
+*This table is your rule for what stays out of Git: the ignore file and the example file go in, the real settings never.*
+
+**CLICK**
+
+Appears:
+
+- A missing file stops --env-file with not found ; newer Node versions also have --env-file-if-exists . Mention it once. Sessions 5, 7 and 8 read the port, the database address and the token secret this way.
+
+*If the file is missing, Node stops with an error, and newer versions have a gentler option. We will read the port, the database address and the token secret this way in later sessions, so this habit pays off.*
+
+## SLIDE 26 · Is a package for a three-line function a good trade?
+
+**ON THE SLIDE**
+
+Jessie's speech bubble: “A package for three lines of code?”
+
+*A question for you. Is a package for a three-line function a good idea?*
+
+**CLICK**
+
+Appears:
+
+- Nope.
+
+Jessie's speech bubble: “Nope!”
+
+*No.*
+
+**CLICK**
+
+Appears:
+
+- Installed code runs with your permissions. Every dependency is a decision, not a convenience.
+
+Jessie's speech bubble: “Every dependency is a decision.”
+
+*Installed code runs with your permissions. That means a package can read your files and use your network. Every dependency is a decision, not a convenience.*
 
 ## SLIDE 27 · Every package is a decision
 
-*Here is the point. Installed code runs with your permissions. A package for three lines is a bad trade.*
+**ON THE SLIDE**
 
-*Once, in two thousand sixteen, a tiny package called left-pad was removed from the internet by its author. It was eleven lines that added spaces to the start of a text. Thousands of projects, including very famous ones, suddenly could not build, because they all depended on it.*
+- Installed code runs with your permissions .
+- A package for a three-line function is a bad trade. (Mention left-pad , briefly.)
+- Ask: how much do I use, who maintains it, what else does it pull in?
 
-*That story has two lessons. A small dependency is still a dependency, and it can disappear. And you can often replace it with three lines of your own.*
+*Let me give you three questions to ask before installing anything. How much of it will I use? Who maintains it? And what else does it bring with it? You may have heard of left-pad: a tiny package that thousands of projects depended on, and that was removed once. Many builds broke in a single morning.*
 
-*There is a second danger: security. A package can run code on your machine when you install it, and again whenever you run your program. If someone takes over a package, or publishes a package with a name that looks like a popular one, your machine and your users are at risk.*
+**CLICK**
 
-*Before you install, ask three things: how much will I use, who maintains it, and what else does it pull in.*
+Appears:
 
-**CLICK** *A dependency you can replace with three lines of your own is a liability, not a convenience.*
+- A dependency you can replace with three lines of your own is a liability, not a convenience.
 
----
+*If you can replace a dependency with three lines of your own, it is a liability, not a convenience.*
 
 ---
 
@@ -774,55 +1157,216 @@ Hi, Nino!
 
 *Stop here. Go to Part 2, the coding session. When the demonstrations are done, come back and show the slides below.*
 
+---
+
 ## SLIDE 28 · The usual mistakes
 
-*Here are the mistakes I see every time. You do not need to read them now. They are here for you to look at later.*
+**ON THE SLIDE**
 
-*Two I will say aloud. One: never commit node modules or dot env. If a real secret went into a dot env that got committed, treat it as leaked, even in a private repository. Two: do not forget the two dashes in npm start.*
+| Mistake | Why it hurts | Fix |
+|---|---|---|
+| "V8 is Node" | one contains the other | engine vs runtime |
+| process.argv[0] as the first argument | it is the Node binary | read [2] |
+| console.log for errors | stdout and stderr are different pipes | console.error |
+| reaching for document | a browser habit | it fades by session 3 |
+| committing node_modules | enormous, rebuildable | .gitignore |
+| committing .env | a leaked secret, even in a private repo | ignore it; rotate anything real |
+| not committing package-lock.json | different versions on different machines | commit it |
+| require in a "type": "module" project | require is not defined | use import |
+| forgetting -- in npm start -- Nino | npm swallows the argument | add -- |
 
-## SLIDE 29 · Homework
+*These are the mistakes you will see most. I will not read them. I want to point to the ones that matter beyond today. Committing the settings file is the dangerous one: a leaked secret is a leaked secret even in a private repository. And forgetting the two dashes in npm start is the one you will do ten times this week. The rest are things you will recognise when you meet them, and the table will be here.*
 
-**CLICK** *Make an npm project. Type module, a start script, and a dot gitignore.*
+## SLIDE 29 · the info project
 
-**CLICK** *Print the Node version, platform, and CPU architecture.*
+**ON THE SLIDE**
 
-**CLICK** *Greet the name from the command line, using greet dot js. The greeting word comes from the environment, through a dot env file.*
+- An npm project: module type, start script, .gitignore
+- Print Node version, platform, CPU arch
+- Greet the name from argv, using greet.js; the word comes from .env
+- No name? stderr message, exit code 1
+- Push it: no node_modules, no .env, yes .env.example
+- What does "done" look like? →
 
-**CLICK** *If no name is given, print an error on standard error and exit with code one.*
+Jessie's speech bubble: “Your homework!”
 
-**CLICK** *Push it to a repository. No node modules. No dot env. Yes, dot env dot example.*
+*Now the homework, the info project. It is a small tool with a clear definition of done, so I will tell you the purpose of each requirement. A project with a start script, so it feels like a real package. A summary of the Node version and platform, so you practice using process. A greeting from a name, so you practice arguments, modules and settings together. And a clean failure when the name is missing, so you practice exit codes. Then you push it, and that repository stays with you for the whole series.*
 
-**CLICK** *This is what done looks like.*
+**CLICK**
+
+Appears:
+
+- ✓
+
+Jessie's speech bubble: “An npm project.”
+
+*First, the project itself.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Version, platform, arch.”
+
+*Second, facts about Node.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Greet a name, from greet.js.”
+
+*Third, a greeting built from the argument, the module, and the settings file.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “No name? Exit 1.”
+
+*Fourth, the failure case. Do not forget the error channel and the exit code.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Push it, no node_modules!”
+
+*And push it, but check what you are pushing: the packages folder and the settings file stay out.*
+
+**CLICK**
+
+Appears:
+
+- acceptance
+
+```text
+$ npm start -- Nino
+Hello, Nino!
+v26.13.0 · win32 · x64
+$ npm start
+error: name required
+$ echo $?
+1
+```
+
+Jessie's speech bubble: “That is what done looks like.”
+
+*Here is what done looks like: a greeting, a line about the runtime, and for the missing name, an error and a failing exit code. If your output matches, you are finished.*
 
 ## SLIDE 30 · What done looks like
 
-*Here is the acceptance. Four checks.*
+**ON THE SLIDE**
 
-*One: npm start with Nino prints a greeting. Two: npm start with no name prints an error, and the exit code is one. Three: package dot json has type module and a start script. Four: node modules is not in the repository, dot env is not, and dot env dot example is.*
+| Check | Passes when |
+|---|---|
+| greeting | npm start -- Nino prints a greeting, word from GREETING (default Hello ) |
+| failure | npm start prints an error on stderr and echo $? shows 1 |
+| project | package.json has "type": "module" and a start script |
+| Git | node_modules not in the repository; .env not in it; .env.example is |
 
-**CLICK** *Push it to a repository. That repository is used for the rest of the series.*
+*Here is the same homework as a checklist, so you can test yourself. Each row says what to run and what to expect. If you pass all four rows, you are done.*
 
-*Post the link in the homework channel, starting your message with S1.*
+**CLICK**
 
-*And remember: if you have an exam or a deadline, that comes first. Message me and we will make it smaller.*
+Appears:
+
+- Push it to a repository. That repository is used for the rest of the series.
+
+*Push it to a repository. We will use the same repository for ten sessions, so name it well.*
 
 ## SLIDE 31 · Six myths, busted
 
-*If we have a minute, six myths.*
+**ON THE SLIDE**
 
-**CLICK** (six times) *Read each myth. Then click for the truth.*
+- myth
+- “V8 is Node.”
+- truth
+- Different things. Node contains V8, plus libuv and the APIs.
+- myth
+- “process.argv[0] is my first argument.”
+- truth
+- [0] is the node binary, [1] your script. Yours start at [2].
+- myth
+- “console.log is fine for errors.”
+- truth
+- Use console.error: stdout and stderr are different pipes.
+- myth
+- “I'll just check document.title.”
+- truth
+- There's no page. No window, no document.
+- myth
+- “I'll commit node_modules and .env, just in case.”
+- truth
+- Never. npm rebuilds one, the other holds secrets. Commit .env.example.
+- myth
+- “npm start Nino passes Nino to my script.”
+- truth
+- npm swallows it. Use the double dash: npm start -- Nino.
+- Click to flip the myths →
 
-*V8 is Node: no. Argv index zero is your first argument: no, it is the Node binary. Console dot log is fine for errors: use console dot error. Check document dot title: there is no page. Commit node modules and dot env: never. Npm start with a name passes it: not without the two dashes.*
+Jessie's speech bubble: “Think you know?”
 
-## SLIDE 32 · Checkpoint
+*Six myths about today. Try to say the correction in your head before I show it.*
 
-*You made it. Session one is done.*
+**CLICK**
 
-*Post your info repository in the homework channel as S1. If you are stuck, tag Jessie, or ask in the text channel.*
+Appears:
 
-*Next session, on Thursday: async, and where it actually runs. This is the session that justifies the whole series. See you then, and thank you.*
+Jessie's speech bubble: “Myth one...”
 
----
+*First: V8 is not Node. Node contains V8.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth two...”
+
+*Second: the first real argument is at index two. Index zero is the Node binary.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth three...”
+
+*Third: errors belong on the error pipe, so tools and shells can tell them apart.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth four...”
+
+*Fourth: there is no page on a server. If you need the document, you are in the wrong place.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Myth five...”
+
+*Fifth: the packages folder can be rebuilt and the settings file holds secrets. Never commit either of them.*
+
+**CLICK**
+
+Appears:
+
+Jessie's speech bubble: “Six myths, busted!”
+
+*Sixth: npm swallows arguments unless you put two dashes before them.*
+
+## SLIDE 32 · You made it! Session 1 ✓
+
+**ON THE SLIDE**
+
+- Post your info repository in #homework as S1
+- Stuck? Tag me: @Jessie
+- Next: Async, and where it actually runs
+
+*You made it! Post your repository in the homework channel with S one. If you are stuck, tag me. Next time: async, and where it actually runs. Thank you!*
+
 
 ---
 
