@@ -7,9 +7,9 @@
 import { join } from "node:path";
 import { AiGuard } from "./ai/guard.ts";
 import { aiEnabled } from "./ai/client.ts";
-import { env, loadFaq, loadServerConfig, projectRoot } from "./config.ts";
-import { type Ctx, notifyInstructor } from "./context.ts";
-import { openDb } from "./db.ts";
+import { env, loadFaq, loadServerConfig, projectRoot } from "./core/config.ts";
+import { type Ctx, notifyInstructor } from "./core/context.ts";
+import { openDb } from "./core/db.ts";
 import { createBotClient } from "./discord/client.ts";
 import { commands } from "./discord/commands.ts";
 import { e, loadEmojis } from "./discord/emojis.ts";

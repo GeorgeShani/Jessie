@@ -10,7 +10,7 @@ import {
   type Role,
   type TextChannel,
 } from "discord.js";
-import { colorToInt, type ChannelConfig, type RoleSpec, type ServerConfig } from "../config.ts";
+import { colorToInt, type ChannelConfig, type RoleSpec, type ServerConfig } from "../core/config.ts";
 import { emojiUrl } from "../discord/emojis.ts";
 import { legacyNamesOf } from "./migrate.ts";
 import { categoryDisplayName, channelDisplayName, normalizeName } from "./names.ts";

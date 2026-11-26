@@ -7,7 +7,7 @@
  *   bun run emojis:list --post=<channelId>    also post all five in a channel (render check)
  */
 import { REST, Routes } from "discord.js";
-import { EMOJI_KEYS, env, loadServerConfig } from "../src/config.ts";
+import { EMOJI_KEYS, env, loadServerConfig } from "../src/core/config.ts";
 import {
   emojiString,
   fetchApplicationEmojis,

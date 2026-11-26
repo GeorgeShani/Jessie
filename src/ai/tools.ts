@@ -1,6 +1,6 @@
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
-import { listRepoFiles, readRepoFile, type RepoRef } from "../github.ts";
+import { listRepoFiles, readRepoFile, type RepoRef } from "./github.ts";
 
 /**
  * The model's only tools, and they are READ-ONLY: it can list and read files of one

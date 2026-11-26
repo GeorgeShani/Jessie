@@ -1,5 +1,5 @@
 import { ChannelType, type Guild, type GuildBasedChannel, type Role } from "discord.js";
-import type { ServerConfig } from "../config.ts";
+import type { ServerConfig } from "../core/config.ts";
 import { normalizeName } from "./names.ts";
 
 /**

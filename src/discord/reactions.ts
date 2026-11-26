@@ -5,12 +5,12 @@ import {
   type PartialUser,
   type User,
 } from "discord.js";
-import { awardBadge } from "../badges.ts";
-import { APPROVE_EMOJI } from "../constants.ts";
-import { announceGraduation } from "../graduate.ts";
-import { isInstructor, notifyInstructor, type Ctx } from "../context.ts";
+import { awardBadge } from "../workshop/badges.ts";
+import { APPROVE_EMOJI } from "../core/constants.ts";
+import { announceGraduation } from "../workshop/graduate.ts";
+import { isInstructor, notifyInstructor, type Ctx } from "../core/context.ts";
 import { normalizeName } from "../server/names.ts";
-import { resolveSession } from "../sessions.ts";
+import { resolveSession } from "../workshop/sessions.ts";
 import { badgeFace, e } from "./emojis.ts";
 
 /**

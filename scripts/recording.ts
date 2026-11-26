@@ -17,7 +17,7 @@ import { REST } from "discord.js";
 import { existsSync, statSync } from "node:fs";
 import { extname } from "node:path";
 import { createInterface } from "node:readline/promises";
-import { colorToInt, env, loadServerConfig } from "../src/config.ts";
+import { colorToInt, env, loadServerConfig } from "../src/core/config.ts";
 import {
   driveFileName,
   driveFolderUrl,
@@ -29,8 +29,8 @@ import {
   pickSession,
   publishRecording,
   type Recording,
-} from "../src/recording.ts";
-import { localDate } from "../src/sessions.ts";
+} from "../src/workshop/recording.ts";
+import { localDate } from "../src/workshop/sessions.ts";
 
 // ── arguments ────────────────────────────────────────────────────────
 const argv = process.argv.slice(2);

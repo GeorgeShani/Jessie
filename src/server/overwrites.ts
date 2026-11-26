@@ -1,5 +1,5 @@
 import { PermissionFlagsBits as P } from "discord.js";
-import type { CategoryConfig, ChannelConfig } from "../config.ts";
+import type { CategoryConfig, ChannelConfig } from "../core/config.ts";
 
 /** A permission overwrite in a form that is easy to compare and test. */
 export type Overwrite = {

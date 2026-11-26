@@ -1,8 +1,8 @@
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
-import { env } from "../config.ts";
-import { isInstructor, type Ctx } from "../context.ts";
-import { localDate } from "../sessions.ts";
-import { formatUsage, usageReport } from "../usage.ts";
+import { env } from "../core/config.ts";
+import { isInstructor, type Ctx } from "../core/context.ts";
+import { localDate } from "../workshop/sessions.ts";
+import { formatUsage, usageReport } from "../workshop/usage.ts";
 import { splitMessage } from "./reply.ts";
 
 /**

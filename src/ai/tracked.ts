@@ -1,6 +1,6 @@
-import type { Ctx } from "../context.ts";
-import { localDate } from "../sessions.ts";
-import { recordUsage } from "../usage.ts";
+import type { Ctx } from "../core/context.ts";
+import { localDate } from "../workshop/sessions.ts";
+import { recordUsage } from "../workshop/usage.ts";
 import { runAgent, type AgentRequest, type AgentResult } from "./agent.ts";
 
 /**

@@ -1,5 +1,5 @@
 import { ChannelType, PermissionFlagsBits as P, type Guild } from "discord.js";
-import type { ServerConfig } from "../config.ts";
+import type { ServerConfig } from "../core/config.ts";
 import { normalizeName } from "../server/names.ts";
 
 /**

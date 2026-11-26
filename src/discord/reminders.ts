@@ -1,7 +1,7 @@
 import { EmbedBuilder, type Client } from "discord.js";
-import { env } from "../config.ts";
-import { findTextChannel, type Ctx } from "../context.ts";
-import { dueReminder, type ReminderKind } from "../sessions.ts";
+import { env } from "../core/config.ts";
+import { findTextChannel, type Ctx } from "../core/context.ts";
+import { dueReminder, type ReminderKind } from "../workshop/sessions.ts";
 import { emojiUrl } from "./emojis.ts";
 
 const reminderTables: Record<ReminderKind, string> = {

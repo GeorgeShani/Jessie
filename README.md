@@ -54,9 +54,14 @@ bun run typecheck && bun test
 docs/         nodejs-syllabus-EN.md and nodejs-workshops-EN.md: the course texts the config, FAQ and curriculum follow; demo/ is tested reference code for the live builds
 config/       server-config.json (roles, channels, sessions, emojis), faq.json
 knowledge/    persona.md and curriculum/session-1..10.md (what the AI knows)
-src/          index.ts (bot) · setup.ts (server builder) · migrate.ts (badge-role renames) · discord/ · ai/ · server/ · github.ts
-scripts/      emojis.ts
-test/         bun test
+src/          index.ts (the bot) and:
+  core/         config, database, shared context, constants
+  workshop/     the course's rules: sessions, badges, graduation, kits, FAQ, homework review, recordings, AI usage
+  discord/      event and command handlers, replies, emojis, reminders
+  ai/           the agent, prompts, tools, cost guard, GitHub reader for the pre-check
+  server/       building the Discord server: roles, channels, permissions, invites, teardown
+scripts/      command-line tools: setup.ts (server builder) · migrate.ts (badge-role renames) · teardown.ts · invite.ts · recording.ts · emojis.ts
+test/         bun test, in the same folders as src/ (helpers/ holds the fake guild)
 deploy/       jessie.service · update.sh (gated, rolls back) · install-auto-deploy.sh
 ```
 

@@ -1,4 +1,4 @@
-import type { Db } from "../db.ts";
+import type { Db } from "../core/db.ts";
 
 export type GuardResult =
   | { ok: true; remaining: number }

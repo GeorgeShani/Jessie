@@ -4,10 +4,10 @@ import {
   type ChatInputCommandInteraction,
   type Interaction,
 } from "discord.js";
-import { awardBadge } from "../badges.ts";
-import { isInstructor, type Ctx } from "../context.ts";
-import { formatFaqPages } from "../faq.ts";
-import { announceGraduation } from "../graduate.ts";
+import { awardBadge } from "../workshop/badges.ts";
+import { isInstructor, type Ctx } from "../core/context.ts";
+import { formatFaqPages } from "../workshop/faq.ts";
+import { announceGraduation } from "../workshop/graduate.ts";
 import { handleAsk, handlePrecheck } from "./ai-interactions.ts";
 import { badgeFace, e } from "./emojis.ts";
 import { handleInstructorTool } from "./instructor.ts";

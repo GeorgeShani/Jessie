@@ -7,7 +7,7 @@
  * The link's channel is #general-chat, so everyone who joins with it lands there.
  * Safe to run any time: it reuses an existing permanent invite instead of piling up new ones.
  */
-import { env, loadServerConfig } from "../src/config.ts";
+import { env, loadServerConfig } from "../src/core/config.ts";
 import { createSetupClient, loginAndWaitUntilReady } from "../src/discord/client.ts";
 import { ensureInvite } from "../src/server/invite.ts";
 import { decorateLine } from "../src/server/report.ts";

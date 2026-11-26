@@ -1,5 +1,5 @@
 import type { Guild } from "discord.js";
-import type { ServerConfig } from "../config.ts";
+import type { ServerConfig } from "../core/config.ts";
 
 /**
  * Renaming a badge role by editing the config would make `setup` create a SECOND role next to the old one,

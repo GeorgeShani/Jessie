@@ -10,12 +10,12 @@ import { aiEnabled } from "../ai/client.ts";
 import { buildTutorInput } from "../ai/prompts.ts";
 import { repoTools } from "../ai/tools.ts";
 import { runTracked } from "../ai/tracked.ts";
-import { badgeNameFor } from "../config.ts";
-import { findTextChannel, isInstructor, type Ctx } from "../context.ts";
-import { parseRepoUrl } from "../github.ts";
-import { formatPending, pendingSubmissions, type Submission } from "../review.ts";
+import { badgeNameFor } from "../core/config.ts";
+import { findTextChannel, isInstructor, type Ctx } from "../core/context.ts";
+import { parseRepoUrl } from "../ai/github.ts";
+import { formatPending, pendingSubmissions, type Submission } from "../workshop/review.ts";
 import { normalizeName } from "../server/names.ts";
-import { resolveSession } from "../sessions.ts";
+import { resolveSession } from "../workshop/sessions.ts";
 import { e } from "./emojis.ts";
 import { splitMessage } from "./reply.ts";
 

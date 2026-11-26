@@ -1,5 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { env } from "../config.ts";
+import { env } from "../core/config.ts";
 
 let provider: ReturnType<typeof createOpenAI> | undefined;
 

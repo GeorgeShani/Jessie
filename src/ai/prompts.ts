@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type EmojiKey, projectRoot } from "../config.ts";
+import { type EmojiKey, projectRoot } from "../core/config.ts";
 import { MODEL_EMOJI, shortcode } from "../discord/emojis.ts";
 
 export type Mode = "tutor" | "precheck" | "recap" | "faqdraft" | "draft";

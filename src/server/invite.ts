@@ -1,5 +1,5 @@
 import { ChannelType, DiscordAPIError, type Guild, type TextChannel } from "discord.js";
-import type { ServerConfig } from "../config.ts";
+import type { ServerConfig } from "../core/config.ts";
 import { normalizeName } from "./names.ts";
 
 export type InviteResult = {
