@@ -21,7 +21,7 @@ transition: jump
   <div v-click class="row"><div class="num">1</div><div class="txt">Why test<small>a test is a small program that checks your code</small></div></div>
   <div v-click class="row"><div class="num">2</div><div class="txt">Vitest vocabulary<small><code>test</code>, <code>expect</code>, <code>test.each</code>, <code>toThrow</code></small></div></div>
   <div v-click class="row"><div class="num">3</div><div class="txt">Unit and integration tests<small>one function, or the whole app over HTTP</small></div></div>
-  <div v-click class="row"><div class="num">4</div><div class="txt">Isolation<small>fake stores, fake timers, a test database</small></div></div>
+  <div v-click class="row"><div class="num">4</div><div class="txt">Isolation<small>fake repositories, fake timers, a test database</small></div></div>
   <div v-click class="row"><div class="num">5</div><div class="txt">Build it live<small>schema, hash, token, the auth flow end to end</small></div></div>
   <div v-click class="row"><div class="num">6</div><div class="txt">Real database and coverage<small>what a fake cannot prove</small></div></div>
 </div>
@@ -57,7 +57,7 @@ clicks: 2
 
 <div v-click class="rule">By now there is a login that must keep working, rules about who may see what, and a database behind it. That is what tests protect.</div>
 
-<div v-click class="note">It also forces one useful design question: <b>how do I call this without side effects?</b> Sessions 3 and 5 already answered it: <code>createApp({ store, users, secret })</code>, and <code>listen</code> kept out of <code>app.ts</code>.</div>
+<div v-click class="note">It also forces one useful design question: <b>how do I call this without side effects?</b> Sessions 3 and 5 already answered it: <code>createApp({ books, users, secret })</code>, and <code>listen</code> kept out of <code>app.ts</code>.</div>
 
 ---
 layout: jessie
@@ -215,7 +215,7 @@ clicks: 1
 import request from "supertest";
 import { createApp } from "./app";
 
-const res = await request(createApp({ store, users, secret })).get("/health");
+const res = await request(createApp({ books, users, secret })).get("/health");
 expect(res.status).toBe(200);
 ```
 
@@ -240,7 +240,7 @@ clicks: 1
 
 | Tests need | They get |
 |---|---|
-| a store for the routes | a **fake store** backed by an array |
+| a repository for the routes | a **fake repository** backed by an array |
 | files | a **temporary folder** |
 | the clock | **fake timers** |
 | SQL proof | a **separate test database** (`DATABASE_URL_TEST`) |
@@ -486,7 +486,7 @@ clicks: 1
 ```ts
 test("GET /health answers ok", async () => {
   const app = createApp({
-    store: {} as never, users: {} as never, secret: "test-secret",
+    books: {} as never, users: {} as never, secret: "test-secret",
   });
   const res = await request(app).get("/health");
   expect(res.status).toBe(200);
@@ -494,7 +494,7 @@ test("GET /health answers ok", async () => {
 });
 ```
 
-<div v-click class="note">The whole app, called like a client, with <b>no port opened</b>. <code>{} as never</code> is a placeholder for stores that <code>/health</code> never touches. The next step builds real fakes.</div>
+<div v-click class="note">The whole app, called like a client, with <b>no port opened</b>. <code>{} as never</code> is a placeholder for repositories that <code>/health</code> never touches. The next step builds real fakes.</div>
 
 ---
 layout: jessie
@@ -502,12 +502,12 @@ mascot: none
 clicks: 1
 ---
 
-<div class="s-head"><div class="j-kicker">05 · Build · 7</div><h1 class="j-title">A fake <span class="j-hl">store</span></h1></div>
+<div class="s-head"><div class="j-kicker">05 · Build · 7</div><h1 class="j-title">A fake <span class="j-hl">repository</span></h1></div>
 
 <div class="tight">
 
 ```ts
-function createFakeStore(): Store {
+function createFakeBookRepository(): BookRepository {
   const rows: { userId: number; book: Book }[] = [];
   return {
     async list(userId) {
@@ -527,7 +527,7 @@ function createFakeStore(): Store {
 
 </div>
 
-<div v-click class="note">Same interface as the real store, backed by an array. Even the <b>ownership rule</b> (<code>r.userId === userId</code>) is in the fake.</div>
+<div v-click class="note">Same interface as the real repository, backed by an array. Even the <b>ownership rule</b> (<code>r.userId === userId</code>) is in the fake.</div>
 
 ---
 layout: jessie
@@ -540,7 +540,7 @@ clicks: 0
 <div class="tight">
 
 ```ts
-function createFakeUsers(): UserStore {
+function createFakeUserRepository(): UserRepository {
   const users: User[] = [];
   return {
     async findByEmail(email) {
@@ -557,7 +557,7 @@ function createFakeUsers(): UserStore {
 
 function makeApp() {
   return createApp({
-    store: createFakeStore(), users: createFakeUsers(), secret: "test-secret",
+    books: createFakeBookRepository(), users: createFakeUserRepository(), secret: "test-secret",
   });
 }
 ```
@@ -567,7 +567,7 @@ function makeApp() {
 ---
 layout: jessie
 mascot: "thinking|startled|happy"
-say: "Why type the fake as Store?|Leave out a method.|The compiler stops you. The fake cannot drift."
+say: "Why type the fake as BookRepository?|Leave out a method.|The compiler stops you. The fake cannot drift."
 clicks: 2
 ---
 
@@ -575,8 +575,8 @@ clicks: 2
 
 <div class="pts">
 
-- The routes never import the real store: they **receive** it.
-- The fakes are typed `Store` and `UserStore`, so the compiler checks them against the real contract.
+- The routes never import the real repository: they **receive** it.
+- The fakes are typed `BookRepository` and `UserRepository`, so the compiler checks them against the real contract.
 
 </div>
 
@@ -585,7 +585,7 @@ clicks: 2
 ```text
 $ npm run typecheck
 error TS2741: Property 'get' is missing in type '{ list; create }'
-but required in type 'Store'.
+but required in type 'BookRepository'.
 ```
 
 </div>
@@ -710,22 +710,25 @@ clicks: 0
 <div class="tight">
 
 ```ts
-// Runs only when a separate TEST database is configured.
+// Runs only when a separate TEST database is configured (a Neon branch).
 const url = process.env.DATABASE_URL_TEST;
 const maybe = url ? describe : describe.skip;
 
-maybe("the PostgreSQL store (test database)", () => {
+maybe("the PostgreSQL repositories (test database)", () => {
   const pool = new pg.Pool({ connectionString: url });
-  beforeAll(async () => { await pool.query(schemaSql); });   // drops and recreates
+  beforeAll(async () => {
+    await pool.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
+    await migrate(pool);   // the same migrations as production, from zero
+  });
   afterAll(async () => { await pool.end(); });
 
   test("a created book comes back from list, with its author", async () => {
-    const user = await createPgUserStore(pool).create("nino@example.com", "hash");
-    const store = createPgStore(pool);
-    await store.create(user!.id, { title: "Dune", author: "Frank Herbert", slug: "dune" });
-    const books = await store.list(user!.id);
-    expect(books).toHaveLength(1);
-    expect(books[0]).toMatchObject({ title: "Dune", slug: "dune" });
+    const user = await createPgUserRepository(pool).create("nino@example.com", "hash");
+    const books = createPgBookRepository(pool);
+    await books.create(user!.id, { title: "Dune", author: "Frank Herbert", slug: "dune" });
+    const found = await books.list(user!.id, { limit: 20, offset: 0 });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ title: "Dune", slug: "dune" });
   });
 });
 ```
@@ -743,7 +746,7 @@ clicks: 1
 
 <div class="pts">
 
-- A fake store proves the **routes** are right. Only the real database proves the **SQL** is right.
+- A fake repository proves the **routes** are right. Only the real database proves the **SQL** is right.
 - `DATABASE_URL_TEST` is a **dedicated** database: on Neon, a separate **branch**. The test drops everything and runs the migrations from zero, so it must never be the development one.
 - Variable unset: the suite is **skipped**, so everyone's `npm test` still passes.
 - Put it in `.env`: `vitest.config.ts` loads that file. Close the pool in `afterAll`.
@@ -816,7 +819,7 @@ clicks: 0
 | a floating request or matcher | the check never runs | `await` or return it |
 | tests touching the development database | wipes data, passes for the wrong reason | `DATABASE_URL_TEST` or a fake |
 | tests that depend on each other's order | one failure cascades | build state per test |
-| a fake that drifts from the real store | green tests, broken app | type it as `Store` |
+| a fake that drifts from the real repository | green tests, broken app | type it as `BookRepository` |
 | testing what the library does | proves nothing of yours | test your schema |
 | a plain import of a type | erased silently | `import type` |
 | leaking fake timers | later tests break | `afterEach(vi.useRealTimers)` |
@@ -827,7 +830,7 @@ clicks: 0
 ---
 layout: jessie
 mascot: "coding|coding|coding|coding|coding|coding|happy"
-say: "Your homework!|A test.each for your schema.|A hash test and an expiry test.|Integration tests with a fake store.|One bad-body test.|Optional: one real-database round trip.|That is what done looks like."
+say: "Your homework!|A test.each for your schema.|A hash test and an expiry test.|Integration tests with a fake repository.|One bad-body test.|Optional: one real-database round trip.|That is what done looks like."
 clicks: 6
 ---
 
@@ -837,7 +840,7 @@ clicks: 6
   :items="[
     'test.each for your schema: valid, invalid, the regex field',
     'A hash test and an expired-token test (fake timers)',
-    'Fake store: login, 200 on a protected route, 401, tampered 401, ownership 404',
+    'Fake repositories: login, 200 on a protected route, 401, tampered 401, ownership 404',
     'One bad-body test returning 400',
     'Optional: one round trip on DATABASE_URL_TEST',
   ]"
@@ -885,7 +888,7 @@ transition: jump
   :cards="[
     { myth: '“Tests slow me down.”', truth: 'Checking by hand slows you down, every single time.' },
     { myth: '“100% coverage means it works.”', truth: 'Every line ran. Nothing says anything was checked.' },
-    { myth: '“A fake store is a cheat.”', truth: 'It proves the routes. A real-DB test proves the SQL.' },
+    { myth: '“A fake repository is a cheat.”', truth: 'It proves the routes. A real-DB test proves the SQL.' },
     { myth: '“A green test is a good test.”', truth: 'Break the code on purpose and see it go red.' },
     { myth: '“I should test Zod itself.”', truth: 'Test that your schema rejects a bad slug.' },
     { myth: '“Tests can use my dev database.”', truth: 'They wipe tables. Use a separate one.' },

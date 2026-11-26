@@ -2,7 +2,7 @@
 
 **Tuesday 8 December, 20:00 · up to 90 minutes · the deck: `presentations/sessions/07-postgresql-and-real-persistence`**
 **Pinned sentence:** *The ORM will faithfully execute your bad schema.*
-> **The payoff of the whole structure.** In session 5 you passed the store into `createApp`. Today you swap the store, and no route changes. Let the "twenty requests" moment land. It is the point of the session.
+> **The payoff of the whole structure.** In session 5 you passed the repository into `createApp`. Today you swap the repository, and no route changes. Let the "twenty requests" moment land. It is the point of the session.
 
 **This is Part 1: the presentation.** You only explain. You show the slides, and where a slide has code, you explain what the code does. You type nothing. The live coding demonstrations come later, in Part 2: [session-07-coding.md](session-07-coding.md).
 
@@ -39,7 +39,7 @@
 | 1 | Cover |
 | 2 | What we'll do |
 | 3 | Is a JSON file a database? |
-| 4 | The file store, under load |
+| 4 | The file repository, under load |
 | 5 | Four limits of a file |
 | 6 | Tables, rows, columns |
 | 7 | Types worth knowing |
@@ -60,8 +60,8 @@
 | 22 | The client writes your SQL |
 | 23 | list and get: real queries |
 | 24 | create: a transaction, released |
-| 25 | Only the store changes |
-| 26 | Same test, different store |
+| 25 | Only the repository changes |
+| 26 | Same test, different repository |
 | 27 | The usual mistakes |
 | 28 | Real tables |
 | 29 | Six myths, busted |
@@ -107,7 +107,7 @@ Appears:
 
 Jessie's speech bubble: “First: why a database.”
 
-*First we break our file store, to see with our own eyes why we need a database.*
+*First we break our file repository, to see with our own eyes why we need a database.*
 
 **CLICK**
 
@@ -199,7 +199,7 @@ Jessie's speech bubble: “It breaks when requests overlap.”
 
 *It looks like one, and for one user at a time it behaves like one. But let us break it first, and then I will explain why it breaks.*
 
-## SLIDE 4 · The file store, under load
+## SLIDE 4 · The file repository, under load
 
 **ON THE SLIDE**
 
@@ -796,7 +796,7 @@ async get(id) {
 
 Highlighted now: lines 1-5
 
-*Now the store, rewritten for PostgreSQL. First, there is one base query that finds books together with their author names, and it is reused so that every read is consistent.*
+*Now the repository, rewritten for PostgreSQL. First, there is one base query that finds books together with their author names, and it is reused so that every read is consistent.*
 
 **CLICK**
 
@@ -882,70 +882,70 @@ Appears:
 
 *The final release is the part that people forget. Without it, the pool runs dry, and the whole program hangs.*
 
-## SLIDE 25 · Only the store changes
+## SLIDE 25 · Only the repository changes
 
 **ON THE SLIDE**
 
 ```js
 // server.ts: one line
-// was: createApp({ store: createStore(file) })
-const app = createApp({ store: createPgStore(pool) });
+// was: createApp({ books: createFileBookRepository(file) })
+const app = createApp({ books: createPgBookRepository(pool) });
 ```
 
 Jessie's speech bubble: “The routes do not change.”
 
-*This is the payoff of session five's structure. To switch from the file to the database, we change one line: the store that we pass into the app. We do not touch any route.*
+*This is the payoff of session five's structure. To switch from the file to the database, we change one line: the repository that we pass into the app. We do not touch any route.*
 
 **CLICK**
 
 Appears:
 
-- Leave one method out of createPgStore and npm run typecheck refuses at once: Property 'create' is missing in type … but required in type 'Store'.
+- Leave one method out of createPgBookRepository and npm run typecheck refuses at once: Property 'create' is missing in type … but required in type 'BookRepository'.
 - pool.query<Book>(...) tells the compiler what to expect. It is not a check : the database knows nothing about Book . A column renamed in a migration still compiles.
 
-Jessie's speech bubble: “Only the store passed to createApp does.”
+Jessie's speech bubble: “Only the repository passed to createApp does.”
 
-*And the compiler is on our side: if our new store forgets any method, the type check immediately refuses. One caution: telling the compiler what shape to expect for the rows is not a check. The database knows nothing about our book type, so if you rename a column, the code still compiles but may break at runtime. The schema is the truth.*
+*And the compiler is on our side: if our new repository forgets any method, the type check immediately refuses. One caution: telling the compiler what shape to expect for the rows is not a check. The database knows nothing about our book type, so if you rename a column, the code still compiles but may break at runtime. The schema is the truth.*
 
 **CLICK**
 
 Appears:
 
-- Retire the JSON store and its check script together: one source of truth.
+- Retire the file repository and its check script together: one source of truth.
 
 Jessie's speech bubble: “That is what session 5's structure was for.”
 
-*Remove the old file store and its checking script together, so there is only one source of truth. That is what the structure was designed for.*
+*Remove the old file repository and its checking script together, so there is only one source of truth. That is what the structure was designed for.*
 
 **CLICK**
 
 Appears:
 
-Jessie's speech bubble: “The Store interface makes the swap safe.”
+Jessie's speech bubble: “The BookRepository interface makes the swap safe.”
 
-*The Store interface made the swap safe.*
+*The BookRepository interface made the swap safe.*
 
-## SLIDE 26 · Same test, different store
+## SLIDE 26 · Same test, different repository
 
 **ON THE SLIDE**
 
-- JSON file store
-- PostgreSQL store
+- JSON file repository
+- PostgreSQL repository
 
 Jessie's speech bubble: “The same twenty requests, again.”
 
-*Remember the experiment that failed at the beginning? We run the same twenty requests again, first on the file store, and then on PostgreSQL. Same routes, same test. Only the store changes.*
+*Remember the experiment that failed at the beginning? We run the same twenty requests again, first on the file repository, and then on PostgreSQL. Same routes, same test. Only the repository changes.*
 
 **CLICK**
 
 Appears:
 
 - 1 of 20 stored
-- All twenty requests answered 201 . Same routes, same twenty.ts . Only the store changed.
+- All twenty requests answered 201 . Same routes, same twenty.ts . Only the repository changed.
 
 Jessie's speech bubble: “The file kept one.”
 
-*The file store kept one of twenty books, even though all twenty answers were successful.*
+*The file repository kept one of twenty books, even though all twenty answers were successful.*
 
 **CLICK**
 
@@ -988,14 +988,14 @@ Jessie's speech bubble: “PostgreSQL keeps all twenty!”
 
 - Design your schema: two tables, keys, one constraint
 - Commit it as migrations: they build an empty database
-- Replace the JSON store: parameterized everywhere
+- Replace the file repository: parameterized everywhere
 - DATABASE_URL from .env; entry in .env.example
-- Retire the JSON store and its check script. Push it
+- Retire the file repository and its check script. Push it
 - What does "done" look like? →
 
 Jessie's speech bubble: “Your homework!”
 
-*Your homework is to design your own schema, and the order is important. First, think about the data: two tables, with keys, and at least one constraint. Write it as migrations, and make sure they build an empty database from nothing. Then replace the JSON store with real queries, using placeholders everywhere. The address comes from the environment, with an example entry. Finally, retire the old store and its check.*
+*Your homework is to design your own schema, and the order is important. First, think about the data: two tables, with keys, and at least one constraint. Write it as migrations, and make sure they build an empty database from nothing. Then replace the file repository with real queries, using placeholders everywhere. The address comes from the environment, with an example entry. Finally, retire the old repository and its check.*
 
 **CLICK**
 
@@ -1019,9 +1019,9 @@ Jessie's speech bubble: “Commit it as migrations.”
 
 Appears:
 
-Jessie's speech bubble: “Replace the JSON store with real queries.”
+Jessie's speech bubble: “Replace the file repository with real queries.”
 
-*Replace the store with real queries.*
+*Replace the file repository with real queries.*
 
 **CLICK**
 
@@ -1037,7 +1037,7 @@ Appears:
 
 Jessie's speech bubble: “That is what done looks like.”
 
-*And this is what done looks like: the schema runs from scratch, the app works against the database, and the old store is gone.*
+*And this is what done looks like: the schema runs from scratch, the app works against the database, and the old repository is gone.*
 
 ## SLIDE 29 · Six myths, busted
 
@@ -1125,11 +1125,11 @@ Jessie's speech bubble: “Six myths, busted!”
 
 **ON THE SLIDE**
 
-- Push your schema and store; post in #homework as S7
+- Push your schema and repository; post in #homework as S7
 - Stuck? Tag me: @Jessie
 - Next: authentication (run the install check first)
 
-*You made it! Push your schema and store, and post in the homework channel with S seven. Next time: authentication. Please run the install check first. Thank you!*
+*You made it! Push your schema and repository, and post in the homework channel with S seven. Next time: authentication. Please run the install check first. Thank you!*
 
 
 ---

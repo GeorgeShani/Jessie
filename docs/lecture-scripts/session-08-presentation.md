@@ -57,8 +57,8 @@
 | 19 | A stricter limiter on login |
 | 20 | Nine steps, typed live |
 | 21 | The users table, as migrations |
-| 22 | The Store changes shape |
-| 23 | Credentials and the user store |
+| 22 | The BookRepository changes shape |
+| 23 | Credentials and the user repository |
 | 24 | A duplicate email, caught by the database |
 | 25 | The register route |
 | 26 | Look at what was stored |
@@ -742,13 +742,13 @@ Appears:
 
 *On a real product you would never delete people's books. You would add the column as optional, give each old book an owner, and only then make it required: the same change in three small steps. The rule does not change: forward only, one numbered file at a time.*
 
-## SLIDE 22 · The Store changes shape
+## SLIDE 22 · The BookRepository changes shape
 
 **ON THE SLIDE**
 
 ```ts
 // What the routes need from storage: every method takes the user.
-export interface Store {
+export interface BookRepository {
   list(userId: number): Promise<Book[]>;
   get(userId: number, id: number): Promise<Book | undefined>;
   create(userId: number, input: NewBook): Promise<Book>;
@@ -756,11 +756,11 @@ export interface Store {
 ```
 
 - Every method takes the user: a user only ever sees their own books.
-- In pg-store.ts the queries gain WHERE b.user_id = $1 , or WHERE b.id = $1 AND b.user_id = $2 , and create inserts user_id first.
+- In book.pg-repository.ts the queries gain WHERE b.user_id = $1 , or WHERE b.id = $1 AND b.user_id = $2 , and create inserts user_id first.
 
 *This slide shows the contract between routes and storage, and it changes in one important way: every method now takes the user's id as the first argument. This is how ownership is enforced by design. A route cannot ask for books without saying whose books.*
 
-*In the database store, the queries gain a condition on the user's id, and creating a book records who it belongs to.*
+*In the database repository, the queries gain a condition on the user's id, and creating a book records who it belongs to.*
 
 **CLICK**
 
@@ -770,7 +770,7 @@ Appears:
 
 *And the compiler helps. Run the type check, and it lists every route that must change. That is what an interface is for.*
 
-## SLIDE 23 · Credentials and the user store
+## SLIDE 23 · Credentials and the user repository
 
 **ON THE SLIDE**
 
@@ -781,15 +781,15 @@ export const Credentials = z.object({
   password: z.string().min(10, "use at least 10 characters"),
 });
 
-// users.ts: a second store, for people
-export interface UserStore {
+// user.repository.ts: a second repository, for people
+export interface UserRepository {
   findByEmail(email: string): Promise<User | undefined>;
   create(email: string, passwordHash: string):
     Promise<{ id: number; email: string } | undefined>;
 }
 ```
 
-*Two more building blocks. First, the rules for the credentials: a valid email, and a password of at least ten characters, with messages in plain language. Second, a separate store for users, like the one for books. It can look up a user by email, and create one. Creating returns nothing when the email is already taken.*
+*Two more building blocks. First, the rules for the credentials: a valid email, and a password of at least ten characters, with messages in plain language. Second, a separate repository for users, like the one for books. It can look up a user by email, and create one. Creating returns nothing when the email is already taken.*
 
 **CLICK**
 
@@ -928,7 +928,7 @@ JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
 Appears:
 
 ```js
-import { createPgUserStore } from "./users";
+import { createPgUserRepository } from "./repositories/user.pg-repository";
 
 const secret = process.env.JWT_SECRET;   // string | undefined
 if (!secret) {
@@ -1024,12 +1024,11 @@ Appears:
 const authenticated = requireAuth(secret);
 
 app.get("/books", authenticated, async (req, res) => {
-  const books = await store.list(req.user!.id);
-  res.json(books);
+  res.json(await books.list(req.user!.id));
 });
 ```
 
-*Now using it. The protected route comes after the authentication middleware, so by the time our function runs, the user is already known. Notice it passes the user's id to the store, so the store only returns that user's books.*
+*Now using it. The protected route comes after the authentication middleware, so by the time our function runs, the user is already known. Notice it passes the user's id to the repository, so the repository only returns that user's books.*
 
 **CLICK**
 

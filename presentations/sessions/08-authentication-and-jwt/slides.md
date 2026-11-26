@@ -491,11 +491,11 @@ mascot: none
 clicks: 1
 ---
 
-<div class="s-head"><div class="j-kicker">07 · Build · 1</div><h1 class="j-title">The <span class="j-hl">Store</span> changes shape</h1></div>
+<div class="s-head"><div class="j-kicker">07 · Build · 1</div><h1 class="j-title">The <span class="j-hl">BookRepository</span> changes shape</h1></div>
 
 ```ts
 // What the routes need from storage: every method takes the user.
-export interface Store {
+export interface BookRepository {
   list(userId: number): Promise<Book[]>;
   get(userId: number, id: number): Promise<Book | undefined>;
   create(userId: number, input: NewBook): Promise<Book>;
@@ -505,7 +505,7 @@ export interface Store {
 <div class="pts sm">
 
 - Every method takes the user: a user only ever sees their own books.
-- In `pg-store.ts` the queries gain `WHERE b.user_id = $1`, or `WHERE b.id = $1 AND b.user_id = $2`, and `create` inserts `user_id` first.
+- In `book.pg-repository.ts` the queries gain `WHERE b.user_id = $1`, or `WHERE b.id = $1 AND b.user_id = $2`, and `create` inserts `user_id` first.
 
 </div>
 
@@ -517,7 +517,7 @@ mascot: none
 clicks: 1
 ---
 
-<div class="s-head"><div class="j-kicker">07 · Build · 2</div><h1 class="j-title">Credentials and the <span class="j-hl">user store</span></h1></div>
+<div class="s-head"><div class="j-kicker">07 · Build · 2</div><h1 class="j-title">Credentials and the <span class="j-hl">user repository</span></h1></div>
 
 ```ts
 // schema.ts
@@ -526,8 +526,8 @@ export const Credentials = z.object({
   password: z.string().min(10, "use at least 10 characters"),
 });
 
-// users.ts: a second store, for people
-export interface UserStore {
+// user.repository.ts: a second repository, for people
+export interface UserRepository {
   findByEmail(email: string): Promise<User | undefined>;
   create(email: string, passwordHash: string):
     Promise<{ id: number; email: string } | undefined>;
@@ -654,7 +654,7 @@ JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
 <div v-click>
 
 ```ts
-import { createPgUserStore } from "./users";
+import { createPgUserRepository } from "./repositories/user.pg-repository";
 
 const secret = process.env.JWT_SECRET;   // string | undefined
 if (!secret) {
@@ -748,8 +748,7 @@ clicks: 1
 const authenticated = requireAuth(secret);
 
 app.get("/books", authenticated, async (req, res) => {
-  const books = await store.list(req.user!.id);
-  res.json(books);
+  res.json(await books.list(req.user!.id));
 });
 ```
 

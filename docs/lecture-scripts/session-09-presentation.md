@@ -2,7 +2,7 @@
 
 **Tuesday 15 December, 20:00 · up to 90 minutes · the deck: `presentations/sessions/09-testing-with-vitest`**
 **Pinned sentence:** *Tests are what let you change code without being afraid of it.*
-> **Why testing comes here.** By now there is something worth protecting: a login that must keep working, rules about who may see what, and a database behind it. Say so at the start: you have checked by hand in Thunder Client eight times, which is exactly why the next ninety minutes will not feel like a chore. **Do not cut steps 6 to 8** (the first integration test, the fake store, the auth flow). They are the point of the session.
+> **Why testing comes here.** By now there is something worth protecting: a login that must keep working, rules about who may see what, and a database behind it. Say so at the start: you have checked by hand in Thunder Client eight times, which is exactly why the next ninety minutes will not feel like a chore. **Do not cut steps 6 to 8** (the first integration test, the fake repository, the auth flow). They are the point of the session.
 
 **This is Part 1: the presentation.** You only explain. You show the slides, and where a slide has code, you explain what the code does. You type nothing. The live coding demonstrations come later, in Part 2: [session-09-coding.md](session-09-coding.md).
 
@@ -58,7 +58,7 @@
 | 20 | An expired token, no waiting |
 | 21 | Fake timers: three rules |
 | 22 | The first integration test |
-| 23 | A fake store |
+| 23 | A fake repository |
 | 24 | Fake users, and makeApp |
 | 25 | A fake that cannot drift |
 | 26 | The auth flow, end to end |
@@ -147,7 +147,7 @@ Appears:
 
 - 4
 - Isolation
-- fake stores, fake timers, a test database
+- fake repositories, fake timers, a test database
 
 Jessie's speech bubble: “Then: build the tests live.”
 
@@ -229,9 +229,9 @@ Appears:
 
 Appears:
 
-- It also forces one useful design question: how do I call this without side effects? Sessions 3 and 5 already answered it: createApp({ store, users, secret }) , and listen kept out of app.ts .
+- It also forces one useful design question: how do I call this without side effects? Sessions 3 and 5 already answered it: createApp({ books, users, secret }) , and listen kept out of app.ts .
 
-*Testing also forces a design question: how can I call this part without side effects? You already answered it in sessions three and five: the app is built from a store, and starting the server is kept out of the app file. Good tests need that design.*
+*Testing also forces a design question: how can I call this part without side effects? You already answered it in sessions three and five: the app is built from a repository, and starting the server is kept out of the app file. Good tests need that design.*
 
 ## SLIDE 5 · The whole vocabulary
 
@@ -385,7 +385,7 @@ Appears:
 import request from "supertest";
 import { createApp } from "./app";
 
-const res = await request(createApp({ store, users, secret })).get("/health");
+const res = await request(createApp({ books, users, secret })).get("/health");
 expect(res.status).toBe(200);
 ```
 
@@ -407,14 +407,14 @@ Appears:
 
 | Tests need | They get |
 |---|---|
-| a store for the routes | a fake store backed by an array |
+| a repository for the routes | a fake repository backed by an array |
 | files | a temporary folder |
 | the clock | fake timers |
 | SQL proof | a separate test database ( DATABASE_URL_TEST ) |
 
 Jessie's speech bubble: “What happens when a test touches real data?”
 
-*Now the most important rule of the day: isolation. The table says what a test needs and what it should get instead of the real thing. Routes need a store, so give them a fake backed by a list. Files, so a temporary folder. The clock, so fake timers. And to prove that the SQL is right, a separate database for tests. What happens when a test touches real data?*
+*Now the most important rule of the day: isolation. The table says what a test needs and what it should get instead of the real thing. Routes need a repository, so give them a fake backed by a list. Files, so a temporary folder. The clock, so fake timers. And to prove that the SQL is right, a separate database for tests. What happens when a test touches real data?*
 
 **CLICK**
 
@@ -683,7 +683,7 @@ Appears:
 ```js
 test("GET /health answers ok", async () => {
   const app = createApp({
-    store: {} as never, users: {} as never, secret: "test-secret",
+    books: {} as never, users: {} as never, secret: "test-secret",
   });
   const res = await request(app).get("/health");
   expect(res.status).toBe(200);
@@ -693,24 +693,24 @@ test("GET /health answers ok", async () => {
 
 Jessie's speech bubble: “The smallest integration test there is.”
 
-*The first integration test is tiny. It builds the app with empty placeholders for the stores, because the health route never uses them. It sends a request to the health route, and checks the status and the body.*
+*The first integration test is tiny. It builds the app with empty placeholders for the repositories, because the health route never uses them. It sends a request to the health route, and checks the status and the body.*
 
 **CLICK**
 
 Appears:
 
-- The whole app, called like a client, with no port opened . {} as never is a placeholder for stores that /health never touches. The next step builds real fakes.
+- The whole app, called like a client, with no port opened . {} as never is a placeholder for repositories that /health never touches. The next step builds real fakes.
 
 Jessie's speech bubble: “Five lines. No port opened.”
 
-*Five lines, no port opened, the whole app called like a client. The empty placeholders are fine for a route that does not touch the stores. For everything else, we need real fakes, which come next.*
+*Five lines, no port opened, the whole app called like a client. The empty placeholders are fine for a route that does not touch the repositories. For everything else, we need real fakes, which come next.*
 
-## SLIDE 23 · A fake store
+## SLIDE 23 · A fake repository
 
 **ON THE SLIDE**
 
 ```ts
-function createFakeStore(): Store {
+function createFakeBookRepository(): BookRepository {
   const rows: { userId: number; book: Book }[] = [];
   return {
     async list(userId) {
@@ -728,22 +728,22 @@ function createFakeStore(): Store {
 }
 ```
 
-*A fake store is a store that keeps its data in a list instead of a database. It offers the same three abilities as the real one. Notice a clever detail: the fake even enforces the ownership rule, comparing the user, so that our tests can check that rule.*
+*A fake repository is a repository that keeps its data in a list instead of a database. It offers the same three abilities as the real one. Notice a clever detail: the fake even enforces the ownership rule, comparing the user, so that our tests can check that rule.*
 
 **CLICK**
 
 Appears:
 
-- Same interface as the real store, backed by an array. Even the ownership rule ( r.userId === userId ) is in the fake.
+- Same interface as the real repository, backed by an array. Even the ownership rule ( r.userId === userId ) is in the fake.
 
-*Because the fake has the same interface as the real store, the application cannot tell the difference. And it lives only inside tests.*
+*Because the fake has the same interface as the real repository, the application cannot tell the difference. And it lives only inside tests.*
 
 ## SLIDE 24 · Fake users, and makeApp
 
 **ON THE SLIDE**
 
 ```js
-function createFakeUsers(): UserStore {
+function createFakeUserRepository(): UserRepository {
   const users: User[] = [];
   return {
     async findByEmail(email) {
@@ -760,23 +760,23 @@ function createFakeUsers(): UserStore {
 
 function makeApp() {
   return createApp({
-    store: createFakeStore(), users: createFakeUsers(), secret: "test-secret",
+    books: createFakeBookRepository(), users: createFakeUserRepository(), secret: "test-secret",
   });
 }
 ```
 
-*A fake for the users works the same way, including the rule that an email cannot be registered twice. And then a helper that builds a fresh app every time, with a fresh fake store, fake users and a test secret. Every test starts from an empty state, which is what keeps tests independent.*
+*A fake for the users works the same way, including the rule that an email cannot be registered twice. And then a helper that builds a fresh app every time, with a fresh fake repository, fake users and a test secret. Every test starts from an empty state, which is what keeps tests independent.*
 
 ## SLIDE 25 · A fake that cannot drift
 
 **ON THE SLIDE**
 
-- The routes never import the real store: they receive it.
-- The fakes are typed Store and UserStore , so the compiler checks them against the real contract.
+- The routes never import the real repository: they receive it.
+- The fakes are typed BookRepository and UserRepository , so the compiler checks them against the real contract.
 
-Jessie's speech bubble: “Why type the fake as Store?”
+Jessie's speech bubble: “Why type the fake as BookRepository?”
 
-*Why type the fakes with the real interfaces? Because the routes never import the real store: they receive it. And the compiler checks our fakes against the real contract.*
+*Why type the fakes with the real interfaces? Because the routes never import the real repository: they receive it. And the compiler checks our fakes against the real contract.*
 
 **CLICK**
 
@@ -785,7 +785,7 @@ Appears:
 ```text
 $ npm run typecheck
 error TS2741: Property 'get' is missing in type '{ list; create }'
-but required in type 'Store'.
+but required in type 'BookRepository'.
 ```
 
 Jessie's speech bubble: “Leave out a method.”
@@ -908,27 +908,30 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-// Runs only when a separate TEST database is configured.
+// Runs only when a separate TEST database is configured (a Neon branch).
 const url = process.env.DATABASE_URL_TEST;
 const maybe = url ? describe : describe.skip;
 
-maybe("the PostgreSQL store (test database)", () => {
+maybe("the PostgreSQL repositories (test database)", () => {
   const pool = new pg.Pool({ connectionString: url });
-  beforeAll(async () => { await pool.query(schemaSql); });   // drops and recreates
+  beforeAll(async () => {
+    await pool.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
+    await migrate(pool);   // the same migrations as production, from zero
+  });
   afterAll(async () => { await pool.end(); });
 
   test("a created book comes back from list, with its author", async () => {
-    const user = await createPgUserStore(pool).create("nino@example.com", "hash");
-    const store = createPgStore(pool);
-    await store.create(user!.id, { title: "Dune", author: "Frank Herbert", slug: "dune" });
-    const books = await store.list(user!.id);
-    expect(books).toHaveLength(1);
-    expect(books[0]).toMatchObject({ title: "Dune", slug: "dune" });
+    const user = await createPgUserRepository(pool).create("nino@example.com", "hash");
+    const books = createPgBookRepository(pool);
+    await books.create(user!.id, { title: "Dune", author: "Frank Herbert", slug: "dune" });
+    const found = await books.list(user!.id, { limit: 20, offset: 0 });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ title: "Dune", slug: "dune" });
   });
 });
 ```
 
-*The last test uses the real database. This test only runs when a separate test database is configured, so everyone's test run still passes without one. When it runs, it recreates the tables from the schema file, creates a user and a book through the real stores, and checks that the book comes back with its author.*
+*The last test uses the real database. This test only runs when a separate test database is configured, so everyone's test run still passes without one. When it runs, it wipes the test database and builds it again with our migrations, from zero, then creates a user and a book through the real repositories, and checks that the book comes back with its author.*
 
 *The reason to include it: a fake can prove the routes, but only the real database can prove that the SQL is right.*
 
@@ -936,7 +939,7 @@ maybe("the PostgreSQL store (test database)", () => {
 
 **ON THE SLIDE**
 
-- A fake store proves the routes are right. Only the real database proves the SQL is right.
+- A fake repository proves the routes are right. Only the real database proves the SQL is right.
 - DATABASE_URL_TEST is a dedicated database: on Neon, a separate branch . The test drops everything and runs the migrations from zero, so it must never be the development one.
 - Variable unset: the suite is skipped , so everyone’s npm test still passes.
 - Put it in .env : vitest.config.ts loads that file. Close the pool in afterAll .
@@ -1021,7 +1024,7 @@ Appears:
 | a floating request or matcher | the check never runs | await or return it |
 | tests touching the development database | wipes data, passes for the wrong reason | DATABASE_URL_TEST or a fake |
 | tests that depend on each other’s order | one failure cascades | build state per test |
-| a fake that drifts from the real store | green tests, broken app | type it as Store |
+| a fake that drifts from the real repository | green tests, broken app | type it as BookRepository |
 | testing what the library does | proves nothing of yours | test your schema |
 | a plain import of a type | erased silently | import type |
 | leaking fake timers | later tests break | afterEach(vi.useRealTimers) |
@@ -1035,14 +1038,14 @@ Appears:
 
 - test.each for your schema: valid, invalid, the regex field
 - A hash test and an expired-token test (fake timers)
-- Fake store: login, 200 on a protected route, 401, tampered 401, ownership 404
+- Fake repositories: login, 200 on a protected route, 401, tampered 401, ownership 404
 - One bad-body test returning 400
 - Optional: one round trip on DATABASE_URL_TEST
 - What does "done" look like? →
 
 Jessie's speech bubble: “Your homework!”
 
-*Your homework. Write the tests, in this order. A table for your schema, including your pattern rule. A hash test and an expiry test. Integration tests with a fake store: login, a protected route, no token, a tampered token, and ownership. One test for a bad body. And optionally, one round trip on a real test database.*
+*Your homework. Write the tests, in this order. A table for your schema, including your pattern rule. A hash test and an expiry test. Integration tests with a fake repository: login, a protected route, no token, a tampered token, and ownership. One test for a bad body. And optionally, one round trip on a real test database.*
 
 **CLICK**
 
@@ -1066,9 +1069,9 @@ Jessie's speech bubble: “A hash test and an expiry test.”
 
 Appears:
 
-Jessie's speech bubble: “Integration tests with a fake store.”
+Jessie's speech bubble: “Integration tests with a fake repository.”
 
-*Then the integration tests with a fake store.*
+*Then the integration tests with a fake repository.*
 
 **CLICK**
 
@@ -1139,7 +1142,7 @@ Appears:
 - truth
 - Every line ran. Nothing says anything was checked.
 - myth
-- “A fake store is a cheat.”
+- “A fake repository is a cheat.”
 - truth
 - It proves the routes. A real-DB test proves the SQL.
 - myth
@@ -1182,7 +1185,7 @@ Appears:
 
 Jessie's speech bubble: “Myth three…”
 
-*A fake store is not a cheat. It proves the routes. The real database proves the SQL.*
+*A fake repository is not a cheat. It proves the routes. The real database proves the SQL.*
 
 **CLICK**
 
@@ -1233,7 +1236,7 @@ Jessie's speech bubble: “Six myths, busted!”
 
 **IF A STUDENT ASKS** *"What is a mock?"*
 
-*A test double that also records how it was called, so you can check, for example, that a function was called once with these arguments. Our fake store is a simpler kind of double. Vitest has a tool called vi dot fn for mocks.*
+*A test double that also records how it was called, so you can check, for example, that a function was called once with these arguments. Our fake repository is a simpler kind of double. Vitest has a tool called vi dot fn for mocks.*
 
 **IF A STUDENT ASKS** *"Why do tests run in parallel, and is that a problem?"*
 

@@ -50,6 +50,16 @@
         "8"
       ],
       "port": 3037
+    },
+    {
+      "name": "deck-9",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "presentations/scripts/run.mjs",
+        "dev",
+        "9"
+      ],
+      "port": 3038
     }
   ]
 }

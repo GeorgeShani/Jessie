@@ -45,7 +45,7 @@ mascot: none
 clicks: 2
 ---
 
-<div class="s-head"><div class="j-kicker">01 · Why a database</div><h1 class="j-title">The file store, <span class="j-hl">under load</span></h1></div>
+<div class="s-head"><div class="j-kicker">01 · Why a database</div><h1 class="j-title">The file repository, <span class="j-hl">under load</span></h1></div>
 
 ```ts
 // Twenty POST /books requests, sent at the same moment (Promise.all)
@@ -547,7 +547,7 @@ mascot: none
 clicks: 3
 ---
 
-<div class="s-head"><div class="j-kicker">06 · The store</div><h1 class="j-title">list and get: <span class="j-hl">real queries</span></h1></div>
+<div class="s-head"><div class="j-kicker">06 · The repository</div><h1 class="j-title">list and get: <span class="j-hl">real queries</span></h1></div>
 
 ```ts {1-5|7-14|all}
 const SELECT_BOOKS = `
@@ -573,7 +573,7 @@ mascot: none
 clicks: 5
 ---
 
-<div class="s-head"><div class="j-kicker">06 · The store</div><h1 class="j-title">create: a transaction, <span class="j-hl">released</span></h1></div>
+<div class="s-head"><div class="j-kicker">06 · The repository</div><h1 class="j-title">create: a transaction, <span class="j-hl">released</span></h1></div>
 
 <div class="tighter">
 
@@ -608,26 +608,26 @@ async create(input) {
 ---
 layout: jessie
 mascot: "thinking|coding|happy|celebrating"
-say: "The routes do not change.|Only the store passed to createApp does.|That is what session 5's structure was for.|The Store interface makes the swap safe."
+say: "The routes do not change.|Only the repository passed to createApp does.|That is what session 5's structure was for.|The BookRepository interface makes the swap safe."
 clicks: 3
 ---
 
-<div class="s-head"><div class="j-kicker">06 · The swap</div><h1 class="j-title">Only the <span class="j-hl">store</span> changes</h1></div>
+<div class="s-head"><div class="j-kicker">06 · The swap</div><h1 class="j-title">Only the <span class="j-hl">repository</span> changes</h1></div>
 
 ```ts
 // server.ts: one line
-// was: createApp({ store: createStore(file) })
-const app = createApp({ store: createPgStore(pool) });
+// was: createApp({ books: createFileBookRepository(file) })
+const app = createApp({ books: createPgBookRepository(pool) });
 ```
 
 <div v-click class="pts sm">
 
-- Leave one method out of `createPgStore` and `npm run typecheck` refuses at once: *Property 'create' is missing in type … but required in type 'Store'.*
+- Leave one method out of `createPgBookRepository` and `npm run typecheck` refuses at once: *Property 'create' is missing in type … but required in type 'BookRepository'.*
 - `pool.query<Book>(...)` tells the compiler what to expect. It is **not a check**: the database knows nothing about `Book`. A column renamed in a migration still compiles.
 
 </div>
 
-<div v-click class="rule">Retire the JSON store and its check script together: one source of truth.</div>
+<div v-click class="rule">Retire the file repository and its check script together: one source of truth.</div>
 
 ---
 layout: jessie
@@ -636,7 +636,7 @@ say: "The same twenty requests, again.|The file kept one.|PostgreSQL keeps all t
 clicks: 2
 ---
 
-<div class="s-head"><div class="j-kicker">06 · The payoff</div><h1 class="j-title">Same test, <span class="j-hl">different store</span></h1></div>
+<div class="s-head"><div class="j-kicker">06 · The payoff</div><h1 class="j-title">Same test, <span class="j-hl">different repository</span></h1></div>
 
 <TwentyRequests />
 
@@ -666,7 +666,7 @@ clicks: 0
 ---
 layout: jessie
 mascot: "coding|coding|coding|coding|coding|happy"
-say: "Your homework!|Design your schema: two tables, keys, one constraint.|Commit it as migrations.|Replace the JSON store with real queries.|DATABASE_URL from the environment.|That is what done looks like."
+say: "Your homework!|Design your schema: two tables, keys, one constraint.|Commit it as migrations.|Replace the file repository with real queries.|DATABASE_URL from the environment.|That is what done looks like."
 clicks: 5
 ---
 
@@ -676,9 +676,9 @@ clicks: 5
   :items="[
     'Design your schema: two tables, keys, one constraint',
     'Commit it as migrations: they build an empty database',
-    'Replace the JSON store: parameterized everywhere',
+    'Replace the file repository: parameterized everywhere',
     'DATABASE_URL from .env; entry in .env.example',
-    'Retire the JSON store and its check script. Push it',
+    'Retire the file repository and its check script. Push it',
   ]"
   title="acceptance"
   terminal="$ npm run db:migrate
@@ -722,7 +722,7 @@ clicks: 1
       <div class="j-kicker">Checkpoint</div>
       <h1 class="j-title">You made it! <span class="j-hl">Session 7</span> ✓</h1>
       <ul>
-        <li>Push your schema and store; post in <b>#homework</b> as <code>S7</code></li>
+        <li>Push your schema and repository; post in <b>#homework</b> as <code>S7</code></li>
         <li>Stuck? Tag me: <code>@Jessie</code></li>
         <li class="j-green">Next: authentication (run the install check first)</li>
       </ul>
