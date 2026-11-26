@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 25. 2. Do the coding session (Part 2). 3. Finish with slides 26 to 29 (homework, checkpoint).
+**Order of the day.** 1. Present slides 1 to 26. 2. Do the coding session (Part 2). 3. Finish with slides 27 to 30 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -47,24 +47,25 @@
 | 9 | Constraints: the database refuses |
 | 10 | Relationships: one-to-many |
 | 11 | Many-to-many: a junction table |
-| 12 | schema.sql, in full |
-| 13 | Reading: SELECT |
-| 14 | Writing: INSERT, UPDATE, DELETE |
-| 15 | JOIN: two tables, one answer |
-| 16 | The key refuses |
-| 17 | An index is a sorted shortcut |
-| 18 | All or nothing |
-| 19 | A pool, not a connection per request |
-| 20 | The environment, again |
-| 21 | The client writes your SQL |
-| 22 | list and get: real queries |
-| 23 | create: a transaction, released |
-| 24 | Only the store changes |
-| 25 | Same test, different store |
-| 26 | The usual mistakes |
-| 27 | Real tables |
-| 28 | Six myths, busted |
-| 29 | You made it! Session 7 ✓ |
+| 12 | The first migration |
+| 13 | Git for the schema |
+| 14 | Reading: SELECT |
+| 15 | Writing: INSERT, UPDATE, DELETE |
+| 16 | JOIN: two tables, one answer |
+| 17 | The key refuses |
+| 18 | An index is a sorted shortcut |
+| 19 | All or nothing |
+| 20 | A pool, not a connection per request |
+| 21 | The environment, again |
+| 22 | The client writes your SQL |
+| 23 | list and get: real queries |
+| 24 | create: a transaction, released |
+| 25 | Only the store changes |
+| 26 | Same test, different store |
+| 27 | The usual mistakes |
+| 28 | Real tables |
+| 29 | Six myths, busted |
+| 30 | You made it! Session 7 ✓ |
 
 ---
 
@@ -399,14 +400,12 @@ CREATE TABLE book_tags (
 
 *The right side warns against the shortcut: putting a comma separated list into a single column. It looks convenient, and breaks quickly. There is no integrity, you cannot search properly, and you cannot count. A junction table is the only correct way.*
 
-## SLIDE 12 · schema.sql, in full
+## SLIDE 12 · The first migration
 
 **ON THE SLIDE**
 
 ```sql
-DROP TABLE IF EXISTS books;
-DROP TABLE IF EXISTS authors;
-
+-- migrations/001_create_authors_and_books.sql
 CREATE TABLE authors (
   id   integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name text NOT NULL UNIQUE
@@ -414,26 +413,67 @@ CREATE TABLE authors (
 
 CREATE TABLE books (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  title      text NOT NULL CHECK (length(title) > 0),
+  title      text NOT NULL CHECK (length(title) BETWEEN 1 AND 100),
   slug       text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   author_id  integer NOT NULL REFERENCES authors (id),
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE INDEX books_author_id_idx ON books (author_id);
 ```
 
-*This is the complete schema for the demo, and it brings together everything we have discussed. Look at the second table: every column has a type, and several have rules. The title must exist and must not be empty. The short name must be unique and must match a pattern. The author reference must exist. And the creation time fills itself in.*
+*This is the complete schema for the demo, and it brings together everything we have discussed. Look at the second table: every column has a type, and most have a rule. The title must exist and be between one and a hundred characters. The slug must be unique and match the same pattern as our Zod schema. The author must exist. And the creation time fills itself in. The last line adds an index for the question "all books by this author".*
 
-*The two lines at the top drop the tables if they exist, so that we can run the file repeatedly during development.*
+*Notice the comment on the first line: this is not a file called schema. It is the first migration, file number one in a folder. That difference is the next slide.*
 
 **CLICK**
 
 Appears:
 
-- The DROP lines are for development: the data is fake. Real data would need a migration.
+- No DROP lines. A migration never throws data away to start again: it only moves the schema forward.
 
-*Dropping tables is acceptable in development because the data is fake. With real data, you would need a migration, which is outside this course.*
+*A common shortcut is to start the file by dropping every table and building it again. That works exactly until the first real user saves something. A migration never does that. It describes one step forward from wherever the database is now.*
 
-## SLIDE 13 · Reading: SELECT
+## SLIDE 13 · Git for the schema
+
+**ON THE SLIDE**
+
+```text
+migrations/  (files, in Git)           schema_migrations  (a table)
+  001_create_authors_and_books.sql      001_create_authors_and_books.sql
+  002_create_users.sql                  002_create_users.sql
+  003_books_belong_to_users.sql         (not run yet)
+```
+
+Jessie's speech bubble: “How does a database change shape?”
+
+*Your code changes every week, and Git keeps its history. Your database's shape changes too: a new table, a new column. Migrations are Git for that shape. On the left, the folder: each change is one numbered file. On the right, a table inside the database itself, called schema migrations: a ledger of which files have already run there. Compare the two lists, and you know exactly what is missing. Here, file three has not run yet: the next npm run db migrate will run it.*
+
+**CLICK**
+
+Appears:
+
+- Each change to the schema is one numbered file, committed with the code that needs it.
+- npm run db:migrate runs every file that is not in the ledger yet, in order, each one all or nothing (a transaction), and writes its name in the ledger.
+- Your laptop, a classmate's laptop and the server reach the same schema by running the same files.
+
+Jessie's speech bubble: “Numbered files, and a ledger.”
+
+*The command is the same everywhere: run whatever is missing, in order. Each file runs inside a transaction together with its ledger row, so a file that fails halfway leaves nothing behind. And because everyone runs the same files in the same order, your laptop, a classmate's laptop and the server all end up with the same tables. In the coding session we write this runner ourselves: it is about forty lines.*
+
+**CLICK**
+
+Appears:
+
+- Never edit a migration that has already run: the ledger says it is done, so nobody's database changes. Write the next number.
+
+Jessie's speech bubble: “Never edit one that has run.”
+
+*The one rule. Once a file has run anywhere, it is history. If you edit it, every database that already ran it will never see your change, because the ledger says it is done. So a fix is always a new file with the next number. You will see that in session eight, when users arrive as migration two and three.*
+
+**IF A STUDENT ASKS** *"Is there a library for this?"* *Yes, many, and most ORMs include one. They all keep a ledger table like ours. Writing it once yourself is how you understand what they do.*
+
+## SLIDE 14 · Reading: SELECT
 
 **ON THE SLIDE**
 
@@ -461,7 +501,7 @@ Highlighted now: lines 3
 
 *Then which rows, with a condition. And the rest of the query, sorting and a limit, are optional extras. The order is always the same, so once you know the pattern, you can read any query.*
 
-## SLIDE 14 · Writing: INSERT, UPDATE, DELETE
+## SLIDE 15 · Writing: INSERT, UPDATE, DELETE
 
 **ON THE SLIDE**
 
@@ -493,7 +533,7 @@ Highlighted now: lines 9
 
 *And delete removes rows, with the same warning. Always write the condition first, then the rest.*
 
-## SLIDE 15 · JOIN: two tables, one answer
+## SLIDE 16 · JOIN: two tables, one answer
 
 **ON THE SLIDE**
 
@@ -540,7 +580,7 @@ Jessie's speech bubble: “The foreign key does the matching.”
 
 *The foreign key does the matching. This is why we designed the tables carefully.*
 
-## SLIDE 16 · The key refuses
+## SLIDE 17 · The key refuses
 
 **ON THE SLIDE**
 
@@ -556,7 +596,7 @@ Jessie's speech bubble: “Delete a parent that has children.”
 
 Appears:
 
-- psql
+- Neon · SQL Editor
 
 ```text
 ERROR: update or delete on table "authors" violates foreign
@@ -577,7 +617,7 @@ Jessie's speech bubble: “That refusal is a feature.”
 
 *Nothing is left pointing at an author who is gone. This refusal is a feature, not a problem. The same family of errors appears for every other constraint we declared, and the error message names the exact rule.*
 
-## SLIDE 17 · An index is a sorted shortcut
+## SLIDE 18 · An index is a sorted shortcut
 
 **ON THE SLIDE**
 
@@ -595,7 +635,7 @@ Appears:
 
 *But do not index everything. Every index must be updated on every write, so too many indexes make writes slower.*
 
-## SLIDE 18 · All or nothing
+## SLIDE 19 · All or nothing
 
 **ON THE SLIDE**
 
@@ -623,7 +663,7 @@ Highlighted now: lines 4
 
 *Because of the failure, we undo everything. The new author, which was created successfully, disappears as well. A transaction makes several steps behave like one: either all of them happen or none.*
 
-## SLIDE 19 · A pool, not a connection per request
+## SLIDE 20 · A pool, not a connection per request
 
 **ON THE SLIDE**
 
@@ -650,28 +690,30 @@ Appears:
 
 *A new connection for every request is a classic bug. The connections run out quickly, and everything hangs.*
 
-## SLIDE 20 · The environment, again
+## SLIDE 21 · The environment, again
 
 **ON THE SLIDE**
 
 ```text
-# .env            (never committed)
-DATABASE_URL=postgres://user:password@localhost:5432/books
+# .env          (never committed: the real string from Neon)
+DATABASE_URL=postgresql://nino:a8F...@ep-...-pooler.neon.tech/neondb?sslmode=verify-full
 
-# .env.example    (committed: names, no real values)
-DATABASE_URL=postgres://user:password@localhost:5432/books
+# .env.example  (committed: the shape, no real values)
+DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler.neon.tech/neondb?sslmode=verify-full
 ```
 
 ```text
-"db:init": "tsx --env-file=.env src/init-db.ts"
+"db:migrate": "tsx --env-file=.env src/db/migrate-cli.ts"
 ```
 
-- npm run db:init applies schema.sql without needing psql .
-- A hosted database (Neon, Supabase) gives you a connection string to paste: same variable.
+- Neon runs PostgreSQL in the cloud, free: nothing to install. Copy the string from Connect, with connection pooling on.
+- sslmode=verify-full: encrypted, and the server's identity is checked. The data travels over the internet.
 
-*The address of your database contains a password, so it follows the rules from session one. The real value goes in the settings file that is never committed. A copy without real values goes in the example file that is committed. And a small script can create the tables from the schema file without needing any other tool. A hosted database provider simply gives you an address to paste.*
+*The address of your database contains a password, so it follows the rules from session one. The real value goes in the settings file that is never committed. The example file, which is committed, shows only the shape. We use Neon: PostgreSQL running in the cloud, with a free plan, so nobody installs a database server. Neon gives you this string, and you paste it.*
 
-## SLIDE 21 · The client writes your SQL
+*Look at the end of it: s s l mode verify full. The connection is encrypted, and our program also checks that it really talks to Neon and not to someone in the middle. Our data now travels over the internet, so we ask for the strict version. And the script line: db migrate runs the migrations from the previous slides.*
+
+## SLIDE 22 · The client writes your SQL
 
 **ON THE SLIDE**
 
@@ -732,7 +774,7 @@ Jessie's speech bubble: “Pass values separately.”
 
 *Pass values separately, always.*
 
-## SLIDE 22 · list and get: real queries
+## SLIDE 23 · list and get: real queries
 
 **ON THE SLIDE**
 
@@ -776,7 +818,7 @@ Appears:
 
 *The API outside still uses a plain author name as a text. Underneath, it is now a row in a separate table, found or created by name.*
 
-## SLIDE 23 · create: a transaction, released
+## SLIDE 24 · create: a transaction, released
 
 **ON THE SLIDE**
 
@@ -840,7 +882,7 @@ Appears:
 
 *The final release is the part that people forget. Without it, the pool runs dry, and the whole program hangs.*
 
-## SLIDE 24 · Only the store changes
+## SLIDE 25 · Only the store changes
 
 **ON THE SLIDE**
 
@@ -859,7 +901,7 @@ Jessie's speech bubble: “The routes do not change.”
 Appears:
 
 - Leave one method out of createPgStore and npm run typecheck refuses at once: Property 'create' is missing in type … but required in type 'Store'.
-- pool.query<Book>(...) tells the compiler what to expect. It is not a check : the database knows nothing about Book . A column renamed in schema.sql still compiles.
+- pool.query<Book>(...) tells the compiler what to expect. It is not a check : the database knows nothing about Book . A column renamed in a migration still compiles.
 
 Jessie's speech bubble: “Only the store passed to createApp does.”
 
@@ -883,7 +925,7 @@ Jessie's speech bubble: “The Store interface makes the swap safe.”
 
 *The Store interface made the swap safe.*
 
-## SLIDE 25 · Same test, different store
+## SLIDE 26 · Same test, different store
 
 **ON THE SLIDE**
 
@@ -923,7 +965,7 @@ Jessie's speech bubble: “PostgreSQL keeps all twenty!”
 
 ---
 
-## SLIDE 26 · The usual mistakes
+## SLIDE 27 · The usual mistakes
 
 **ON THE SLIDE**
 
@@ -940,12 +982,12 @@ Jessie's speech bubble: “PostgreSQL keeps all twenty!”
 
 *These are the mistakes to avoid. I will give you one that includes the others: you must treat the database as the owner of the truth. Let it enforce keys and rules, do not rebuild those rules in the application. And always use placeholders, one shared pool, and release your connections. Everything on the table is a variation of those two ideas.*
 
-## SLIDE 27 · Real tables
+## SLIDE 28 · Real tables
 
 **ON THE SLIDE**
 
 - Design your schema: two tables, keys, one constraint
-- Commit schema.sql: it runs on an empty database
+- Commit it as migrations: they build an empty database
 - Replace the JSON store: parameterized everywhere
 - DATABASE_URL from .env; entry in .env.example
 - Retire the JSON store and its check script. Push it
@@ -953,7 +995,7 @@ Jessie's speech bubble: “PostgreSQL keeps all twenty!”
 
 Jessie's speech bubble: “Your homework!”
 
-*Your homework is to design your own schema, and the order is important. First, think about the data: two tables, with keys, and at least one constraint. Write the schema into a file, and make sure it runs on an empty database. Then replace the JSON store with real queries, using placeholders everywhere. The address comes from the environment, with an example entry. Finally, retire the old store and its check.*
+*Your homework is to design your own schema, and the order is important. First, think about the data: two tables, with keys, and at least one constraint. Write it as migrations, and make sure they build an empty database from nothing. Then replace the JSON store with real queries, using placeholders everywhere. The address comes from the environment, with an example entry. Finally, retire the old store and its check.*
 
 **CLICK**
 
@@ -969,9 +1011,9 @@ Jessie's speech bubble: “Design your schema: two tables, keys, one constraint.
 
 Appears:
 
-Jessie's speech bubble: “Commit schema.sql.”
+Jessie's speech bubble: “Commit it as migrations.”
 
-*Commit the schema file.*
+*Commit it as numbered migration files.*
 
 **CLICK**
 
@@ -997,7 +1039,7 @@ Jessie's speech bubble: “That is what done looks like.”
 
 *And this is what done looks like: the schema runs from scratch, the app works against the database, and the old store is gone.*
 
-## SLIDE 28 · Six myths, busted
+## SLIDE 29 · Six myths, busted
 
 **ON THE SLIDE**
 
@@ -1079,7 +1121,7 @@ Jessie's speech bubble: “Six myths, busted!”
 
 *Do not index every column. Each index slows every write.*
 
-## SLIDE 29 · You made it! Session 7 ✓
+## SLIDE 30 · You made it! Session 7 ✓
 
 **ON THE SLIDE**
 

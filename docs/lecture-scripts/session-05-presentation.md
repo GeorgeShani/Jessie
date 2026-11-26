@@ -23,7 +23,7 @@
 
 **Rules for nerves.** Speak slowly. Every italic paragraph is short on purpose: one paragraph is one breath. You may read. If you lose your place, say *"let me look at my notes for a second"* and look.
 
-**Order of the day.** 1. Present slides 1 to 25. 2. Do the coding session (Part 2). 3. Finish with slides 26 to 28 (homework, checkpoint).
+**Order of the day.** 1. Present slides 1 to 28. 2. Do the coding session (Part 2). 3. Finish with slides 29 to 31 (homework, checkpoint).
 
 **Time.** The presentation has no fixed length. With the deep dives it takes roughly 45 to 60 minutes. Drop every **IF TIME** block when you are behind.
 
@@ -60,10 +60,13 @@
 | 22 | Three files, one idea |
 | 23 | createApp({ store }) |
 | 24 | The Store contract |
-| 25 | The usual failures |
-| 26 | TypeScript, and your skeleton |
-| 27 | Six myths, busted |
-| 28 | You made it! Session 5 ✓ |
+| 25 | Two ways to fold a project |
+| 26 | Layers or features: the trade |
+| 27 | One request, four layers |
+| 28 | The usual failures |
+| 29 | TypeScript, and your skeleton |
+| 30 | Six myths, busted |
+| 31 | You made it! Session 5 ✓ |
 
 ---
 
@@ -921,7 +924,122 @@ Highlighted now: all the lines
 
 *That is a contract: the routes depend on the promise, not on the implementation. That is why a change inside the store cannot break a route.*
 
-## SLIDE 25 · The usual failures
+## SLIDE 25 · Two ways to fold a project
+
+**ON THE SLIDE**
+
+Left panel, **Layer-based: by job**
+
+```text
+src/
+  routes/        book.routes.ts   auth.routes.ts
+  controllers/   book.controller.ts   auth.controller.ts
+  services/      book.service.ts   auth.service.ts
+  repositories/  book.repository.ts   user.repository.ts
+  middleware/    logger.ts   error-handler.ts
+```
+
+One folder per **kind of work**. All the HTTP code sits together, all the storage code sits together.
+
+*Three files are enough today, but a real API grows to thirty. Before it does, you have to decide how to fold it into folders. There are two common answers, and you will meet both in real jobs.*
+
+*The first one sorts files by the job they do. Every file that deals with URLs lives in routes. Every file that reads a request and picks a status code lives in controllers. Services hold the rules of the application. Repositories are the only files that touch storage. Look at the file names: the subject, book or auth, appears in every folder.*
+
+**CLICK**
+
+Appears:
+
+Right panel, **Feature-based: by subject**
+
+```text
+src/
+  books/   book.routes.ts   book.controller.ts
+           book.service.ts   book.repository.ts
+  auth/    auth.routes.ts   auth.controller.ts
+           auth.service.ts   user.repository.ts
+  shared/  logger.ts   error-handler.ts
+```
+
+One folder per **part of the product**. Everything about books sits together.
+
+*The second one sorts the same files by subject. Everything about books lives in one folder, everything about accounts in another, and the pieces everyone uses go into shared. Notice: these are exactly the same files with exactly the same names. Only the folders changed.*
+
+## SLIDE 26 · Layers or features: the trade
+
+**ON THE SLIDE**
+
+| | Layer-based | Feature-based |
+|---|---|---|
+| A new feature (say, reviews) | one file in each layer folder | one new folder |
+| A change to one feature touches | several folders | one folder |
+| What it teaches | what each layer may and may not do | where a feature begins and ends |
+| Fits best | small APIs, one team, few features | large apps, many features, several teams |
+| How it goes wrong | folders with hundreds of files | features reaching into each other's insides |
+
+Jessie's speech bubble: “Same files, different folders.”
+
+*So which one is right? Neither, in general. Read the table as a list of costs. Imagine we add reviews to our API. With layers, you open four folders and add one file in each. With features, you create one reviews folder and work inside it.*
+
+*The second row is the everyday cost. With layers, fixing one bug in books can mean jumping between four folders. With features, you stay in one. That is why big teams like features: one team can own one folder.*
+
+*But each style also fails in its own way. Layers fail when a project has fifty features, and the services folder has two hundred files. Features fail when the books folder starts calling the private functions of the auth folder, and the borders disappear.*
+
+**CLICK**
+
+Appears:
+
+The layers are the same in both. Only the folders change. Feature folders still have a controller, a service and a repository inside.
+
+Jessie's speech bubble: “Each one has a cost.”
+
+*This is the part people get wrong. Feature-based is not the opposite of layers. Inside the books folder you still have a controller, a service and a repository, with the same rules. The choice is only about which way you slice first: by job, or by subject.*
+
+**CLICK**
+
+Appears:
+
+Our Books API uses layers: one resource, one team, and you can see each layer's job. Switching later is moving files, not rewriting them.
+
+Jessie's speech bubble: “For a small API, layers are the clearer start.”
+
+*For our Books API we use layers, for two reasons. It is small: books and, later, users. And for learning, layers make each job visible: you will always know which folder a line of code belongs in. If the project grew, you could move to features by moving files. The code inside them would not change.*
+
+**IF A STUDENT ASKS** *"Which one does my project need?"* *Layers. Your project has one main resource and one related resource. Features start to pay off when there are many subjects and several people working on them.*
+
+## SLIDE 27 · One request, four layers
+
+**ON THE SLIDE**
+
+```text
+GET /api/books/7
+  routes        book.routes.ts       GET /:id  ->  controller.get
+  controllers   book.controller.ts   read req.params.id, check it, pick the status code
+  services      book.service.ts      the rule: a missing book is a 404
+  repositories  book.repository.ts   the only code that knows where books live
+```
+
+*Let us follow one request down through the layers. A client asks for book seven. The routes file only matches: GET with an id goes to the controller's get function. It makes no decisions.*
+
+*The controller is the only layer that speaks HTTP. It reads the id out of the URL, which is text, checks that it is a whole number, and later decides between 200 and 404. The service holds the rule of the application, with no HTTP in it: a book that does not exist is an error. And the repository is the only code that knows whether books live in a file or in a database.*
+
+**CLICK**
+
+Appears:
+
+- Each layer only calls **the one below** it. A controller never runs SQL; a repository never sees `req`.
+- The repository **is the `Store`** from the last slides: an interface, with a file version today and a PostgreSQL version in session 7.
+
+*The rule that keeps this honest is one sentence: each layer only calls the one below it. If you ever see SQL in a controller, or req inside a repository, a layer has leaked. And the repository is not a new idea: it is the Store contract from two slides ago, under its usual name in the industry.*
+
+**CLICK**
+
+Appears:
+
+createApp builds the chain from the bottom up: repository, then service, then controller, then routes. That is why a test can slide a fake repository underneath.
+
+*Here is why we bother. The pieces are connected in one place, createApp, from the bottom up. The repository is handed to the service, the service to the controller, the controller to the routes. Because the bottom piece is handed in, session nine can hand in a fake one, made of an array, and test everything above it without a database.*
+
+## SLIDE 28 · The usual failures
 
 **ON THE SLIDE**
 
@@ -969,7 +1087,7 @@ Jessie's speech bubble: “listen inside app.ts.”
 
 ---
 
-## SLIDE 26 · TypeScript, and your skeleton
+## SLIDE 29 · TypeScript, and your skeleton
 
 **ON THE SLIDE**
 
@@ -1037,7 +1155,7 @@ Jessie's speech bubble: “That is what done looks like.”
 
 *When it is done, the check shows zero errors, the server starts, a missing book returns four oh four, and the data is still there after you stop and start the server.*
 
-## SLIDE 27 · Six myths, busted
+## SLIDE 30 · Six myths, busted
 
 **ON THE SLIDE**
 
@@ -1119,7 +1237,7 @@ Jessie's speech bubble: “Six myths, busted!”
 
 *The request body is not typed. A cast is only a promise that nothing verifies.*
 
-## SLIDE 28 · You made it! Session 5 ✓
+## SLIDE 31 · You made it! Session 5 ✓
 
 **ON THE SLIDE**
 

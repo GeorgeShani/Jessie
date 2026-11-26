@@ -1,7 +1,55 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "deck-1", "runtimeExecutable": "node", "runtimeArgs": ["presentations/scripts/run.mjs", "dev", "1"], "port": 3030 },
-    { "name": "deck-2", "runtimeExecutable": "node", "runtimeArgs": ["presentations/scripts/run.mjs", "dev", "2"], "port": 3031 }
+    {
+      "name": "deck-1",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "presentations/scripts/run.mjs",
+        "dev",
+        "1"
+      ],
+      "port": 3030
+    },
+    {
+      "name": "deck-2",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "presentations/scripts/run.mjs",
+        "dev",
+        "2"
+      ],
+      "port": 3031
+    },
+    {
+      "name": "deck-5",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "presentations/scripts/run.mjs",
+        "dev",
+        "5"
+      ],
+      "port": 3034
+    },
+    {
+      "name": "deck-7",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "presentations/scripts/run.mjs",
+        "dev",
+        "7"
+      ],
+      "port": 3036
+    },
+    {
+      "name": "deck-8",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "presentations/scripts/run.mjs",
+        "dev",
+        "8"
+      ],
+      "port": 3037
+    }
   ]
 }

@@ -460,13 +460,12 @@ mascot: none
 clicks: 1
 ---
 
-<div class="s-head"><div class="j-kicker">07 · Build · 1</div><h1 class="j-title">The <span class="j-hl">users</span> table</h1></div>
+<div class="s-head"><div class="j-kicker">07 · Build · 1</div><h1 class="j-title">The <span class="j-hl">users</span> table, as migrations</h1></div>
+
+<div class="tight">
 
 ```sql
-DROP TABLE IF EXISTS books;      -- children first
-DROP TABLE IF EXISTS authors;
-DROP TABLE IF EXISTS users;
-
+-- migrations/002_create_users.sql
 CREATE TABLE users (
   id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   email         text NOT NULL UNIQUE,
@@ -474,10 +473,17 @@ CREATE TABLE users (
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 
--- books gains: user_id integer NOT NULL REFERENCES users (id),
+-- migrations/003_books_belong_to_users.sql
+DELETE FROM books;
+ALTER TABLE books
+  ADD COLUMN user_id integer NOT NULL REFERENCES users (id);
+ALTER TABLE books DROP CONSTRAINT books_slug_key;
+ALTER TABLE books ADD CONSTRAINT books_user_id_slug_key UNIQUE (user_id, slug);
 ```
 
-<div v-click class="note">In development the data is fake, so we drop and recreate (<code>npm run db:init</code>). Real data would need a migration.</div>
+</div>
+
+<div v-click class="note">001 is never edited: changes go forward as new files. Our old books are test data, so 003 deletes them; with real data you would give each book an owner first. Slugs become unique per user.</div>
 
 ---
 layout: jessie
@@ -587,7 +593,7 @@ app.post("/auth/register", async (req, res) => {
 ---
 layout: jessie
 mascot: "thinking|happy"
-say: "Open the row in psql.|Starts with $argon2id. Two users, two different hashes."
+say: "Open the table in Neon.|Starts with $argon2id. Two users, two different hashes."
 clicks: 1
 ---
 
@@ -596,7 +602,8 @@ clicks: 1
 <div class="j-term">
 
 ```text
-psql=# SELECT email, password_hash FROM users;
+-- Neon · SQL Editor
+SELECT email, password_hash FROM users;
  nino@example.com  | $argon2id$v=19$m=65536,t=3,p=4$...
  tamar@example.com | $argon2id$v=19$m=65536,t=3,p=4$...
 ```

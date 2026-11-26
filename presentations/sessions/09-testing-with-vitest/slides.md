@@ -290,7 +290,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: "waving|coding"
-say: "Now we build the tests.|Step one: install and run."
+say: "Now we build the tests.|Step one: run what the template gave us."
 clicks: 1
 transition: jump
 ---
@@ -301,13 +301,13 @@ transition: jump
 
 | | Step |
 |---|---|
-| 1 | install and run one trivial test |
+| 1 | run the template's tests |
 | 2 | `test.each` on the schema |
 | 3 | a red test, read aloud |
 | 4 | the hash test |
 | 5 | an expired token, no waiting |
 | 6 | the first integration test |
-| 7 | a fake store |
+| 7 | fake repositories |
 | 8 | the auth flow end to end |
 | 9 | a bad body |
 | 10 | one test on the real database |
@@ -323,20 +323,22 @@ mascot: none
 clicks: 1
 ---
 
-<div class="s-head"><div class="j-kicker">05 · Build · 1</div><h1 class="j-title">Install and <span class="j-hl">run</span></h1></div>
-
-```text
-$ npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest
-```
+<div class="s-head"><div class="j-kicker">05 · Build · 1</div><h1 class="j-title">Already <span class="j-hl">installed</span></h1></div>
 
 ```json
 "scripts": {
   "test": "vitest run",
+  "test:watch": "vitest",
   "test:coverage": "vitest run --coverage"
 }
 ```
 
-<div v-click class="note">The runner discovers <code>src/*.test.ts</code>. <code>vitest run</code> runs once and exits (plain <code>vitest</code> keeps watching). Write the trivial test, run <code>npm test</code>, delete it.</div>
+```text
+$ npm test
+ Tests  3 passed (3)
+```
+
+<div v-click class="note">The template ships Vitest, supertest and coverage as dev dependencies. The runner discovers <code>tests/**/*.test.ts</code>. <code>vitest run</code> runs once and exits; <code>vitest</code> keeps watching.</div>
 
 ---
 layout: jessie
@@ -742,9 +744,9 @@ clicks: 1
 <div class="pts">
 
 - A fake store proves the **routes** are right. Only the real database proves the **SQL** is right.
-- `DATABASE_URL_TEST` is a **dedicated** database. `schema.sql` drops and recreates the tables, so it must never be the development one.
+- `DATABASE_URL_TEST` is a **dedicated** database: on Neon, a separate **branch**. The test drops everything and runs the migrations from zero, so it must never be the development one.
 - Variable unset: the suite is **skipped**, so everyone's `npm test` still passes.
-- PowerShell: set `$env:DATABASE_URL_TEST` in the terminal before `npm test`. Close the pool in `afterAll`.
+- Put it in `.env`: `vitest.config.ts` loads that file. Close the pool in `afterAll`.
 
 </div>
 
@@ -858,7 +860,7 @@ clicks: 1
 
 <div class="pts sm">
 
-- **Fresh clone, clean folder:** install, copy `.env.example`, set `JWT_SECRET`, create the database from `schema.sql`, `npm run typecheck`, start. If it does not start there, it will not start anywhere.
+- **Fresh clone, clean folder:** install, copy `.env.example`, set `JWT_SECRET`, `npm run db:migrate`, `npm run typecheck`, start. If it does not start there, it will not start anywhere.
 - The **README** says how to run it and has the endpoint table. `.env.example` has no real secrets.
 - **Seed data** or a seed script, so the demo is not an empty list.
 - The frontend sends the `Authorization` header and handles **400, 401, 404**, not only success. `CORS_ORIGIN` names where the frontend runs.

@@ -56,7 +56,7 @@
 | 18 | Logged in is not enough |
 | 19 | A stricter limiter on login |
 | 20 | Nine steps, typed live |
-| 21 | The users table |
+| 21 | The users table, as migrations |
 | 22 | The Store changes shape |
 | 23 | Credentials and the user store |
 | 24 | A duplicate email, caught by the database |
@@ -707,15 +707,12 @@ Jessie's speech bubble: “Step one: the users table.”
 
 *Step one: the users table.*
 
-## SLIDE 21 · The users table
+## SLIDE 21 · The users table, as migrations
 
 **ON THE SLIDE**
 
 ```sql
-DROP TABLE IF EXISTS books;      -- children first
-DROP TABLE IF EXISTS authors;
-DROP TABLE IF EXISTS users;
-
+-- migrations/002_create_users.sql
 CREATE TABLE users (
   id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   email         text NOT NULL UNIQUE,
@@ -723,20 +720,27 @@ CREATE TABLE users (
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 
--- books gains: user_id integer NOT NULL REFERENCES users (id),
+-- migrations/003_books_belong_to_users.sql
+DELETE FROM books;
+ALTER TABLE books
+  ADD COLUMN user_id integer NOT NULL REFERENCES users (id);
+ALTER TABLE books DROP CONSTRAINT books_slug_key;
+ALTER TABLE books ADD CONSTRAINT books_user_id_slug_key UNIQUE (user_id, slug);
 ```
 
-*The users table has an automatically generated id, an email that must exist and be unique, a column for the password hash, and a creation time. Notice that the column is called the hash. There is no column for the password itself, and that is on purpose.*
+*Last session our tables were born in migration one. Today the database changes shape, so we do it the way we promised: two new files, numbered two and three. Migration one is not touched; it already ran on every laptop in this room.*
 
-*Also, our books must now belong to a user, so the books table gets a reference to users. Because of that reference, when we recreate the tables in development, we delete the child tables first.*
+*Migration two is the users table: a generated id, an email that must exist and be unique, a column for the password hash, and a creation time. The column is called hash on purpose. There is no column for the password itself, and there never will be.*
+
+*Migration three gives every book an owner. Read it slowly, because it is the hard kind of change: a change to a table that already has rows. A required user id cannot be added to books that have no owner. Our existing books are test data, so we delete them first. Then alter table adds the column, with a foreign key to users. And the slug rule changes: until now a slug was unique in the whole table, now it is unique per user. Your Dune and my Dune are different books.*
 
 **CLICK**
 
 Appears:
 
-- In development the data is fake, so we drop and recreate ( npm run db:init ). Real data would need a migration.
+- 001 is never edited: changes go forward as new files. Our old books are test data, so 003 deletes them; with real data you would give each book an owner first. Slugs become unique per user.
 
-*In development, the data is fake, so we simply drop and recreate everything. With real data, you would need a migration.*
+*On a real product you would never delete people's books. You would add the column as optional, give each old book an owner, and only then make it required: the same change in three small steps. The rule does not change: forward only, one numbered file at a time.*
 
 ## SLIDE 22 · The Store changes shape
 
@@ -857,15 +861,16 @@ Appears:
 
 **ON THE SLIDE**
 
-```sql
-psql=# SELECT email, password_hash FROM users;
+```text
+-- Neon · SQL Editor
+SELECT email, password_hash FROM users;
  nino@example.com  | $argon2id$v=19$m=65536,t=3,p=4$...
  tamar@example.com | $argon2id$v=19$m=65536,t=3,p=4$...
 ```
 
-Jessie's speech bubble: “Open the row in psql.”
+Jessie's speech bubble: “Open the table in Neon.”
 
-*Let us look at what was actually stored. In the database console, we select the emails and password hashes. Each hash begins with the argon two marker, followed by its settings. It is not the password, and it is not readable.*
+*Let us look at what was actually stored. In Neon's SQL Editor, we select the emails and password hashes. Each hash begins with the argon two marker, followed by its settings. It is not the password, and it is not readable.*
 
 **CLICK**
 

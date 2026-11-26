@@ -51,7 +51,7 @@
 | 13 | TypeScript and devDependencies |
 | 14 | Vitest here, others elsewhere |
 | 15 | Eleven steps, typed live |
-| 16 | Install and run |
+| 16 | Already installed |
 | 17 | The schema, as a test |
 | 18 | A red test, read aloud |
 | 19 | The hash test |
@@ -470,7 +470,7 @@ Appears:
 
 - Step
 - 1
-- install and run one trivial test
+- run the template's tests
 - 2
 - test.each on the schema
 - 3
@@ -482,7 +482,7 @@ Appears:
 - 6
 - the first integration test
 - 7
-- a fake store
+- fake repositories
 - 8
 - the auth flow end to end
 - 9
@@ -502,34 +502,36 @@ Appears:
 
 - Short on time: say 10 and 11. Do not cut 6 to 8 : they are the point of the session.
 
-Jessie's speech bubble: “Step one: install and run.”
+Jessie's speech bubble: “Step one: run what the template gave us.”
 
-*Step one: install the tools and run one trivial test.*
+*Step one is short, because the template already did it.*
 
-## SLIDE 16 · Install and run
+## SLIDE 16 · Already installed
 
 **ON THE SLIDE**
 
 ```text
-$ npm install -D vitest@5.1.0 @vitest/coverage-v8@5.1.0 supertest @types/supertest
-```
-
-```text
 "scripts": {
   "test": "vitest run",
+  "test:watch": "vitest",
   "test:coverage": "vitest run --coverage"
 }
 ```
 
-*The installation adds the test runner, the coverage tool, the HTTP testing library and its types, all as development dependencies. Two scripts make the commands short: one to run the tests once, and one to run them with coverage.*
+```text
+$ npm test
+ Tests  3 passed (3)
+```
+
+*Our project started from the template in session five, and the template came ready for tests. Three scripts: test runs every test once and exits, which is what you want before a push. Test watch stays open and runs again on every save, which is nice while you write tests. And test coverage also measures which lines ran. Run npm test now, and the template's own three tests pass.*
 
 **CLICK**
 
 Appears:
 
-- The runner discovers src/*.test.ts . vitest run runs once and exits (plain vitest keeps watching). Write the trivial test, run npm test , delete it.
+- The template ships Vitest, supertest and coverage as dev dependencies. The runner discovers tests/**/*.test.ts . vitest run runs once and exits; vitest keeps watching.
 
-*The runner finds files named with the test ending in the source folder. Running once, and exiting, is better for us than watching. Write a trivial test, run it, and delete it.*
+*Vitest, supertest and the coverage tool are already in package dot json, as dev dependencies: the running server never needs them. And the runner looks for files ending in dot test dot t s inside the tests folder. Name a file that way, and it becomes part of the suite.*
 
 ## SLIDE 17 · The schema, as a test
 
@@ -935,13 +937,13 @@ maybe("the PostgreSQL store (test database)", () => {
 **ON THE SLIDE**
 
 - A fake store proves the routes are right. Only the real database proves the SQL is right.
-- DATABASE_URL_TEST is a dedicated database. schema.sql drops and recreates the tables, so it must never be the development one.
+- DATABASE_URL_TEST is a dedicated database: on Neon, a separate branch . The test drops everything and runs the migrations from zero, so it must never be the development one.
 - Variable unset: the suite is skipped , so everyone’s npm test still passes.
-- PowerShell: set $env:DATABASE_URL_TEST in the terminal before npm test . Close the pool in afterAll .
+- Put it in .env : vitest.config.ts loads that file. Close the pool in afterAll .
 
 Jessie's speech bubble: “A fake proves the routes.”
 
-*Let me spell out what a fake can and cannot prove. A fake proves the routes. Only the real database proves the SQL. The test database must be a dedicated one, because the schema file drops and recreates the tables. If the variable is not set, the test is skipped. And in PowerShell, the variable is set differently, with its own syntax.*
+*Let me spell out what a fake can and cannot prove. A fake proves the routes. Only the real database proves the SQL. The test database must be a dedicated one, because the test drops everything and builds it again with our migrations: on Neon, a branch costs nothing. If the variable is not set, the test is skipped, so nobody's run turns red. The address goes in dot env, which the test configuration reads, and the pool is closed at the end so the run can finish.*
 
 **CLICK**
 
@@ -1107,7 +1109,7 @@ Jessie's speech bubble: “That is what done looks like.”
 
 **ON THE SLIDE**
 
-- Fresh clone, clean folder: install, copy .env.example , set JWT_SECRET , create the database from schema.sql , npm run typecheck , start. If it does not start there, it will not start anywhere.
+- Fresh clone, clean folder: install, copy .env.example , set JWT_SECRET , npm run db:migrate , npm run typecheck , start. If it does not start there, it will not start anywhere.
 - The README says how to run it and has the endpoint table. .env.example has no real secrets.
 - Seed data or a seed script, so the demo is not an empty list.
 - The frontend sends the Authorization header and handles 400, 401, 404 , not only success. CORS_ORIGIN names where the frontend runs.

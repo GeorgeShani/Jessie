@@ -251,14 +251,12 @@ mascot: none
 clicks: 1
 ---
 
-<div class="s-head"><div class="j-kicker">02 · The demo schema</div><h1 class="j-title">schema.sql, <span class="j-hl">in full</span></h1></div>
+<div class="s-head"><div class="j-kicker">02 · The demo schema</div><h1 class="j-title">The first <span class="j-hl">migration</span></h1></div>
 
 <div class="tight">
 
 ```sql
-DROP TABLE IF EXISTS books;
-DROP TABLE IF EXISTS authors;
-
+-- migrations/001_create_authors_and_books.sql
 CREATE TABLE authors (
   id   integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name text NOT NULL UNIQUE
@@ -266,16 +264,44 @@ CREATE TABLE authors (
 
 CREATE TABLE books (
   id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  title      text NOT NULL CHECK (length(title) > 0),
+  title      text NOT NULL CHECK (length(title) BETWEEN 1 AND 100),
   slug       text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   author_id  integer NOT NULL REFERENCES authors (id),
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE INDEX books_author_id_idx ON books (author_id);
 ```
 
 </div>
 
-<div v-click class="note">The <code>DROP</code> lines are for development: the data is fake. Real data would need a migration.</div>
+<div v-click class="note">No <code>DROP</code> lines. A migration never throws data away to start again: it only moves the schema forward.</div>
+
+---
+layout: jessie
+mascot: "thinking|coding|startled"
+say: "How does a database change shape?|Numbered files, and a ledger.|Never edit one that has run."
+clicks: 2
+---
+
+<div class="s-head"><div class="j-kicker">02 · Migrations</div><h1 class="j-title">Git for the <span class="j-hl">schema</span></h1></div>
+
+```text
+migrations/  (files, in Git)           schema_migrations  (a table)
+  001_create_authors_and_books.sql      001_create_authors_and_books.sql
+  002_create_users.sql                  002_create_users.sql
+  003_books_belong_to_users.sql         (not run yet)
+```
+
+<div v-click class="pts sm">
+
+- Each change to the schema is **one numbered file**, committed with the code that needs it.
+- `npm run db:migrate` runs every file that is **not in the ledger yet**, in order, each one **all or nothing** (a transaction), and writes its name in the ledger.
+- Your laptop, a classmate's laptop and the server reach **the same schema** by running the same files.
+
+</div>
+
+<div v-click class="rule bad">Never edit a migration that has already run: the ledger says it is done, so nobody's database changes. Write the next number.</div>
 
 ---
 layout: jessie
@@ -366,7 +392,7 @@ DELETE FROM authors WHERE id = 1;     -- Frank Herbert still has books
 ```
 
 <div v-click class="j-term">
-<div class="j-term-bar"><i /><i /><i /><span>psql</span></div>
+<div class="j-term-bar"><i /><i /><i /><span>Neon · SQL Editor</span></div>
 <pre class="j-term-body" style="margin:0;font-size:18px;line-height:1.45;padding:8px 14px;color:var(--red)">ERROR: update or delete on table "authors" violates foreign
 key constraint "books_author_id_fkey" on table "books"</pre>
 </div>
@@ -448,21 +474,21 @@ clicks: 0
 <div class="s-head"><div class="j-kicker">04 · Node</div><h1 class="j-title">The environment, <span class="j-hl">again</span></h1></div>
 
 ```bash
-# .env            (never committed)
-DATABASE_URL=postgres://user:password@localhost:5432/books
+# .env          (never committed: the real string from Neon)
+DATABASE_URL=postgresql://nino:a8F...@ep-...-pooler.neon.tech/neondb?sslmode=verify-full
 
-# .env.example    (committed: names, no real values)
-DATABASE_URL=postgres://user:password@localhost:5432/books
+# .env.example  (committed: the shape, no real values)
+DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler.neon.tech/neondb?sslmode=verify-full
 ```
 
 ```json
-"db:init": "tsx --env-file=.env src/init-db.ts"
+"db:migrate": "tsx --env-file=.env src/db/migrate-cli.ts"
 ```
 
 <div class="pts sm">
 
-- `npm run db:init` applies `schema.sql` without needing `psql`.
-- A hosted database (Neon, Supabase) gives you a connection string to paste: same variable.
+- **Neon** runs PostgreSQL in the cloud, free: nothing to install. Copy the string from **Connect**, with connection pooling on.
+- `sslmode=verify-full`: encrypted, and the server's identity is checked. The data travels over the internet.
 
 </div>
 
@@ -597,7 +623,7 @@ const app = createApp({ store: createPgStore(pool) });
 <div v-click class="pts sm">
 
 - Leave one method out of `createPgStore` and `npm run typecheck` refuses at once: *Property 'create' is missing in type … but required in type 'Store'.*
-- `pool.query<Book>(...)` tells the compiler what to expect. It is **not a check**: the database knows nothing about `Book`. A column renamed in `schema.sql` still compiles.
+- `pool.query<Book>(...)` tells the compiler what to expect. It is **not a check**: the database knows nothing about `Book`. A column renamed in a migration still compiles.
 
 </div>
 
@@ -640,7 +666,7 @@ clicks: 0
 ---
 layout: jessie
 mascot: "coding|coding|coding|coding|coding|happy"
-say: "Your homework!|Design your schema: two tables, keys, one constraint.|Commit schema.sql.|Replace the JSON store with real queries.|DATABASE_URL from the environment.|That is what done looks like."
+say: "Your homework!|Design your schema: two tables, keys, one constraint.|Commit it as migrations.|Replace the JSON store with real queries.|DATABASE_URL from the environment.|That is what done looks like."
 clicks: 5
 ---
 
@@ -649,14 +675,14 @@ clicks: 5
 <Checklist
   :items="[
     'Design your schema: two tables, keys, one constraint',
-    'Commit schema.sql: it runs on an empty database',
+    'Commit it as migrations: they build an empty database',
     'Replace the JSON store: parameterized everywhere',
     'DATABASE_URL from .env; entry in .env.example',
     'Retire the JSON store and its check script. Push it',
   ]"
   title="acceptance"
-  terminal="$ npm run db:init
-schema applied
+  terminal="$ npm run db:migrate
+applied: 001_create_tables.sql
 $ npx tsx scripts/twenty.ts
 statuses: 201
 stored: 20 of 20

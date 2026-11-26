@@ -856,6 +856,8 @@ app.use(cors({ origin: "http://localhost:5500" }));
 
 *In practice, you install a package, and give it the one origin where your frontend runs. It answers the preliminary question for you. The server always replies with the same allowed origin, and the browser does the comparing.*
 
+*Five five hundred is the port where VS Code's Live Server opens your HTML page, which is how your frontends will run. One trap: Live Server often opens one two seven dot zero dot zero dot one instead of localhost. For the browser those are two different origins, so open the page at localhost, or allow the address it really uses.*
+
 *One warning: do not allow every origin on an API that has logins.*
 
 **CLICK**

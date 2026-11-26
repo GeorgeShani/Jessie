@@ -635,6 +635,99 @@ createPgStore(pool): Store   // session 7: PostgreSQL, same three methods
 
 ---
 layout: jessie
+mascot: none
+clicks: 1
+---
+
+<div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">Two ways to <span class="j-hl">fold</span> a project</h1></div>
+
+<div class="cols">
+<div class="pn good">
+
+#### Layer-based: by job
+
+```text
+src/
+  routes/        book.routes.ts   auth.routes.ts
+  controllers/   book.controller.ts   auth.controller.ts
+  services/      book.service.ts   auth.service.ts
+  repositories/  book.repository.ts   user.repository.ts
+  middleware/    logger.ts   error-handler.ts
+```
+
+One folder per **kind of work**. All the HTTP code sits together, all the storage code sits together.
+
+</div>
+<div v-click class="pn">
+
+#### Feature-based: by subject
+
+```text
+src/
+  books/   book.routes.ts   book.controller.ts
+           book.service.ts   book.repository.ts
+  auth/    auth.routes.ts   auth.controller.ts
+           auth.service.ts   user.repository.ts
+  shared/  logger.ts   error-handler.ts
+```
+
+One folder per **part of the product**. Everything about books sits together.
+
+</div>
+</div>
+
+---
+layout: jessie
+mascot: "thinking|coding|happy"
+say: "Same files, different folders.|Each one has a cost.|For a small API, layers are the clearer start."
+clicks: 2
+---
+
+<div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">Layers or features: <span class="j-hl">the trade</span></h1></div>
+
+<div class="tbl sm">
+
+| | Layer-based | Feature-based |
+|---|---|---|
+| A new feature (say, reviews) | one file in each layer folder | one new folder |
+| A change to one feature touches | several folders | one folder |
+| What it teaches | what each layer may and may not do | where a feature begins and ends |
+| Fits best | small APIs, one team, few features | large apps, many features, several teams |
+| How it goes wrong | folders with hundreds of files | features reaching into each other's insides |
+
+</div>
+
+<div v-click class="rule">The layers are the same in both. Only the folders change. Feature folders still have a controller, a service and a repository inside.</div>
+
+<div v-click class="rule">Our Books API uses layers: one resource, one team, and you can see each layer's job. Switching later is moving files, not rewriting them.</div>
+
+---
+layout: jessie
+mascot: none
+clicks: 2
+---
+
+<div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">One request, <span class="j-hl">four layers</span></h1></div>
+
+```text
+GET /api/books/7
+  routes        book.routes.ts       GET /:id  ->  controller.get
+  controllers   book.controller.ts   read req.params.id, check it, pick the status code
+  services      book.service.ts      the rule: a missing book is a 404
+  repositories  book.repository.ts   the only code that knows where books live
+```
+
+<div v-click class="pts sm">
+
+- Each layer only calls **the one below** it. A controller never runs SQL; a repository never sees `req`.
+- The repository **is the `Store`** from the last slides: an interface, with a file version today and a PostgreSQL version in session 7.
+
+</div>
+
+<div v-click class="rule">createApp builds the chain from the bottom up: repository, then service, then controller, then routes. That is why a test can slide a fake repository underneath.</div>
+
+---
+layout: jessie
 mascot: "thinking|startled|startled|laughing"
 say: "Four ways this goes wrong.|json after the routes.|A middleware with no next.|listen inside app.ts."
 clicks: 3
