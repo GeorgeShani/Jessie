@@ -2,607 +2,938 @@
 
 **Part 2 of session 8. You do this after the presentation ([session-08-presentation.md](session-08-presentation.md)).**
 
-**Pinned sentence:** *Signed is not encrypted. The signature proves who wrote it, not that it is secret.*
+**Pinned sentence:** *Authentication asks who you are. Authorization asks what you may do. Mixing them up is how data leaks.*
 
 ---
 
 ## What this part is
 
-The presentation already explained the code on the slides (the users table, register and login, signing, `JWT_SECRET`, `requireAuth`, ownership, the login limit). **You do not retype that.** This part is different: **live demonstrations** that let students *see* what a password hash really looks like, what is inside a token, what happens when someone tampers with it, and how a guard decides.
+You continue the **Books API** from session 7. Today it gets **accounts**: register, log in, a token, and a guard on every book route. Then the most important rule of the day: **every book belongs to a user, and every query says which user**. The database change arrives the right way, as two **new migrations**, never by editing the first one. Each piece lands in its layer: hashing and tokens in a service, the guard in middleware, ownership in the repository's SQL.
 
-**The rule of this part: never type in silence.** Code is typed in small **chunks**. Before each chunk, say what you are about to write and why. While you type, name every piece out loud. The italic text under each chunk is what to say **while your fingers are typing**.
+**The rule of this part: never type in silence.** Before each step, say the **CONCEPT**. While typing, say the italic text under the chunk.
 
 | You see | It means |
 |---|---|
-| **GOAL** | The one thing this demo proves. Say it before you type. |
+| **GOAL** | The one thing this step adds. Say it first. |
+| **CONCEPT** | The backend idea behind the step. Say it before you type. |
 | **TYPE chunk N** | Code to type, one small piece at a time. Type it, do not paste it. |
 | **SAY WHILE TYPING** | Italic words for that chunk. Say them as the code appears. |
-| **RUN** | The command to run. |
-| **YOU SEE** | What should appear. Hashes, tokens, and times differ every run. |
+| **RUN** | A command to run in the VS Code terminal. |
+| **SQL EDITOR** | A query to run in Neon's SQL Editor, in the browser. |
+| **SEND** | A request to send from Thunder Client. |
+| **YOU SEE** | What should appear. |
 | **EXPLAIN THE RESULT** | What to say after the output appears. |
+| **BREAK IT** | A mistake made on purpose, to show what happens. Undo it after. |
 | **ASK THE ROOM** | A question that makes students predict before you run. |
 | **IF A STUDENT ASKS** | A ready answer. |
 
-**Time.** Each demo takes 6 to 10 minutes. Do all four.
+**Time.** About 75 minutes. This is the longest build of the series; if you are behind, type steps 4 and 6 faster and keep the talking for steps 5 and 9.
+
+**Starting point:** `docs/lecture-scripts/labs/session-07/books-api`. **Finished copy:** `docs/lecture-scripts/labs/session-08/books-api`. Every code block below is copied from the finished copy.
 
 ## Before the coding session
 
-- [ ] VS Code open on a new empty folder called `session-08-demos`: `npm init -y`, `npm pkg set type=module`, `npm install express jsonwebtoken argon2`, `npm install -D typescript tsx @types/express @types/node @types/jsonwebtoken`. Copy `tsconfig.json` from session 5.
-- [ ] The finished copies are in `docs/lecture-scripts/labs/session-08` if you get lost.
+- [ ] The Books API from session 7 open in VS Code, `npm run check` green, connected to Neon.
+- [ ] Neon's SQL Editor open in a browser tab.
+- [ ] In Thunder Client, an **Auth** tab you know how to find: Auth → Bearer.
 
-## The demos
+## The build
 
-| # | Demo | Proves | Core |
+| # | Step | Backend idea | Core |
 |---|---|---|---|
-| 1 | What a hash looks like | Same password, different hash. Slow on purpose. Verify without reversing | yes |
-| 2 | Take a token apart | A JWT is three readable pieces. Tampering breaks the signature | yes |
-| 3 | The guard | `requireAuth` answers 401 for six different kinds of bad request | yes |
-| 4 | The thief and the secret | Anyone can read a payload. Only the secret can sign | yes |
+| 1 | Two new migrations | change the database forward; existing rows need a decision | yes |
+| 2 | Packages and a secret | a secret from the environment, never in Git | yes |
+| 3 | The credentials schema | validate the account input like any other input | yes |
+| 4 | Repositories with an owner | ownership lives in the SQL | yes |
+| 5 | The auth service | hash, never encrypt; one vague login error; a signed token | yes |
+| 6 | The book service | every call says which user is asking | yes |
+| 7 | The guard | authentication as a middleware, and a typed `req.user` | yes |
+| 8 | Controllers and routes | a stricter limit on login | yes |
+| 9 | Wire it, and try it | 401, a tampered token, a second user | yes |
 
 ---
 
-## Demo 1 · What a hash looks like
+## Step 1 · Two new migrations
 
-**GOAL:** *Show that a stored password is not the password, that the same password gives different hashes, and that verifying works without ever recovering the password.*
+**GOAL:** *A users table, and an owner for every book, without touching migration 001.*
 
-**VS CODE** Create `hash-lab.ts`.
+**CONCEPT**
 
-**THE FINISHED FILE `hash-lab.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+*Migration 001 already ran, on my Neon database and on every one of yours. If I edited it now, nobody's database would change, because the ledger says it is done. So changes always go forward, as new numbered files. And a change to a table that already has rows needs a decision: what happens to the books that exist today, when every book must have an owner?*
 
-```ts
-import argon2 from "argon2";
+**VS CODE** Create `migrations/002_create_users.sql`.
 
-const password = "correct horse battery staple";
-
-let t = performance.now();
-const hash1 = await argon2.hash(password);
-console.log(`hashing took ${(performance.now() - t).toFixed(0)} ms`);
-const hash2 = await argon2.hash(password);
-
-console.log("hash 1:", hash1);
-console.log("hash 2:", hash2);
-console.log("same password, same hash?", hash1 === hash2);
-console.log("verify right password :", await argon2.verify(hash1, password));
-console.log("verify wrong password :", await argon2.verify(hash1, "hunter2"));
-console.log("verify against hash 2 :", await argon2.verify(hash2, password));
-```
 
 **TYPE chunk 1**
 
-```ts
-import argon2 from "argon2";
+```sql
+-- 002: people who can log in. We store a hash of the password, never the password.
 
-const password = "correct horse battery staple";
+CREATE TABLE users (
+  id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email         text NOT NULL UNIQUE,
+  password_hash text NOT NULL,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
 ```
 
 **SAY WHILE TYPING**
 
-*Argon2 is a library for hashing passwords. A hash is a one-way scramble: easy to compute from the password, practically impossible to reverse. We store the hash, never the password itself. I take an example password, a famous one: four ordinary words.*
+*A user: an id, an email that must be unique, a password hash, and when the account was created. There is no password column. There will never be one. The name of the column says what is in it: a hash.*
+
+**VS CODE** Create `migrations/003_books_belong_to_users.sql`.
+
 
 **TYPE chunk 2**
 
-```ts
-let t = performance.now();
-const hash1 = await argon2.hash(password);
-console.log(`hashing took ${(performance.now() - t).toFixed(0)} ms`);
-const hash2 = await argon2.hash(password);
+```sql
+-- 003: every book now has an owner.
+
+-- The books created before accounts existed have no owner. In this project
+-- they are test data, so we delete them. A real product would assign them
+-- to someone first, then add the rule.
+DELETE FROM books;
 ```
 
 **SAY WHILE TYPING**
 
-*I hash the password, and measure how long it takes. Argon2 dot hash is asynchronous, so I await it. This is deliberately slow: remember the thread pool from session two. And then I hash the very same password a second time. Same input twice.*
+*Here is the decision. The books that exist have no owner, and a user id that is not null cannot be added to rows that have no value for it. In our project those books are test data, so we delete them, and the comment says so for the next reader. On a real product you never do this: you would add the column as optional, assign each old book to someone, and only then make it required. Same idea, three steps.*
 
 **TYPE chunk 3**
 
-```ts
-console.log("hash 1:", hash1);
-console.log("hash 2:", hash2);
-console.log("same password, same hash?", hash1 === hash2);
+```sql
+ALTER TABLE books
+  ADD COLUMN user_id integer NOT NULL REFERENCES users (id);
+
+-- A slug only has to be unique inside one user's library.
+ALTER TABLE books DROP CONSTRAINT books_slug_key;
+ALTER TABLE books ADD CONSTRAINT books_user_id_slug_key UNIQUE (user_id, slug);
 ```
 
 **SAY WHILE TYPING**
 
-*I print both hashes, and compare them with three equals signs. Before I run it: what do you think? The same input twice. Same output?*
-
-**ASK THE ROOM** *The same password, hashed twice. Same hash, or different?* Wait.
-
-**TYPE chunk 4**
-
-```ts
-console.log("verify right password :", await argon2.verify(hash1, password));
-console.log("verify wrong password :", await argon2.verify(hash1, "hunter2"));
-console.log("verify against hash 2 :", await argon2.verify(hash2, password));
-```
-
-**SAY WHILE TYPING**
-
-*Then verification. Argon2 dot verify takes a stored hash and a password to test, and answers true or false. I test the right password against hash one. A wrong password against hash one. And the right password against hash two. Notice: I never decode a hash. I never get the password back. I only ask: is this password the one that made this hash?*
+*Alter table adds the owner column: required, and a foreign key to users. Then a smarter rule for slugs. Until now a slug was unique in the whole table. But my Dune and your Dune are different books in different libraries. Worse: a global rule would tell you that someone else already has a book called dune, which leaks information about another user. So the old constraint goes, and the new one says: unique per user.*
 
 **RUN**
 
-```
-npx tsx hash-lab.ts
-```
-
-**YOU SEE** (the hashes will differ every time)
-
-```
-hashing took 79 ms
-hash 1: $argon2id$v=19$m=65536,t=3,p=4$APJ+QPE3vxkZPVI07Iqj7Q$0ou+7QdTX8xoywt+x0zg/WNusW3YEoV0MPkw2WvdLKY
-hash 2: $argon2id$v=19$m=65536,t=3,p=4$vz+9E0IHZ28lpG8xhzM9Ew$gsYAVfFgR0qcb0vySQUpAZg10H6WDkakemGkxAkIpBc
-same password, same hash? false
-verify right password : true
-verify wrong password : false
-verify against hash 2 : true
-```
-
-**EXPLAIN THE RESULT**
-
-*The hashes are different, though the password is the same. Why? Look inside: a hash is built from parts, separated by dollar signs. The first part is the algorithm: argon two i d. Then the version. Then the settings: memory, time, and parallelism. And then a random salt, which is different each time. Then the hash itself.*
-
-*The salt is the reason the hashes differ. A random value is mixed into each hash. So two users with the same password get different hashes, and an attacker cannot use one pre-computed table for everybody.*
-
-*And everything verify needs is inside that string: the algorithm, the settings, and the salt. So I can store just one text per user.*
-
-*The time: about eighty milliseconds on this computer. That is on purpose. For one login, nobody notices. For an attacker trying a billion guesses, it is a wall. This is why a fast hash like SHA is wrong for passwords, and a slow one, like argon two, is right.*
-
-**IF A STUDENT ASKS** *"Can I decrypt the hash to get the password back?"*
-
-*No. A hash is not encryption. There is no key and no way back. The only way to find the password is to guess, hash the guess, and compare. That is why it must be slow, and why long passwords are strong.*
-
----
-
-## Demo 2 · Take a token apart
-
-**GOAL:** *Open a JWT, show that anyone can read it, and show exactly what breaks when it is edited.*
-
-**VS CODE** Create `jwt-lab.ts`.
-
-**THE FINISHED FILE `jwt-lab.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
-
-```ts
-import jwt from "jsonwebtoken";
-
-const secret = "a-long-random-secret-for-the-demo-only";
-const token = jwt.sign({ sub: "42", role: "user" }, secret, { expiresIn: "15m" });
-console.log("token:", token, "\n");
-
-const [header, payload, signature] = token.split(".");
-const decode = (part: string) => JSON.parse(Buffer.from(part, "base64url").toString());
-console.log("header   :", decode(header));
-console.log("payload  :", decode(payload));
-console.log("signature:", signature, "(bytes, not JSON)\n");
-
-console.log("verify with the right secret:", jwt.verify(token, secret));
-
-try { jwt.verify(token, "the-wrong-secret"); } catch (e) { console.log("wrong secret   ->", (e as Error).message); }
-
-const forgedPayload = Buffer.from(JSON.stringify({ sub: "42", role: "admin" })).toString("base64url");
-const forged = `${header}.${forgedPayload}.${signature}`;
-try { jwt.verify(forged, secret); } catch (e) { console.log("edited payload ->", (e as Error).message); }
-
-const noneHeader = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url");
-const noneToken = `${noneHeader}.${forgedPayload}.`;
-try { jwt.verify(noneToken, secret, { algorithms: ["HS256"] }); } catch (e) { console.log("alg none      ->", (e as Error).message); }
-
-const old = jwt.sign({ sub: "42" }, secret, { expiresIn: -10 });
-try { jwt.verify(old, secret); } catch (e) { console.log("expired       ->", (e as Error).message); }
-```
-
-**TYPE chunk 1**
-
-```ts
-import jwt from "jsonwebtoken";
-
-const secret = "a-long-random-secret-for-the-demo-only";
-const token = jwt.sign({ sub: "42", role: "user" }, secret, { expiresIn: "15m" });
-console.log("token:", token, "\n");
-```
-
-**SAY WHILE TYPING**
-
-*A secret first. In real life it comes from the environment, and it is long and random. Here it is only for the demo. Then jwt dot sign creates a token. The first argument is the payload: who is this? Sub, short for subject, is the user id, forty-two, and a role, user. The second argument is the secret. The third: options. Expires in fifteen minutes. I print the token.*
-
-**TYPE chunk 2**
-
-```ts
-const [header, payload, signature] = token.split(".");
-const decode = (part: string) => JSON.parse(Buffer.from(part, "base64url").toString());
-console.log("header   :", decode(header));
-console.log("payload  :", decode(payload));
-console.log("signature:", signature, "(bytes, not JSON)\n");
-```
-
-**SAY WHILE TYPING**
-
-*Now I open the token, with no library and no secret. A token is three parts, separated by dots, so I split on the dot, and name them: header, payload, and signature. Then a helper, decode: it takes a part, turns it from base sixty-four URL text into bytes, then into a string, and then parses it as JSON. Remember session three: JSON parse. I decode the header, and the payload, and print them. The signature is not JSON, just bytes, so I print it as it is.*
-
-**TYPE chunk 3**
-
-```ts
-console.log("verify with the right secret:", jwt.verify(token, secret));
-```
-
-**SAY WHILE TYPING**
-
-*Now the proper way: jwt dot verify, with the right secret. It checks the signature and the expiry, and returns the payload if all is well.*
-
-**TYPE chunk 4**
-
-```ts
-try { jwt.verify(token, "the-wrong-secret"); } catch (e) { console.log("wrong secret   ->", (e as Error).message); }
-```
-
-**SAY WHILE TYPING**
-
-*Attack one: verify with the wrong secret. Verify throws, so I catch it, and print its message.*
-
-**TYPE chunk 5**
-
-```ts
-const forgedPayload = Buffer.from(JSON.stringify({ sub: "42", role: "admin" })).toString("base64url");
-const forged = `${header}.${forgedPayload}.${signature}`;
-try { jwt.verify(forged, secret); } catch (e) { console.log("edited payload ->", (e as Error).message); }
-```
-
-**SAY WHILE TYPING**
-
-*Attack two: the interesting one. I am a user, and I want to be admin. I create my own payload, with role admin, and encode it as base sixty-four URL. I build a new token from the original header, my forged payload, and the original signature. Then I ask the server to verify it, with the real secret. Will it believe me?*
-
-**ASK THE ROOM** *I changed the role from user to admin inside the token. Will the server accept it?* Wait.
-
-**TYPE chunk 6**
-
-```ts
-const noneHeader = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url");
-const noneToken = `${noneHeader}.${forgedPayload}.`;
-try { jwt.verify(noneToken, secret, { algorithms: ["HS256"] }); } catch (e) { console.log("alg none      ->", (e as Error).message); }
-```
-
-**SAY WHILE TYPING**
-
-*Attack three, a famous one. The header of a token says which algorithm signed it. An attacker writes: algorithm none, which means no signature at all, and sends the token with an empty signature. Some old libraries accepted this. I verify with an options object: algorithms, only HS two fifty-six allowed. The server decides which algorithm to accept, not the token.*
-
-**TYPE chunk 7**
-
-```ts
-const old = jwt.sign({ sub: "42" }, secret, { expiresIn: -10 });
-try { jwt.verify(old, secret); } catch (e) { console.log("expired       ->", (e as Error).message); }
-```
-
-**SAY WHILE TYPING**
-
-*Attack four: not an attack, only time. I sign a token that expired ten seconds ago, with a negative expiry. This simulates a token that is too old. I verify it.*
-
-**RUN**
-
-```
-npx tsx jwt-lab.ts
-```
-
-**YOU SEE** (the token and times will differ)
-
-```
-token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk1MDk5NjUyLCJleHAiOjE3OTUxMDA1NTJ9.YKHM-VDkSeL4nYwequIDhfKmQ7s5wZNr-siYbpEU8p8
-
-header   : { alg: 'HS256', typ: 'JWT' }
-payload  : { sub: '42', role: 'user', iat: 1795099652, exp: 1795100552 }
-signature: YKHM-VDkSeL4nYwequIDhfKmQ7s5wZNr-siYbpEU8p8 (bytes, not JSON)
-
-verify with the right secret: { sub: '42', role: 'user', iat: 1795099652, exp: 1795100552 }
-wrong secret   -> invalid signature
-edited payload -> invalid signature
-alg none      -> jwt signature is required
-expired       -> jwt expired
-```
-
-**EXPLAIN THE RESULT**
-
-*The token: three parts. The header says algorithm H S two fifty-six. The payload shows my data, sub and role, and two I did not write: iat, issued at, and exp, expires at, both as times in seconds. I read all of that with no secret. Anyone can. That is the pinned sentence: signed is not encrypted. Never put a password, or anything secret, in a token.*
-
-*The right secret: verify returns the payload. The wrong secret: invalid signature.*
-
-*The edited payload, my attempt to become admin: invalid signature. The signature was calculated from the header and the original payload, with the secret. I changed the payload, so the signature no longer matches, and I cannot make a new one, because I do not have the secret. That is the whole security of a JWT.*
-
-*The none algorithm: rejected, because we only allow H S two fifty-six. The expired token: rejected, jwt expired.*
-
-*Four ways to attack, four rejections. And the one thing that would break everything: if the secret leaks, anyone can sign any token. That is why JWT secret must be real, long, and kept out of the repository.*
-
----
-
-## Demo 3 · The guard
-
-**GOAL:** *Show `requireAuth` deciding, for six different requests.*
-
-**VS CODE** Create `guard.ts`.
-
-**THE FINISHED FILE `guard.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
-
-```ts
-import express, { type NextFunction, type Request, type Response } from "express";
-import jwt from "jsonwebtoken";
-
-const secret = "demo-secret-demo-secret-demo-secret";
-const app = express();
-
-function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const header = req.get("authorization") ?? "";
-  const [scheme, token] = header.split(" ");
-  if (scheme !== "Bearer" || !token) return void res.status(401).json({ error: "missing token" });
-  try {
-    const claims = jwt.verify(token, secret, { algorithms: ["HS256"] }) as jwt.JwtPayload;
-    (req as Request & { userId?: string }).userId = claims.sub;
-    next();
-  } catch {
-    res.status(401).json({ error: "invalid or expired token" });
-  }
-}
-
-app.get("/public", (_req, res) => res.json({ hello: "anyone" }));
-app.get("/me", requireAuth, (req, res) => res.json({ userId: (req as Request & { userId?: string }).userId }));
-
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const call = async (label: string, headers: Record<string, string> = {}, path = "/me") => {
-    const res = await fetch(`http://localhost:${port}${path}`, { headers });
-    console.log(`${label.padEnd(18)} -> ${res.status} ${await res.text()}`);
-  };
-  const good = jwt.sign({ sub: "42" }, secret, { expiresIn: "15m" });
-  const expired = jwt.sign({ sub: "42" }, secret, { expiresIn: -5 });
-  await call("public route", {}, "/public");
-  await call("no header");
-  await call("good token", { Authorization: `Bearer ${good}` });
-  await call("expired token", { Authorization: `Bearer ${expired}` });
-  await call("garbage token", { Authorization: "Bearer abc.def.ghi" });
-  await call("wrong scheme", { Authorization: `Token ${good}` });
-  server.close();
-});
-```
-
-**TYPE chunk 1**
-
-```ts
-import express, { type NextFunction, type Request, type Response } from "express";
-import jwt from "jsonwebtoken";
-
-const secret = "demo-secret-demo-secret-demo-secret";
-const app = express();
-```
-
-**SAY WHILE TYPING**
-
-*Express and jsonwebtoken, and a secret for the demo. Same imports as the last two sessions put together.*
-
-**TYPE chunk 2**
-
-```ts
-function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const header = req.get("authorization") ?? "";
-  const [scheme, token] = header.split(" ");
-  if (scheme !== "Bearer" || !token) return void res.status(401).json({ error: "missing token" });
-```
-
-*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
-
-**SAY WHILE TYPING**
-
-*The guard is a middleware: the same shape we learned in session five, req, res, next. First step: read the Authorization header, with a default of an empty text. The convention is two words: Bearer, a space, and the token. I split on the space. If the first word is not Bearer, or there is no token, I answer four oh one, missing token, and stop. The word void before res only tells TypeScript that I do not care about the return value.*
-
-**TYPE chunk 3**
-
-```ts
-  try {
-    const claims = jwt.verify(token, secret, { algorithms: ["HS256"] }) as jwt.JwtPayload;
-    (req as Request & { userId?: string }).userId = claims.sub;
-    next();
-  } catch {
-    res.status(401).json({ error: "invalid or expired token" });
-  }
-}
-```
-
-**SAY WHILE TYPING**
-
-*Second step: verify the token, with the secret and the allowed algorithm. If it is good, I get the claims. I save the user id on the request, so later handlers know who is calling, and call next: pass the request on. The odd typing on the request line only tells TypeScript that the request may have a user id. If verify throws, for any reason, bad signature, expired, garbage, I answer four oh one. One answer for all the reasons: I do not tell the client which part failed.*
-
-**TYPE chunk 4**
-
-```ts
-app.get("/public", (_req, res) => res.json({ hello: "anyone" }));
-app.get("/me", requireAuth, (req, res) => res.json({ userId: (req as Request & { userId?: string }).userId }));
-```
-
-**SAY WHILE TYPING**
-
-*Two routes. A public one, with no guard. And slash me, with the guard placed before the handler: a route can take several functions, and they run in order. So the guard runs first, and the handler runs only if the guard called next.*
-
-**TYPE chunk 5**
-
-```ts
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const call = async (label: string, headers: Record<string, string> = {}, path = "/me") => {
-    const res = await fetch(`http://localhost:${port}${path}`, { headers });
-    console.log(`${label.padEnd(18)} -> ${res.status} ${await res.text()}`);
-  };
-```
-
-*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
-
-**SAY WHILE TYPING**
-
-*The script calls itself. A helper, call, takes a label, headers, and a path with a default of slash me. It prints the label, the status, and the answer. Pad end makes the labels line up.*
-
-**TYPE chunk 6**
-
-```ts
-  const good = jwt.sign({ sub: "42" }, secret, { expiresIn: "15m" });
-  const expired = jwt.sign({ sub: "42" }, secret, { expiresIn: -5 });
-  await call("public route", {}, "/public");
-  await call("no header");
-  await call("good token", { Authorization: `Bearer ${good}` });
-  await call("expired token", { Authorization: `Bearer ${expired}` });
-  await call("garbage token", { Authorization: "Bearer abc.def.ghi" });
-  await call("wrong scheme", { Authorization: `Token ${good}` });
-  server.close();
-});
-```
-
-**SAY WHILE TYPING**
-
-*Two tokens: a good one, and one that expired five seconds ago. And six calls. The public route. No header at all. The good token. The expired token. A garbage token, made of three random words with dots. And a good token, but with the wrong word, Token, instead of Bearer. Which of these six do you think the guard lets through?*
-
-**ASK THE ROOM** *Six requests. Which ones get through to the handler?* Wait.
-
-**RUN**
-
-```
-npx tsx guard.ts
+```bash
+npm run db:migrate
 ```
 
 **YOU SEE**
 
 ```
-public route       -> 200 {"hello":"anyone"}
-no header          -> 401 {"error":"missing token"}
-good token         -> 200 {"userId":"42"}
-expired token      -> 401 {"error":"invalid or expired token"}
-garbage token      -> 401 {"error":"invalid or expired token"}
-wrong scheme       -> 401 {"error":"missing token"}
+applied: 002_create_users.sql, 003_books_belong_to_users.sql
 ```
 
-**EXPLAIN THE RESULT**
+**SQL EDITOR**
 
-*Only two got through: the public route, and the good token. The good token reached the handler, and the handler knew the user id, forty-two, because the guard saved it on the request.*
+```sql
+SELECT name, applied_at FROM schema_migrations ORDER BY name;
+```
 
-*All four others: four oh one. Look at the messages: no header and wrong scheme say missing token. Expired and garbage say the same thing: invalid or expired. The client learns only that it is not allowed. An attacker learns nothing about why.*
+**YOU SEE** three rows, 001, 002 and 003.
 
-*A note about words. Four oh one is called unauthorized, but it means: I do not know who you are. Four oh three, forbidden, means: I know who you are, and you may not do this. In the presentation, ownership used four oh three, or four oh four, for somebody else's data.*
+*The ledger is the history of our database. Any of you, with an empty database or last week's one, runs the same command and arrives at the same shape.*
 
 ---
 
-## Demo 4 · The thief and the secret
+## Step 2 · Packages and a secret
 
-**GOAL:** *Summarize the model: a stolen token works until it expires, a leaked secret is a disaster. Make the consequences concrete, using the same code from demo 2.*
+**GOAL:** *Install the hashing and token libraries, and create the secret that signs tokens.*
 
-**VS CODE** Create `thief.ts`.
+**CONCEPT**
 
-**THE FINISHED FILE `thief.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+*Two libraries, chosen on purpose. Argon two hashes passwords: it is slow and uses a lot of memory on purpose, so guessing millions of passwords is expensive. JSON web token signs and checks tokens. And one new secret: the key that signs tokens. Anyone who has it can make a token for any user, so it is long, random, in dot env, and never committed.*
 
-```ts
-import jwt from "jsonwebtoken";
+**RUN**
 
-const realSecret = "the-real-secret-the-real-secret-1234";
-const aliceToken = jwt.sign({ sub: "alice", role: "user" }, realSecret, { expiresIn: "15m" });
-
-console.log("1. the thief steals Alice's token (from a log, a shared screen, a bad link)");
-console.log("   the server accepts it:", jwt.verify(aliceToken, realSecret));
-
-console.log("\n2. the thief does NOT know the secret and tries to forge a token");
-const guessed = jwt.sign({ sub: "alice", role: "admin" }, "a-guess");
-try {
-  jwt.verify(guessed, realSecret);
-} catch (e) {
-  console.log("   the server says:", (e as Error).message);
-}
-
-console.log("\n3. the secret LEAKS (it was committed to a public repository)");
-const leaked = realSecret;
-const forged = jwt.sign({ sub: "alice", role: "admin" }, leaked, { expiresIn: "30d" });
-console.log("   the server accepts a token nobody issued:", jwt.verify(forged, realSecret));
+```bash
+npm install -E argon2 jsonwebtoken
+npm install -E -D @types/jsonwebtoken
 ```
+
+**YOU SEE** a warning that `argon2` has an install script that was not run.
+
+**RUN**
+
+```bash
+npm install-scripts deny argon2
+```
+
+*New versions of npm do not run a package's install scripts unless you allow them, because install scripts are a favourite trick of malicious packages. Argon two's script would compile it from source. We do not need that: it ships ready-made binaries for Windows, Mac and Linux. So we deny it, and the decision is saved in package dot json.*
+
+**RUN** · make a secret.
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+*Thirty-two random bytes, written as sixty-four hex characters. Never a word, never your name.*
+
+**VS CODE** Paste it into `.env` as `JWT_SECRET=...` (projector paused). Add the shape to `.env.example`:
+
+```bash
+# 64 random hex characters. Make one with:
+# node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=replace-me-with-64-random-hex-characters
+```
+
+---
+
+## Step 3 · The credentials schema
+
+**GOAL:** *Check the email and password like any other input.*
+
+**VS CODE** Create `src/schemas/auth.schema.ts`.
+
 
 **TYPE chunk 1**
 
 ```ts
-import jwt from "jsonwebtoken";
+import { z } from "zod";
 
-const realSecret = "the-real-secret-the-real-secret-1234";
-const aliceToken = jwt.sign({ sub: "alice", role: "user" }, realSecret, { expiresIn: "15m" });
+// What a client sends to register or log in
+export const Credentials = z.object({
+  email: z.email("enter a valid email"),
+  password: z.string().min(10, "use at least 10 characters"),
+});
+
+export type Credentials = z.infer<typeof Credentials>;
 ```
 
 **SAY WHILE TYPING**
 
-*Alice logs in, and the server signs her a token with the real secret. A fifteen-minute token. A thief is going to get involved now.*
+*Zod's own email check, not a home-made regular expression: email rules are famously tricky. And a password of at least ten characters. Length beats complexity: a long sentence is stronger than a short word with a symbol in it.*
 
-**TYPE chunk 2**
+---
+
+## Step 4 · Repositories with an owner
+
+**GOAL:** *The book contract takes a user, and a new repository stores users.*
+
+**CONCEPT**
+
+*Authorization means: what may this user do? The strongest place to enforce "you only see your own books" is the query itself. If the user id is a required argument of every repository method, no future route can forget it: the compiler will not let it.*
+
+**VS CODE** Replace `src/repositories/book.repository.ts` with:
+
+
+**TYPE chunk 1**
 
 ```ts
-console.log("1. the thief steals Alice's token (from a log, a shared screen, a bad link)");
-console.log("   the server accepts it:", jwt.verify(aliceToken, realSecret));
-```
+import type { NewBook, Page } from "../schemas/book.schema.js";
 
-**SAY WHILE TYPING**
+// The shape of one book, as the API returns it.
+export interface Book {
+  id: number;
+  title: string;
+  author: string;
+  slug: string;
+}
 
-*Scenario one: the thief gets a copy of the token. Maybe it appeared in a log, or a screenshot. The server has no way to know who is holding it. It checks the signature, the signature is valid, and it accepts it. A token is like a key: whoever holds it, gets in. That is why tokens are short-lived, and why we use HTTPS, and why we never log them.*
-
-**TYPE chunk 3**
-
-```ts
-console.log("\n2. the thief does NOT know the secret and tries to forge a token");
-const guessed = jwt.sign({ sub: "alice", role: "admin" }, "a-guess");
-try {
-  jwt.verify(guessed, realSecret);
-} catch (e) {
-  console.log("   the server says:", (e as Error).message);
+// The repository layer: the only part of the program that knows where books
+// are kept. Every method takes the user: a query cannot forget whose books it reads.
+export interface BookRepository {
+  list(userId: number, page: Page): Promise<Book[]>;
+  get(userId: number, id: number): Promise<Book | undefined>;
+  create(userId: number, input: NewBook): Promise<Book>;
 }
 ```
 
 **SAY WHILE TYPING**
 
-*Scenario two: the thief wants more than a stolen token. They want to create their own, as an admin. They do not know the secret, so they sign with a guess. The server verifies with the real secret.*
+*Every method now starts with the user id. Read it as: list this user's books, get this user's book number seven, create a book for this user.*
 
-**TYPE chunk 4**
+**RUN** `npm run typecheck`
 
-```ts
-console.log("\n3. the secret LEAKS (it was committed to a public repository)");
-const leaked = realSecret;
-const forged = jwt.sign({ sub: "alice", role: "admin" }, leaked, { expiresIn: "30d" });
-console.log("   the server accepts a token nobody issued:", jwt.verify(forged, realSecret));
-```
-
-**SAY WHILE TYPING**
-
-*Scenario three: the disaster. The secret was committed to a public repository, and the thief reads it. Now the thief can sign anything: any user, any role, and a thirty-day expiry. And the server's verify says it is genuine, because it is: it was signed with the real secret. A leaked secret means every token ever issued, and every token the thief can make, is trusted. The only fix is to change the secret, which logs everybody out.*
-
-**RUN**
+**YOU SEE** nine errors, among them:
 
 ```
-npx tsx thief.ts
-```
-
-**YOU SEE** (times will differ)
-
-```
-1. the thief steals Alice's token (from a log, a shared screen, a bad link)
-   the server accepts it: { sub: 'alice', role: 'user', iat: 1795100213, exp: 1795101113 }
-
-2. the thief does NOT know the secret and tries to forge a token
-   the server says: invalid signature
-
-3. the secret LEAKS (it was committed to a public repository)
-   the server accepts a token nobody issued: { sub: 'alice', role: 'admin', iat: 1795100213, exp: 1797692213 }
+src/repositories/book.pg-repository.ts(16,18): error TS2339: Property 'limit' does not exist on type 'Number'.
+src/repositories/book.pg-repository.ts(40,18): error TS2339: Property 'author' does not exist on type 'number'.
+src/services/book.service.ts(9,20): error TS2554: Expected 2 arguments, but got 1.
 ```
 
 **EXPLAIN THE RESULT**
 
-*Three scenarios, three lessons. A stolen token works until it expires, so keep them short and keep them out of logs. A forged token fails without the secret, which is the strength of the design. And a leaked secret ends the game, which is why the application in the presentation refuses to start without a real JWT secret, and why it is never committed.*
+*The to-do list again: the Postgres repository and the service. Now look for what is missing. Get, in the repository, says async get of id. The compiler is happy with it: the first argument is a number, and it is now called id. But it is the user id. That query would look up the book whose id equals my user id, with no owner check at all. The compiler checks types, not meaning. This is exactly the kind of bug the session 9 tests are for.*
 
-*That is the picture to take home. The signature is the lock. The secret is the key to the lock. The token is a ticket. Protect the key, keep tickets short, and always use HTTPS.*
+**VS CODE** In `src/repositories/book.pg-repository.ts`, change the three methods:
+
+```ts
+  return {
+    async list(userId, { limit, offset }) {
+      const { rows } = await pool.query<Book>(
+        `${SELECT_BOOKS} WHERE b.user_id = $1 ORDER BY b.id LIMIT $2 OFFSET $3`,
+        [userId, limit, offset],
+      );
+      return rows;
+    },
+
+    async get(userId, id) {
+      const { rows } = await pool.query<Book>(
+        `${SELECT_BOOKS} WHERE b.id = $1 AND b.user_id = $2`,
+        [id, userId],
+      );
+      return rows[0];
+    },
+
+```
+
+*List and get take the user first. Every query has user id in its where clause, as a parameter. A book that exists but belongs to someone else simply is not found. Read the get query aloud: the book with this id, and this owner.*
+
+```ts
+    async create(userId, input) {
+          `INSERT INTO books (title, slug, author_id, user_id)
+           VALUES ($1, $2, $3, $4)
+           RETURNING id`,
+          [input.title, input.slug, author.rows[0]!.id, userId], // RETURNING gives exactly one row
+```
+
+*Create takes the user, and the insert writes it into user id.* And the 409 message becomes `"you already have a book with that slug"`, because the slug is now unique per user.
+
+**VS CODE** Create `src/repositories/user.repository.ts`.
+
+
+**TYPE chunk 2**
+
+```ts
+// A user as the server sees it. The hash never leaves the server.
+export interface User {
+  id: number;
+  email: string;
+  passwordHash: string;
+}
+
+export interface UserRepository {
+  findByEmail(email: string): Promise<User | undefined>;
+  // undefined when the email is already registered
+  create(
+    email: string,
+    passwordHash: string,
+  ): Promise<{ id: number; email: string } | undefined>;
+}
+```
+
+**SAY WHILE TYPING**
+
+*A user, as the server sees it, with the hash. The contract: find by email, and create. Create returns only id and email, never the hash, and undefined when the email is taken. The type itself makes it hard to leak the hash: the create result does not have it.*
+
+**VS CODE** Create `src/repositories/user.pg-repository.ts`.
+
+
+**TYPE chunk 3**
+
+```ts
+import type pg from "pg";
+import { isUniqueViolation } from "../db/pool.js";
+import type { User, UserRepository } from "./user.repository.js";
+
+export function createPgUserRepository(pool: pg.Pool): UserRepository {
+  return {
+    async findByEmail(email) {
+      const { rows } = await pool.query<User>(
+        `SELECT id, email, password_hash AS "passwordHash"
+         FROM users
+         WHERE email = $1`,
+        [email],
+      );
+      return rows[0];
+    },
+```
+
+**SAY WHILE TYPING**
+
+*Find by email. In SQL the column is password underscore hash, in TypeScript it is password hash in camel case. As, with the name in double quotes, renames it in the query, so the row matches our User type.*
+
+**TYPE chunk 4**
+
+```ts
+    async create(email, passwordHash) {
+      try {
+        const { rows } = await pool.query<{ id: number; email: string }>(
+          `INSERT INTO users (email, password_hash)
+           VALUES ($1, $2)
+           RETURNING id, email`,
+          [email, passwordHash],
+        );
+        return rows[0];
+      } catch (err) {
+        if (isUniqueViolation(err)) return undefined; // email taken
+        throw err;
+      }
+    },
+  };
+}
+```
+
+**SAY WHILE TYPING**
+
+*Create: insert, and return only id and email. Two people registering the same email at the same moment cannot both pass, because the database's unique rule decides, not our code. That is why we do not check "does this email exist" first: between the check and the insert, someone else could register it. We try, and translate the unique violation into undefined.*
 
 ---
 
-## After the demos
+## Step 5 · The auth service
 
-- [ ] Go back to the deck and show the homework and checkpoint slides. The words are at the end of the presentation script.
-- [ ] Remind students: `JWT_SECRET` goes in `.env`, and `.env` is in `.gitignore`.
+**GOAL:** *The rules of accounts: hashing, the login check, and tokens.*
+
+**CONCEPT**
+
+*Three rules. One: never store a password, store a hash. A hash cannot be turned back; at login we hash again and compare. Argon two adds a random salt, so two users with the same password get different hashes. Two: a failed login says as little as possible. "No such email" and "wrong password" give the same answer, or an attacker learns which emails have accounts. Three: after login, the client gets a token, signed with our secret. It is not encrypted: anyone can read it. The signature only proves we made it, and that nobody changed it.*
+
+**VS CODE** Create `src/services/auth.service.ts`.
+
+
+**TYPE chunk 1**
+
+```ts
+import argon2 from "argon2";
+import jwt from "jsonwebtoken";
+import { AppError } from "../errors.js";
+import type { UserRepository } from "../repositories/user.repository.js";
+import type { Credentials } from "../schemas/auth.schema.js";
+
+// A signed token that says "this is user 7", valid for one hour
+export function signToken(userId: number, secret: string): string {
+  return jwt.sign({}, secret, {
+    subject: String(userId),
+    expiresIn: "1h",
+    algorithm: "HS256",
+  });
+}
+```
+
+**SAY WHILE TYPING**
+
+*Sign token. The payload is empty except for the subject: the user id, as a string, because that is what the standard says. It expires in one hour. And the algorithm is named explicitly. There is nothing private in the token: just "user seven, until three o'clock".*
+
+**TYPE chunk 2**
+
+```ts
+// The user id inside a valid token. Throws for a bad or expired token.
+export function verifyToken(token: string, secret: string): number {
+  const payload = jwt.verify(token, secret, { algorithms: ["HS256"] });
+  if (typeof payload === "string" || typeof payload.sub !== "string") {
+    throw new Error("unexpected payload");
+  }
+  return Number(payload.sub);
+}
+```
+
+**SAY WHILE TYPING**
+
+*Verify token. JWT verify checks the signature with our secret and checks the expiry. Look at the algorithms list: we accept only H S two five six. A token that claims another algorithm, including the infamous "none", is refused. If it passes, the payload's type is string or an object, so we narrow: it must be an object with a string subject. No "as" here: the token is untrusted until it is checked.*
+
+**TYPE chunk 3**
+
+```ts
+// The rules of accounts: hash on the way in, one vague error on a bad login
+export function createAuthService(users: UserRepository, secret: string) {
+  return {
+    async register({ email, password }: Credentials) {
+      const hash = await argon2.hash(password);
+      const user = await users.create(email, hash);
+      if (!user) throw new AppError(409, "that email is already registered");
+      return user; // id and email, never the hash
+    },
+```
+
+**SAY WHILE TYPING**
+
+*Register. Hash the password. Ask the repository to create the user. Undefined means the email is taken: four oh nine. Return what the repository returned: id and email.*
+
+**TYPE chunk 4**
+
+```ts
+    async login({ email, password }: Credentials) {
+      const user = await users.findByEmail(email);
+      const ok =
+        user !== undefined &&
+        (await argon2.verify(user.passwordHash, password));
+      if (!user || !ok) throw new AppError(401, "wrong email or password");
+      return signToken(user.id, secret);
+    },
+  };
+}
+
+export type AuthService = ReturnType<typeof createAuthService>;
+```
+
+**SAY WHILE TYPING**
+
+*Login. Find the user. Verify: the stored hash first, the typed password second. Then one condition for both failures: no user, or a wrong password, the same four oh one with the same message. Otherwise, a token. Notice this is pure application logic: no request, no response. A test can call it directly.*
+
+---
+
+## Step 6 · The book service
+
+**GOAL:** *Every book operation knows who is asking.*
+
+**VS CODE** Replace `src/services/book.service.ts` with:
+
+
+**TYPE chunk 1**
+
+```ts
+import { AppError } from "../errors.js";
+import type { BookRepository } from "../repositories/book.repository.js";
+import type { NewBook, Page } from "../schemas/book.schema.js";
+
+// The service layer: what the application does with books, with no HTTP in it.
+// Every call says which user is asking.
+export function createBookService(books: BookRepository) {
+  return {
+    list(userId: number, page: Page) {
+      return books.list(userId, page);
+    },
+
+    // Someone else's book and a missing book look the same: 404
+    async get(userId: number, id: number) {
+      const book = await books.get(userId, id);
+      if (!book) throw new AppError(404, "book not found");
+      return book;
+    },
+
+    create(userId: number, input: NewBook) {
+      return books.create(userId, input);
+    },
+  };
+}
+
+export type BookService = ReturnType<typeof createBookService>;
+```
+
+**SAY WHILE TYPING**
+
+*Each method takes the user id and passes it down. Look at the comment on get: someone else's book and a missing book look the same, four oh four. If we answered four oh three, forbidden, we would confirm that book number seven exists. Four oh four tells a stranger nothing.*
+
+---
+
+## Step 7 · The guard
+
+**GOAL:** *A middleware that lets a request through only with a valid token.*
+
+**CONCEPT**
+
+*Authentication is a middleware: it runs before the book routes, reads the Authorization header, and either rejects the request with four oh one, or attaches the user to the request and calls next. Everything after it can rely on knowing who is asking.*
+
+**VS CODE** Create `src/middleware/require-auth.ts`.
+
+
+**TYPE chunk 1**
+
+```ts
+import type { NextFunction, Request, Response } from "express";
+import { AppError } from "../errors.js";
+import { verifyToken } from "../services/auth.service.js";
+
+// Teach TypeScript that a request can carry the logged-in user
+declare global {
+  namespace Express {
+    interface Request {
+      user?: { id: number };
+    }
+  }
+}
+```
+
+**SAY WHILE TYPING**
+
+*Express's Request type has no user field, so we add one. Declare global opens Express's own type definitions and adds an optional user to every request. Optional, because before the guard there is no user.*
+
+**TYPE chunk 2**
+
+```ts
+// Middleware: no valid token, no entry
+export function requireAuth(secret: string) {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    const header = req.headers.authorization;
+    if (!header?.startsWith("Bearer ")) {
+      throw new AppError(401, "login required");
+    }
+    try {
+      req.user = { id: verifyToken(header.slice("Bearer ".length), secret) };
+    } catch {
+      throw new AppError(401, "invalid or expired token");
+    }
+    next();
+  };
+}
+```
+
+**SAY WHILE TYPING**
+
+*The guard is made by a function that takes the secret. The header must start with "Bearer" and a space; otherwise, four oh one, login required. Then verify. Any failure, a bad signature, an expired token, a strange payload, becomes the same four oh one: invalid or expired token. On success, the user goes onto the request, and next.*
+
+**TYPE chunk 3**
+
+```ts
+// For controllers behind requireAuth: the id of the logged-in user
+export function currentUserId(req: Request): number {
+  if (!req.user) throw new AppError(401, "login required");
+  return req.user.id;
+}
+```
+
+**SAY WHILE TYPING**
+
+*A helper for controllers. It returns the user id, or throws four oh one if somehow the guard did not run. It saves us from writing req dot user exclamation mark everywhere, which would be a promise nobody checks.*
+
+---
+
+## Step 8 · Controllers and routes
+
+**GOAL:** *HTTP endpoints for register and login, and the book controller passes the user down.*
+
+**VS CODE** Create `src/controllers/auth.controller.ts`.
+
+
+**TYPE chunk 1**
+
+```ts
+import type { Request, Response } from "express";
+import { z } from "zod";
+import { AppError } from "../errors.js";
+import { Credentials } from "../schemas/auth.schema.js";
+import type { AuthService } from "../services/auth.service.js";
+
+export function createAuthController(service: AuthService) {
+  return {
+    // POST /api/auth/register
+    async register(req: Request, res: Response) {
+      const parsed = Credentials.safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(
+          400,
+          "invalid input",
+          z.flattenError(parsed.error).fieldErrors,
+        );
+      }
+      res.status(201).json(await service.register(parsed.data));
+    },
+```
+
+**SAY WHILE TYPING**
+
+*Register: validate the credentials, four hundred with field messages if they are wrong, then two hundred and one with the id and email.*
+
+**TYPE chunk 2**
+
+```ts
+    // POST /api/auth/login
+    async login(req: Request, res: Response) {
+      const parsed = Credentials.safeParse(req.body);
+      if (!parsed.success) throw new AppError(400, "invalid input");
+      res.json({ token: await service.login(parsed.data) });
+    },
+  };
+}
+
+export type AuthController = ReturnType<typeof createAuthController>;
+```
+
+**SAY WHILE TYPING**
+
+*Login: validate, but without field details: at login we do not explain anything we do not have to. Then the token, in a JSON object.*
+
+**VS CODE** In `src/controllers/book.controller.ts`, add the import and pass the user to the three service calls:
+
+```ts
+import { currentUserId } from "../middleware/require-auth.js";
+```
+
+```ts
+      res.json(await service.list(currentUserId(req), page.data));
+```
+
+```ts
+      res.json(await service.get(currentUserId(req), id.data));
+```
+
+```ts
+      const book = await service.create(currentUserId(req), parsed.data);
+```
+
+**VS CODE** Create `src/routes/auth.routes.ts`.
+
+
+**TYPE chunk 3**
+
+```ts
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
+import type { AuthController } from "../controllers/auth.controller.js";
+
+// Mounted at /api/auth
+export function authRoutes(controller: AuthController): Router {
+  const router = Router();
+
+  // Ten login attempts per fifteen minutes, per client
+  const loginLimiter = rateLimit({
+    windowMs: 15 * 60_000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many login attempts, try again later" },
+  });
+
+  router.post("/register", controller.register);
+  router.post("/login", loginLimiter, controller.login);
+  return router;
+}
+```
+
+**SAY WHILE TYPING**
+
+*Login gets its own limiter, much stricter than the rest of the API: ten attempts per fifteen minutes. Argon two makes each guess slow on our side; this limit makes guessing slow from the attacker's side. Notice it is added to one route only, as an extra middleware between the path and the controller.*
+
+---
+
+## Step 9 · Wire it, and try it
+
+**GOAL:** *Connect the new layers, protect the book routes, and attack our own API.*
+
+**VS CODE** Replace `src/app.ts` with:
+
+
+**TYPE chunk 1**
+
+```ts
+import cors from "cors";
+import express from "express";
+import { rateLimit } from "express-rate-limit";
+import { createAuthController } from "./controllers/auth.controller.js";
+import { createBookController } from "./controllers/book.controller.js";
+import { errorHandler, notFound } from "./middleware/error-handler.js";
+import { logger } from "./middleware/logger.js";
+import { requireAuth } from "./middleware/require-auth.js";
+import type { BookRepository } from "./repositories/book.repository.js";
+import type { UserRepository } from "./repositories/user.repository.js";
+import { authRoutes } from "./routes/auth.routes.js";
+import { bookRoutes } from "./routes/book.routes.js";
+import { createAuthService } from "./services/auth.service.js";
+import { createBookService } from "./services/book.service.js";
+
+interface AppOptions {
+  books: BookRepository;
+  users: UserRepository;
+  secret: string; // signs and verifies tokens
+  corsOrigin?: string; // the one page allowed to call us from a browser
+}
+
+// Wires the layers: repository -> service -> controller -> routes.
+// It never calls listen, so tests can use it without opening a port.
+export function createApp({ books, users, secret, corsOrigin }: AppOptions) {
+```
+
+**SAY WHILE TYPING**
+
+*Create app now needs the user repository and the secret too. It does not read the secret from the environment itself: it is given one. Tests will give it a fake.*
+
+**TYPE chunk 2**
+
+```ts
+  const app = express();
+
+  app.use(logger);
+  app.use(cors({ origin: corsOrigin ?? false }));
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: 100,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      message: { error: "Too many requests, try again in a minute" },
+    }),
+  );
+  app.use(express.json({ limit: "10kb" }));
+
+  app.get("/api/health", (_req, res) => {
+    res.status(200).json({ status: "ok", message: "API is running" });
+  });
+```
+
+*Unchanged: the same protections, in the same order.*
+
+**TYPE chunk 3**
+
+```ts
+  const authController = createAuthController(createAuthService(users, secret));
+  const bookController = createBookController(createBookService(books));
+
+  app.use("/api/auth", authRoutes(authController));
+  app.use("/api/books", requireAuth(secret), bookRoutes(bookController));
+
+  app.use(notFound);
+  app.use(errorHandler); // always last
+
+  return app;
+}
+```
+
+**SAY WHILE TYPING**
+
+*Two chains now, built the same way. The auth routes are public: you cannot require a login to log in. The book routes get the guard in front: every request to slash api slash books passes require auth first. One line protects all of them, including routes we add next year.*
+
+**VS CODE** Replace `src/index.ts` with:
+
+
+**TYPE chunk 4**
+
+```ts
+import { createApp } from "./app.js";
+import { createPool } from "./db/pool.js";
+import { createPgBookRepository } from "./repositories/book.pg-repository.js";
+import { createPgUserRepository } from "./repositories/user.pg-repository.js";
+
+const secret = process.env.JWT_SECRET; // string | undefined
+if (!secret || secret.length < 32) {
+  console.error(
+    "JWT_SECRET is missing or too short. Add it to .env (see .env.example).",
+  );
+  process.exit(1);
+}
+
+// The only file that decides where the data really lives.
+const pool = createPool();
+const app = createApp({
+  books: createPgBookRepository(pool),
+  users: createPgUserRepository(pool),
+  secret,
+  corsOrigin: process.env.CORS_ORIGIN,
+});
+
+const PORT = Number(process.env.PORT) || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
+```
+
+**SAY WHILE TYPING**
+
+*Process dot env dot JWT secret is a string or undefined, and the compiler insists we handle undefined. We stop at startup if it is missing or shorter than thirty-two characters. A server that signs tokens with an empty secret is worse than a server that does not start. After the check, TypeScript knows secret is a string.*
+
+**RUN** `npm run typecheck`
+
+**YOU SEE**
+
+```
+tests/app.test.ts(9,23): error TS2739: Type '{ books: BookRepository; }' is missing the following properties from type 'AppOptions': users, secret
+```
+
+*The old test does not give create app a user repository or a secret. The compiler noticed before any test ran.*
+
+**VS CODE** In `tests/app.test.ts`, replace the top, down to the line that creates `app`, with:
+
+```ts
+import pg from "pg";
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import { createApp } from "../src/app.js";
+import { createPgBookRepository } from "../src/repositories/book.pg-repository.js";
+import { createPgUserRepository } from "../src/repositories/user.pg-repository.js";
+
+// These tests never reach a route that queries, and a pool only connects on
+// its first query. Session 9 replaces this with fake repositories.
+const pool = new pg.Pool();
+const app = createApp({
+  books: createPgBookRepository(pool),
+  users: createPgUserRepository(pool),
+  secret: "test-secret",
+});
+```
+
+**RUN** `npm run check`, then make sure `npm run dev` is running.
+
+**SEND** these, in order. For the token steps, use Auth → Bearer and paste the token.
+
+| # | Request | Body | Status | Response |
+|---|---|---|---|---|
+| 1 | `GET /api/books` (no token) | | 401 | `{"error":"login required"}` |
+| 2 | `POST /api/auth/register` | `{ "email": "nino@example.com", "password": "short" }` | 400 | `{"error":"invalid input","details":{"password":["use at least 10 characters"]}}` |
+| 3 | `POST /api/auth/register` | `{ "email": "nino@example.com", "password": "correct horse battery" }` | 201 | `{"id":1,"email":"nino@example.com"}` |
+| 4 | the same again | | 409 | `{"error":"that email is already registered"}` |
+| 5 | `POST /api/auth/login` | Nino's email, `"wrong password!!"` | 401 | `{"error":"wrong email or password"}` |
+| 6 | `POST /api/auth/login` | `"nobody@example.com"`, `"wrong password!!"` | 401 | `{"error":"wrong email or password"}` |
+| 7 | `POST /api/auth/login` | Nino's real credentials | 200 | `{"token":"eyJhbGciOiJIUzI1NiIs..."}` |
+| 8 | `POST /api/books` with Nino's token | `{ "title": "Dune", "author": "Frank Herbert", "slug": "dune" }` | 201 | the book |
+| 9 | `GET /api/books` with Nino's token | | 200 | `[` the Dune book `]` |
+
+**EXPLAIN THE RESULT** (after 5 and 6)
+
+*Requests five and six get the same answer, word for word. From outside, nobody can tell whether nino at example dot com has an account. That is the point.*
+
+**SQL EDITOR**
+
+```sql
+SELECT email, password_hash FROM users;
+```
+
+**YOU SEE** `nino@example.com | $argon2id$v=19$m=65536,t=3,p=4$...`
+
+*The hash says which algorithm made it, with its settings: sixty-four megabytes of memory, three passes. Then the salt, then the hash. The password itself is nowhere in our database.*
+
+**RUN** · read the token. Paste Nino's token in place of `TOKEN`:
+
+```bash
+node -e "for (const p of process.argv[1].split('.').slice(0, 2)) console.log(Buffer.from(p, 'base64url').toString())" TOKEN
+```
+
+**YOU SEE**
+
+```
+{"alg":"HS256","typ":"JWT"}
+{"iat":1795699224,"exp":1795702824,"sub":"1"}
+```
+
+*Anyone can read a token: no key needed. Issued at, expires one hour later, subject user one. That is why nothing private ever goes in a token.*
+
+**BREAK IT** · a tampered token. Add one letter at the end of Nino's token and send `GET /api/books`.
+
+**YOU SEE** `401` `{"error":"invalid or expired token"}`
+
+*Change one character, and the signature no longer matches. Without our secret, nobody can make a valid one.*
+
+**SEND** · a second user.
+
+| # | Request | Body | Status | Response |
+|---|---|---|---|---|
+| 10 | `POST /api/auth/register` | `{ "email": "luka@example.com", "password": "another long password" }` | 201 | `{"id":3,"email":"luka@example.com"}` |
+| 11 | `POST /api/auth/login` | Luka's credentials | 200 | a token |
+| 12 | `GET /api/books` with Luka's token | | 200 | `[]` |
+| 13 | `GET /api/books/<Nino's book id>` with Luka's token | | 404 | `{"error":"book not found"}` |
+| 14 | `POST /api/books` with Luka's token | the same Dune body | 201 | a new book, Luka's own |
+
+**EXPLAIN THE RESULT**
+
+*Luka is logged in: authentication passes. But he asks for Nino's book, and the query says "this id and this owner", so it finds nothing: four oh four. That is authorization, in the SQL. And Luka can have his own Dune with the same slug, because the rule is per user now. Why is Luka user three, not two? The duplicate registration in request four used id two, and a failed insert does not give its id back.*
+
+**ASK THE ROOM** *What would happen if `get` in the repository forgot `AND b.user_id = $2`?* (Luka would read Nino's book. Every test with one user would still pass. Session 9 writes the test with two.)
+
+**RUN**
+
+```bash
+git add .
+git commit -m "Books API: accounts, tokens, ownership"
+```
+
+---
+
+## After the build
+
+- Say: *your homework: a users table as a new migration, register and login, the guard on every route that touches user data, and ownership in every query. Check it the way we just did: with two users.*
+- Finished copy: `docs/lecture-scripts/labs/session-08/books-api`.
+- Go back to the deck for the homework slides.
 
 ## If it goes wrong
 
-| Problem | What to do |
-|---|---|
-| `argon2` fails to install | It needs a prebuilt binary or build tools. Say *"Use the version from the repository. For the demo, I will show it on my computer."* |
-| `jwt expired` appears in demo 2 before the end | That is the planned last line. Only an unplanned one means your clock is off. |
-| Token output is different from the slide | Tokens contain the current time. They differ every run. Only the shape matters. |
-| `Property 'userId' does not exist` | In demo 3, keep the `as Request & { userId?: string }` casts. They are only for TypeScript. |
-| You blank | *"Let me read the next point from my notes."* |
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `JWT_SECRET is missing or too short` | not in `.env`, or shorter than 32 characters | generate one (Step 2) |
+| `migration 003_books_belong_to_users.sql failed` | the constraint name differs (`books_slug_key`) | check the name in Neon (Tables → books → Indexes); fix 003 before it ever ran |
+| `Cannot find module 'argon2'` or a native build error | the install script was approved and failed, or a partial install | `npm install-scripts deny argon2`, delete `node_modules`, `npm install` |
+| every protected request gives 401 | the header is not `Bearer <token>`, or the token expired (one hour) | Auth → Bearer in Thunder Client; log in again |
+| login always 401 | `argon2.verify` arguments swapped | the stored hash first, the typed password second |
+| one user sees another's books | a query without `user_id` | every book query has `AND b.user_id = $n` |

@@ -3,7 +3,7 @@
 Word-for-word scripts for each session, split into **two parts** so that explaining and typing are never mixed.
 
 - **Part 1 · Presentation.** You only explain. You show the slides, and where a slide has code, you explain what the code does, line by line. You type nothing.
-- **Part 2 · Coding session.** You do this after the presentation. It is **not** a retyping of the slides. It is a set of small **live demonstrations** (a timeline, a raw HTTP request, a rejected token, a test going red) that show the topic in action. You type, but **you never type in silence**: the code comes in small chunks, and every chunk has italic words to say while you type it.
+- **Part 2 · Coding session.** You do this after the presentation. It is **not** a retyping of the slides. In sessions 1 to 4 it is a set of small **live demonstrations** (a timeline, a raw HTTP request, a stream). From session 5 to 9 it is **one real project built live: the Books API**, started from the template [express-ts-template](https://github.com/GeorgeShani/express-ts-template), in four layers (routes, controllers, services, repositories), on PostgreSQL hosted on Neon, with migrations, accounts and tests. Every step opens with a **CONCEPT** block: the backend idea behind the code. You type, but **you never type in silence**: the code comes in small chunks, and every chunk has italic words to say while you type it.
 
 Both parts follow the deck in `presentations/sessions/` and the playbook in `docs/nodejs-workshops-EN.md`, which stay the source of truth. If a slide changes, the script changes with it.
 
@@ -33,7 +33,7 @@ Both parts follow the deck in `presentations/sessions/` and the playbook in `doc
 - **EXPLAIN THE CODE** (Part 1) is the line-by-line explanation of code that is on a slide. The code is repeated in the script so you can read along.
 - **DEEP DIVE · CORE** is a deeper explanation of a topic. Say it. **DEEP DIVE · IF TIME** is an even deeper layer: say it only if you are on schedule, and drop it when you are behind.
 - **IF A STUDENT ASKS** is a ready answer to a common question. Read it only if somebody asks. Each Part 1 ends with a list of these.
-- **VS CODE**, **TYPE chunk N**, **RUN**, **YOU SEE**, **DO** (Part 2) tell you what to do in the editor and the terminal, what to type, and what should appear.
+- **CONCEPT**, **VS CODE**, **TYPE chunk N**, **RUN**, **SEND** (Thunder Client), **SQL EDITOR** (Neon), **YOU SEE**, **BREAK IT** (a mistake on purpose, then undone) (Part 2) tell you what to do in the editor and the terminal, what to type, and what should appear.
 - **SAY WHILE TYPING** (Part 2) is what to say *while the code of that chunk appears on the screen*. **EXPLAIN THE RESULT** is what to say after the output appears. **ASK THE ROOM** is a question that makes students predict before you run.
 
 Spoken numbers and symbols are written as words (for example "dollar one" for `$1`) so you can read them aloud without tripping.
@@ -41,7 +41,7 @@ Spoken numbers and symbols are written as words (for example "dollar one" for `$
 ## Before every session
 
 1. `cd presentations` and `node scripts/run.mjs dev N` (N is the session number). Open the address it prints and press **F** for full screen.
-2. For the coding session: VS Code on the session folder, with a large font. The finished demo files are in `docs/lecture-scripts/labs/session-0N` if you get lost.
+2. For the coding session: VS Code with a large font. Sessions 1 to 4: the finished demo files are in `docs/lecture-scripts/labs/session-0N`. Sessions 5 to 9: the Books API as it is at the end of that session is in `docs/lecture-scripts/labs/session-0N/books-api`; each session starts from the previous one's copy.
 3. Join the voice channel, test the screen share, and keep the text channel open.
 
 ## Rules for nerves
@@ -53,4 +53,6 @@ Spoken numbers and symbols are written as words (for example "dollar one" for `$
 
 ## About the demo files
 
-The files in `labs/` were run while the scripts were written, and the outputs in the scripts are what they printed (times and hashes differ on your computer). Exception: session 7 talks to your own PostgreSQL server, which was not available here. Its SQL and behaviours were checked with PGlite instead (`labs/session-07/checked-with-pglite`), so run those three files once before the session.
+The files in `labs/` were run while the scripts were written, and the outputs in the scripts are what they printed (times, ids and hashes differ on your computer). The Books API (sessions 5 to 9) was type-checked, tested (`npm run check`: 35 tests in session 9) and driven over HTTP at every stage. Its database code was run against PostgreSQL 18 with the same `pg` package; Neon runs the same PostgreSQL, but was not used while writing, so run `npm run db:migrate` once against your own Neon project before session 7.
+
+Every code block in a Part 2 script from session 5 on is generated from the files in `labs/session-0N/books-api`, so the script and the finished project cannot disagree.

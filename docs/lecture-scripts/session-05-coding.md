@@ -8,619 +8,737 @@
 
 ## What this part is
 
-The presentation already explained the code on the slides (setup, `tsconfig`, the three files, `createApp({ store })`, writing one middleware, verbs and parameters, a compiler failure). **You do not retype that.** This part is different: **live demonstrations** that make the Express pipeline *visible*: which function runs first, who stops the request, what `req` really contains, and what the compiler catches before the program ever runs.
+From today until session 9 you build **one real project in front of the room: a Books API**. Every session adds a piece to the same code. Today you start it from your own template ([github.com/GeorgeShani/express-ts-template](https://github.com/GeorgeShani/express-ts-template)) and give it its shape: **four layers**, the ones from slides 25 to 27.
 
-**The rule of this part: never type in silence.** Code is typed in small **chunks**. Before each chunk, say what you are about to write and why. While you type, name every piece out loud. The italic text under each chunk is what to say **while your fingers are typing**.
+The point is not the books. The point is the **backend ideas** behind each file: a contract between layers, persistence, status codes, middleware order, and a compiler that checks the borders. Every step starts with a **CONCEPT** block: say it before you type, so the code has a reason.
+
+**The rule of this part: never type in silence.** Code is typed in small **chunks**. The italic text under each chunk is what to say **while your fingers are typing**.
 
 | You see | It means |
 |---|---|
-| **GOAL** | The one thing this demo proves. Say it before you type. |
+| **GOAL** | The one thing this step adds. Say it first. |
+| **CONCEPT** | The backend idea behind the step. Say it before you type. |
 | **TYPE chunk N** | Code to type, one small piece at a time. Type it, do not paste it. |
 | **SAY WHILE TYPING** | Italic words for that chunk. Say them as the code appears. |
-| **RUN** | The command to run. |
+| **RUN** | A command to run in the VS Code terminal. |
+| **SEND** | A request to send from Thunder Client. |
 | **YOU SEE** | What should appear. |
 | **EXPLAIN THE RESULT** | What to say after the output appears. |
+| **BREAK IT** | A mistake made on purpose, to show what happens. Undo it after. |
 | **ASK THE ROOM** | A question that makes students predict before you run. |
 | **IF A STUDENT ASKS** | A ready answer. |
 
-**Time.** Each demo takes 5 to 9 minutes. Do the **core** ones.
+**Time.** About 60 minutes. Steps 1 to 8 are the core. The **BREAK IT** blocks are the first thing to drop when you are behind.
+
+**The finished project** is in `docs/lecture-scripts/labs/session-05/books-api`. Every code block below is copied from those files. If you get lost, open the same file there.
 
 ## Before the coding session
 
-- [ ] VS Code open on a new empty folder called `session-05-demos`. In its terminal: `npm init -y`, then `npm pkg set type=module`, then `npm install express`, then `npm install -D typescript tsx @types/express @types/node`.
-- [ ] A `tsconfig.json` with `strict` on (the one from the presentation; the finished copy is in `docs/lecture-scripts/labs/session-05`).
-- [ ] These demos start their own server on a free port and call it themselves with `fetch`, so you need no second terminal.
-- [ ] The finished copies are in `docs/lecture-scripts/labs/session-05` if you get lost.
+- [ ] Node 24 or newer: `node -v`.
+- [ ] VS Code with the **Thunder Client** extension. Font size large enough for the back row.
+- [ ] An empty folder for the project, for example `Desktop\workshop`. Open its terminal in VS Code.
+- [ ] Two terminal tabs in VS Code: one for `npm run dev`, one for other commands.
+- [ ] Notifications off. No other project open.
 
-## The demos
+## The build
 
-| # | Demo | Proves | Core |
+| # | Step | Backend idea | Core |
 |---|---|---|---|
-| 1 | What Express puts on `req` | `params`, `query`, and `body` are built for you, and `req.body` needs a middleware | yes |
-| 2 | The chain, made visible | Middleware runs in order, and any one can stop the request | yes |
-| 3 | The order trap | The first matching route wins | yes |
-| 4 | The compiler as a safety net | Three bugs found before the program runs | yes |
+| 1 | Start from the template | what a project skeleton gives you, and why `app.ts` does not listen | yes |
+| 2 | The repository contract | an interface is an agreement between layers | yes |
+| 3 | The file repository | persistence, and the compiler at the border | yes |
+| 4 | The service | where the rules of the application will live | yes |
+| 5 | The controller | HTTP in, HTTP out, and status codes | yes |
+| 6 | The routes | URLs as resources, and the Router | yes |
+| 7 | The logger, and wiring it together | middleware order, and passing dependencies in | yes |
+| 8 | Try it, and keep the tests green | data that survives a restart, and `npm run check` | yes |
 
 ---
 
-## Demo 1 · What Express puts on `req`
+## Step 1 · Start from the template
 
-**GOAL:** *Last session we built `req.body` by hand. Show what Express gives us instead, and that `req.body` does not exist until a middleware builds it.*
+**GOAL:** *We start a real project, the same way you will start yours: from a template that already runs.*
 
-**VS CODE** Create `inspect.ts`.
+**CONCEPT**
 
-**THE FINISHED FILE `inspect.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+*A backend project is more than one file. It needs a way to run while you develop, a way to check types, a way to test, and a way to build for production. Setting that up by hand takes an hour and is easy to get wrong, so I keep it in a template. Today we start from it, and we spend a few minutes reading what it gives us, because you will use the same thing for your own project.*
 
-```ts
-import express from "express";
+**RUN**
 
-const app = express();
-app.use(express.json());
-
-app.post("/books/:id", (req, res) => {
-  res.json({
-    "req.method": req.method,
-    "req.path": req.path,
-    "req.params": req.params,
-    "req.query": req.query,
-    "req.body": req.body,
-    "typeof req.body.pages": typeof req.body.pages,
-    "req.get('content-type')": req.get("content-type"),
-  });
-});
-
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const res = await fetch(`http://localhost:${port}/books/42?limit=5&tag=a&tag=b`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title: "Dune", pages: 412 }),
-  });
-  console.log(JSON.stringify(await res.json(), null, 2));
-  server.close();
-});
+```bash
+git clone https://github.com/GeorgeShani/express-ts-template books-api
+cd books-api
+Remove-Item -Recurse -Force .git
+git init
+npm install
+copy .env.example .env
+code .
 ```
+
+*I clone the template into a folder called books API. Then I delete its Git history and start a new one: this is a new project, not a copy of mine. Npm install downloads the dependencies listed in package dot json. And I copy the example environment file to a real one. The example is committed, the real one never is.*
+
+**VS CODE** Open `package.json` and point at the scripts.
+
+**SAY**
+
+*Look at the scripts, because they are how you will work every day. Dev runs the server with tsx in watch mode: every time I save, it restarts. Notice the env file flag: it loads our dot env file, so the port and later the database address come from there. Typecheck runs the compiler and checks every file, without running anything. Test runs Vitest. Build compiles to plain JavaScript in a dist folder, and start runs that build, which is how a server runs in production. And check runs typecheck, tests and build together. That is the one command to run before every push.*
+
+*Look also at the versions: they have no little hat in front. Every version is pinned exactly, so the project installs the same way on my laptop, on yours, and on a server next year.*
+
+**VS CODE** Open `tsconfig.json`.
+
+**SAY**
+
+*Three lines in the compiler settings matter today. Strict is on: no silent any, and undefined is taken seriously. No unchecked indexed access: when you read the first item of an array, the compiler reminds you it might not exist. And module node next: Node's own rules for modules. One consequence you will see all day: in imports between our own files, we write dot j s at the end, even though the file is dot t s. That is the name the file will have after the build.*
+
+**VS CODE** Open `src/app.ts`, then `src/index.ts`.
+
+**SAY**
+
+*The template already has the most important structural idea of today. App dot t s builds the Express app and exports it. It never calls listen. Index dot t s imports the app and calls listen. Why split such a small thing in two? Because a test wants the app without a running server and without a port. You will see that pay off in session nine.*
+
+**RUN**
+
+```bash
+npm run dev
+```
+
+**SEND** `GET http://localhost:3000/api/health`
+
+**YOU SEE**
+
+```
+Server running at http://localhost:3000
+```
+
+```json
+{ "status": "ok", "message": "API is running" }
+```
+
+**EXPLAIN THE RESULT**
+
+*A health route is the first thing every API should have. It does no work, so when it answers, you know the process is alive and listening. Hosting platforms call exactly this kind of route to decide if your server is up.*
+
+**RUN** (second terminal)
+
+```bash
+npm run check
+```
+
+**YOU SEE** the typecheck passing silently, `Tests  3 passed (3)`, and the build finishing.
+
+*And the template's own tests pass. We start green, and we will keep it green.*
+
+---
+
+## Step 2 · The repository contract
+
+**GOAL:** *Write down what a book is, and what the storage must be able to do.*
+
+**CONCEPT**
+
+*Before any HTTP, we decide the shape of the data and the contract of the storage. This is the bottom layer, the repository. The rest of the program will talk to this contract, never to a file or a database directly. Today the books live in a JSON file. In session seven they move to PostgreSQL. If everything above talks only to the contract, that move changes one file.*
+
+**VS CODE** Create `src/repositories/book.repository.ts`.
+
 
 **TYPE chunk 1**
 
 ```ts
-import express from "express";
+// The shape of one book, as the API returns it.
+export interface Book {
+  id: number;
+  title: string;
+  author: string;
+}
 
-const app = express();
-app.use(express.json());
+// What a client sends to create a book: everything except the id.
+export interface NewBook {
+  title: string;
+  author: string;
+}
 ```
 
 **SAY WHILE TYPING**
 
-*I import express and create an app. The next line is a middleware, and it is the star of this demo. Express dot json reads the request body, which is a stream, and waits for all of it, like the read JSON helper we wrote by hand last time. If the content type says JSON, it parses it. Then it stores the result in req dot body. It is exactly the function we wrote in session four, packaged.*
+*Two shapes, and the difference matters. A book, as the API returns it, has an id. What a client sends to create one has no id, because the client does not choose ids: the server does. If clients chose ids, two of them could choose the same one. So: one interface for what we give back, one for what we accept.*
 
 **TYPE chunk 2**
 
 ```ts
-app.post("/books/:id", (req, res) => {
-  res.json({
-    "req.method": req.method,
-    "req.path": req.path,
-    "req.params": req.params,
-    "req.query": req.query,
-    "req.body": req.body,
-    "typeof req.body.pages": typeof req.body.pages,
-    "req.get('content-type')": req.get("content-type"),
-  });
-});
+// The repository layer: the only part of the program that knows where books
+// are kept. Services talk to this interface, never to a file or a database.
+export interface BookRepository {
+  list(): Promise<Book[]>;
+  get(id: number): Promise<Book | undefined>;
+  create(input: NewBook): Promise<Book>;
+}
 ```
 
 **SAY WHILE TYPING**
 
-*One route: POST on slash books slash colon id. The colon in front of id makes it a parameter: a part of the path that can be anything. The handler answers with JSON, and the keys of my object are the expressions themselves, so the output explains itself.*
+*Now the contract. Three methods: list all, get one by id, create one. Every method returns a promise, because storage is slow: a file, a database, a network. Get returns a book or undefined, so whoever calls it is forced by the compiler to handle the missing case. And create takes a new book and promises back a full book, with its id.*
 
-*Req dot method and req dot path, as before. Req dot params holds the parameter from the path. Req dot query is the query string already parsed. Req dot body is the parsed JSON. I also print the type of pages inside the body, and req dot get, which reads a header case-insensitively.*
+**ASK THE ROOM** *Why does `get` say `Book | undefined` instead of just `Book`?* (Because asking for book 99 is normal. The type makes the caller deal with it.)
+
+---
+
+## Step 3 · The file repository
+
+**GOAL:** *The first real implementation of the contract: books kept in a JSON file.*
+
+**CONCEPT**
+
+*Persistence means the data survives when the process stops. A variable in memory dies with the server; a file on disk does not. This is the same read-all, write-all store from session three, now promising to satisfy our contract. And because we wrote colon book repository on the function, the compiler will check that promise.*
+
+**VS CODE** Create `src/repositories/book.file-repository.ts`.
+
+
+**TYPE chunk 1**
+
+```ts
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import type { Book, BookRepository } from "./book.repository.js";
+
+// Keeps the books in one JSON file (session 3).
+export function createFileBookRepository(file: string): BookRepository {
+```
+
+**SAY WHILE TYPING**
+
+*The file system functions, the promise versions. Path, to build folder names. And the types: notice import type. These are only types, they disappear when the code runs, and saying so is clearer for the reader and the tools. The function takes a file path and returns a book repository. That return type is the promise to the rest of the program.*
+
+**TYPE chunk 2**
+
+```ts
+  async function readAll(): Promise<Book[]> {
+    try {
+      return JSON.parse(await readFile(file, "utf8"));
+    } catch (err) {
+      if (err instanceof Error && "code" in err && err.code === "ENOENT") {
+        return []; // no file yet: no books yet
+      }
+      throw err;
+    }
+  }
+
+  async function writeAll(books: Book[]): Promise<void> {
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify(books, null, 2));
+  }
+```
+
+**SAY WHILE TYPING**
+
+*Two private helpers. Read all reads the file and parses it. If the file does not exist yet, that is not an error: it just means no books yet, so we return an empty list. The code for "file not found" is E N O E N T. Any other error, like a broken file, we throw, because hiding it would be worse.*
+
+*Write all makes sure the folder exists, then writes the whole list back, indented so a human can read it. Notice: these two helpers are not returned. Nobody outside this file can call them. Only the three methods of the contract are public.*
 
 **TYPE chunk 3**
 
 ```ts
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const res = await fetch(`http://localhost:${port}/books/42?limit=5&tag=a&tag=b`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title: "Dune", pages: 412 }),
-  });
-  console.log(JSON.stringify(await res.json(), null, 2));
-  server.close();
-});
+  return {
+    async list() {
+      return readAll();
+    },
+
+    async get(id) {
+      const books = await readAll();
+      return books.find((book) => book.id === id);
+    },
+
+    async create(input) {
+      const books = await readAll();
+      const id = Math.max(0, ...books.map((book) => book.id)) + 1;
+      const book = { id, ...input };
+      books.push(book);
+      await writeAll(books);
+      return book;
+    },
+  };
+}
 ```
 
 **SAY WHILE TYPING**
 
-*So I do not need a second terminal, the script calls itself. App dot listen with port zero means: pick any free port. When the server is ready, I read which port it got, from server dot address. The as clause tells TypeScript what shape I expect. Then fetch sends a POST to book forty-two, with a query of limit five and the tag twice, a JSON header, and a JSON body with a title and a number of pages. I print the answer, and close the server.*
+*The three methods. List reads everything. Get reads everything and finds the one with that id; find returns undefined if there is none, which matches the contract. Create reads everything, computes the next id as the biggest id plus one, builds the book with the dot dot dot spread, adds it, writes the file, and returns the new book. Notice that I did not write any types on id or input: the compiler takes them from the contract.*
+
+**BREAK IT** · *tsx runs it, tsc checks it.* Create `src/oops.ts`:
+
+```ts
+import { createFileBookRepository } from "./repositories/book.file-repository.js";
+
+const books = createFileBookRepository("oops.json");
+await books.create(42);
+const book = await books.get(1);
+console.log(book.title);
+```
+
+*Two bugs. I pass the number forty-two where a book is expected. And I read the title of something that may be undefined.*
 
 **RUN**
 
-```
-npx tsx inspect.ts
+```bash
+npx tsx src/oops.ts
 ```
 
 **YOU SEE**
 
 ```
-{
-  "req.method": "POST",
-  "req.path": "/books/42",
-  "req.params": {
-    "id": "42"
-  },
-  "req.query": {
-    "limit": "5",
-    "tag": [
-      "a",
-      "b"
-    ]
-  },
-  "req.body": {
-    "title": "Dune",
-    "pages": 412
-  },
-  "typeof req.body.pages": "number",
-  "req.get('content-type')": "application/json"
-}
+undefined
+```
+
+*Tsx ran it without a word. It even wrote a broken book into oops dot json: an object with an id and nothing else. The types were simply removed and the code ran.*
+
+**RUN**
+
+```bash
+npm run typecheck
+```
+
+**YOU SEE**
+
+```
+src/oops.ts(4,20): error TS2345: Argument of type 'number' is not assignable to parameter of type 'NewBook'.
+src/oops.ts(6,13): error TS18048: 'book' is possibly 'undefined'.
 ```
 
 **EXPLAIN THE RESULT**
 
-*Everything we parsed by hand in session four is just there. Params has id as the text forty-two. Remember: a parameter is always a string. Query has limit as a string, and the repeated tag became a list. Express handled that, which our hand-built object could not. The body is a real object, and pages kept its type, number, because JSON carries numbers.*
+*The compiler found both, with the line and the column, before anything ran. That is the job split: tsx runs, tsc checks. On a backend, these bugs would have been a corrupted file and a crash on the first request. Delete oops dot t s and oops dot json.*
 
-**ASK THE ROOM** *What do you think req dot body contains if I delete the express dot json line?* Wait. Then do it.
-
-**VS CODE** Create `nobody.ts` (a small copy).
-
-**TYPE**
-
-```ts
-import express from "express";
-
-const app = express();
-// app.use(express.json());   // <- try it with this line on, then off
-
-app.post("/books", (req, res) => {
-  console.log("req.body is:", req.body);
-  res.json({ receivedBody: req.body ?? null });
-});
-
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const res = await fetch(`http://localhost:${port}/books`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title: "Dune" }),
-  });
-  console.log("answer:", await res.json());
-  server.close();
-});
-```
-
-**SAY WHILE TYPING**
-
-*Same idea, smaller. The middleware line is commented out with two slashes. The route prints req dot body, and answers with it, or null if it is empty, using the two question marks. The script calls itself with a JSON body, like before.*
-
-**RUN** (first with the middleware line commented out, then remove the two slashes and run again)
-
-```
-npx tsx nobody.ts
-```
-
-**YOU SEE** first
-
-```
-req.body is: undefined
-answer: { receivedBody: null }
-```
-
-and then, with the line active:
-
-```
-req.body is: { title: 'Dune' }
-answer: { receivedBody: { title: 'Dune' } }
-```
-
-**EXPLAIN THE RESULT**
-
-*Without the middleware, req dot body is undefined. The client sent a body, the server received it, but nobody read it. That is the pinned sentence: there is no req dot body, somebody has to build it. With one line, it exists. And if you ever see "cannot read properties of undefined" on req dot body, this is the first thing to check.*
+**IF A STUDENT ASKS** *"What happens if I forget the `.js` in an import?"* *Try it: npm run typecheck says "Cannot find module './book.repository'". Under Node's module rules the compiler looks for the file by its final name, which ends in dot j s.*
 
 ---
 
-## Demo 2 · The chain, made visible
+## Step 4 · The service
 
-**GOAL:** *Make the middleware chain visible: order, `next()`, and a middleware that stops the request.*
+**GOAL:** *A middle layer that holds what the application does with books, with no HTTP in it.*
 
-**VS CODE** Create `chain.ts`.
+**CONCEPT**
 
-**THE FINISHED FILE `chain.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
+*Today this layer looks useless: every method just passes the call down. That is honest, and it will not last. Next session the service decides that a missing book is an error. In session eight it decides that you only see your own books. Those are rules of the application, and they should not live in the HTTP code, because they are true whether the request came from a browser, a test, or a script. The service is where they will go.*
 
-```ts
-import express, { type NextFunction, type Request, type Response } from "express";
+**VS CODE** Create `src/services/book.service.ts`.
 
-const app = express();
-
-function step(name: string) {
-  return (req: Request, _res: Response, next: NextFunction) => {
-    console.log(`  -> ${name} (${req.method} ${req.path})`);
-    next();
-  };
-}
-
-app.use(step("A: logger"));
-app.use(step("B: pretend auth"));
-
-app.get("/blocked", (_req, res) => {
-  console.log("  -> handler for /blocked");
-  res.status(403).json({ error: "stopped here" });
-});
-
-app.use((req, res, next) => {
-  if (req.query.stop === "yes") {
-    console.log("  -> C: I will NOT call next()");
-    res.status(401).json({ error: "C stopped the chain" });
-    return;
-  }
-  next();
-});
-
-app.get("/hello", (_req, res) => {
-  console.log("  -> handler for /hello");
-  res.json({ message: "hello" });
-});
-
-app.use((_req, res) => {
-  console.log("  -> the 404 at the end");
-  res.status(404).json({ error: "no such route" });
-});
-
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const get = async (path: string) => {
-    console.log(`GET ${path}`);
-    const res = await fetch(`http://localhost:${port}${path}`);
-    console.log(`  <- ${res.status} ${JSON.stringify(await res.json())}\n`);
-  };
-  await get("/hello");
-  await get("/hello?stop=yes");
-  await get("/blocked");
-  await get("/nowhere");
-  server.close();
-});
-```
 
 **TYPE chunk 1**
 
 ```ts
-import express, { type NextFunction, type Request, type Response } from "express";
+import type {
+  BookRepository,
+  NewBook,
+} from "../repositories/book.repository.js";
 
-const app = express();
-
-function step(name: string) {
-  return (req: Request, _res: Response, next: NextFunction) => {
-    console.log(`  -> ${name} (${req.method} ${req.path})`);
-    next();
-  };
-}
+// The service layer: what the application does with books, with no HTTP in it.
+// Today it only passes calls through. The rules arrive in the next sessions.
+export function createBookService(books: BookRepository) {
 ```
 
 **SAY WHILE TYPING**
 
-*I import Express and three types, so TypeScript knows what req, res, and next are. Then a small factory: step takes a name and returns a middleware. A middleware is a function with three parameters: req, res, and next. Mine prints its name and the request, and then calls next. Next is the most important word today: it means, I am finished, pass the request to the next function in the chain. The underscore before res tells everyone I do not use it.*
+*The service imports only types from the layer below: the repository contract and the new book shape. Not the file repository. The service does not know there is a file. The function takes any book repository, and that is the whole trick: whoever builds the service decides which repository it gets.*
 
 **TYPE chunk 2**
 
 ```ts
-app.use(step("A: logger"));
-app.use(step("B: pretend auth"));
+  return {
+    list() {
+      return books.list();
+    },
+
+    get(id: number) {
+      return books.get(id);
+    },
+
+    create(input: NewBook) {
+      return books.create(input);
+    },
+  };
+}
+
+export type BookService = ReturnType<typeof createBookService>;
 ```
 
 **SAY WHILE TYPING**
 
-*App dot use registers a middleware for every request. I register two, in order: A, a logger, and B, a pretend authentication. The order I register is the order they run.*
+*Three methods, each one call down. The last line is new. Instead of writing an interface for the service by hand, I ask TypeScript: whatever create book service returns, call that type book service. The controller will use this name.*
+
+---
+
+## Step 5 · The controller
+
+**GOAL:** *The only layer that speaks HTTP: it reads the request, calls the service, and chooses the status code.*
+
+**CONCEPT**
+
+*A status code is part of your API's contract, as important as the body. Two hundred: here it is. Two hundred and one: I created something, and here is where it lives. Four hundred: your request is wrong. Four hundred and four: that thing does not exist. A client program decides what to do from that number alone, before it reads a word. The controller is the one place that decides it.*
+
+**VS CODE** Create `src/controllers/book.controller.ts`.
+
+
+**TYPE chunk 1**
+
+```ts
+import type { Request, Response } from "express";
+import type { BookService } from "../services/book.service.js";
+
+// The controller layer: turns HTTP into function calls and back.
+// It reads req, calls the service, and chooses the status code.
+export function createBookController(service: BookService) {
+  return {
+```
+
+**SAY WHILE TYPING**
+
+*The request and response types from Express, as types only. The controller gets a service, never a repository: it calls one layer down, never two.*
+
+**TYPE chunk 2**
+
+```ts
+    // GET /api/books and GET /api/books?limit=2
+    async list(req: Request, res: Response) {
+      const books = await service.list();
+      if (typeof req.query.limit !== "string") {
+        res.json(books);
+        return;
+      }
+      const limit = Number(req.query.limit);
+      if (!Number.isInteger(limit) || limit < 1) {
+        res
+          .status(400)
+          .json({ error: "limit must be a positive whole number" });
+        return;
+      }
+      res.json(books.slice(0, limit));
+    },
+```
+
+**SAY WHILE TYPING**
+
+*List. I get all the books from the service. Then the query string. Look at the check: type of req dot query dot limit is not string. Why not just read it? Because a client can send limit twice, and then it is a list, not a string. If there is no single limit, I return everything.*
+
+*If there is one, I convert it to a number and check it is a whole number above zero. Number of the word zero is NaN, not a number, and the check catches it. Four hundred, with a message that tells the client how to fix it. Notice the bare return after each response: answering does not stop the function, return does.*
+
+**BREAK IT** · Replace line 11 with `if (false) {` and line 15 with `const limit: number = req.query.limit;`, then run `npm run typecheck`.
+
+**YOU SEE**
+
+```
+src/controllers/book.controller.ts(15,13): error TS2322: Type 'string | (string | ParsedQs)[] | ParsedQs | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+```
+
+*Read that type aloud with me: a string, or a list, or a parsed object, or undefined. That is everything a query value can be. The compiler will not let me pretend it is a number. Undo both changes.*
 
 **TYPE chunk 3**
 
 ```ts
-app.get("/blocked", (_req, res) => {
-  console.log("  -> handler for /blocked");
-  res.status(403).json({ error: "stopped here" });
-});
+    // GET /api/books/7
+    async get(req: Request, res: Response) {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id)) {
+        res.status(400).json({ error: "id must be a whole number" });
+        return;
+      }
+      const book = await service.get(id);
+      if (!book) {
+        res.status(404).json({ error: "book not found" });
+        return;
+      }
+      res.json(book);
+    },
 ```
 
 **SAY WHILE TYPING**
 
-*A route. It answers requests for slash blocked, with status four oh three, and a small JSON. A route handler is also just a function in the chain. It does not call next, because it answers, so the chain stops here.*
+*Get one. The id in the URL is always text: slash books slash seven gives the string seven. I convert it and check it. A word like abc is a bad request, four hundred, not a missing book. Then I ask the service. Undefined means it does not exist: four hundred and four. Otherwise the book, with the default two hundred.*
 
 **TYPE chunk 4**
 
 ```ts
-app.use((req, res, next) => {
-  if (req.query.stop === "yes") {
-    console.log("  -> C: I will NOT call next()");
-    res.status(401).json({ error: "C stopped the chain" });
-    return;
-  }
-  next();
-});
-```
-
-**SAY WHILE TYPING**
-
-*A third middleware, C, that can stop a request. If the query has stop equals yes, it answers with status four oh one, and returns, and it does not call next. Otherwise it calls next. Remember: a middleware must do one of two things. Answer, or call next. If it does neither, the request hangs forever.*
-
-**TYPE chunk 5**
-
-```ts
-app.get("/hello", (_req, res) => {
-  console.log("  -> handler for /hello");
-  res.json({ message: "hello" });
-});
-
-app.use((_req, res) => {
-  console.log("  -> the 404 at the end");
-  res.status(404).json({ error: "no such route" });
-});
-```
-
-**SAY WHILE TYPING**
-
-*The normal route: slash hello. And at the very end, a middleware with no path: it catches every request that nobody answered, and replies with four oh four. Because it is last, it only runs if all the earlier ones passed the request on and no route matched.*
-
-**TYPE chunk 6**
-
-```ts
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const get = async (path: string) => {
-    console.log(`GET ${path}`);
-    const res = await fetch(`http://localhost:${port}${path}`);
-    console.log(`  <- ${res.status} ${JSON.stringify(await res.json())}\n`);
+    // POST /api/books with a JSON body
+    async create(req: Request, res: Response) {
+      const { title, author } = req.body ?? {};
+      if (typeof title !== "string" || typeof author !== "string") {
+        res.status(400).json({ error: "title and author are required" });
+        return;
+      }
+      const book = await service.create({ title, author });
+      res.status(201).location(`/api/books/${book.id}`).json(book);
+    },
   };
-  await get("/hello");
-  await get("/hello?stop=yes");
-  await get("/blocked");
-  await get("/nowhere");
-  server.close();
-});
-```
-
-**SAY WHILE TYPING**
-
-*The script calls itself with four requests: the normal one, one with stop equals yes, the blocked route, and a path that does not exist. For each, it prints the request, and the answer. Before I run it: for the second request, with stop equals yes, which middleware lines do you expect to see?*
-
-**ASK THE ROOM** *For the request with stop equals yes, which lines will print, and which will not?* Wait.
-
-**RUN**
-
-```
-npx tsx chain.ts
-```
-
-**YOU SEE**
-
-```
-GET /hello
-  -> A: logger (GET /hello)
-  -> B: pretend auth (GET /hello)
-  -> handler for /hello
-  <- 200 {"message":"hello"}
-
-GET /hello?stop=yes
-  -> A: logger (GET /hello)
-  -> B: pretend auth (GET /hello)
-  -> C: I will NOT call next()
-  <- 401 {"error":"C stopped the chain"}
-
-GET /blocked
-  -> A: logger (GET /blocked)
-  -> B: pretend auth (GET /blocked)
-  -> handler for /blocked
-  <- 403 {"error":"stopped here"}
-
-GET /nowhere
-  -> A: logger (GET /nowhere)
-  -> B: pretend auth (GET /nowhere)
-  -> the 404 at the end
-  <- 404 {"error":"no such route"}
-```
-
-**EXPLAIN THE RESULT**
-
-*Request one: A, then B, then the handler. In order, exactly as registered.*
-
-*Request two: A, B, and then C stops it. The handler for hello never ran. Nobody after C even saw the request. That is how authentication works: a middleware early in the chain stops requests without a valid token, and the handlers behind it never run.*
-
-*Request three: the blocked route answered itself, and C never ran, because the route is registered before C. The order of registration matters.*
-
-*Request four: no route matched, so the request fell all the way to the last middleware, which answered with four oh four.*
-
-*That is Express: a pipeline of functions. Each one can answer, or pass the request on.*
-
----
-
-## Demo 3 · The order trap
-
-**GOAL:** *Show that the first matching route wins, so specific routes must come before general ones.*
-
-**VS CODE** Create `order.ts`.
-
-**THE FINISHED FILE `order.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
-
-```ts
-import express from "express";
-
-const app = express();
-
-app.get("/books/:id", (req, res) => res.json({ matched: "/books/:id", id: req.params.id }));
-app.get("/books/latest", (_req, res) => res.json({ matched: "/books/latest" }));
-
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const res = await fetch(`http://localhost:${port}/books/latest`);
-  console.log("GET /books/latest ->", await res.json());
-  server.close();
-});
-```
-
-**TYPE chunk 1**
-
-```ts
-import express from "express";
-
-const app = express();
-
-app.get("/books/:id", (req, res) => res.json({ matched: "/books/:id", id: req.params.id }));
-app.get("/books/latest", (_req, res) => res.json({ matched: "/books/latest" }));
-```
-
-**SAY WHILE TYPING**
-
-*Two routes. The first has a parameter: slash books slash colon id, which matches any word after books. The second is a special path: slash books slash latest. I wrote the general one first, and the specific one second. Think about a request for slash books slash latest. Both routes match it. Which one will answer?*
-
-**ASK THE ROOM** *A request for slash books slash latest. Which of the two routes answers?* Wait.
-
-**TYPE chunk 2**
-
-```ts
-const server = app.listen(0, async () => {
-  const { port } = server.address() as { port: number };
-  const res = await fetch(`http://localhost:${port}/books/latest`);
-  console.log("GET /books/latest ->", await res.json());
-  server.close();
-});
-```
-
-*This chunk leaves a bracket open on purpose. The next chunk closes it. While you type, say: "I will finish this block in a moment."*
-
-**SAY WHILE TYPING**
-
-*Same self-calling pattern: start on a free port, call slash books slash latest, print the answer.*
-
-**RUN**
-
-```
-npx tsx order.ts
-```
-
-**YOU SEE**
-
-```
-GET /books/latest -> { matched: '/books/:id', id: 'latest' }
-```
-
-**EXPLAIN THE RESULT**
-
-*The general route won. The id parameter became the word latest, and my special route was never reached. Express goes through routes in the order they were registered, and the first one that matches answers.*
-
-*Now fix it: swap the two lines, so the specific route is first. Run it again.*
-
-**DO:** Swap the two `app.get` lines. Run again.
-
-**YOU SEE** `GET /books/latest -> { matched: '/books/latest' }`
-
-*Rule: specific before general. This is a very common real bug, and it gives no error. Just the wrong answer.*
-
----
-
-## Demo 4 · The compiler as a safety net
-
-**GOAL:** *Show three bugs that TypeScript finds before the program runs.*
-
-**VS CODE** Create `broken.ts`. (Make sure `tsconfig.json` has `"strict": true`.)
-
-**THE FINISHED FILE `broken.ts`.** This is where we are going. Keep it open in your notes. Do not read it aloud: the chunks below build it in order.
-
-```ts
-type Book = { id: number; title: string; pages?: number };
-
-function describe(book: Book): string {
-  return `${book.title} (${book.pages.toFixed(0)} pages)`;
 }
 
-const a: Book = { id: "1", title: "Dune" };
-console.log(describe(a), a.titel);
-```
-
-**TYPE chunk 1**
-
-```ts
-type Book = { id: number; title: string; pages?: number };
+export type BookController = ReturnType<typeof createBookController>;
 ```
 
 **SAY WHILE TYPING**
 
-*I declare a type, a description of a shape. A Book has an id that is a number, a title that is a string, and pages. The question mark after pages means: optional. A book may have no pages.*
+*Create. Req dot body is the parsed JSON, and its type is any, because no type system can know what a stranger sent. So I check by hand that title and author are strings. If not, four hundred. If yes, I build a clean object with only those two fields: anything else the client sent is dropped here. The answer is two hundred and one, created, with a Location header saying where the new book lives. This hand-written check is the weak spot of today; next session a schema replaces it.*
 
-**TYPE chunk 2**
+---
+
+## Step 6 · The routes
+
+**GOAL:** *Connect methods and URLs to controller functions.*
+
+**CONCEPT**
+
+*In REST, a URL names a thing, a resource, and the method says what to do with it. Slash books is the collection: GET reads it, POST adds to it. Slash books slash seven is one item. The routes file is just this table, written in code. No logic, no decisions.*
+
+**VS CODE** Create `src/routes/book.routes.ts`.
+
+
+**TYPE chunk 1**
 
 ```ts
-function describe(book: Book): string {
-  return `${book.title} (${book.pages.toFixed(0)} pages)`;
+import { Router } from "express";
+import type { BookController } from "../controllers/book.controller.js";
+
+// The routes layer: which method and URL go to which controller function.
+// Mounted at /api/books, so "/" here means /api/books.
+export function bookRoutes(controller: BookController): Router {
+  const router = Router();
+  router.get("/", controller.list);
+  router.get("/:id", controller.get);
+  router.post("/", controller.create);
+  return router;
 }
 ```
 
 **SAY WHILE TYPING**
 
-*A function that describes a book. It takes a Book, and returns a string. Inside, I call to fixed on book dot pages, to print the pages as a whole number. Think: is this safe, if pages is optional?*
+*A Router is a small Express app with its own routes, which we mount later at slash api slash books. So inside it, slash means the collection, and slash colon id means one book. The colon makes id a parameter: whatever is in that place of the URL lands in req dot params dot id. Each line connects one method and one path to one controller function. Read it as a table of contents of the API.*
+
+---
+
+## Step 7 · The logger, and wiring it together
+
+**GOAL:** *Our own middleware, and one function that assembles the layers.*
+
+**CONCEPT**
+
+*A middleware is a function that every request passes through on its way to a route. It can answer, or call next to pass the request on. The order of app dot use is the order of the pipeline. And assembling the layers in one place, by handing each one the layer below, has a name: dependency injection. It sounds big. It means: a piece does not create what it needs, it receives it.*
+
+**VS CODE** Create `src/middleware/logger.ts`.
+
+
+**TYPE chunk 1**
+
+```ts
+import type { NextFunction, Request, Response } from "express";
+
+// Logs every request once its response has been sent.
+export function logger(req: Request, res: Response, next: NextFunction) {
+  const start = performance.now();
+  res.on("finish", () => {
+    const ms = (performance.now() - start).toFixed(1);
+    console.log(
+      `${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms} ms)`,
+    );
+  });
+  next();
+}
+```
+
+**SAY WHILE TYPING**
+
+*Three parameters: the request, the response, and next. I note the time. Then I do not log right away: I ask the response to tell me when it is finished. Only then do I know the status code and how long it took. Then I call next. If I forgot next, the request would stop here forever.*
+
+**VS CODE** Replace `src/app.ts` with:
+
+
+**TYPE chunk 2**
+
+```ts
+import express from "express";
+import { createBookController } from "./controllers/book.controller.js";
+import { logger } from "./middleware/logger.js";
+import type { BookRepository } from "./repositories/book.repository.js";
+import { bookRoutes } from "./routes/book.routes.js";
+import { createBookService } from "./services/book.service.js";
+
+// Wires the layers: repository -> service -> controller -> routes.
+// It never calls listen, so tests can use it without opening a port.
+export function createApp({ books }: { books: BookRepository }) {
+```
+
+**SAY WHILE TYPING**
+
+*Create app takes the bottom layer, a book repository. Not a file path, not a database: a repository. Whoever calls create app decides where data lives.*
 
 **TYPE chunk 3**
 
 ```ts
-const a: Book = { id: "1", title: "Dune" };
-console.log(describe(a), a.titel);
+  const app = express();
+
+  app.use(logger);
+  app.use(express.json());
+
+  app.get("/api/health", (_req, res) => {
+    res.status(200).json({ status: "ok", message: "API is running" });
+  });
 ```
 
 **SAY WHILE TYPING**
 
-*Now I make a book, and I make two mistakes on purpose. The id is a text, with quotes, instead of a number. And in the print I misspell title as t i t e l. In plain JavaScript, none of this would complain. It would just print undefined.*
+*The pipeline, in order. The logger first, so it sees every request. Then express dot json, which reads the body and fills req dot body; it must come before any route that reads a body. Then the health route from the template.*
 
-**RUN** (no program runs: this only asks the compiler to check)
+**TYPE chunk 4**
+
+```ts
+
+  const bookController = createBookController(createBookService(books));
+  app.use("/api/books", bookRoutes(bookController));
+
+  // Nothing above answered: unknown route
+  app.use((_req, res) => {
+    res.status(404).json({ error: "Route not found" });
+  });
+
+  return app;
+}
+```
+
+**SAY WHILE TYPING**
+
+*This one line builds the chain from the bottom up: the repository goes into the service, the service into the controller. Then the routes, mounted at slash api slash books. Last, the catch-all: if nothing above answered, a JSON four hundred and four. It must be last, or it would answer before the real routes.*
+
+**VS CODE** Replace `src/index.ts` with:
+
+
+**TYPE chunk 5**
+
+```ts
+import path from "node:path";
+import { createApp } from "./app.js";
+import { createFileBookRepository } from "./repositories/book.file-repository.js";
+
+// The only file that decides where the data really lives.
+const file = path.join(import.meta.dirname, "..", "data", "books.json");
+const app = createApp({ books: createFileBookRepository(file) });
+
+const PORT = Number(process.env.PORT) || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
+```
+
+**SAY WHILE TYPING**
+
+*Index is the only file that decides where data really lives. The data file sits in a data folder next to src, built from this file's own folder. I create the file repository and give it to create app. The port comes from the environment, with three thousand as the default, because a hosting platform chooses the port, not you.*
+
+**VS CODE** Add one line to the end of `.gitignore`: `data/`. *The books file is data, not code. It does not go into Git.*
+
+**BREAK IT** · Move `app.use(logger);` down, just above the `// Nothing above answered` comment. Send `GET /api/books`, then `GET /api/nothing`.
+
+**YOU SEE** in the terminal only one line: `GET /api/nothing -> 404 (1.2 ms)`.
+
+*The books request was answered by the router before it reached the logger, so the logger never saw it. Only the request nobody answered got that far down. Order is the pipeline. Move it back to the top.*
+
+**BREAK IT** · Delete `next();` from the logger. Send `GET /api/health`.
+
+*Thunder Client spins and spins. No error, no log, nothing. The request is stuck in the logger, because nobody answered and nobody passed it on. The compiler cannot see this mistake: forgetting next is legal code. Put next back.*
+
+---
+
+## Step 8 · Try it, and keep the tests green
+
+**GOAL:** *Prove each layer works through HTTP, and that the data survives a restart.*
+
+**SEND** these, one by one, and read each status code aloud.
+
+| Request | Body | Status | Response |
+|---|---|---|---|
+| `GET /api/books` | | 200 | `[]` |
+| `POST /api/books` | `{ "title": "Dune", "author": "Frank Herbert" }` | 201 | `{"id":1,"title":"Dune","author":"Frank Herbert"}` |
+| `POST /api/books` | `{ "title": "Kindred", "author": "Octavia E. Butler" }` | 201 | `{"id":2,...}` |
+| `POST /api/books` | `{ "title": "Emma" }` | 400 | `{"error":"title and author are required"}` |
+| `GET /api/books/1` | | 200 | the Dune book |
+| `GET /api/books/99` | | 404 | `{"error":"book not found"}` |
+| `GET /api/books/abc` | | 400 | `{"error":"id must be a whole number"}` |
+| `GET /api/books?limit=1` | | 200 | only Dune |
+| `GET /api/books?limit=zero` | | 400 | `{"error":"limit must be a positive whole number"}` |
+
+**YOU SEE** in the dev terminal, one line per request, for example:
 
 ```
-npx tsc --noEmit
+POST /api/books -> 201 (15.4 ms)
+GET /api/books/99 -> 404 (1.9 ms)
+```
+
+**EXPLAIN THE RESULT**
+
+*Look at the difference between abc and ninety-nine. Both fail, but for different reasons. Abc is your mistake as a client: four hundred. Ninety-nine is a correct question about a book that does not exist: four hundred and four. A good API tells them apart.*
+
+**ASK THE ROOM** *I stop the server and start it again. What will `GET /api/books` show?*
+
+**RUN** `Ctrl+C`, then `npm run dev`, and send `GET /api/books` again.
+
+*Both books are still there. Open data slash books dot json: it is just the file. The data survived because it lives on disk, not in the process.*
+
+**RUN**
+
+```bash
+npm run check
 ```
 
 **YOU SEE**
 
 ```
-broken.ts(4,28): error TS18048: 'book.pages' is possibly 'undefined'.
-broken.ts(7,19): error TS2322: Type 'string' is not assignable to type 'number'.
-broken.ts(8,28): error TS2551: Property 'titel' does not exist on type 'Book'. Did you mean 'title'?
+tests/app.test.ts(4,8): error TS1192: Module '".../books-api/src/app"' has no default export.
 ```
 
-**EXPLAIN THE RESULT**
+*Something broke: the template's test still imports the old default export from app dot t s. The compiler found it for us. The test needs a repository too.*
 
-*Three errors, and nothing was run. Each says the file, the line, and the column.*
+**VS CODE** In `tests/app.test.ts`, replace the imports and the line that creates `app` with:
 
-*The first: book dot pages is possibly undefined. We said pages is optional, so calling to fixed on it could crash at runtime. TypeScript noticed. The fix: check first, or use a default.*
+```ts
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import { createApp } from "../src/app.js";
+import { createFileBookRepository } from "../src/repositories/book.file-repository.js";
 
-*The second: type string is not assignable to type number. My id was a text. In JavaScript this would silently live on, and break somewhere else, much later.*
+// A throwaway file, so the tests never touch data/books.json
+const file = path.join(tmpdir(), `books-test-${Date.now()}.json`);
+const app = createApp({ books: createFileBookRepository(file) });
+```
 
-*The third: property titel does not exist, did you mean title. A typo caught, with a suggestion.*
+*The test gets its own throwaway file in the system's temporary folder, so running the tests never touches our real data. Keep that rule in mind; session nine is built on it.*
 
-*This is the point of TypeScript. The same three bugs would have been found by a user, in production, at night. Now they are found by the compiler, in two seconds, before anybody runs anything.*
+**RUN** `npm run check` again.
 
-**IF A STUDENT ASKS** *"Does TypeScript run in production?"*
+**YOU SEE** typecheck silent, `Tests  3 passed (3)`, build done.
 
-*No. TypeScript is checked and then turned into plain JavaScript. Types disappear. They only exist to help us while writing. The tool tsx, which we use, strips the types and runs the code directly. And remember: types check our code, not the data from outside. A request body can still be anything. That is what session six, validation, is for.*
+**RUN**
+
+```bash
+git add .
+git commit -m "Books API: four layers, file repository"
+```
+
+*Commit. This is the state every student can clone after today.*
 
 ---
 
-## After the demos
+## After the build
 
-- [ ] Go back to the deck and show the homework and checkpoint slides. The words are at the end of the presentation script.
-- [ ] Delete the demo files; the project students build is the books API from the homework.
+- Say: *your homework is the same shape for your own subject: a repository interface, a file repository, a service, a controller, routes, and create app. Copy the structure, not the books.*
+- Point at the finished copy: `docs/lecture-scripts/labs/session-05/books-api`.
+- Go back to the deck for slides 29 to 31.
 
 ## If it goes wrong
 
-| Problem | What to do |
-|---|---|
-| `Cannot find module 'express'` | You forgot `npm install express`, or you are in the wrong folder. |
-| `tsx` is not recognized | Run it with `npx tsx`, or install it with `npm install -D tsx`. |
-| `Could not find a declaration file for module 'express'` | `npm install -D @types/express`. |
-| `EADDRINUSE` | These demos use port 0, so they pick a free port. If you changed it, change it back. |
-| The 403/404 order looks different | Check the order of your `app.use` and `app.get` lines. Order is the whole point. |
-| You blank | *"Let me read the next point from my notes."* |
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `Cannot find module './...'` | an import without `.js` | add `.js` to the import |
+| `req.body` is `undefined` | `express.json()` below the routes, or no `Content-Type: application/json` header | move it up; in Thunder Client choose Body → JSON |
+| the request spins forever | a middleware without `next()` | call `next()` |
+| `EADDRINUSE: address already in use :::3000` | an old server still running | close the other terminal, or change `PORT` in `.env` |
+| changes do not appear | `npm run dev` is not running, or crashed | read the dev terminal |
+| `npm run check` fails on `tests/app.test.ts` | the template test still imports `app` as a default export | Step 8 |
