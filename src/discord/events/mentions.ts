@@ -1,14 +1,14 @@
 import { ChannelType, type Message } from "discord.js";
-import { runTracked } from "../ai/tracked.ts";
-import { buildTutorInput, type ContextLine } from "../ai/prompts.ts";
-import { repoTools } from "../ai/tools.ts";
-import type { Ctx } from "../core/context.ts";
-import { parseRepoUrl, type RepoRef } from "../ai/github.ts";
-import { normalizeName } from "../server/names.ts";
-import { resolveSession } from "../workshop/sessions.ts";
-import { aiGate } from "./ai-gate.ts";
-import { e, emojiId } from "./emojis.ts";
-import { explainError, replyToMessage } from "./reply.ts";
+import { runTracked } from "../../ai/tracked.ts";
+import { buildTutorInput, type ContextLine } from "../../ai/prompts.ts";
+import { repoTools } from "../../ai/tools.ts";
+import type { Ctx } from "../../core/context.ts";
+import { parseRepoUrl, type RepoRef } from "../../ai/github.ts";
+import { normalizeName } from "../../server/names.ts";
+import { resolveSession } from "../../workshop/sessions.ts";
+import { aiGate } from "../shared/ai-gate.ts";
+import { e, emojiId } from "../shared/emojis.ts";
+import { explainError, replyToMessage } from "../shared/reply.ts";
 
 /**
  * Where Jessie answers: anywhere people can talk. That is every text channel, the text chat

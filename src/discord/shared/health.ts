@@ -1,6 +1,6 @@
 import { ChannelType, PermissionFlagsBits as P, type Guild } from "discord.js";
-import type { ServerConfig } from "../core/config.ts";
-import { normalizeName } from "../server/names.ts";
+import type { ServerConfig } from "../../core/config.ts";
+import { normalizeName } from "../../server/names.ts";
 
 /**
  * Start-up self-check. Jessie only has the permission to post because of her "Bot" role

@@ -6,18 +6,18 @@ import {
   type Guild,
   type ThreadChannel,
 } from "discord.js";
-import { aiEnabled } from "../ai/client.ts";
-import { buildTutorInput } from "../ai/prompts.ts";
-import { repoTools } from "../ai/tools.ts";
-import { runTracked } from "../ai/tracked.ts";
-import { badgeNameFor } from "../core/config.ts";
-import { findTextChannel, isInstructor, type Ctx } from "../core/context.ts";
-import { parseRepoUrl } from "../ai/github.ts";
-import { formatPending, pendingSubmissions, type Submission } from "../workshop/review.ts";
-import { normalizeName } from "../server/names.ts";
-import { resolveSession } from "../workshop/sessions.ts";
-import { e } from "./emojis.ts";
-import { splitMessage } from "./reply.ts";
+import { aiEnabled } from "../../ai/client.ts";
+import { buildTutorInput } from "../../ai/prompts.ts";
+import { repoTools } from "../../ai/tools.ts";
+import { runTracked } from "../../ai/tracked.ts";
+import { badgeNameFor } from "../../core/config.ts";
+import { findTextChannel, isInstructor, type Ctx } from "../../core/context.ts";
+import { parseRepoUrl } from "../../ai/github.ts";
+import { formatPending, pendingSubmissions, type Submission } from "../../workshop/review.ts";
+import { normalizeName } from "../../server/names.ts";
+import { resolveSession } from "../../workshop/sessions.ts";
+import { e } from "../shared/emojis.ts";
+import { splitMessage } from "../shared/reply.ts";
 
 type Interaction = ChatInputCommandInteraction<"cached">;
 const ephemeral = { flags: MessageFlags.Ephemeral } as const;

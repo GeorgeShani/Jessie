@@ -1,5 +1,5 @@
 import { REST, Routes } from "discord.js";
-import { EMOJI_KEYS, type EmojiKey, type ServerConfig } from "../core/config.ts";
+import { EMOJI_KEYS, type EmojiKey, type ServerConfig } from "../../core/config.ts";
 
 /** What Discord returns for an application emoji (the fields we use). */
 export type AppEmoji = { id: string; name: string; animated?: boolean };

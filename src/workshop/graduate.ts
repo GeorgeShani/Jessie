@@ -1,7 +1,7 @@
 import { DiscordAPIError, type Guild, type GuildMember } from "discord.js";
 import type { ServerConfig } from "../core/config.ts";
 import { notifyInstructor } from "../core/context.ts";
-import { e } from "../discord/emojis.ts";
+import { e } from "../discord/shared/emojis.ts";
 
 export type GraduateOutcome =
   | "granted" // the member just earned the Graduate role

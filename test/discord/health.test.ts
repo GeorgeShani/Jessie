@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ChannelType, Collection, PermissionFlagsBits as P, type Guild } from "discord.js";
 import { loadServerConfig } from "../../src/core/config.ts";
-import { selfCheck } from "../../src/discord/health.ts";
+import { selfCheck } from "../../src/discord/shared/health.ts";
 import { channelDisplayName } from "../../src/server/names.ts";
 
 const config = loadServerConfig();

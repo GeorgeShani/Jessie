@@ -10,7 +10,7 @@
  * DELETING A CHANNEL DELETES ITS MESSAGES AND POSTS — there is no undo.
  */
 import { env, loadServerConfig } from "../src/core/config.ts";
-import { createSetupClient, loginAndWaitUntilReady } from "../src/discord/client.ts";
+import { createSetupClient, loginAndWaitUntilReady } from "../src/discord/shared/client.ts";
 import { describePlan, planTeardown, runTeardown } from "../src/server/teardown.ts";
 import { decorateLine, summarize } from "../src/server/report.ts";
 

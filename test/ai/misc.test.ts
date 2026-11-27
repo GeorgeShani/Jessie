@@ -17,8 +17,8 @@ import {
   setEmojisForTest,
   stripUnknownCustomEmoji,
   FALLBACK,
-} from "../../src/discord/emojis.ts";
-import { splitMessage } from "../../src/discord/reply.ts";
+} from "../../src/discord/shared/emojis.ts";
+import { splitMessage } from "../../src/discord/shared/reply.ts";
 import { isReadablePath, parseRepoUrl } from "../../src/ai/github.ts";
 
 describe("config files", () => {

@@ -1,6 +1,6 @@
 import { generateText, isStepCount, type ToolSet } from "ai";
 import { env } from "../core/config.ts";
-import { renderShortcodes, stripUnknownCustomEmoji } from "../discord/emojis.ts";
+import { renderShortcodes, stripUnknownCustomEmoji } from "../discord/shared/emojis.ts";
 import type { Usage } from "../workshop/usage.ts";
 import { openai } from "./client.ts";
 import { systemPrompt, type Mode } from "./prompts.ts";

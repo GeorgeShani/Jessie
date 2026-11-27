@@ -13,7 +13,7 @@ import {
   isReplyToJessieAnswer,
   stripAddress,
   type ChainMessage,
-} from "../../src/discord/mentions.ts";
+} from "../../src/discord/events/mentions.ts";
 import { fakeGuild, fakeMember } from "../helpers/fakeGuild.ts";
 
 beforeAll(() => void (process.env.OPENAI_API_KEY ||= "test-key"));

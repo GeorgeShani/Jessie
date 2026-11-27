@@ -1,5 +1,5 @@
 import { PermissionFlagsBits, type Guild } from "discord.js";
-import type { AppEmoji } from "../discord/emojis.ts";
+import type { AppEmoji } from "../discord/shared/emojis.ts";
 
 /**
  * Jessie's emojis are APPLICATION emojis: only she can use them. Copying them into the server as

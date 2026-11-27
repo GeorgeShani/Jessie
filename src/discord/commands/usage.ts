@@ -1,9 +1,9 @@
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
-import { env } from "../core/config.ts";
-import { isInstructor, type Ctx } from "../core/context.ts";
-import { localDate } from "../workshop/sessions.ts";
-import { formatUsage, usageReport } from "../workshop/usage.ts";
-import { splitMessage } from "./reply.ts";
+import { env } from "../../core/config.ts";
+import { isInstructor, type Ctx } from "../../core/context.ts";
+import { localDate } from "../../workshop/sessions.ts";
+import { formatUsage, usageReport } from "../../workshop/usage.ts";
+import { splitMessage } from "../shared/reply.ts";
 
 /**
  * /usage — Instructor, private. AI requests and tokens per day, per feature and, for

@@ -12,7 +12,7 @@ import {
   emojiString,
   fetchApplicationEmojis,
   resolveEmojis,
-} from "../src/discord/emojis.ts";
+} from "../src/discord/shared/emojis.ts";
 
 async function main() {
   const rest = new REST({ version: "10" }).setToken(env.discordToken());

@@ -4,7 +4,7 @@ import { loadFaq, loadServerConfig } from "../../src/core/config.ts";
 import { openDb } from "../../src/core/db.ts";
 import { AiGuard } from "../../src/ai/guard.ts";
 import type { Ctx } from "../../src/core/context.ts";
-import { assignStudent, handleMemberAdd, sweepStudents } from "../../src/discord/members.ts";
+import { assignStudent, handleMemberAdd, sweepStudents } from "../../src/discord/events/members.ts";
 import { ensureServer } from "../../src/server/ensure.ts";
 import { fakeGuild, fakeMember } from "../helpers/fakeGuild.ts";
 

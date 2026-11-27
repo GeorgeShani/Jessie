@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { buildTutorInput, systemPrompt } from "../../src/ai/prompts.ts";
-import { commands } from "../../src/discord/commands.ts";
+import { commands } from "../../src/discord/commands/definitions.ts";
 
 const knowledge = join(import.meta.dir, "../../knowledge");
 

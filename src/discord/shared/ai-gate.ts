@@ -1,7 +1,7 @@
 import type { GuildMember } from "discord.js";
-import { aiEnabled } from "../ai/client.ts";
-import { type Ctx, isInstructor } from "../core/context.ts";
-import { localDate } from "../workshop/sessions.ts";
+import { aiEnabled } from "../../ai/client.ts";
+import { type Ctx, isInstructor } from "../../core/context.ts";
+import { localDate } from "../../workshop/sessions.ts";
 import { e } from "./emojis.ts";
 
 /**

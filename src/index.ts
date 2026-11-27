@@ -10,16 +10,16 @@ import { aiEnabled } from "./ai/client.ts";
 import { env, loadFaq, loadServerConfig, projectRoot } from "./core/config.ts";
 import { type Ctx, notifyInstructor } from "./core/context.ts";
 import { openDb } from "./core/db.ts";
-import { createBotClient } from "./discord/client.ts";
-import { commands } from "./discord/commands.ts";
-import { e, loadEmojis } from "./discord/emojis.ts";
-import { selfCheck } from "./discord/health.ts";
-import { handleInteraction } from "./discord/interactions.ts";
-import { handleMemberAdd, sweepStudents } from "./discord/members.ts";
-import { handleMention } from "./discord/mentions.ts";
-import { handleReactionAdd } from "./discord/reactions.ts";
-import { startKits } from "./discord/kits.ts";
-import { startReminders } from "./discord/reminders.ts";
+import { createBotClient } from "./discord/shared/client.ts";
+import { commands } from "./discord/commands/definitions.ts";
+import { e, loadEmojis } from "./discord/shared/emojis.ts";
+import { selfCheck } from "./discord/shared/health.ts";
+import { handleInteraction } from "./discord/commands/interactions.ts";
+import { handleMemberAdd, sweepStudents } from "./discord/events/members.ts";
+import { handleMention } from "./discord/events/mentions.ts";
+import { handleReactionAdd } from "./discord/events/reactions.ts";
+import { startKits } from "./discord/scheduled/kits.ts";
+import { startReminders } from "./discord/scheduled/reminders.ts";
 
 function gitSha(): string {
   try {

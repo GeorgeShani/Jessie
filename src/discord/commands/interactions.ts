@@ -4,17 +4,17 @@ import {
   type ChatInputCommandInteraction,
   type Interaction,
 } from "discord.js";
-import { awardBadge } from "../workshop/badges.ts";
-import { isInstructor, type Ctx } from "../core/context.ts";
-import { formatFaqPages } from "../workshop/faq.ts";
-import { announceGraduation } from "../workshop/graduate.ts";
+import { awardBadge } from "../../workshop/badges.ts";
+import { isInstructor, type Ctx } from "../../core/context.ts";
+import { formatFaqPages } from "../../workshop/faq.ts";
+import { announceGraduation } from "../../workshop/graduate.ts";
 import { handleAsk, handlePrecheck } from "./ai-interactions.ts";
-import { badgeFace, e } from "./emojis.ts";
+import { badgeFace, e } from "../shared/emojis.ts";
 import { handleInstructorTool } from "./instructor.ts";
-import { handleHomework, handleKit } from "./kits.ts";
+import { handleHomework, handleKit } from "../scheduled/kits.ts";
 import { handleDraftFeedback, handlePending } from "./review.ts";
 import { handleUsage } from "./usage.ts";
-import { explainError } from "./reply.ts";
+import { explainError } from "../shared/reply.ts";
 
 const ephemeral = { flags: MessageFlags.Ephemeral } as const;
 

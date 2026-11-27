@@ -5,11 +5,11 @@ import {
   type Message,
   type TextChannel,
 } from "discord.js";
-import { runTracked } from "../ai/tracked.ts";
-import { aiEnabled } from "../ai/client.ts";
-import { findTextChannel, isInstructor, type Ctx } from "../core/context.ts";
-import { e } from "./emojis.ts";
-import { splitMessage } from "./reply.ts";
+import { runTracked } from "../../ai/tracked.ts";
+import { aiEnabled } from "../../ai/client.ts";
+import { findTextChannel, isInstructor, type Ctx } from "../../core/context.ts";
+import { e } from "../shared/emojis.ts";
+import { splitMessage } from "../shared/reply.ts";
 
 type Interaction = ChatInputCommandInteraction<"cached">;
 

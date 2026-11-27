@@ -1,5 +1,5 @@
 import { DiscordAPIError, type Guild, type GuildMember } from "discord.js";
-import { isInstructor, type Ctx } from "../core/context.ts";
+import { isInstructor, type Ctx } from "../../core/context.ts";
 
 export type AssignResult = "added" | "has-role" | "skipped" | "no-role" | "forbidden";
 

@@ -8,7 +8,7 @@
  * Safe to run twice: the second run finds nothing left to rename.
  */
 import { env, loadServerConfig } from "../src/core/config.ts";
-import { createSetupClient, loginAndWaitUntilReady } from "../src/discord/client.ts";
+import { createSetupClient, loginAndWaitUntilReady } from "../src/discord/shared/client.ts";
 import { describeOutcomes, migrateRoles, renamesFor } from "../src/server/migrate.ts";
 import { decorateLine } from "../src/server/report.ts";
 

@@ -8,8 +8,8 @@
  * so channels and roles you add by hand survive.
  */
 import { env, loadServerConfig } from "../src/core/config.ts";
-import { createSetupClient, loginAndWaitUntilReady } from "../src/discord/client.ts";
-import { fetchApplicationEmojis, loadEmojis } from "../src/discord/emojis.ts";
+import { createSetupClient, loginAndWaitUntilReady } from "../src/discord/shared/client.ts";
+import { fetchApplicationEmojis, loadEmojis } from "../src/discord/shared/emojis.ts";
 import { ensureServerEmojis } from "../src/server/emoji-sync.ts";
 import { ensureServer } from "../src/server/ensure.ts";
 import { ensureInvite } from "../src/server/invite.ts";

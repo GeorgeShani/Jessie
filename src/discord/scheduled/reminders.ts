@@ -1,8 +1,8 @@
 import { EmbedBuilder, type Client } from "discord.js";
-import { env } from "../core/config.ts";
-import { findTextChannel, type Ctx } from "../core/context.ts";
-import { dueReminder, type ReminderKind } from "../workshop/sessions.ts";
-import { emojiUrl } from "./emojis.ts";
+import { env } from "../../core/config.ts";
+import { findTextChannel, type Ctx } from "../../core/context.ts";
+import { dueReminder, type ReminderKind } from "../../workshop/sessions.ts";
+import { emojiUrl } from "../shared/emojis.ts";
 
 const reminderTables: Record<ReminderKind, string> = {
   "day-before": "reminders_sent",

@@ -1,12 +1,12 @@
 import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
-import { runTracked } from "../ai/tracked.ts";
-import { buildTutorInput } from "../ai/prompts.ts";
-import { repoTools } from "../ai/tools.ts";
-import type { Ctx } from "../core/context.ts";
-import { parseRepoUrl } from "../ai/github.ts";
-import { aiGate } from "./ai-gate.ts";
-import { e } from "./emojis.ts";
-import { replyLong } from "./reply.ts";
+import { runTracked } from "../../ai/tracked.ts";
+import { buildTutorInput } from "../../ai/prompts.ts";
+import { repoTools } from "../../ai/tools.ts";
+import type { Ctx } from "../../core/context.ts";
+import { parseRepoUrl } from "../../ai/github.ts";
+import { aiGate } from "../shared/ai-gate.ts";
+import { e } from "../shared/emojis.ts";
+import { replyLong } from "../shared/reply.ts";
 
 type Interaction = ChatInputCommandInteraction<"cached">;
 

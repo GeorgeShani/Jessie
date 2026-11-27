@@ -6,12 +6,12 @@ import {
   type Client,
   type Guild,
 } from "discord.js";
-import { colorToInt, env } from "../core/config.ts";
-import { findTextChannel, isInstructor, type Ctx } from "../core/context.ts";
-import { kitEmbedData, loadKit } from "../workshop/kit.ts";
-import { normalizeName } from "../server/names.ts";
-import { dueKit } from "../workshop/sessions.ts";
-import { e, emojiUrl } from "./emojis.ts";
+import { colorToInt, env } from "../../core/config.ts";
+import { findTextChannel, isInstructor, type Ctx } from "../../core/context.ts";
+import { kitEmbedData, loadKit } from "../../workshop/kit.ts";
+import { normalizeName } from "../../server/names.ts";
+import { dueKit } from "../../workshop/sessions.ts";
+import { e, emojiUrl } from "../shared/emojis.ts";
 
 export type PostResult = "posted" | "no-kit" | "no-channel";
 

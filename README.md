@@ -57,7 +57,11 @@ knowledge/    persona.md and curriculum/session-1..10.md (what the AI knows)
 src/          index.ts (the bot) and:
   core/         config, database, shared context, constants
   workshop/     the course's rules: sessions, badges, graduation, kits, FAQ, homework review, recordings, AI usage
-  discord/      event and command handlers, replies, emojis, reminders
+  discord/      everything that talks to Discord:
+    shared/       the client, start-up self-check, emojis, long replies, the AI gate
+    commands/     slash-command definitions and their handlers
+    events/       new members, @mentions, ✅ reactions
+    scheduled/    session kits and reminders
   ai/           the agent, prompts, tools, cost guard, GitHub reader for the pre-check
   server/       building the Discord server: roles, channels, permissions, invites, teardown
 scripts/      command-line tools: setup.ts (server builder) · migrate.ts (badge-role renames) · teardown.ts · invite.ts · recording.ts · emojis.ts
