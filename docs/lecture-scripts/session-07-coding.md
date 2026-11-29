@@ -699,8 +699,12 @@ sent as a parameter: []
 
 ```bash
 git add .
-git commit -m "Books API: PostgreSQL on Neon, migrations, transactions"
+git commit -m "Session 07: PostgreSQL on Neon, migrations, transactions"
+git tag session-07
+git push origin main --tags
 ```
+
+*Commit, tag, push. Compare session six with session seven on GitHub: the file repository is gone, the pg repository and the migrations folder are new, and the controllers, the services and the routes did not change at all. That is the layers keeping their promise.*
 
 ---
 

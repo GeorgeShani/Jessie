@@ -742,10 +742,14 @@ Every error has the same shape: `{ "error": "message", "details": { "field": ["m
 ```bash
 npm run check
 git add .
-git commit -m "Books API: schemas, one error shape, CORS, rate limit"
+git commit -m "Session 06: schemas, one error shape, CORS, rate limit"
+git tag session-06
+git push origin main --tags
 ```
 
 **YOU SEE** the typecheck silent, `Tests  3 passed (3)`, the build done.
+
+*Commit, tag, push. Students who missed today can open the tag, and GitHub's compare view between session five and session six shows exactly what we added, file by file.*
 
 ---
 

@@ -66,16 +66,18 @@ The point is not the books. The point is the **backend ideas** behind each file:
 **RUN**
 
 ```bash
-git clone https://github.com/GeorgeShani/express-ts-template books-api
+cd Nodejs-Workshop-Sessions
+git clone --depth 1 https://github.com/GeorgeShani/express-ts-template books-api
 cd books-api
 Remove-Item -Recurse -Force .git
-git init
 npm install
 copy .env.example .env
 code .
 ```
 
-*I clone the template into a folder called books API. Then I delete its Git history and start a new one: this is a new project, not a copy of mine. Npm install downloads the dependencies listed in package dot json. And I copy the example environment file to a real one. The example is committed, the real one never is.*
+*I go into the repository that holds our code from sessions one to four, and I clone the template into a new folder there, called books API. Then I delete the template's Git history: this is a new project, not a copy of mine. And I do not run git init. The folder already sits inside a repository, so from now on its history is part of that one. A repository inside a repository is a trap: the outer one stops seeing the inner one's files. For your own project, which lives in its own repository, you would run git init at this point.*
+
+*Npm install downloads the dependencies listed in package dot json. And I copy the example environment file to a real one. The example is committed, the real one never is.*
 
 **VS CODE** Open `package.json` and point at the scripts.
 
@@ -719,10 +721,12 @@ const app = createApp({ books: createFileBookRepository(file) });
 
 ```bash
 git add .
-git commit -m "Books API: four layers, file repository"
+git commit -m "Session 05: four layers, file repository"
+git tag session-05
+git push origin main --tags
 ```
 
-*Commit. This is the state every student can clone after today.*
+*Commit, then a tag. The tag session five marks this exact state for good: whatever we change next week, anyone can open the code as it was tonight. Push sends both to GitHub. The README of the repository links every session's tag.*
 
 ---
 

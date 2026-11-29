@@ -916,8 +916,12 @@ node -e "for (const p of process.argv[1].split('.').slice(0, 2)) console.log(Buf
 
 ```bash
 git add .
-git commit -m "Books API: accounts, tokens, ownership"
+git commit -m "Session 08: accounts, tokens, ownership"
+git tag session-08
+git push origin main --tags
 ```
+
+*Commit, tag, push. Notice the two new migration files in the diff, and that migration one is untouched.*
 
 ---
 

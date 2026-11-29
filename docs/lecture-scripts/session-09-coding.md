@@ -894,10 +894,14 @@ File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 ```bash
 npm run check
 git add .
-git commit -m "Books API: unit, integration and database tests"
+git commit -m "Session 09: unit, integration and database tests"
+git tag session-09
+git push origin main --tags
 ```
 
 *Typecheck, thirty-five tests, build. This is the finished project: four layers, a real database with migrations, accounts, and tests at every height. Everything you need for your own demonstration on Thursday.*
+
+*Commit, tag, push. The last tag of the Books API.*
 
 ---
 
