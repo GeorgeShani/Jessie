@@ -397,9 +397,17 @@ Highlighted now: lines 10
 
 **CLICK**
 
-Highlighted now: lines 12-16
+Highlighted now: lines 12-15
 
 *And in the route, we parse the body with the schema. If it fails, we answer a four hundred. If it succeeds, the result is typed, which means the any from earlier is gone: the data is safe, and the compiler knows it.*
+
+**CLICK**
+
+Appears:
+
+- One definition that checks at runtime and types at compile time. req.body becomes a trusted NewBook only after safeParse succeeds.
+
+*That is the whole idea in one sentence: one definition, two jobs. It checks the data while the program runs, and it gives the type while we write the code. Until safe parse succeeds, the body is just something a stranger sent.*
 
 ## SLIDE 11 · Field-level messages
 
@@ -633,6 +641,14 @@ Highlighted now: lines 8-10
 Highlighted now: all the lines
 
 *So expected errors get their message, and surprises get a safe answer. Two cases, one place.*
+
+**CLICK**
+
+Appears:
+
+- Every endpoint now answers errors the same way: { error, details? }. Client developers remember you for consistency, in one direction or the other.
+
+*And the result for whoever uses our API: every error, from every endpoint, has the same shape. A frontend developer writes the error handling once. That kind of consistency is what people remember about an API.*
 
 ## SLIDE 18 · The signature is the registration
 

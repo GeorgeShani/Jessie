@@ -567,7 +567,7 @@ function makeApp() {
 ---
 layout: jessie
 mascot: "thinking|startled|happy"
-say: "Why type the fake as BookRepository?|Leave out a method.|The compiler stops you. The fake cannot drift."
+say: "Why give the fake the real interface?|Leave out a method.|The compiler stops you. The fake cannot drift."
 clicks: 2
 ---
 

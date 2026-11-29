@@ -121,7 +121,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: "thinking|happy|happy|startled"
-say: "Engines first...|V8 runs Chrome, Node and Deno.|Firefox runs SpiderMonkey.|Bun uses JavaScriptCore!"
+say: "Engines first...|V8 runs Chrome, Node and Deno.|Firefox runs Spider­Monkey.|Bun uses JavaScript­Core!"
 clicks: 3
 ---
 
@@ -544,7 +544,7 @@ clicks: 0
 ---
 layout: jessie
 mascot: "coding|coding|coding|coding|coding|coding|happy"
-say: "Your homework!|An npm project.|Version, platform, arch.|Greet a name, from greet.js.|No name? Exit 1.|Push it, no node_modules!|That is what done looks like."
+say: "Your homework!|An npm project.|Version, platform, arch.|Greet a name, from greet.js.|No name? Exit 1.|Push it, and leave node_modules out!|That is what done looks like."
 clicks: 6
 ---
 

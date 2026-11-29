@@ -774,7 +774,7 @@ function makeApp() {
 - The routes never import the real repository: they receive it.
 - The fakes are typed BookRepository and UserRepository , so the compiler checks them against the real contract.
 
-Jessie's speech bubble: “Why type the fake as BookRepository?”
+Jessie's speech bubble: “Why give the fake the real interface?”
 
 *Why type the fakes with the real interfaces? Because the routes never import the real repository: they receive it. And the compiler checks our fakes against the real contract.*
 

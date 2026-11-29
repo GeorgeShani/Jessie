@@ -125,7 +125,7 @@ Appears:
 - Demonstrations
 - your API, working, and one decision explained
 
-Jessie's speech bubble: “Then: your demonstrations.”
+Jessie's speech bubble: “Then: your demos.”
 
 *Then your demonstrations: your API, running, and one decision explained.*
 
@@ -323,7 +323,7 @@ Jessie's speech bubble: “For everyone who demonstrates.”
 
 **ON THE SLIDE**
 
-Jessie's speech bubble: “Demonstration time!”
+Jessie's speech bubble: “Demo time!”
 
 *Demonstration time!*
 
@@ -462,7 +462,7 @@ Jessie's speech bubble: “Nine badges, nine homeworks.”
 
 Appears:
 
-Jessie's speech bubble: “And Shipped is today. Congratulations!”
+Jessie's speech bubble: “And Shipped is today. Well done!”
 
 *And Shipped is today's. Congratulations!*
 

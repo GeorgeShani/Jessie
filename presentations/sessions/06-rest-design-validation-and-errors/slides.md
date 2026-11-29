@@ -187,14 +187,14 @@ const NewBook = z.object({
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">02 · Validation</div><h1 class="j-title">The schema <span class="j-hl">is the type</span></h1></div>
 
 <div class="tight">
 
-```ts {1-8|10|12-16|all}
+```ts {1-8|10|12-15}
 import { z } from "zod";
 
 export const NewBook = z.object({
@@ -386,7 +386,7 @@ throw new AppError(404, "book not found");
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">03 · Errors</div><h1 class="j-title">One middleware, <span class="j-hl">one shape</span></h1></div>

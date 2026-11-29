@@ -78,12 +78,12 @@ Reads every file, reports every type error, **writes no files** (`--noEmit`). Ru
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">01 · TypeScript</div><h1 class="j-title">Idea 1: annotations and <span class="j-hl">inference</span></h1></div>
 
-```ts {1-2|4-6|8-9|all}
+```ts {1-2|4-6|8-9}
 const port: number = 3000;           // annotation: you say the type
 const name = "Jessie";               // inference: TS works it out (string)
 
@@ -100,7 +100,7 @@ add("2", 3);      // error: string is not assignable to number
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">01 · TypeScript</div><h1 class="j-title">Idea 2: <span class="j-hl">interface</span>, a contract</h1></div>
@@ -124,12 +124,12 @@ interface Store {
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">01 · TypeScript</div><h1 class="j-title">Idea 3: unions and <span class="j-hl">narrowing</span></h1></div>
 
-```ts {1|3-9|11-14|all}
+```ts {1-2|3-7|9-12}
 function title(book: Book | undefined): string {
   // book.title here would be an error: it might be undefined
   if (book === undefined) {
@@ -192,7 +192,7 @@ clicks: 2
 
 <div class="s-head"><div class="j-kicker">01 · TypeScript</div><h1 class="j-title">Idea 5: generics, <span class="j-hl">read only</span></h1></div>
 
-```ts {1|3|5-6|all}
+```ts {1|3|5-6}
 const books: Promise<Book[]> = store.list();
 
 type Maybe<T> = T | undefined;
@@ -260,7 +260,7 @@ clicks: 1
 
 <div class="s-head"><div class="j-kicker">02 · Setup</div><h1 class="j-title">tsconfig: <span class="j-hl">five lines</span> that matter</h1></div>
 
-```json {2-3|4|5-6|all}
+```json {2-3|4-6}
 {
   "compilerOptions": {
     "strict": true,
@@ -369,14 +369,14 @@ clicks: 1
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">03 · Routing</div><h1 class="j-title">Verbs, paths, <span class="j-hl">parameters</span></h1></div>
 
 <div class="tight">
 
-```ts {1-3|5-12|14-19|all}
+```ts {1-3|5-12|14-19}
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
@@ -421,7 +421,7 @@ clicks: 3
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">04 · Middleware</div><h1 class="j-title">Write one: <span class="j-hl">(req, res, next)</span></h1></div>
@@ -490,12 +490,12 @@ app.use(express.json());
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">05 · Express's types</div><h1 class="j-title">Three facts, <span class="j-hl">three places</span> the compiler tells the truth</h1></div>
 
-```ts {1-3|5-7|9-10|all}
+```ts {1|3-4|6-7}
 req.params.id      // string. Convert it: Number(req.params.id), then check for NaN
 
 req.query.limit    // string | string[] | ParsedQs | ParsedQs[] | undefined
@@ -575,7 +575,7 @@ clicks: 3
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">createApp({ <span class="j-hl">store</span> })</h1></div>
@@ -609,12 +609,12 @@ app.listen(port, () => console.log(`http://localhost:${port}`));
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">The <span class="j-hl">Store</span> contract</h1></div>
 
-```ts {1-5|7-9|all}
+```ts {1-5|7-8|all}
 interface Store {
   list(): Promise<Book[]>;
   get(id: number): Promise<Book | undefined>;

@@ -255,6 +255,12 @@ Highlighted now: lines 8-9
 
 *And now the payoff: calling the function with a text where a number is expected is an error, flagged at the exact line, before you run anything. The mistake that would have become a strange bug at runtime is caught while you type.*
 
+**CLICK**
+
+Appears:
+
+- Annotate function parameters and public boundaries. Where the compiler can infer, leave it out.
+
 *A useful rule: always label function parameters, because there TypeScript cannot guess. Leave out labels where it can infer.*
 
 ## SLIDE 6 · Idea 2: interface, a contract
@@ -291,6 +297,14 @@ Highlighted now: all the lines
 
 *Put together, these are a contract. Anything that offers these three abilities is a store. Today our store reads a file. In session seven it will read a database. The rest of the application only depends on the contract, so changing the store will not break the routes.*
 
+**CLICK**
+
+Appears:
+
+- An interface names a shape. Store is also a promise: anything that does not offer these three methods is rejected, at compile time.
+
+*Notice the last words: at compile time. If a store is missing a method, or returns the wrong thing, the editor tells you before the program ever runs. The contract is checked, not just written down.*
+
 ## SLIDE 7 · Idea 3: unions and narrowing
 
 **ON THE SLIDE**
@@ -310,21 +324,29 @@ function show(value: string | number) {
 }
 ```
 
-Highlighted now: lines 1
+Highlighted now: lines 1-2
 
 *The third idea: a union. A value that can be one of several types. The function on the slide receives a book, or maybe nothing at all. The comment warns us that using it directly would be an error, because it might be missing.*
 
 **CLICK**
 
-Highlighted now: lines 3-9
+Highlighted now: lines 3-7
 
 *The cure is to check. After we have excluded the missing case, TypeScript knows we have a book, so it allows us to use it. This is called narrowing: your checks teach the compiler what is safe.*
 
 **CLICK**
 
-Highlighted now: lines 11-14
+Highlighted now: lines 9-12
 
 *The second function receives text or a number. If we check which one it is, TypeScript narrows inside each branch, and we can use the right operations: text operations in one, number operations in the other. The compiler follows your logic.*
+
+**CLICK**
+
+Appears:
+
+- A | B means one of them. A check (typeof, === undefined) tells the compiler which one it is now.
+
+*So whenever you see a vertical bar in a type, expect to write a check before you use the value. That check is not extra work for the compiler: it is the same check your program needs anyway.*
 
 ## SLIDE 8 · Idea 4: unknown, not any
 
@@ -483,7 +505,7 @@ Highlighted now: lines 2-3
 
 **CLICK**
 
-Highlighted now: lines 4
+Highlighted now: lines 4-6
 
 *Third, the module resolution setting lets you import without writing file extensions. Fourth, a setting that forbids syntax which cannot simply be erased, because our runner only strips types. And fifth, a setting that forces type-only imports to say so, which prevents a whole class of confusing errors. Each one stops you from writing code that the runner cannot handle.*
 
@@ -633,6 +655,15 @@ Highlighted now: lines 14-19
 
 *The third route reads an optional value from the query string. The compiler knows a query value could be many things, so we check that it is text before converting it. The pattern is the same as in the previous session: values from outside are untrusted until checked.*
 
+**CLICK**
+
+Appears:
+
+- app.get, app.post, app.patch, app.delete: one method each. A wrong method on a known path is answered for you.
+- express.Router() splits routes across files. Today: optional.
+
+*Each method has its own function. And if a client sends, say, a delete to a path that only has a get, Express answers for us. When the routes file grows long, a router lets us split it into several files. Today one file is enough.*
+
 ## SLIDE 17 · A pipeline, and order
 
 **ON THE SLIDE**
@@ -715,6 +746,16 @@ Highlighted now: all the lines
 
 *The whole chain, in order. Read it from top to bottom as the path a request takes.*
 
+**CLICK**
+
+Appears:
+
+- A middleware either responds (res.json(...)) or calls next(). Never neither.
+- It runs for every request that reaches it, in the order you registered it.
+- app.use(...) before the routes it should affect.
+
+*Two rules to keep. A middleware either answers or calls next, never neither, or the request hangs. And it runs in the order you registered it, so register it above the routes it should affect.*
+
 ## SLIDE 19 · express.json() replaces twenty lines
 
 **ON THE SLIDE**
@@ -761,21 +802,29 @@ req.body           // any. No type system can know what a client sent.
                    // Session 6 turns it into a checked type with a schema.
 ```
 
-Highlighted now: lines 1-3
+Highlighted now: line 1
 
 *Now, what Express's types can and cannot tell you. There are three facts, and each is a place where the compiler tells the truth. Start with the path parameters: always text. If you need a number, convert and check.*
 
 **CLICK**
 
-Highlighted now: lines 5-7
+Highlighted now: lines 3-4
 
 *The query values are more surprising. A client can send the same name twice, so the type is a long list of possibilities, not just text. The compiler is being honest: you must handle all of them.*
 
 **CLICK**
 
-Highlighted now: lines 9-10
+Highlighted now: lines 6-7
 
 *And the body is any. No type system can know what a client will send, so the compiler gives up. Session six replaces this with a schema that actually checks the data.*
+
+**CLICK**
+
+Appears:
+
+- `const limit: number = req.query.limit` is a compile error: Type 'string | (string | ParsedQs)[] | ParsedQs | undefined' is not assignable to type 'number'. Last session's `?limit=abc` bug now has a type.
+
+*Here is the second fact at work. Put the query value straight into a number, and the compiler refuses, and it lists every shape the value could have. Last session, the limit equals a-b-c bug only showed up when we ran the server and sent the request. Now the editor underlines it before we run anything.*
 
 ## SLIDE 21 · Import the types, honestly
 
@@ -893,6 +942,15 @@ Highlighted now: all the lines
 
 *Both files together. The app is a function of a store, and the server wires the real pieces to it.*
 
+**CLICK**
+
+Appears:
+
+- PORT comes from the environment, with a default for your laptop. One line now, and it matters on any host.
+- import.meta.dirname builds the data path from the file's own folder (session 3).
+
+*Two details in the server file. The port comes from the environment, because on a hosting platform the platform decides the port, not us. And the data path is built from the file's own folder, as in session three, so it works no matter where you start the program from.*
+
 ## SLIDE 24 · The Store contract
 
 **ON THE SLIDE**
@@ -914,7 +972,7 @@ Highlighted now: lines 1-5
 
 **CLICK**
 
-Highlighted now: lines 7-9
+Highlighted now: lines 7-8
 
 *Two implementations will satisfy it. Today, one that reads a file. In session seven, one that talks to PostgreSQL with the same three methods. The routes will not know the difference.*
 
@@ -923,6 +981,16 @@ Highlighted now: lines 7-9
 Highlighted now: all the lines
 
 *That is a contract: the routes depend on the promise, not on the implementation. That is why a change inside the store cannot break a route.*
+
+**CLICK**
+
+Appears:
+
+- Routes ask for what they need (list, get, create), not how it is stored.
+- Leave one method out of a store and npm run typecheck refuses: Property 'create' is missing in type … but required in type 'Store'.
+- await the store calls. A missing await on a write answers the client before the file is written.
+
+*Two consequences. The routes ask only for what they need, three abilities, and never how the data is stored. And the contract is enforced: leave one method out of a store, and typecheck refuses and names the missing method. One more habit: every store call is awaited. Forget the await on a write, and the client gets its answer before the file is even written.*
 
 ## SLIDE 25 · Two ways to fold a project
 

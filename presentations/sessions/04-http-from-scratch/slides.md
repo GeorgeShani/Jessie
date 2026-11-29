@@ -168,7 +168,7 @@ clicks: 3
 ---
 layout: jessie
 mascot: none
-clicks: 1
+clicks: 2
 ---
 
 <div class="s-head"><div class="j-kicker">Live build · 1</div><h1 class="j-title">Read the wire with <span class="j-hl">curl -v</span></h1></div>

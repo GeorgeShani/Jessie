@@ -491,6 +491,14 @@ Appears:
 
 *The lines with a greater-than sign are what the client sent. The lines with a less-than sign are what the server answered. This is the closest you can get to the real wire, so when we make a mistake, we will look here first. Read the response headers aloud once, and you will start to notice them everywhere.*
 
+**CLICK**
+
+Appears:
+
+- On Windows PowerShell, curl is an alias for something else: type curl.exe. Thunder Client does the same job.
+
+*One trap if you are on Windows: in PowerShell, curl is a nickname for a different command, so type curl dot exe. Or use Thunder Client: it sends the same request and shows the same answer, just without the view of the wire.*
+
 ## SLIDE 12 · Routes by hand, on purpose
 
 **ON THE SLIDE**

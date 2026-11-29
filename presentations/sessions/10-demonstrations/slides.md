@@ -11,7 +11,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: "waving|celebrating|coding|thinking|happy"
-say: "Last session!|First: how today works.|Then: your demonstrations.|Then: a short close.|And where to go next!"
+say: "Last session!|First: how today works.|Then: your demos.|Then: a short close.|And where to go next!"
 clicks: 4
 transition: jump
 ---
@@ -179,7 +179,7 @@ clicks: 1
 ---
 layout: jessie
 mascot: "thinking|waving|celebrating|happy"
-say: "Demonstration time!|Volunteers first.|Timer on the screen.|Questions welcome."
+say: "Demo time!|Volunteers first.|Timer on the screen.|Questions welcome."
 clicks: 2
 transition: jump
 ---
@@ -193,7 +193,7 @@ transition: jump
 ---
 layout: jessie
 mascot: "celebrating|thinking|coding|happy"
-say: "Look what you built!|Runtime Explorer to Safety Net.|Nine badges, nine homeworks.|And Shipped is today. Congratulations!"
+say: "Look what you built!|Runtime Explorer to Safety Net.|Nine badges, nine homeworks.|And Shipped is today. Well done!"
 clicks: 3
 ---
 

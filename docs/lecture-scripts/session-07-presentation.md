@@ -319,7 +319,7 @@ Highlighted now: lines 1-4
 
 **CLICK**
 
-Highlighted now: lines 6-12
+Highlighted now: lines 6-10
 
 *The second table, the books, has its own id and a title that must exist. The last column is the interesting one: it stores the id of an author, and it is declared to refer to the authors table. That is a foreign key: a promise that this number is the id of a real author.*
 
@@ -328,6 +328,15 @@ Highlighted now: lines 6-12
 Highlighted now: all the lines
 
 *Together, the two tables express a relationship, and the database enforces it. It will not allow a book to point to an author that does not exist.*
+
+**CLICK**
+
+Appears:
+
+- Primary key: identifies a row, unique and never null. GENERATED ... AS IDENTITY makes the database number them.
+- Foreign key (REFERENCES): a column that must match a row in another table. This is referential integrity: no book can point at an author that does not exist.
+
+*Two terms to remember. A primary key identifies one row: it is unique, never empty, and here the database numbers the rows for us. A foreign key must match a row in another table, and that guarantee has a name: referential integrity.*
 
 ## SLIDE 9 · Constraints: the database refuses
 
@@ -353,9 +362,17 @@ Highlighted now: lines 2
 
 **CLICK**
 
-Highlighted now: lines 3
+Highlighted now: lines 3-5
 
 *The third checks a condition about the value, here that the title is not empty. And the others on the slide are more of the same: a pattern rule using a regular expression, and a column that fills itself with the current time if you leave it out. Constraints are your last line of defence, behind validation.*
+
+**CLICK**
+
+Appears:
+
+- Even when your code forgets to validate, the database still refuses bad data. Session 8 relies on UNIQUE for email addresses.
+
+*And why this matters: even on a day when our code forgets to validate, the database still refuses bad data. In session eight we rely on exactly this, a unique rule on email addresses, to stop two accounts with the same email.*
 
 ## SLIDE 10 · Relationships: one-to-many
 
@@ -497,9 +514,19 @@ Highlighted now: lines 2
 
 **CLICK**
 
-Highlighted now: lines 3
+Highlighted now: lines 3-5
 
 *Then which rows, with a condition. And the rest of the query, sorting and a limit, are optional extras. The order is always the same, so once you know the pattern, you can read any query.*
+
+**CLICK**
+
+Appears:
+
+- The clauses always come in this order. SELECT * means every column: fine to explore, wasteful in code.
+- WHERE takes =, <>, <, >, LIKE, IN (...), AND, OR.
+- ORDER BY title DESC reverses it. LIMIT plus OFFSET is your ?limit= and ?offset= from session 6.
+
+*A few details for reading. Select star means every column: handy while exploring, wasteful in code. The condition can compare, match patterns, and combine with and and or. And limit with offset is exactly the paging we built in session six.*
 
 ## SLIDE 15 · Writing: INSERT, UPDATE, DELETE
 
@@ -532,6 +559,14 @@ Highlighted now: lines 5-7
 Highlighted now: lines 9
 
 *And delete removes rows, with the same warning. Always write the condition first, then the rest.*
+
+**CLICK**
+
+Appears:
+
+- An UPDATE or DELETE with no WHERE changes every row. RETURNING saves a second query to find out the new id.
+
+*Remember this one: an update or a delete without a condition touches every row in the table. And returning hands back the new row, id included, so we do not need a second query to find out what was created.*
 
 ## SLIDE 16 · JOIN: two tables, one answer
 
@@ -663,6 +698,15 @@ Highlighted now: lines 4
 
 *Because of the failure, we undo everything. The new author, which was created successfully, disappears as well. A transaction makes several steps behave like one: either all of them happen or none.*
 
+**CLICK**
+
+Appears:
+
+- Two writes that must succeed together go inside BEGIN … COMMIT. If anything fails, ROLLBACK leaves nothing behind.
+- In pg: take one client from the pool, run the statements on it, release it.
+
+*Use a transaction whenever two writes must succeed together. In our code there is one detail: take one client from the pool, run every statement on that same client, then release it. Statements on different connections are not in the same transaction.*
+
 ## SLIDE 20 · A pool, not a connection per request
 
 **ON THE SLIDE**
@@ -752,7 +796,7 @@ Appears:
 - parameterized
 - none (0)
 
-Jessie's speech bubble: “Concatenation: the client writes your SQL.”
+Jessie's speech bubble: “Glue strings, and the client writes your SQL.”
 
 *The result. The first returns every book, because the crafted value changed the meaning of the query. The second returns none, because the database treated the value as a value, nothing more.*
 
@@ -794,13 +838,13 @@ async get(id) {
 },
 ```
 
-Highlighted now: lines 1-5
+Highlighted now: lines 1-4
 
 *Now the repository, rewritten for PostgreSQL. First, there is one base query that finds books together with their author names, and it is reused so that every read is consistent.*
 
 **CLICK**
 
-Highlighted now: lines 7-14
+Highlighted now: lines 6-13
 
 *Listing adds an ordering to that base query. Getting one adds a condition on the id, passed as a parameter, and returns the first row or nothing. Notice that nothing here builds SQL from input.*
 
@@ -921,7 +965,7 @@ Jessie's speech bubble: “That is what session 5's structure was for.”
 
 Appears:
 
-Jessie's speech bubble: “The BookRepository interface makes the swap safe.”
+Jessie's speech bubble: “One interface makes the swap safe.”
 
 *The BookRepository interface made the swap safe.*
 
@@ -1027,7 +1071,7 @@ Jessie's speech bubble: “Replace the file repository with real queries.”
 
 Appears:
 
-Jessie's speech bubble: “DATABASE_URL from the environment.”
+Jessie's speech bubble: “The database URL comes from .env.”
 
 *The address from the environment.*
 

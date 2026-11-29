@@ -1230,7 +1230,7 @@ Jessie's speech bubble: “No name? Exit 1.”
 
 Appears:
 
-Jessie's speech bubble: “Push it, no node_modules!”
+Jessie's speech bubble: “Push it, and leave node_modules out!”
 
 *And push it, but check what you are pushing: the packages folder and the settings file stay out.*
 

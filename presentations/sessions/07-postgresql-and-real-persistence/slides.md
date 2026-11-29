@@ -137,12 +137,12 @@ clicks: 1
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">02 · Model the data</div><h1 class="j-title">Keys: <span class="j-hl">primary</span> and <span class="j-hl">foreign</span></h1></div>
 
-```sql {1-4|6-12|all}
+```sql {1-4|6-10|all}
 CREATE TABLE authors (
   id   integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name text NOT NULL UNIQUE
@@ -165,12 +165,12 @@ CREATE TABLE books (
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">02 · Model the data</div><h1 class="j-title">Constraints: the database <span class="j-hl">refuses</span></h1></div>
 
-```sql {1|2|3|4-5|all}
+```sql {1|2|3-5}
 title      text NOT NULL,                       -- a value is required
 slug       text NOT NULL UNIQUE,                -- no two rows share it
 CHECK (length(title) > 0),                      -- a rule about the value
@@ -306,12 +306,12 @@ migrations/  (files, in Git)           schema_migrations  (a table)
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">03 · SQL</div><h1 class="j-title">Reading: <span class="j-hl">SELECT</span></h1></div>
 
-```sql {1|2|3|4|5|all}
+```sql {1|2|3-5}
 SELECT id, title, slug        -- which columns
 FROM books                    -- which table
 WHERE author_id = 1           -- which rows
@@ -330,12 +330,12 @@ LIMIT 20;                     -- how many
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">03 · SQL</div><h1 class="j-title">Writing: INSERT, UPDATE, DELETE</h1></div>
 
-```sql {1-3|5-7|9|all}
+```sql {1-3|5-7|9}
 INSERT INTO books (title, slug, author_id)
 VALUES ('Dune', 'dune', 1)
 RETURNING id, title;                  -- gives the new row back
@@ -420,12 +420,12 @@ clicks: 1
 ---
 layout: jessie
 mascot: none
-clicks: 2
+clicks: 3
 ---
 
 <div class="s-head"><div class="j-kicker">03 · Transactions</div><h1 class="j-title">All or <span class="j-hl">nothing</span></h1></div>
 
-```sql {1|2-3|4|5|all}
+```sql {1|2-3|4}
 BEGIN;
 INSERT INTO authors (name) VALUES ('Brand New Author');
 INSERT INTO books (title, slug, author_id) VALUES ('X', 'dune', 2);  -- fails
@@ -495,7 +495,7 @@ DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler.neon.tech/neondb?sslmode=ver
 ---
 layout: jessie
 mascot: "thinking|startled|startled|laughing"
-say: "Parameterized queries.|Concatenation: the client writes your SQL.|One quote breaks out.|Pass values separately."
+say: "Parameterized queries.|Glue strings, and the client writes your SQL.|One quote breaks out.|Pass values separately."
 clicks: 3
 transition: jump
 ---
@@ -549,7 +549,7 @@ clicks: 3
 
 <div class="s-head"><div class="j-kicker">06 · The repository</div><h1 class="j-title">list and get: <span class="j-hl">real queries</span></h1></div>
 
-```ts {1-5|7-14|all}
+```ts {1-4|6-13|all}
 const SELECT_BOOKS = `
   SELECT b.id, b.title, b.slug, a.name AS author
   FROM books b
@@ -608,7 +608,7 @@ async create(input) {
 ---
 layout: jessie
 mascot: "thinking|coding|happy|celebrating"
-say: "The routes do not change.|Only the repository passed to createApp does.|That is what session 5's structure was for.|The BookRepository interface makes the swap safe."
+say: "The routes do not change.|Only the repository passed to createApp does.|That is what session 5's structure was for.|One interface makes the swap safe."
 clicks: 3
 ---
 
@@ -666,7 +666,7 @@ clicks: 0
 ---
 layout: jessie
 mascot: "coding|coding|coding|coding|coding|happy"
-say: "Your homework!|Design your schema: two tables, keys, one constraint.|Commit it as migrations.|Replace the file repository with real queries.|DATABASE_URL from the environment.|That is what done looks like."
+say: "Your homework!|Design your schema: two tables, keys, one constraint.|Commit it as migrations.|Replace the file repository with real queries.|The database URL comes from .env.|That is what done looks like."
 clicks: 5
 ---
 

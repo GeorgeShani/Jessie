@@ -60,6 +60,26 @@
         "9"
       ],
       "port": 3038
+    },
+    {
+      "name": "deck-4",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "presentations/scripts/run.mjs",
+        "dev",
+        "4"
+      ],
+      "port": 3033
+    },
+    {
+      "name": "deck-6",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "presentations/scripts/run.mjs",
+        "dev",
+        "6"
+      ],
+      "port": 3035
     }
   ]
 }
