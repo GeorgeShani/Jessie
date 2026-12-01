@@ -371,18 +371,18 @@ Appears:
 import { z } from "zod";
 
 export const NewBook = z.object({
-  title: z.string().min(1, "title is required").max(100),
+  title: z.string().min(1, "title is required").max(100, "title is too long"),
   author: z.string().min(1, "author is required"),
   slug: z.string()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase, digits, hyphens"),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase letters, digits and hyphens"),
 });
 
 export type NewBook = z.infer<typeof NewBook>;   // { title, author, slug }: strings
 
-// in the route:
+// in the controller:
 const parsed = NewBook.safeParse(req.body);      // req.body was `any`
 if (!parsed.success) { /* 400 */ }
-const book = await store.create(parsed.data);    // parsed.data: NewBook
+const book = await service.create(parsed.data);  // parsed.data: NewBook
 ```
 
 Highlighted now: lines 1-8
@@ -399,7 +399,7 @@ Highlighted now: lines 10
 
 Highlighted now: lines 12-15
 
-*And in the route, we parse the body with the schema. If it fails, we answer a four hundred. If it succeeds, the result is typed, which means the any from earlier is gone: the data is safe, and the compiler knows it.*
+*And in the controller, we parse the body with the schema. If it fails, we answer a four hundred. If it succeeds, the result is typed, which means the any from earlier is gone: the data is safe, and the compiler knows it.*
 
 **CLICK**
 
@@ -595,7 +595,7 @@ Jessie's speech bubble: “One class, one middleware, one shape.”
 
 Appears:
 
-- Fields are written out because erasableSyntaxOnly forbids constructor(public status: number) .
+- Fields are written out, not constructor(public status: number) : that shortcut is code, not just a type, and Node's own type stripping cannot run it.
 
 Jessie's speech bubble: “Every endpoint answers errors the same way.”
 
@@ -700,7 +700,7 @@ Jessie's speech bubble: “Three parameters: Express ignores it.”
 - Express 4 tutorials
 
 ```text
-app.get("/books/:id", asyncHandler(async (req, res) => {
+app.get("/api/books/:id", asyncHandler(async (req, res) => {
   // wrapper needed
 }));
 ```
@@ -708,8 +708,8 @@ app.get("/books/:id", asyncHandler(async (req, res) => {
 - Express 5
 
 ```js
-app.get("/books/:id", async (req, res) => {
-  const book = await store.get(id);
+app.get("/api/books/:id", async (req, res) => {
+  const book = await books.get(id);
   if (!book) throw new AppError(404, "book not found");
   res.json(book);
 });

@@ -22,7 +22,7 @@ transition: jump
   <div v-click class="row"><div class="num">2</div><div class="txt">Express over <code>http</code><small>routing, Express 5, what changed</small></div></div>
   <div v-click class="row"><div class="num">3</div><div class="txt">Middleware<small>a pipeline, and why order is everything</small></div></div>
   <div v-click class="row"><div class="num">4</div><div class="txt">Express's types<small><code>Request</code>, <code>Response</code>, <code>req.body</code> is <code>any</code></small></div></div>
-  <div v-click class="row"><div class="num">5</div><div class="txt">A structure built for testing<small><code>createApp({ store })</code>, three files</small></div></div>
+  <div v-click class="row"><div class="num">5</div><div class="txt">A structure built for testing<small><code>createApp({ books })</code>, four layers</small></div></div>
 </div>
 
 ---
@@ -52,7 +52,7 @@ clicks: 1
 #### tsx: run
 
 ```bash
-npx tsx src/server.ts
+npx tsx src/index.ts
 npm run dev    # tsx watch
 ```
 
@@ -112,14 +112,14 @@ interface Book {
   author: string;
 }
 
-interface Store {
+interface BookRepository {
   list(): Promise<Book[]>;
   get(id: number): Promise<Book | undefined>;
   create(input: NewBook): Promise<Book>;
 }
 ```
 
-<div v-click class="rule">An interface names a shape. <code>Store</code> is also a promise: anything that does not offer these three methods is rejected, at compile time.</div>
+<div v-click class="rule">An interface names a shape. <code>BookRepository</code> is also a promise: anything that does not offer these three methods is rejected, at compile time.</div>
 
 ---
 layout: jessie
@@ -193,7 +193,7 @@ clicks: 2
 <div class="s-head"><div class="j-kicker">01 · TypeScript</div><h1 class="j-title">Idea 5: generics, <span class="j-hl">read only</span></h1></div>
 
 ```ts {1|3|5-6}
-const books: Promise<Book[]> = store.list();
+const all: Promise<Book[]> = books.list();
 
 type Maybe<T> = T | undefined;
 
@@ -212,7 +212,7 @@ const map = new Map<string, Book>();
 ---
 layout: jessie
 mascot: "thinking|happy|startled"
-say: "Why TypeScript on a back end?|The boundary between a route and a store breaks quietly.|The compiler checks it for free, but not what clients send."
+say: "Why TypeScript on a back end?|The boundary between two layers breaks quietly.|The compiler checks it for free, but not what clients send."
 clicks: 2
 ---
 
@@ -236,21 +236,21 @@ clicks: 1
 <div class="s-head"><div class="j-kicker">02 · Setup</div><h1 class="j-title">Set it up <span class="j-hl">once</span></h1></div>
 
 ```bash
-npm init -y
-npm pkg set type=module
-npm install express
-npm install -D typescript tsx @types/node @types/express
+git clone https://github.com/GeorgeShani/express-ts-template books-api
+cd books-api
+npm install
 ```
 
 ```json
 "scripts": {
-  "dev": "tsx watch --env-file=.env src/server.ts",
-  "start": "tsx src/server.ts",
-  "typecheck": "tsc --noEmit"
+  "dev": "tsx watch --env-file=.env src/index.ts",
+  "build": "tsc",
+  "start": "node dist/index.js",
+  "check": "npm run typecheck && npm run test && npm run build"
 }
 ```
 
-<div v-click class="note">npm 11 may print <code>install-scripts</code> warnings. They are not errors. <code>@types/express</code> goes in with <code>-D</code>: types are for you, not for the host.</div>
+<div v-click class="note">Every version is pinned exactly, with no <code>^</code>. <code>typescript</code>, <code>tsx</code> and the <code>@types</code> packages are dev dependencies: types are for you, not for the host.</div>
 
 ---
 layout: jessie
@@ -260,14 +260,14 @@ clicks: 1
 
 <div class="s-head"><div class="j-kicker">02 · Setup</div><h1 class="j-title">tsconfig: <span class="j-hl">five lines</span> that matter</h1></div>
 
-```json {2-3|4-6}
+```json {3-4|5-7}
 {
   "compilerOptions": {
     "strict": true,
-    "noEmit": true,
-    "moduleResolution": "bundler",
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true
+    "noUncheckedIndexedAccess": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "./dist"
   }
 }
 ```
@@ -277,10 +277,9 @@ clicks: 1
 | Option | What it does |
 |---|---|
 | `strict` | the full set of safety checks. Leave it on |
-| `noEmit` | `tsc` only checks, it writes no `.js` |
-| `moduleResolution: "bundler"` | imports need no `.js` extension |
-| `erasableSyntaxOnly` | forbids syntax that cannot just be erased: `enum`, `namespace`, `constructor(public x)` |
-| `verbatimModuleSyntax` | type-only imports must say `import type` |
+| `noUncheckedIndexedAccess` | `list[0]` might not exist: check before you use it |
+| `module`, `moduleResolution` | Node's own rules: imports of your own files end in `.js` |
+| `outDir` | where `npm run build` writes the JavaScript |
 
 </div>
 
@@ -295,7 +294,7 @@ clicks: 3
 
 ```ts
 // src/oops.ts
-import { createStore } from "./store";
+import { createStore } from "./store.js";
 await createStore("x.json").create(42);
 ```
 
@@ -337,8 +336,8 @@ if (match.status === 404) return send(res, 404, {...});
 #### Express
 
 ```ts
-app.get("/books", async (req, res) => {
-  res.json(await store.list());
+app.get("/api/books", async (req, res) => {
+  res.json(await books.list());
 });
 ```
 
@@ -374,14 +373,14 @@ clicks: 3
 
 <div class="s-head"><div class="j-kicker">03 · Routing</div><h1 class="j-title">Verbs, paths, <span class="j-hl">parameters</span></h1></div>
 
-<div class="tight">
+<div class="tighter">
 
 ```ts {1-3|5-12|14-19}
-app.get("/health", (_req, res) => {
+app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.get("/books/:id", async (req, res) => {
+app.get("/api/books/:id", async (req, res) => {
   const id = Number(req.params.id);       // always a string: convert and check
   if (!Number.isInteger(id)) {
     res.status(400).json({ error: "id must be a whole number" });
@@ -390,7 +389,7 @@ app.get("/books/:id", async (req, res) => {
   // ...404 when the book does not exist
 });
 
-app.get("/books", async (req, res) => {
+app.get("/api/books", async (req, res) => {
   const limit = typeof req.query.limit === "string"
     ? Number(req.query.limit)
     : undefined;
@@ -403,7 +402,7 @@ app.get("/books", async (req, res) => {
 <div v-click class="pts sm">
 
 - `app.get`, `app.post`, `app.patch`, `app.delete`: one method each. A wrong method on a known path is answered for you.
-- `express.Router()` splits routes across files. Today: optional.
+- `express.Router()` keeps a group of routes in its own file. The Books API mounts one at `/api/books`.
 
 </div>
 
@@ -537,8 +536,8 @@ function logger(req: any, res: any, next: any) {}
 // removes the red line, not the bug
 const book = req.body as Book;
 
-// fails under verbatimModuleSyntax
-import { Book } from "./store";
+// tsc refuses: no .js at the end
+import { createApp } from "./app";
 ```
 
 </div>
@@ -546,7 +545,7 @@ import { Book } from "./store";
 
 <div v-click class="pts sm">
 
-- `import type` for anything that is only a type. `tsc`: *'Book' is a type and must be imported using a type-only import.*
+- `import type` for anything that is only a type. Imports of your own files end in `.js`: *Relative import paths need explicit file extensions… Did you mean './app.js'?*
 - `any` and `as` silence the compiler. They do not fix anything. Session 6 replaces the `as Book` with real validation.
 
 </div>
@@ -554,7 +553,7 @@ import { Book } from "./store";
 ---
 layout: jessie
 mascot: "thinking|coding|happy|celebrating"
-say: "A structure built for testing.|app.ts builds the app and does not listen.|server.ts creates the real store and listens.|Passing the store in is what makes it testable."
+say: "A structure built for testing.|app.ts builds the app and does not listen.|index.ts creates the real repository and listens.|Passing the repository in is what makes it testable."
 clicks: 3
 ---
 
@@ -564,13 +563,13 @@ clicks: 3
 
 | File | Does | Does **not** |
 |---|---|---|
-| `src/store.ts` | the `Book` and `Store` types, the only code that touches data | know about HTTP |
-| `src/app.ts` | `createApp({ store })`: builds and returns the Express app | call `listen` |
-| `src/server.ts` | creates the real store, calls `createApp`, calls `listen` | contain any routes |
+| `src/repositories/book.repository.ts` | the `Book` and `BookRepository` types: the contract for data | know about HTTP |
+| `src/app.ts` | `createApp({ books })`: wires the layers, returns the Express app | call `listen` |
+| `src/index.ts` | creates the real repository, calls `createApp`, calls `listen` | contain any routes |
 
 </div>
 
-<div v-click class="rule">Because <code>app.ts</code> never listens, session 9 can test the whole app without opening a port. Because the store is passed in, session 7 can swap files for PostgreSQL without touching a route.</div>
+<div v-click class="rule">Because <code>app.ts</code> never listens, session 9 can test the whole app without opening a port. Because the repository is passed in, session 7 can swap files for PostgreSQL without touching a route.</div>
 
 ---
 layout: jessie
@@ -578,26 +577,30 @@ mascot: none
 clicks: 3
 ---
 
-<div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">createApp({ <span class="j-hl">store</span> })</h1></div>
+<div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">createApp({ <span class="j-hl">books</span> })</h1></div>
 
-```ts {1-6|8-14|all}
+<div class="tight">
+
+```ts {1-9|11-16|all}
 // src/app.ts
-export function createApp({ store }: { store: Store }) {
+export function createApp({ books }: { books: BookRepository }) {
   const app = express();
   app.use(logger);
   app.use(express.json());
-  /* routes call store.list(), store.get(id), store.create(input) */
+  const bookController = createBookController(createBookService(books));
+  app.use("/api/books", bookRoutes(bookController));
   return app;
 }
 
-// src/server.ts
+// src/index.ts
 const file = path.join(import.meta.dirname, "..", "data", "books.json");
-const store = createStore(file);
-const app = createApp({ store });
+const app = createApp({ books: createFileBookRepository(file) });
 
-const port = Number(process.env.PORT ?? 3000);
-app.listen(port, () => console.log(`http://localhost:${port}`));
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 ```
+
+</div>
 
 <div v-click class="pts sm">
 
@@ -612,24 +615,24 @@ mascot: none
 clicks: 3
 ---
 
-<div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">The <span class="j-hl">Store</span> contract</h1></div>
+<div class="s-head"><div class="j-kicker">06 · Structure</div><h1 class="j-title">The <span class="j-hl">repository</span> contract</h1></div>
 
 ```ts {1-5|7-8|all}
-interface Store {
+interface BookRepository {
   list(): Promise<Book[]>;
   get(id: number): Promise<Book | undefined>;
   create(input: NewBook): Promise<Book>;
 }
 
-createStore(file): Store     // today: a JSON file (session 3)
-createPgStore(pool): Store   // session 7: PostgreSQL, same three methods
+createFileBookRepository(file): BookRepository  // today: a JSON file
+createPgBookRepository(pool): BookRepository    // session 7: PostgreSQL
 ```
 
 <div v-click class="pts sm">
 
-- Routes ask for **what they need** (`list`, `get`, `create`), not how it is stored.
-- Leave one method out of a store and `npm run typecheck` refuses: *Property 'create' is missing in type … but required in type 'Store'.*
-- `await` the store calls. A missing `await` on a write answers the client before the file is written.
+- The service asks for **what it needs** (`list`, `get`, `create`), not how it is stored.
+- Leave one method out of a repository and `npm run typecheck` refuses: *Property 'create' is missing in type … but required in type 'BookRepository'.*
+- `await` the repository calls. A missing `await` on a write answers the client before the file is written.
 
 </div>
 
@@ -720,7 +723,7 @@ GET /api/books/7
 <div v-click class="pts sm">
 
 - Each layer only calls **the one below** it. A controller never runs SQL; a repository never sees `req`.
-- The repository **is the `Store`** from the last slides: an interface, with a file version today and a PostgreSQL version in session 7.
+- The repository layer is the **`BookRepository`** contract from the last slides: a file version today, a PostgreSQL version in session 7.
 
 </div>
 
@@ -742,8 +745,8 @@ clicks: 3
 | `req.body` is `undefined` | `express.json()` registered after the routes | register it before |
 | the request hangs, no error | a middleware neither answers nor calls `next()` | call `next()` |
 | stale data on the next request | `writeAll`/`create` not awaited | `await` it |
-| session 9 tests cannot start | `app.listen()` inside `app.ts` | move it to `server.ts` |
-| `Cannot find module` on a type | plain `import` of a type | `import type` |
+| session 9 tests cannot start | `app.listen()` inside `app.ts` | move it to `index.ts` |
+| *Relative import paths need explicit file extensions* | an own import without `.js` | add `.js` |
 
 </div>
 
@@ -760,7 +763,7 @@ clicks: 6
   :items="[
     'Convert store.js and try-store.js to TypeScript',
     'Typed honestly: Item + Store types, no any, no as cast',
-    'src/app.ts with createApp({ store }), src/server.ts',
+    'src/app.ts with createApp({ store }), src/index.ts',
     'GET list, GET one (404 if missing), POST create',
     'Port from process.env.PORT; data survives a restart',
     'npm run typecheck: zero errors. Push it',

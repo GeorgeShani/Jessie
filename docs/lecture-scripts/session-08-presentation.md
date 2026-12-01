@@ -642,26 +642,28 @@ Jessie's speech bubble: “Every query carries the user.”
 **ON THE SLIDE**
 
 ```js
+// src/routes/auth.routes.ts (mounted at /api/auth)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60_000,   // fifteen minutes
   limit: 10,               // ten attempts
-  standardHeaders: "draft-7",
+  standardHeaders: "draft-8",
   legacyHeaders: false,
+  message: { error: "Too many login attempts, try again later" },
 });
+router.post("/login", loginLimiter, controller.login);
 
-app.post("/auth/login", loginLimiter, async (req, res) => {
-  const parsed = Credentials.safeParse(req.body);
-  if (!parsed.success) throw new AppError(400, "invalid input");
-
-  const user = await users.findByEmail(parsed.data.email);
-  const ok = user !== undefined
-    && (await argon2.verify(user.passwordHash, parsed.data.password));
+// src/services/auth.service.ts
+async login({ email, password }: Credentials) {
+  const user = await users.findByEmail(email);
+  const ok =
+    user !== undefined &&
+    (await argon2.verify(user.passwordHash, password));
   if (!user || !ok) throw new AppError(401, "wrong email or password");
-  res.json({ token: signToken(user.id, secret) });
-});
+  return signToken(user.id, secret);
+},
 ```
 
-*Now a stricter limit for the login route. The first part is a limiter with its own settings: fifteen minutes and ten attempts. The second is the login route itself, and let me tell you what it does as a story. It receives the credentials and validates their shape. It looks up the user by email. It then checks the password against the stored hash. Then comes the important decision: if the user does not exist, or the password is wrong, the answer is the same four oh one with the same message. Only if everything is right does it create a token and send it.*
+*Now a stricter limit for the login route. The first part is the auth routes file: a limiter with its own settings, fifteen minutes and ten attempts, with its own message, placed only on the login route. The second is the login rule in the auth service, and let me tell you what it does as a story. The controller has already checked the shape of the credentials. The service looks up the user by email. It then checks the password against the stored hash. Then comes the important decision: if the user does not exist, or the password is wrong, the answer is the same four oh one with the same message. Only if everything is right does it create a token, and the controller sends it.*
 
 **CLICK**
 
@@ -747,9 +749,9 @@ Appears:
 **ON THE SLIDE**
 
 ```ts
-// What the routes need from storage: every method takes the user.
+// What the service needs from storage: every method takes the user.
 export interface BookRepository {
-  list(userId: number): Promise<Book[]>;
+  list(userId: number, page: Page): Promise<Book[]>;
   get(userId: number, id: number): Promise<Book | undefined>;
   create(userId: number, input: NewBook): Promise<Book>;
 }
@@ -758,7 +760,7 @@ export interface BookRepository {
 - Every method takes the user: a user only ever sees their own books.
 - In book.pg-repository.ts the queries gain WHERE b.user_id = $1 , or WHERE b.id = $1 AND b.user_id = $2 , and create inserts user_id first.
 
-*This slide shows the contract between routes and storage, and it changes in one important way: every method now takes the user's id as the first argument. This is how ownership is enforced by design. A route cannot ask for books without saying whose books.*
+*This slide shows the contract between the service and storage, and it changes in one important way: every method now takes the user's id as the first argument. This is how ownership is enforced by design. Nothing can ask for books without saying whose books.*
 
 *In the database repository, the queries gain a condition on the user's id, and creating a book records who it belongs to.*
 
@@ -766,26 +768,29 @@ export interface BookRepository {
 
 Appears:
 
-- Run npm run typecheck . It now lists every route that must change . That is the interface doing its job.
+- Run npm run typecheck . It now lists every place that must change . That is the interface doing its job.
 
-*And the compiler helps. Run the type check, and it lists every route that must change. That is what an interface is for.*
+*And the compiler helps. Run the type check, and it lists every place that must change: the repository, the service, the controller. That is what an interface is for.*
 
 ## SLIDE 23 · Credentials and the user repository
 
 **ON THE SLIDE**
 
 ```ts
-// schema.ts
+// src/schemas/auth.schema.ts
 export const Credentials = z.object({
   email: z.email("enter a valid email"),
   password: z.string().min(10, "use at least 10 characters"),
 });
 
-// user.repository.ts: a second repository, for people
+// src/repositories/user.repository.ts: a second repository, for people
 export interface UserRepository {
   findByEmail(email: string): Promise<User | undefined>;
-  create(email: string, passwordHash: string):
-    Promise<{ id: number; email: string } | undefined>;
+  // undefined when the email is already registered
+  create(
+    email: string,
+    passwordHash: string,
+  ): Promise<{ id: number; email: string } | undefined>;
 }
 ```
 
@@ -795,67 +800,79 @@ export interface UserRepository {
 
 Appears:
 
-- create returns undefined when the email is taken. Install first: npm install argon2 jsonwebtoken and npm install -D @types/jsonwebtoken .
+- create returns undefined when the email is taken. Install first: npm install -E argon2 jsonwebtoken and npm install -E -D @types/jsonwebtoken .
 
-*Notice the design: instead of throwing an error for a duplicate, creation returns nothing, and the route decides what to answer. You also need to install the hashing and token libraries first.*
+*Notice the design: instead of throwing an error for a duplicate, creation returns nothing, and the service decides what to answer. You also need to install the hashing and token libraries first.*
 
 ## SLIDE 24 · A duplicate email, caught by the database
 
 **ON THE SLIDE**
 
 ```js
+// src/repositories/user.pg-repository.ts
 async create(email, passwordHash) {
   try {
-    const { rows } = await pool.query(
-      "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
-      [email, passwordHash]);
+    const { rows } = await pool.query<{ id: number; email: string }>(
+      `INSERT INTO users (email, password_hash)
+       VALUES ($1, $2)
+       RETURNING id, email`,
+      [email, passwordHash],
+    );
     return rows[0];
   } catch (err) {
-    if (err instanceof Error && "code" in err && err.code === "23505")
-      return undefined;     // unique_violation
+    if (isUniqueViolation(err)) return undefined; // email taken
     throw err;
   }
-}
+},
 ```
 
-*How do we detect a duplicate email? We do not check first and then insert, because two simultaneous registrations could both pass the check. Instead, we just try to insert, and let the database's unique rule decide. If the database reports a unique violation, we return nothing. Any other error is passed on.*
+*How do we detect a duplicate email? We do not check first and then insert, because two simultaneous registrations could both pass the check. Instead, we just try to insert, and let the database's unique rule decide. If the database reports a unique violation, which the helper from session seven recognises, we return nothing. Any other error is passed on.*
 
 **CLICK**
 
 Appears:
 
-- The UNIQUE constraint does the work. PostgreSQL error 23505 becomes undefined , and the route turns that into a 409 . Two requests at once cannot both win: this is what the database is for.
+- The UNIQUE constraint does the work. PostgreSQL error 23505 ( isUniqueViolation , from session 7) becomes undefined , and the service turns that into a 409 . Two requests at once cannot both win: this is what the database is for.
 
-*The unique constraint does the real work, and it cannot be fooled by timing. The route will turn this into a four oh nine. Two requests at once cannot both win. This is what a database is for.*
+*The unique constraint does the real work, and it cannot be fooled by timing. The service will turn this into a four oh nine. Two requests at once cannot both win. This is what a database is for.*
 
 ## SLIDE 25 · The register route
 
 **ON THE SLIDE**
 
 ```js
-app.post("/auth/register", async (req, res) => {
+// src/controllers/auth.controller.ts: POST /api/auth/register
+async register(req: Request, res: Response) {
   const parsed = Credentials.safeParse(req.body);
-  if (!parsed.success)
-    throw new AppError(400, "invalid input",
-      z.flattenError(parsed.error).fieldErrors);
+  if (!parsed.success) {
+    throw new AppError(
+      400,
+      "invalid input",
+      z.flattenError(parsed.error).fieldErrors,
+    );
+  }
+  res.status(201).json(await service.register(parsed.data));
+},
 
-  const user = await users.create(
-    parsed.data.email, await argon2.hash(parsed.data.password));
+// src/services/auth.service.ts
+async register({ email, password }: Credentials) {
+  const hash = await argon2.hash(password);
+  const user = await users.create(email, hash);
   if (!user) throw new AppError(409, "that email is already registered");
-  res.status(201).json({ id: user.id, email: user.email }); // never the hash
-});
+  return user; // id and email, never the hash
+},
 ```
 
-*The registration route is a good summary of the session so far. It validates the credentials, answering four hundred with field messages if they are wrong. It hashes the password and tries to create the user. If the email is taken, it answers four oh nine. If everything succeeds, it answers two oh one, with only the id and the email. Look at the comment: never the hash.*
+*Registration is a good summary of the session so far, split across two layers. The controller validates the credentials, answering four hundred with field messages if they are wrong. The service hashes the password and tries to create the user. If the email is taken, it throws a four oh nine. If everything succeeds, the controller answers two oh one, with only the id and the email. Look at the comment: never the hash.*
 
 **CLICK**
 
 Appears:
 
-- The response object is built by hand , never the database row.
+- users.create ends with RETURNING id, email : the hash never leaves the repository.
 - Valid: 201 {"id":1,"email":"nino@example.com"} . Same email again: 409 . {"email":"nope","password":"short"} : 400 , one message per field.
 
-*Notice that we build the response object by hand instead of returning the database row. That way a new column can never leak by accident. A valid registration gives two oh one, the same email again gives four oh nine, and invalid input gives four hundred with one message per field.*
+*Notice where the hash stops: the insert in the repository returns only the id and the email, so the hash never even reaches the service. A new column can never leak by accident. A valid registration gives two oh one, the same email again gives four oh nine, and invalid input gives four hundred with one message per field.*
 
 ## SLIDE 26 · Look at what was stored
 
@@ -887,21 +904,27 @@ Jessie's speech bubble: “Starts with $argon2id. Two users, two different hashe
 **ON THE SLIDE**
 
 ```ts
-// auth.ts
+// src/services/auth.service.ts
 export function signToken(userId: number, secret: string): string {
-  return jwt.sign({}, secret,
-    { subject: String(userId), expiresIn: "1h", algorithm: "HS256" });
+  return jwt.sign({}, secret, {
+    subject: String(userId),
+    expiresIn: "1h",
+    algorithm: "HS256",
+  });
 }
 
-// the route
-const user = await users.findByEmail(parsed.data.email);
-const ok = user !== undefined
-  && (await argon2.verify(user.passwordHash, parsed.data.password));
-if (!user || !ok) throw new AppError(401, "wrong email or password");
-res.json({ token: signToken(user.id, secret) });
+// inside createAuthService
+async login({ email, password }: Credentials) {
+  const user = await users.findByEmail(email);
+  const ok =
+    user !== undefined &&
+    (await argon2.verify(user.passwordHash, password));
+  if (!user || !ok) throw new AppError(401, "wrong email or password");
+  return signToken(user.id, secret);
+},
 ```
 
-*Login and signing. The first piece creates a token for a user: it signs an empty payload with the secret, and puts the user's id in the subject, with an expiry of one hour and the named algorithm. The second part is the route logic we already know: find the user, verify the password, answer with the same four oh one for any failure, and send the token on success.*
+*Login and signing. The first piece creates a token for a user: it signs an empty payload with the secret, and puts the user's id in the subject, with an expiry of one hour and the named algorithm. The second part is the login rule we already know, in the service: find the user, verify the password, throw the same four oh one for any failure, and return the token on success. The controller sends it.*
 
 **CLICK**
 
@@ -928,16 +951,17 @@ JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
 Appears:
 
 ```js
-import { createPgUserRepository } from "./repositories/user.pg-repository";
-
-const secret = process.env.JWT_SECRET;   // string | undefined
-if (!secret) {
-  console.error("JWT_SECRET is not set. Add it to .env (see .env.example).");
+// src/index.ts
+const secret = process.env.JWT_SECRET; // string | undefined
+if (!secret || secret.length < 32) {
+  console.error(
+    "JWT_SECRET is missing or too short. Add it to .env (see .env.example).",
+  );
   process.exit(1);
 }
 ```
 
-*In the code, we read the secret from the environment. Since it could be missing, the compiler makes us decide what to do. We stop the program immediately, with a clear message.*
+*In the index file, we read the secret from the environment. Since it could be missing, the compiler makes us decide what to do. We also refuse a secret shorter than thirty-two characters, because a short one can be guessed. Either way, we stop the program immediately, with a clear message.*
 
 **CLICK**
 
@@ -952,26 +976,33 @@ Appears:
 **ON THE SLIDE**
 
 ```ts
+// src/services/auth.service.ts
+export function verifyToken(token: string, secret: string): number {
+  const payload = jwt.verify(token, secret, { algorithms: ["HS256"] });
+  if (typeof payload === "string" || typeof payload.sub !== "string") {
+    throw new Error("unexpected payload");
+  }
+  return Number(payload.sub);
+}
+
+// src/middleware/require-auth.ts
 export function requireAuth(secret: string) {
   return (req: Request, _res: Response, next: NextFunction) => {
     const header = req.headers.authorization;
-    if (!header?.startsWith("Bearer "))
+    if (!header?.startsWith("Bearer ")) {
       throw new AppError(401, "login required");
+    }
     try {
-      const payload = jwt.verify(header.slice("Bearer ".length),
-        secret, { algorithms: ["HS256"] });
-      if (typeof payload === "string" || typeof payload.sub !== "string")
-        throw new Error("unexpected payload");
-      req.user = { id: Number(payload.sub) };
-      next();
+      req.user = { id: verifyToken(header.slice("Bearer ".length), secret) };
     } catch {
       throw new AppError(401, "invalid or expired token");
     }
+    next();
   };
 }
 ```
 
-*This is the middleware that protects routes, and it is a factory: it takes the secret and returns a middleware. The logic is a chain of checks. Is there an authorization header with the right prefix? If not, four oh one. Then it verifies the token with the secret and the allowed algorithm. It checks the shape of the result, because a verified token could still have an unexpected payload. If everything is fine, it stores the user id on the request and lets the request continue. Any failure is a four oh one with a clear message.*
+*Two pieces. The first, in the auth service, checks a token: it verifies the signature with the secret and the allowed algorithm, and it checks the shape of the result, because a verified token could still have an unexpected payload. It returns the user id inside. The second is the middleware that protects routes, and it is a factory: it takes the secret and returns a middleware. Is there an authorization header with the right prefix? If not, four oh one. Then it checks the token. If that works, it stores the user id on the request and lets the request continue. Any failure is a four oh one with a clear message.*
 
 **CLICK**
 
@@ -1012,7 +1043,7 @@ declare global {
 
 Appears:
 
-- Only a type: it is erased before the code runs, so it passes erasableSyntaxOnly . Next to requireAuth , it adds user to Express's Request .
+- Only a type: it is erased before the code runs. Next to requireAuth , it adds user to Express's Request .
 
 *It is only a type, so it is erased before running, and it is allowed by our compiler setting. It lives next to the middleware and adds the user to Express's request.*
 
@@ -1021,14 +1052,14 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-const authenticated = requireAuth(secret);
+// src/app.ts: every /api/books route needs a login first
+app.use("/api/books", requireAuth(secret), bookRoutes(bookController));
 
-app.get("/books", authenticated, async (req, res) => {
-  res.json(await books.list(req.user!.id));
-});
+// the controller: the user id comes from the token, never the body
+res.json(await service.list(currentUserId(req), page.data));
 ```
 
-*Now using it. The protected route comes after the authentication middleware, so by the time our function runs, the user is already known. Notice it passes the user's id to the repository, so the repository only returns that user's books.*
+*Now using it. In app dot t s, every route under slash API slash books passes the login check first, so by the time a controller runs, the user is already known. The controller takes the user's id from the token, never from the body, and passes it down through the service to the repository, which only returns that user's books.*
 
 **CLICK**
 

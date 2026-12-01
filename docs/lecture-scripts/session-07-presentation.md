@@ -824,16 +824,23 @@ Jessie's speech bubble: “Pass values separately.”
 
 ```ts
 const SELECT_BOOKS = `
-  SELECT b.id, b.title, b.slug, a.name AS author
+  SELECT b.id, b.title, a.name AS author, b.slug
   FROM books b
   JOIN authors a ON a.id = b.author_id`;
 
-async list() {
-  const { rows } = await pool.query<Book>(`${SELECT_BOOKS} ORDER BY b.id`);
+async list({ limit, offset }) {
+  const { rows } = await pool.query<Book>(
+    `${SELECT_BOOKS} ORDER BY b.id LIMIT $1 OFFSET $2`,
+    [limit, offset],
+  );
   return rows;
 },
+
 async get(id) {
-  const { rows } = await pool.query<Book>(`${SELECT_BOOKS} WHERE b.id = $1`, [id]);
+  const { rows } = await pool.query<Book>(
+    `${SELECT_BOOKS} WHERE b.id = $1`,
+    [id],
+  );
   return rows[0];
 },
 ```
@@ -844,9 +851,9 @@ Highlighted now: lines 1-4
 
 **CLICK**
 
-Highlighted now: lines 6-13
+Highlighted now: lines 6-20
 
-*Listing adds an ordering to that base query. Getting one adds a condition on the id, passed as a parameter, and returns the first row or nothing. Notice that nothing here builds SQL from input.*
+*Listing adds an ordering and the page from session six: limit and offset, both passed as parameters. Getting one adds a condition on the id, also a parameter, and returns the first row or nothing. Notice that nothing here builds SQL from input.*
 
 **CLICK**
 
@@ -868,26 +875,34 @@ Appears:
 
 ```js
 async create(input) {
-  const client = await pool.connect();
+  const client = await pool.connect(); // one connection for the whole transaction
   try {
     await client.query("BEGIN");
-    const author = await client.query(
+    const author = await client.query<{ id: number }>(
       `INSERT INTO authors (name) VALUES ($1)
        ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
-       RETURNING id`, [input.author]);
-    const book = await client.query(
+       RETURNING id`,
+      [input.author],
+    );
+    const book = await client.query<{ id: number }>(
       `INSERT INTO books (title, slug, author_id)
-       VALUES ($1, $2, $3) RETURNING id`,
-      [input.title, input.slug, author.rows[0].id]);
+       VALUES ($1, $2, $3)
+       RETURNING id`,
+      [input.title, input.slug, author.rows[0]!.id], // RETURNING gives exactly one row
+    );
     await client.query("COMMIT");
-    return { id: book.rows[0].id, ...input };
+    return { id: book.rows[0]!.id, ...input };
   } catch (err) {
     await client.query("ROLLBACK");
+    // Translate the database's language (23505) into the application's
+    if (isUniqueViolation(err)) {
+      throw new AppError(409, "a book with that slug already exists");
+    }
     throw err;
   } finally {
-    client.release();       // always
+    client.release(); // always give the connection back
   }
-}
+},
 ```
 
 Highlighted now: lines 1-3
@@ -896,21 +911,21 @@ Highlighted now: lines 1-3
 
 **CLICK**
 
-Highlighted now: lines 4-9
+Highlighted now: lines 4-10
 
 *Inside, we first make sure the author exists: we insert it, and if the name is already there, we just take the existing row. Either way, we get the author's id.*
 
 **CLICK**
 
-Highlighted now: lines 10-14
+Highlighted now: lines 11-18
 
 *Then we insert the book, using that id, and we commit, making both changes permanent. We return the new book.*
 
 **CLICK**
 
-Highlighted now: lines 15-20
+Highlighted now: lines 19-28
 
-*If anything fails, we undo everything and pass the error on. And whatever happens, in the end, we give the connection back.*
+*If anything fails, we undo everything. A duplicate slug arrives as PostgreSQL's code two three five oh five, so we translate it into the application's language: a four oh nine. Any other error is passed on. And whatever happens, in the end, we give the connection back.*
 
 **CLICK**
 
@@ -931,7 +946,7 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-// server.ts: one line
+// index.ts: one line
 // was: createApp({ books: createFileBookRepository(file) })
 const app = createApp({ books: createPgBookRepository(pool) });
 ```

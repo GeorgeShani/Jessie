@@ -263,7 +263,7 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-// src/hello.test.ts
+// tests/hello.test.ts
 import { expect, test } from "vitest";
 
 test("one plus one", () => {
@@ -279,7 +279,7 @@ Appears:
 
 ```text
 $ npm test
- ✓ src/hello.test.ts (1 test)
+ ✓ tests/hello.test.ts (1 test)
  Test Files  1 passed (1)
       Tests  1 passed (1)
 ```
@@ -383,9 +383,9 @@ Appears:
 
 ```js
 import request from "supertest";
-import { createApp } from "./app";
+import { createApp } from "../src/app.js";
 
-const res = await request(createApp({ books, users, secret })).get("/health");
+const res = await request(createApp({ books, users, secret })).get("/api/health");
 expect(res.status).toBe(200);
 ```
 
@@ -538,9 +538,9 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-// src/schema.test.ts
+// tests/schema.test.ts
 import { describe, expect, test } from "vitest";
-import { NewBook } from "./schema";
+import { NewBook } from "../src/schemas/book.schema.js";
 
 describe("NewBook", () => {
   const good = { title: "Dune", author: "Frank Herbert", slug: "dune" };
@@ -577,7 +577,7 @@ Appears:
 **ON THE SLIDE**
 
 ```text
- FAIL  src/schema.test.ts > NewBook > slug: capitals and a space
+ FAIL  tests/schema.test.ts > NewBook > slug: a trailing hyphen
 AssertionError: expected false to be true // Object.is equality
 
 - Expected
@@ -631,18 +631,19 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-afterEach(() => { vi.useRealTimers(); });
+// tests/auth.test.ts
+afterEach(() => {
+  vi.useRealTimers(); // never leave the clock frozen for the next test
+});
 
-test("a token stops working after it expires", () => {
+test("a token stops working after one hour", () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-12-15T10:00:00Z"));
   const token = signToken(7, "test-secret");
-  expect(jwt.verify(token, "test-secret", { algorithms: ["HS256"] }))
-    .toMatchObject({ sub: "7" });
+  expect(verifyToken(token, "test-secret")).toBe(7);
 
-  vi.setSystemTime(new Date("2026-12-15T11:00:01Z"));   // one second past
-  expect(() => jwt.verify(token, "test-secret", { algorithms: ["HS256"] }))
-    .toThrow("jwt expired");
+  vi.setSystemTime(new Date("2026-12-15T11:00:01Z")); // one second past
+  expect(() => verifyToken(token, "test-secret")).toThrow("jwt expired");
 });
 ```
 
@@ -681,13 +682,13 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-test("GET /health answers ok", async () => {
+test("GET /api/health answers ok", async () => {
   const app = createApp({
     books: {} as never, users: {} as never, secret: "test-secret",
   });
-  const res = await request(app).get("/health");
+  const res = await request(app).get("/api/health");
   expect(res.status).toBe(200);
-  expect(res.body).toEqual({ status: "ok" });
+  expect(res.body).toEqual({ status: "ok", message: "API is running" });
 });
 ```
 
@@ -699,7 +700,7 @@ Jessie's speech bubble: “The smallest integration test there is.”
 
 Appears:
 
-- The whole app, called like a client, with no port opened . {} as never is a placeholder for repositories that /health never touches. The next step builds real fakes.
+- The whole app, called like a client, with no port opened . {} as never is a placeholder for repositories that /api/health never touches. The next step builds real fakes.
 
 Jessie's speech bubble: “Five lines. No port opened.”
 
@@ -710,14 +711,19 @@ Jessie's speech bubble: “Five lines. No port opened.”
 **ON THE SLIDE**
 
 ```ts
-function createFakeBookRepository(): BookRepository {
+// tests/fakes.ts
+export function createFakeBookRepository(): BookRepository {
   const rows: { userId: number; book: Book }[] = [];
   return {
-    async list(userId) {
-      return rows.filter((r) => r.userId === userId).map((r) => r.book);
+    async list(userId, { limit, offset }) {
+      return rows
+        .filter((row) => row.userId === userId)
+        .map((row) => row.book)
+        .slice(offset, offset + limit);
     },
     async get(userId, id) {
-      return rows.find((r) => r.userId === userId && r.book.id === id)?.book;
+      return rows.find((row) => row.userId === userId && row.book.id === id)
+        ?.book;
     },
     async create(userId, input) {
       const book = { id: rows.length + 1, ...input };
@@ -743,14 +749,14 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-function createFakeUserRepository(): UserRepository {
+export function createFakeUserRepository(): UserRepository {
   const users: User[] = [];
   return {
     async findByEmail(email) {
-      return users.find((u) => u.email === email);
+      return users.find((user) => user.email === email);
     },
     async create(email, passwordHash) {
-      if (users.some((u) => u.email === email)) return undefined;
+      if (users.some((user) => user.email === email)) return undefined;
       const user = { id: users.length + 1, email, passwordHash };
       users.push(user);
       return { id: user.id, email };
@@ -758,9 +764,12 @@ function createFakeUserRepository(): UserRepository {
   };
 }
 
-function makeApp() {
+// A fresh app with empty fakes: every test starts from nothing
+export function makeApp() {
   return createApp({
-    books: createFakeBookRepository(), users: createFakeUserRepository(), secret: "test-secret",
+    books: createFakeBookRepository(),
+    users: createFakeUserRepository(),
+    secret: "test-secret",
   });
 }
 ```
@@ -807,11 +816,15 @@ Jessie's speech bubble: “The compiler stops you. The fake cannot drift.”
 **ON THE SLIDE**
 
 ```ts
-async function registerAndLogin(app: ReturnType<typeof makeApp>, email: string) {
+// Registers a user, logs in, and returns the token
+async function registerAndLogin(app: App, email: string): Promise<string> {
   const credentials = { email, password: "a long enough password" };
-  await request(app).post("/auth/register").send(credentials).expect(201);
-  const login = await request(app).post("/auth/login").send(credentials).expect(200);
-  return login.body.token as string;
+  await request(app).post("/api/auth/register").send(credentials).expect(201);
+  const login = await request(app)
+    .post("/api/auth/login")
+    .send(credentials)
+    .expect(200);
+  return login.body.token;
 }
 
 test("register, log in, and call a protected route", async () => {
@@ -819,10 +832,15 @@ test("register, log in, and call a protected route", async () => {
   const token = await registerAndLogin(app, "nino@example.com");
   const auth = `Bearer ${token}`;
 
-  const created = await request(app).post("/books").set("Authorization", auth).send(dune);
+  const created = await request(app)
+    .post("/api/books")
+    .set("Authorization", auth)
+    .send(dune);
   expect(created.status).toBe(201);
 
-  const list = await request(app).get("/books").set("Authorization", auth);
+  const list = await request(app)
+    .get("/api/books")
+    .set("Authorization", auth);
   expect(list.status).toBe(200);
   expect(list.body).toEqual([{ id: 1, ...dune }]);
 });
@@ -866,7 +884,7 @@ test("a tampered token gives 401", async () => {
     .toString("base64url");
 
   const res = await request(app)
-    .get("/books")
+    .get("/api/books")
     .set("Authorization", `Bearer ${header}.${forged}.${signature}`);
   expect(res.status).toBe(401);
 });
@@ -884,7 +902,7 @@ test("a bad body gives 400 and the field message", async () => {
   const token = await registerAndLogin(app, "nino@example.com");
 
   const res = await request(app)
-    .post("/books")
+    .post("/api/books")
     .set("Authorization", `Bearer ${token}`)
     .send({ ...dune, slug: "Bad Slug" });
   expect(res.status).toBe(400);
@@ -964,27 +982,28 @@ Jessie's speech bubble: “Only the real database proves the SQL.”
 
 ```text
 $ npm run test:coverage
-File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
-All files    |   63.54 |    57.89 |      65 |   67.44 |
- app.ts      |   87.23 |    69.56 |     100 |    97.5 | 73
- auth.ts     |   91.66 |    83.33 |     100 |     100 | 25
- db.ts       |       0 |      100 |     100 |       0 | 4
- errors.ts   |      75 |       50 |     100 |      75 | 19-20
- pg-store.ts |    6.25 |      100 |       0 |    6.25 | 10-41
- users.ts    |       0 |        0 |       0 |       0 | 16-35
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+All files          |   54.76 |    52.63 |    67.5 |   55.97 |
+ src/controllers   |    82.6 |       60 |     100 |   86.36 |
+ src/db            |    2.94 |        0 |       0 |    3.12 |
+ src/middleware    |   63.33 |    55.55 |   85.71 |   64.28 |
+  error-handler.ts |   58.33 |       50 |     100 |   58.33 | 24-29
+  logger.ts        |   28.57 |       50 |      50 |   16.66 | 6-13
+ src/repositories  |     3.7 |        0 |       0 |    3.84 |
+ src/services      |    91.3 |    85.71 |     100 |      95 |
 ```
 
-*Finally, coverage: how much of your code ran during the tests. In the table, each row is a file, and the numbers say how much of its code ran. The lines at zero, for example the database file, mean the tests never touched it, because the real database test was skipped.*
+*Finally, coverage: how much of your code ran during the tests. Each row is a folder or a file, and the numbers say how much of its code ran. The services are almost fully covered. The rows near zero, the database folder and the repositories, mean the tests never touched them, because the real database test was skipped. Files the tests covered completely are left out of the table.*
 
 **CLICK**
 
 Appears:
 
 - It shows what is not tested. It does not show that what is tested is correct.
-- With PostgreSQL skipped, the demo run reported 67.44% of lines overall and 97.5% in app.ts .
+- With the database test skipped, the run reported 55.97% of lines: the repositories and src/db only run against a real database.
 - Open coverage/index.html for the report by file.
 
-*Coverage shows what is not tested. It cannot show that what is tested is correct. With the database skipped, the overall figure is about sixty-seven percent of lines, and the application file is above ninety-seven. Open the report to see exactly which lines were missed.*
+*Coverage shows what is not tested. It cannot show that what is tested is correct. With the database skipped, the overall figure is about fifty-six percent of lines, and almost all of the gap is code that only runs against a real database. Open the report to see exactly which lines were missed.*
 
 **CLICK**
 
@@ -1009,7 +1028,7 @@ Appears:
 | What you do | What happens |
 |---|---|
 | wrong expectation | expected false to be true // Object.is equality , with the diff and line number |
-| a bare request(app).get("/health").expect(404) | passed without sending a request . Always await |
+| a bare request(app).get("/api/health").expect(404) | passed without sending a request . Always await |
 | a typo in an import path | Cannot find module './does-not-exist' ( ERR_MODULE_NOT_FOUND ) |
 | import { Book } used only as a type | erased, the test passes, tsc raises TS1484. Use import type , run both checks |
 

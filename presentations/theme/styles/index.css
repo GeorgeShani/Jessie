@@ -160,6 +160,8 @@ html, body { background: #0a1a12; }
 .s-agenda:has(.row:nth-child(6)) .txt { font-size: calc(var(--u) * 31); line-height: 1.15; }
 .s-agenda:has(.row:nth-child(6)) .txt small { font-size: calc(var(--u) * 22); }
 .j-root .tighter .slidev-code-wrapper pre, .j-root .tighter pre.slidev-code { font-size: calc(var(--u) * 15) !important; line-height: 1.25 !important; }
+/* the longest real functions (a 29-line transaction): the smallest size that still reads from the back of a room */
+.j-root .tightest .slidev-code-wrapper pre, .j-root .tightest pre.slidev-code { font-size: calc(var(--u) * 14) !important; line-height: 1.2 !important; }
 
 /* code inside fenced blocks must not pick up the inline-code pill (padding and background made line 1 look indented) */
 .j-root pre code, .j-root .slidev-code-wrapper code, .j-root pre.slidev-code code, .j-root pre .line {

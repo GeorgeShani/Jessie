@@ -198,18 +198,18 @@ clicks: 3
 import { z } from "zod";
 
 export const NewBook = z.object({
-  title: z.string().min(1, "title is required").max(100),
+  title: z.string().min(1, "title is required").max(100, "title is too long"),
   author: z.string().min(1, "author is required"),
   slug: z.string()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase, digits, hyphens"),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase letters, digits and hyphens"),
 });
 
 export type NewBook = z.infer<typeof NewBook>;   // { title, author, slug }: strings
 
-// in the route:
+// in the controller:
 const parsed = NewBook.safeParse(req.body);      // req.body was `any`
 if (!parsed.success) { /* 400 */ }
-const book = await store.create(parsed.data);    // parsed.data: NewBook
+const book = await service.create(parsed.data);  // parsed.data: NewBook
 ```
 
 </div>
@@ -381,7 +381,7 @@ export class AppError extends Error {
 throw new AppError(404, "book not found");
 ```
 
-<div v-click class="note">Fields are written out because <code>erasableSyntaxOnly</code> forbids <code>constructor(public status: number)</code>.</div>
+<div v-click class="note">Fields are written out, not <code>constructor(public status: number)</code>: that shortcut is code, not just a type, and Node's own type stripping cannot run it.</div>
 
 ---
 layout: jessie
@@ -457,7 +457,7 @@ clicks: 1
 #### Express 4 tutorials
 
 ```ts
-app.get("/books/:id", asyncHandler(async (req, res) => {
+app.get("/api/books/:id", asyncHandler(async (req, res) => {
   // wrapper needed
 }));
 ```
@@ -468,8 +468,8 @@ app.get("/books/:id", asyncHandler(async (req, res) => {
 #### Express 5
 
 ```ts
-app.get("/books/:id", async (req, res) => {
-  const book = await store.get(id);
+app.get("/api/books/:id", async (req, res) => {
+  const book = await books.get(id);
   if (!book) throw new AppError(404, "book not found");
   res.json(book);
 });

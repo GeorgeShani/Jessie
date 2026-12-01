@@ -549,21 +549,32 @@ clicks: 3
 
 <div class="s-head"><div class="j-kicker">06 · The repository</div><h1 class="j-title">list and get: <span class="j-hl">real queries</span></h1></div>
 
-```ts {1-4|6-13|all}
+<div class="tighter">
+
+```ts {1-4|6-20|all}
 const SELECT_BOOKS = `
-  SELECT b.id, b.title, b.slug, a.name AS author
+  SELECT b.id, b.title, a.name AS author, b.slug
   FROM books b
   JOIN authors a ON a.id = b.author_id`;
 
-async list() {
-  const { rows } = await pool.query<Book>(`${SELECT_BOOKS} ORDER BY b.id`);
+async list({ limit, offset }) {
+  const { rows } = await pool.query<Book>(
+    `${SELECT_BOOKS} ORDER BY b.id LIMIT $1 OFFSET $2`,
+    [limit, offset],
+  );
   return rows;
 },
+
 async get(id) {
-  const { rows } = await pool.query<Book>(`${SELECT_BOOKS} WHERE b.id = $1`, [id]);
+  const { rows } = await pool.query<Book>(
+    `${SELECT_BOOKS} WHERE b.id = $1`,
+    [id],
+  );
   return rows[0];
 },
 ```
+
+</div>
 
 <div v-click class="note">The API still takes and returns an <code>author</code> string. Underneath it is now a row in <code>authors</code>, found or created by name.</div>
 
@@ -575,35 +586,44 @@ clicks: 5
 
 <div class="s-head"><div class="j-kicker">06 · The repository</div><h1 class="j-title">create: a transaction, <span class="j-hl">released</span></h1></div>
 
-<div class="tighter">
+<div class="cols">
+<div class="tightest">
 
-```ts {1-3|4-9|10-14|15-20|all}
+```ts {1-3|4-10|11-18|19-28|all}
 async create(input) {
-  const client = await pool.connect();
+  const client = await pool.connect(); // one connection for the whole transaction
   try {
     await client.query("BEGIN");
-    const author = await client.query(
+    const author = await client.query<{ id: number }>(
       `INSERT INTO authors (name) VALUES ($1)
        ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
-       RETURNING id`, [input.author]);
-    const book = await client.query(
+       RETURNING id`,
+      [input.author],
+    );
+    const book = await client.query<{ id: number }>(
       `INSERT INTO books (title, slug, author_id)
-       VALUES ($1, $2, $3) RETURNING id`,
-      [input.title, input.slug, author.rows[0].id]);
+       VALUES ($1, $2, $3)
+       RETURNING id`,
+      [input.title, input.slug, author.rows[0]!.id], // RETURNING gives exactly one row
+    );
     await client.query("COMMIT");
-    return { id: book.rows[0].id, ...input };
+    return { id: book.rows[0]!.id, ...input };
   } catch (err) {
     await client.query("ROLLBACK");
+    // Translate the database's language (23505) into the application's
+    if (isUniqueViolation(err)) {
+      throw new AppError(409, "a book with that slug already exists");
+    }
     throw err;
   } finally {
-    client.release();       // always
+    client.release(); // always give the connection back
   }
-}
+},
 ```
 
 </div>
-
 <div v-click class="rule bad"><code>finally { client.release() }</code>: forget it and the pool runs dry. Everything hangs.</div>
+</div>
 
 ---
 layout: jessie
@@ -615,7 +635,7 @@ clicks: 3
 <div class="s-head"><div class="j-kicker">06 · The swap</div><h1 class="j-title">Only the <span class="j-hl">repository</span> changes</h1></div>
 
 ```ts
-// server.ts: one line
+// index.ts: one line
 // was: createApp({ books: createFileBookRepository(file) })
 const app = createApp({ books: createPgBookRepository(pool) });
 ```

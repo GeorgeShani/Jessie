@@ -58,8 +58,8 @@
 | 20 | Three facts, three places the compiler tells the truth |
 | 21 | Import the types, honestly |
 | 22 | Three files, one idea |
-| 23 | createApp({ store }) |
-| 24 | The Store contract |
+| 23 | createApp({ books }) |
+| 24 | The repository contract |
 | 25 | Two ways to fold a project |
 | 26 | Layers or features: the trade |
 | 27 | One request, four layers |
@@ -152,7 +152,7 @@ Appears:
 
 - 5
 - A structure built for testing
-- createApp({ store }) , three files
+- createApp({ books }) , four layers
 
 Jessie's speech bubble: “Then: structure for testing.”
 
@@ -195,7 +195,7 @@ Jessie's speech bubble: “It only runs your code.”
 - tsx: run
 
 ```text
-npx tsx src/server.ts
+npx tsx src/index.ts
 npm run dev    # tsx watch
 ```
 
@@ -274,7 +274,7 @@ interface Book {
   author: string;
 }
 
-interface Store {
+interface BookRepository {
   list(): Promise<Book[]>;
   get(id: number): Promise<Book | undefined>;
   create(input: NewBook): Promise<Book>;
@@ -289,21 +289,21 @@ Highlighted now: lines 1-5
 
 Highlighted now: lines 7-11
 
-*The second interface is more interesting. It describes a store, which is a thing that has three abilities: list the books, find one by id, and create one. Notice that it says what a store can do, not how it does it. A promise of a book or undefined means: the book might not exist.*
+*The second interface is more interesting. It describes a book repository: the part of the program that keeps the books, with three abilities: list them, find one by id, and create one. Notice that it says what a repository can do, not how it does it. A promise of a book or undefined means: the book might not exist.*
 
 **CLICK**
 
 Highlighted now: all the lines
 
-*Put together, these are a contract. Anything that offers these three abilities is a store. Today our store reads a file. In session seven it will read a database. The rest of the application only depends on the contract, so changing the store will not break the routes.*
+*Put together, these are a contract. Anything that offers these three abilities is a book repository. Today ours reads a file. In session seven it will read a database. The rest of the application only depends on the contract, so changing the repository will not break anything above it.*
 
 **CLICK**
 
 Appears:
 
-- An interface names a shape. Store is also a promise: anything that does not offer these three methods is rejected, at compile time.
+- An interface names a shape. BookRepository is also a promise: anything that does not offer these three methods is rejected, at compile time.
 
-*Notice the last words: at compile time. If a store is missing a method, or returns the wrong thing, the editor tells you before the program ever runs. The contract is checked, not just written down.*
+*Notice the last words: at compile time. If a repository is missing a method, or returns the wrong thing, the editor tells you before the program ever runs. The contract is checked, not just written down.*
 
 ## SLIDE 7 · Idea 3: unions and narrowing
 
@@ -387,7 +387,7 @@ Appears:
 **ON THE SLIDE**
 
 ```ts
-const books: Promise<Book[]> = store.list();
+const all: Promise<Book[]> = books.list();
 
 type Maybe<T> = T | undefined;
 
@@ -432,7 +432,7 @@ Appears:
 
 - It does not replace tests, and it cannot see what a client sends. req.body is whatever the network delivered.
 
-Jessie's speech bubble: “The boundary between a route and a store breaks quietly.”
+Jessie's speech bubble: “The boundary between two layers breaks quietly.”
 
 *But be honest about the limits. Types do not replace tests, and they cannot see what a client really sends over the network. The request body is whatever arrived.*
 
@@ -449,31 +449,31 @@ Jessie's speech bubble: “The compiler checks it for free, but not what clients
 **ON THE SLIDE**
 
 ```text
-npm init -y
-npm pkg set type=module
-npm install express
-npm install -D typescript tsx @types/node @types/express
+git clone https://github.com/GeorgeShani/express-ts-template books-api
+cd books-api
+npm install
 ```
 
 ```text
 "scripts": {
-  "dev": "tsx watch --env-file=.env src/server.ts",
-  "start": "tsx src/server.ts",
-  "typecheck": "tsc --noEmit"
+  "dev": "tsx watch --env-file=.env src/index.ts",
+  "build": "tsc",
+  "start": "node dist/index.js",
+  "check": "npm run typecheck && npm run test && npm run build"
 }
 ```
 
-*Setup, step by step. First you create the project and tell it to use modules. Then you install Express as a normal dependency, and the TypeScript tooling and type definitions as development dependencies, because only you need them, not the running server.*
+*Setting up TypeScript by hand takes an hour and is easy to get wrong, so we start from a template that already runs: clone it, and install. You will start your own project the same way.*
 
-*Then three scripts make everything one command: one to develop with automatic restart, one to start, and one to run the check.*
+*And these scripts make everything one command. Dev runs the server with tsx and restarts it on every save. Build compiles to plain JavaScript in a dist folder, and start runs that build, which is how a server runs in production. And check runs the type check, the tests and the build together: the one command to run before every push.*
 
 **CLICK**
 
 Appears:
 
-- npm 11 may print install-scripts warnings. They are not errors. @types/express goes in with -D : types are for you, not for the host.
+- Every version is pinned exactly, with no ^ . typescript , tsx and the @types packages are dev dependencies: types are for you, not for the host.
 
-*If npm prints warnings about install scripts, do not panic. They are warnings, not errors. And the type packages go in as dev dependencies, because types are for you, not for the host.*
+*Two details in package dot json. The versions have no little hat in front: each one is pinned, so the project installs the same way on every laptop and on a server next year. And the TypeScript tools and type packages are development dependencies, because types are for you, not for the host.*
 
 ## SLIDE 12 · tsconfig: five lines that matter
 
@@ -483,10 +483,10 @@ Appears:
 {
   "compilerOptions": {
     "strict": true,
-    "noEmit": true,
-    "moduleResolution": "bundler",
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true
+    "noUncheckedIndexedAccess": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "./dist"
   }
 }
 ```
@@ -494,20 +494,19 @@ Appears:
 | Option | What it does |
 |---|---|
 | strict | the full set of safety checks. Leave it on |
-| noEmit | tsc only checks, it writes no .js |
-| moduleResolution: "bundler" | imports need no .js extension |
-| erasableSyntaxOnly | forbids syntax that cannot just be erased: enum , namespace , constructor(public x) |
-| verbatimModuleSyntax | type-only imports must say import type |
+| noUncheckedIndexedAccess | list[0] might not exist: check before you use it |
+| module , moduleResolution | Node's own rules: imports of your own files end in .js |
+| outDir | where npm run build writes the JavaScript |
 
-Highlighted now: lines 2-3
+Highlighted now: lines 3-4
 
-*The TypeScript configuration file can have a hundred options. Five matter for us, and I will tell you the purpose of each. First, strict mode, which switches on all the safety checks. Leave it on, always. Second, no emit: the compiler checks but does not write JavaScript files, since our runner handles the running.*
+*The configuration file can have a hundred options. These five lines, from our template, are the ones that matter today. First, strict mode, which switches on all the safety checks. Leave it on, always. Second, no unchecked indexed access: when you read an item from a list by its position, the compiler reminds you that it might not exist, so you check before you use it.*
 
 **CLICK**
 
-Highlighted now: lines 4-6
+Highlighted now: lines 5-7
 
-*Third, the module resolution setting lets you import without writing file extensions. Fourth, a setting that forbids syntax which cannot simply be erased, because our runner only strips types. And fifth, a setting that forces type-only imports to say so, which prevents a whole class of confusing errors. Each one stops you from writing code that the runner cannot handle.*
+*Then two lines that go together: module and module resolution, both node next. That means Node's own rules for modules, and one consequence you will see all day: in imports between our own files, we write dot j s at the end, even though the file is dot t s. That is the name the file will have after the build. And the last line says where the build goes: a dist folder of plain JavaScript, which is what a server runs in production.*
 
 ## SLIDE 13 · The compiler, live
 
@@ -515,7 +514,7 @@ Highlighted now: lines 4-6
 
 ```js
 // src/oops.ts
-import { createStore } from "./store";
+import { createStore } from "./store.js";
 await createStore("x.json").create(42);
 ```
 
@@ -567,8 +566,8 @@ if (match.status === 404) return send(res, 404, {...});
 - Express
 
 ```js
-app.get("/books", async (req, res) => {
-  res.json(await store.list());
+app.get("/api/books", async (req, res) => {
+  res.json(await books.list());
 });
 ```
 
@@ -618,11 +617,11 @@ Appears:
 **ON THE SLIDE**
 
 ```js
-app.get("/health", (_req, res) => {
+app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.get("/books/:id", async (req, res) => {
+app.get("/api/books/:id", async (req, res) => {
   const id = Number(req.params.id);       // always a string: convert and check
   if (!Number.isInteger(id)) {
     res.status(400).json({ error: "id must be a whole number" });
@@ -631,7 +630,7 @@ app.get("/books/:id", async (req, res) => {
   // ...404 when the book does not exist
 });
 
-app.get("/books", async (req, res) => {
+app.get("/api/books", async (req, res) => {
   const limit = typeof req.query.limit === "string"
     ? Number(req.query.limit)
     : undefined;
@@ -660,9 +659,9 @@ Highlighted now: lines 14-19
 Appears:
 
 - app.get, app.post, app.patch, app.delete: one method each. A wrong method on a known path is answered for you.
-- express.Router() splits routes across files. Today: optional.
+- express.Router() keeps a group of routes in its own file. The Books API mounts one at /api/books .
 
-*Each method has its own function. And if a client sends, say, a delete to a path that only has a get, Express answers for us. When the routes file grows long, a router lets us split it into several files. Today one file is enough.*
+*Each method has its own function. And if a client sends, say, a delete to a path that only has a get, Express answers for us. And a router keeps a group of routes in a file of their own. Our Books API has one router for books, mounted at slash API slash books: you will write it in the coding session.*
 
 ## SLIDE 17 · A pipeline, and order
 
@@ -846,22 +845,22 @@ function logger(req: any, res: any, next: any) {}
 // removes the red line, not the bug
 const book = req.body as Book;
 
-// fails under verbatimModuleSyntax
-import { Book } from "./store";
+// tsc refuses: no .js at the end
+import { createApp } from "./app";
 ```
 
 *This slide is about honesty with the compiler. On the left is the correct way: import the types explicitly with a type-only import, and use them to describe the middleware's parameters.*
 
-*On the right are three tempting shortcuts. Typing everything as any removes the protection. Casting the body to a book makes the red line go away without making the data safe: you only promised something the compiler cannot verify. And a plain import of a type breaks under our settings. All three silence the compiler without fixing anything.*
+*On the right are three tempting shortcuts. Typing everything as any removes the protection. Casting the body to a book makes the red line go away without making the data safe: you only promised something the compiler cannot verify. The first two silence the compiler without fixing anything. And the third is the mistake you will make most today: an import of our own file without dot j s at the end. Under node next, the compiler refuses it.*
 
 **CLICK**
 
 Appears:
 
-- import type for anything that is only a type. tsc : 'Book' is a type and must be imported using a type-only import.
+- import type for anything that is only a type. Imports of your own files end in .js : Relative import paths need explicit file extensions… Did you mean './app.js'?
 - any and as silence the compiler. They do not fix anything. Session 6 replaces the as Book with real validation.
 
-*Use import type for anything that is only a type. And remember that any and casts hide problems, they do not solve them. In session six we replace the cast with real validation.*
+*Use import type for anything that is only a type: it tells the reader, and it disappears from the built JavaScript. When the compiler complains about a relative import path, it even suggests the fix: add dot j s. And remember that any and casts hide problems, they do not solve them. In session six we replace the cast with real validation.*
 
 ## SLIDE 22 · Three files, one idea
 
@@ -869,78 +868,78 @@ Appears:
 
 | File | Does | Does not |
 |---|---|---|
-| src/store.ts | the Book and Store types, the only code that touches data | know about HTTP |
-| src/app.ts | createApp({ store }) : builds and returns the Express app | call listen |
-| src/server.ts | creates the real store, calls createApp , calls listen | contain any routes |
+| src/repositories/book.repository.ts | the Book and BookRepository types: the contract for data | know about HTTP |
+| src/app.ts | createApp({ books }) : wires the layers, returns the Express app | call listen |
+| src/index.ts | creates the real repository, calls createApp , calls listen | contain any routes |
 
 Jessie's speech bubble: “A structure built for testing.”
 
-*Structure matters, and I want you to think about it as a division of responsibility. Three files, three jobs. The first is the store: it defines the types and is the only code that touches the data, and it knows nothing about HTTP. The second builds the Express application from a store, and it never starts listening. The third creates the real store, builds the app, and starts listening, with no routes of its own.*
+*Structure matters, and I want you to think about it as a division of responsibility. Three files, three jobs. The first is the repository contract: the book type, and the promise of the only code that touches data. It knows nothing about HTTP. The second builds the Express application from a repository, and it never starts listening. The third, the index file, creates the real repository, builds the app, and starts listening, with no routes of its own.*
 
 **CLICK**
 
 Appears:
 
-- Because app.ts never listens, session 9 can test the whole app without opening a port. Because the store is passed in, session 7 can swap files for PostgreSQL without touching a route.
+- Because app.ts never listens, session 9 can test the whole app without opening a port. Because the repository is passed in, session 7 can swap files for PostgreSQL without touching a route.
 
 Jessie's speech bubble: “app.ts builds the app and does not listen.”
 
-*Why this strange arrangement? Because the app never listens, session nine can test the entire application without opening a port. And because the store is handed in rather than created inside, session seven can swap a file for a database without touching a single route.*
+*Why this strange arrangement? Because the app never listens, session nine can test the entire application without opening a port. And because the repository is handed in rather than created inside, session seven can swap a file for a database without touching a single route.*
 
 **CLICK**
 
 Appears:
 
-Jessie's speech bubble: “server.ts creates the real store and listens.”
+Jessie's speech bubble: “index.ts creates the real repository and listens.”
 
-*The server file is the only one that knows about the real world: the real store, the real port.*
+*The index file is the only one that knows about the real world: the real repository, the real port.*
 
 **CLICK**
 
 Appears:
 
-Jessie's speech bubble: “Passing the store in is what makes it testable.”
+Jessie's speech bubble: “Passing the repository in is what makes it testable.”
 
-*Passing the store in, instead of creating it inside, is what makes the app testable. It is a simple trick with a big payoff.*
+*Passing the repository in, instead of creating it inside, is what makes the app testable. It is a simple trick with a big payoff.*
 
-## SLIDE 23 · createApp({ store })
+## SLIDE 23 · createApp({ books })
 
 **ON THE SLIDE**
 
-```js
+```ts
 // src/app.ts
-export function createApp({ store }: { store: Store }) {
+export function createApp({ books }: { books: BookRepository }) {
   const app = express();
   app.use(logger);
   app.use(express.json());
-  /* routes call store.list(), store.get(id), store.create(input) */
+  const bookController = createBookController(createBookService(books));
+  app.use("/api/books", bookRoutes(bookController));
   return app;
 }
 
-// src/server.ts
+// src/index.ts
 const file = path.join(import.meta.dirname, "..", "data", "books.json");
-const store = createStore(file);
-const app = createApp({ store });
+const app = createApp({ books: createFileBookRepository(file) });
 
-const port = Number(process.env.PORT ?? 3000);
-app.listen(port, () => console.log(`http://localhost:${port}`));
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 ```
 
-Highlighted now: lines 1-6
+Highlighted now: lines 1-9
 
-*Here is that structure in code. The first part is the application file. It exports a function that takes a store and builds the Express app: it registers the logger and the parser, then the routes, which use the store, and returns the app. Notice that it never starts a server.*
+*Here is that structure in code, as you will write it today. The first part is the application file. Its function takes a book repository and builds the Express app: the logger, the parser, and then the layers, wired from the bottom up. The service gets the repository, the controller gets the service, and the routes get the controller, mounted at slash API slash books. Notice that it never starts a server.*
 
 **CLICK**
 
-Highlighted now: lines 8-14
+Highlighted now: lines 11-16
 
-*The second part is the server file. It builds the path to the data file, creates the real store, builds the app from it, reads the port from the environment with a default, and only then starts listening. This is the only file that actually starts anything.*
+*The second part is the index file. It builds the path to the data file, creates the real repository, builds the app from it, reads the port from the environment with a default, and only then starts listening. This is the only file that actually starts anything.*
 
 **CLICK**
 
 Highlighted now: all the lines
 
-*Both files together. The app is a function of a store, and the server wires the real pieces to it.*
+*Both files together. The app is a function of a repository, and the index file wires the real pieces to it.*
 
 **CLICK**
 
@@ -949,48 +948,48 @@ Appears:
 - PORT comes from the environment, with a default for your laptop. One line now, and it matters on any host.
 - import.meta.dirname builds the data path from the file's own folder (session 3).
 
-*Two details in the server file. The port comes from the environment, because on a hosting platform the platform decides the port, not us. And the data path is built from the file's own folder, as in session three, so it works no matter where you start the program from.*
+*Two details in the index file. The port comes from the environment, because on a hosting platform the platform decides the port, not us. And the data path is built from the file's own folder, as in session three, so it works no matter where you start the program from.*
 
-## SLIDE 24 · The Store contract
+## SLIDE 24 · The repository contract
 
 **ON THE SLIDE**
 
 ```ts
-interface Store {
+interface BookRepository {
   list(): Promise<Book[]>;
   get(id: number): Promise<Book | undefined>;
   create(input: NewBook): Promise<Book>;
 }
 
-createStore(file): Store     // today: a JSON file (session 3)
-createPgStore(pool): Store   // session 7: PostgreSQL, same three methods
+createFileBookRepository(file): BookRepository  // today: a JSON file
+createPgBookRepository(pool): BookRepository    // session 7: PostgreSQL
 ```
 
 Highlighted now: lines 1-5
 
-*This is the contract between routes and storage, and it is the most important type of the session. It lists the three things the store must be able to do. Everything the routes need is here, and nothing else.*
+*This is the contract between the service and storage, and it is the most important type of the session. It lists the three things a book repository must be able to do. Everything the service needs is here, and nothing else.*
 
 **CLICK**
 
 Highlighted now: lines 7-8
 
-*Two implementations will satisfy it. Today, one that reads a file. In session seven, one that talks to PostgreSQL with the same three methods. The routes will not know the difference.*
+*Two implementations will satisfy it. Today, one that reads a file. In session seven, one that talks to PostgreSQL with the same three methods. The service will not know the difference.*
 
 **CLICK**
 
 Highlighted now: all the lines
 
-*That is a contract: the routes depend on the promise, not on the implementation. That is why a change inside the store cannot break a route.*
+*That is a contract: the service depends on the promise, not on the implementation. That is why a change inside the repository cannot break the service, or any route above it.*
 
 **CLICK**
 
 Appears:
 
-- Routes ask for what they need (list, get, create), not how it is stored.
-- Leave one method out of a store and npm run typecheck refuses: Property 'create' is missing in type … but required in type 'Store'.
-- await the store calls. A missing await on a write answers the client before the file is written.
+- The service asks for what it needs (list, get, create), not how it is stored.
+- Leave one method out of a repository and npm run typecheck refuses: Property 'create' is missing in type … but required in type 'BookRepository'.
+- await the repository calls. A missing await on a write answers the client before the file is written.
 
-*Two consequences. The routes ask only for what they need, three abilities, and never how the data is stored. And the contract is enforced: leave one method out of a store, and typecheck refuses and names the missing method. One more habit: every store call is awaited. Forget the await on a write, and the client gets its answer before the file is even written.*
+*Two consequences. The service asks only for what it needs, three abilities, and never how the data is stored. And the contract is enforced: leave one method out of a repository, and typecheck refuses and names the missing method. One more habit: every repository call is awaited. Forget the await on a write, and the client gets its answer before the file is even written.*
 
 ## SLIDE 25 · Two ways to fold a project
 
@@ -1095,9 +1094,9 @@ GET /api/books/7
 Appears:
 
 - Each layer only calls **the one below** it. A controller never runs SQL; a repository never sees `req`.
-- The repository **is the `Store`** from the last slides: an interface, with a file version today and a PostgreSQL version in session 7.
+- The repository layer is the **`BookRepository`** contract from the last slides: a file version today, a PostgreSQL version in session 7.
 
-*The rule that keeps this honest is one sentence: each layer only calls the one below it. If you ever see SQL in a controller, or req inside a repository, a layer has leaked. And the repository is not a new idea: it is the Store contract from two slides ago, under its usual name in the industry.*
+*The rule that keeps this honest is one sentence: each layer only calls the one below it. If you ever see SQL in a controller, or req inside a repository, a layer has leaked. And the repository is not a new idea: it is the contract from three slides ago, now in its own layer.*
 
 **CLICK**
 
@@ -1116,8 +1115,8 @@ createApp builds the chain from the bottom up: repository, then service, then co
 | req.body is undefined | express.json() registered after the routes | register it before |
 | the request hangs, no error | a middleware neither answers nor calls next() | call next() |
 | stale data on the next request | writeAll / create not awaited | await it |
-| session 9 tests cannot start | app.listen() inside app.ts | move it to server.ts |
-| Cannot find module on a type | plain import of a type | import type |
+| session 9 tests cannot start | app.listen() inside app.ts | move it to index.ts |
+| Relative import paths need explicit file extensions | an own import without .js | add .js |
 
 Jessie's speech bubble: “Four ways this goes wrong.”
 
@@ -1137,7 +1136,7 @@ Appears:
 
 Jessie's speech bubble: “A middleware with no next.”
 
-*Symptom: tests cannot start in session nine. Cause: listen was called inside the app file. Fix: move it to the server file.*
+*Symptom: tests cannot start in session nine. Cause: listen was called inside the app file. Fix: move it to the index file.*
 
 **CLICK**
 
@@ -1145,7 +1144,7 @@ Appears:
 
 Jessie's speech bubble: “listen inside app.ts.”
 
-*The other two are quick. Stale data on the next request usually means a write was not awaited. And a module not found error on a type usually means a plain import where a type-only import is needed.*
+*The other two are quick. Stale data on the next request usually means a write was not awaited. And an error about relative import paths means an import of our own file without dot j s at the end.*
 
 ---
 
@@ -1161,7 +1160,7 @@ Jessie's speech bubble: “listen inside app.ts.”
 
 - Convert store.js and try-store.js to TypeScript
 - Typed honestly: Item + Store types, no any, no as cast
-- src/app.ts with createApp({ store }), src/server.ts
+- src/app.ts with createApp({ store }), src/index.ts
 - GET list, GET one (404 if missing), POST create
 - Port from process.env.PORT; data survives a restart
 - npm run typecheck: zero errors. Push it
@@ -1169,7 +1168,7 @@ Jessie's speech bubble: “listen inside app.ts.”
 
 Jessie's speech bubble: “Your homework, in two parts!”
 
-*Your homework has two parts, and the second one grows from the first. First, convert your store and its check to TypeScript, and be honest with the types: your own item type, no any, no casts. Second, build the skeleton of the application: the app file with its factory function, the server file, and three routes. List everything, get one with a four oh four if it is missing, and create.*
+*Your homework has two parts, and the second one grows from the first. First, convert your store and its check to TypeScript, and be honest with the types: your own item type, no any, no casts. Second, build the skeleton of the application: the app file with its factory function, the index file, and three routes. List everything, get one with a four oh four if it is missing, and create.*
 
 *Then the port comes from the environment, and your data survives a restart. And finally the type check has zero errors.*
 

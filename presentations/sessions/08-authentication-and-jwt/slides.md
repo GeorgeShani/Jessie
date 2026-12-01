@@ -405,23 +405,25 @@ clicks: 1
 <div class="tighter">
 
 ```ts
+// src/routes/auth.routes.ts (mounted at /api/auth)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60_000,   // fifteen minutes
   limit: 10,               // ten attempts
-  standardHeaders: "draft-7",
+  standardHeaders: "draft-8",
   legacyHeaders: false,
+  message: { error: "Too many login attempts, try again later" },
 });
+router.post("/login", loginLimiter, controller.login);
 
-app.post("/auth/login", loginLimiter, async (req, res) => {
-  const parsed = Credentials.safeParse(req.body);
-  if (!parsed.success) throw new AppError(400, "invalid input");
-
-  const user = await users.findByEmail(parsed.data.email);
-  const ok = user !== undefined
-    && (await argon2.verify(user.passwordHash, parsed.data.password));
+// src/services/auth.service.ts
+async login({ email, password }: Credentials) {
+  const user = await users.findByEmail(email);
+  const ok =
+    user !== undefined &&
+    (await argon2.verify(user.passwordHash, password));
   if (!user || !ok) throw new AppError(401, "wrong email or password");
-  res.json({ token: signToken(user.id, secret) });
-});
+  return signToken(user.id, secret);
+},
 ```
 
 </div>
@@ -494,9 +496,9 @@ clicks: 1
 <div class="s-head"><div class="j-kicker">07 · Build · 1</div><h1 class="j-title">The <span class="j-hl">BookRepository</span> changes shape</h1></div>
 
 ```ts
-// What the routes need from storage: every method takes the user.
+// What the service needs from storage: every method takes the user.
 export interface BookRepository {
-  list(userId: number): Promise<Book[]>;
+  list(userId: number, page: Page): Promise<Book[]>;
   get(userId: number, id: number): Promise<Book | undefined>;
   create(userId: number, input: NewBook): Promise<Book>;
 }
@@ -509,7 +511,7 @@ export interface BookRepository {
 
 </div>
 
-<div v-click class="rule">Run <code>npm run typecheck</code>. It now lists <b>every route that must change</b>. That is the interface doing its job.</div>
+<div v-click class="rule">Run <code>npm run typecheck</code>. It now lists <b>every place that must change</b>. That is the interface doing its job.</div>
 
 ---
 layout: jessie
@@ -519,22 +521,29 @@ clicks: 1
 
 <div class="s-head"><div class="j-kicker">07 · Build · 2</div><h1 class="j-title">Credentials and the <span class="j-hl">user repository</span></h1></div>
 
+<div class="tight">
+
 ```ts
-// schema.ts
+// src/schemas/auth.schema.ts
 export const Credentials = z.object({
   email: z.email("enter a valid email"),
   password: z.string().min(10, "use at least 10 characters"),
 });
 
-// user.repository.ts: a second repository, for people
+// src/repositories/user.repository.ts: a second repository, for people
 export interface UserRepository {
   findByEmail(email: string): Promise<User | undefined>;
-  create(email: string, passwordHash: string):
-    Promise<{ id: number; email: string } | undefined>;
+  // undefined when the email is already registered
+  create(
+    email: string,
+    passwordHash: string,
+  ): Promise<{ id: number; email: string } | undefined>;
 }
 ```
 
-<div v-click class="note"><code>create</code> returns <code>undefined</code> when the email is taken. Install first: <code>npm install argon2 jsonwebtoken</code> and <code>npm install -D @types/jsonwebtoken</code>.</div>
+</div>
+
+<div v-click class="note"><code>create</code> returns <code>undefined</code> when the email is taken. Install first: <code>npm install -E argon2 jsonwebtoken</code> and <code>npm install -E -D @types/jsonwebtoken</code>.</div>
 
 ---
 layout: jessie
@@ -544,22 +553,30 @@ clicks: 1
 
 <div class="s-head"><div class="j-kicker">07 · Build · 2</div><h1 class="j-title">A duplicate email, <span class="j-hl">caught by the database</span></h1></div>
 
+<div class="cols">
+<div class="tighter">
+
 ```ts
+// src/repositories/user.pg-repository.ts
 async create(email, passwordHash) {
   try {
-    const { rows } = await pool.query(
-      "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
-      [email, passwordHash]);
+    const { rows } = await pool.query<{ id: number; email: string }>(
+      `INSERT INTO users (email, password_hash)
+       VALUES ($1, $2)
+       RETURNING id, email`,
+      [email, passwordHash],
+    );
     return rows[0];
   } catch (err) {
-    if (err instanceof Error && "code" in err && err.code === "23505")
-      return undefined;     // unique_violation
+    if (isUniqueViolation(err)) return undefined; // email taken
     throw err;
   }
-}
+},
 ```
 
-<div v-click class="rule">The <code>UNIQUE</code> constraint does the work. PostgreSQL error <code>23505</code> becomes <code>undefined</code>, and the route turns that into a <b>409</b>. Two requests at once cannot both win: this is what the database is for.</div>
+</div>
+<div v-click class="rule">The <code>UNIQUE</code> constraint does the work. PostgreSQL error <code>23505</code> (<code>isUniqueViolation</code>, from session 7) becomes <code>undefined</code>, and the service turns that into a <b>409</b>. Two requests at once cannot both win: this is what the database is for.</div>
+</div>
 
 ---
 layout: jessie
@@ -569,25 +586,39 @@ clicks: 1
 
 <div class="s-head"><div class="j-kicker">07 · Build · 2</div><h1 class="j-title">The register <span class="j-hl">route</span></h1></div>
 
-```ts
-app.post("/auth/register", async (req, res) => {
-  const parsed = Credentials.safeParse(req.body);
-  if (!parsed.success)
-    throw new AppError(400, "invalid input",
-      z.flattenError(parsed.error).fieldErrors);
+<div class="cols">
+<div class="tighter">
 
-  const user = await users.create(
-    parsed.data.email, await argon2.hash(parsed.data.password));
+```ts
+// src/controllers/auth.controller.ts: POST /api/auth/register
+async register(req: Request, res: Response) {
+  const parsed = Credentials.safeParse(req.body);
+  if (!parsed.success) {
+    throw new AppError(
+      400,
+      "invalid input",
+      z.flattenError(parsed.error).fieldErrors,
+    );
+  }
+  res.status(201).json(await service.register(parsed.data));
+},
+
+// src/services/auth.service.ts
+async register({ email, password }: Credentials) {
+  const hash = await argon2.hash(password);
+  const user = await users.create(email, hash);
   if (!user) throw new AppError(409, "that email is already registered");
-  res.status(201).json({ id: user.id, email: user.email }); // never the hash
-});
+  return user; // id and email, never the hash
+},
 ```
 
+</div>
 <div v-click class="pts sm">
 
-- The response object is **built by hand**, never the database row.
+- `users.create` ends with `RETURNING id, email`: the hash never leaves the repository.
 - Valid: `201 {"id":1,"email":"nino@example.com"}`. Same email again: `409`. `{"email":"nope","password":"short"}`: `400`, one message per field.
 
+</div>
 </div>
 
 ---
@@ -620,22 +651,33 @@ clicks: 1
 
 <div class="s-head"><div class="j-kicker">07 · Build · 4</div><h1 class="j-title">Login and <span class="j-hl">signing</span></h1></div>
 
+<div class="cols">
+<div class="tighter">
+
 ```ts
-// auth.ts
+// src/services/auth.service.ts
 export function signToken(userId: number, secret: string): string {
-  return jwt.sign({}, secret,
-    { subject: String(userId), expiresIn: "1h", algorithm: "HS256" });
+  return jwt.sign({}, secret, {
+    subject: String(userId),
+    expiresIn: "1h",
+    algorithm: "HS256",
+  });
 }
 
-// the route
-const user = await users.findByEmail(parsed.data.email);
-const ok = user !== undefined
-  && (await argon2.verify(user.passwordHash, parsed.data.password));
-if (!user || !ok) throw new AppError(401, "wrong email or password");
-res.json({ token: signToken(user.id, secret) });
+// inside createAuthService
+async login({ email, password }: Credentials) {
+  const user = await users.findByEmail(email);
+  const ok =
+    user !== undefined &&
+    (await argon2.verify(user.passwordHash, password));
+  if (!user || !ok) throw new AppError(401, "wrong email or password");
+  return signToken(user.id, secret);
+},
 ```
 
+</div>
 <div v-click class="note">Subject is the user id, expiry one hour, algorithm named. The same 401 and message for an unknown email and for a wrong password.</div>
+</div>
 
 ---
 layout: jessie
@@ -654,11 +696,12 @@ JWT_SECRET=03d14272601210db1d8ecdd9448ffc61b14c95a6a598067d42118612f53bf373
 <div v-click>
 
 ```ts
-import { createPgUserRepository } from "./repositories/user.pg-repository";
-
-const secret = process.env.JWT_SECRET;   // string | undefined
-if (!secret) {
-  console.error("JWT_SECRET is not set. Add it to .env (see .env.example).");
+// src/index.ts
+const secret = process.env.JWT_SECRET; // string | undefined
+if (!secret || secret.length < 32) {
+  console.error(
+    "JWT_SECRET is missing or too short. Add it to .env (see .env.example).",
+  );
   process.exit(1);
 }
 ```
@@ -675,24 +718,31 @@ clicks: 1
 
 <div class="s-head"><div class="j-kicker">07 · Build · 5 and 6</div><h1 class="j-title"><span class="j-hl">requireAuth</span></h1></div>
 
-<div class="tight">
+<div class="tighter">
 
 ```ts
+// src/services/auth.service.ts
+export function verifyToken(token: string, secret: string): number {
+  const payload = jwt.verify(token, secret, { algorithms: ["HS256"] });
+  if (typeof payload === "string" || typeof payload.sub !== "string") {
+    throw new Error("unexpected payload");
+  }
+  return Number(payload.sub);
+}
+
+// src/middleware/require-auth.ts
 export function requireAuth(secret: string) {
   return (req: Request, _res: Response, next: NextFunction) => {
     const header = req.headers.authorization;
-    if (!header?.startsWith("Bearer "))
+    if (!header?.startsWith("Bearer ")) {
       throw new AppError(401, "login required");
+    }
     try {
-      const payload = jwt.verify(header.slice("Bearer ".length),
-        secret, { algorithms: ["HS256"] });
-      if (typeof payload === "string" || typeof payload.sub !== "string")
-        throw new Error("unexpected payload");
-      req.user = { id: Number(payload.sub) };
-      next();
+      req.user = { id: verifyToken(header.slice("Bearer ".length), secret) };
     } catch {
       throw new AppError(401, "invalid or expired token");
     }
+    next();
   };
 }
 ```
@@ -734,7 +784,7 @@ declare global {
 </div>
 </div>
 
-<div v-click class="note">Only a type: it is erased before the code runs, so it passes <code>erasableSyntaxOnly</code>. Next to <code>requireAuth</code>, it adds <code>user</code> to Express's <code>Request</code>.</div>
+<div v-click class="note">Only a type: it is erased before the code runs. Next to <code>requireAuth</code>, it adds <code>user</code> to Express's <code>Request</code>.</div>
 
 ---
 layout: jessie
@@ -745,11 +795,11 @@ clicks: 1
 <div class="s-head"><div class="j-kicker">07 · Build · 6</div><h1 class="j-title">On the <span class="j-hl">routes</span></h1></div>
 
 ```ts
-const authenticated = requireAuth(secret);
+// src/app.ts: every /api/books route needs a login first
+app.use("/api/books", requireAuth(secret), bookRoutes(bookController));
 
-app.get("/books", authenticated, async (req, res) => {
-  res.json(await books.list(req.user!.id));
-});
+// the controller: the user id comes from the token, never the body
+res.json(await service.list(currentUserId(req), page.data));
 ```
 
 <div v-click class="tbl sm">
