@@ -762,8 +762,8 @@ clicks: 6
 <Checklist
   :items="[
     'Convert store.js and try-store.js to TypeScript',
-    'Typed honestly: Item + Store types, no any, no as cast',
-    'src/app.ts with createApp({ store }), src/index.ts',
+    'Typed honestly: Item + Repo types, no any, no as cast',
+    'Your subject, in four layers',
     'GET list, GET one (404 if missing), POST create',
     'Port from process.env.PORT; data survives a restart',
     'npm run typecheck: zero errors. Push it',
@@ -773,8 +773,8 @@ clicks: 6
 (no output: no errors)
 $ npm run dev
 http://localhost:3000
-GET /books/99 -> 404
-POST /books -> 201"
+GET /api/<subject>/99 -> 404
+POST /api/<subject> -> 201"
 />
 
 ---

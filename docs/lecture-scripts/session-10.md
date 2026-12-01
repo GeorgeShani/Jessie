@@ -282,7 +282,7 @@ Jessie's speech bubble: “Gently, and curious.”
 |---|---|
 | the schema | why two tables, and which side holds the foreign key |
 | a route | why that status code: 201, 204, 404 or 409 |
-| the structure | why createApp({ store }) takes the store as an argument |
+| the structure | why createApp({ books }) takes the repository as an argument |
 | validation | why Zod at the edge, and what the field messages say |
 | auth | why a generic login error, and where ownership is checked |
 | tests | why a fake store for routes and one real-database test |

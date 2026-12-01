@@ -142,7 +142,7 @@
     },
     {
       "mistake": "Calling listen inside app.ts",
-      "answer": "It works today and blocks testing later. app.ts exports createApp({ store }); only server.ts calls listen."
+      "answer": "It works today and blocks testing later. app.ts exports createApp; only index.ts calls listen."
     },
     {
       "mistake": "Forgetting await on writeAll in a route",
@@ -314,7 +314,7 @@
   "9": [
     {
       "mistake": "How do I test my API without a database?",
-      "answer": "Pass fake book and user stores to createApp({ store, users, secret }). Give the app to supertest, which manages its own temporary server. You can keep the development server and database off."
+      "answer": "Pass fake book and user repositories to createApp({ books, users, secret }). Give the app to supertest, which manages its own temporary server. You can keep the development server and database off."
     },
     {
       "mistake": "An async test with no await",

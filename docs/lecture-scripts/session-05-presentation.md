@@ -1159,8 +1159,8 @@ Jessie's speech bubble: “listen inside app.ts.”
 **ON THE SLIDE**
 
 - Convert store.js and try-store.js to TypeScript
-- Typed honestly: Item + Store types, no any, no as cast
-- src/app.ts with createApp({ store }), src/index.ts
+- Typed honestly: Item + Repo types, no any, no as cast
+- Your subject, in four layers
 - GET list, GET one (404 if missing), POST create
 - Port from process.env.PORT; data survives a restart
 - npm run typecheck: zero errors. Push it
@@ -1168,7 +1168,7 @@ Jessie's speech bubble: “listen inside app.ts.”
 
 Jessie's speech bubble: “Your homework, in two parts!”
 
-*Your homework has two parts, and the second one grows from the first. First, convert your store and its check to TypeScript, and be honest with the types: your own item type, no any, no casts. Second, build the skeleton of the application: the app file with its factory function, the index file, and three routes. List everything, get one with a four oh four if it is missing, and create.*
+*Your homework has two parts, and the second one grows from the first. First, convert your store and its check to TypeScript, and be honest with the types: your own item type, no any, no casts. This converted store becomes the file repository of your project. Second, build your project in the four layers from the coding session, starting from the template: the repository, a service, a controller, and a router, wired together by the app file, with the index file starting the server. Three routes under slash API and your subject: list everything, get one with a four oh four if it is missing, and create.*
 
 *Then the port comes from the environment, and your data survives a restart. And finally the type check has zero errors.*
 

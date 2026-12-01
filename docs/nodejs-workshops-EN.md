@@ -1802,16 +1802,17 @@ Finishing this live means homework starts from a working file, not a blank one.
 
 ### Homework (~1 hr 15 min)
 
-**Convert your own `store.js` and `try-store.js` to TypeScript (about 25 minutes).** `npm run typecheck` reports zero errors and `tsx src/try-store.ts` still prints the three cases. Typed honestly: an `Item` type and a `Store` interface for your subject, no `any`, no `as` cast to make an error go away. If a red line makes no sense, post it in the text channel.
+**Convert your own `store.js` and `try-store.js` to TypeScript (about 25 minutes).** This becomes the file repository of your project. `npm run typecheck` reports zero errors and `tsx src/try-store.ts` still prints the three cases. Typed honestly: an `Item` type and a repository interface for your subject (`list`, `get`, `create`), no `any`, no `as` cast to make an error go away. If a red line makes no sense, post it in the text channel.
 
-**Then set up your own project skeleton (about 50 minutes):**
+**Then build your project in four layers, starting from the template (about 50 minutes):**
 
 - Confirm your subject from your project brief (one main resource and one related resource — enforce this)
-- `src/app.ts` with `createApp({ store })`, `src/server.ts`, the port from `process.env.PORT`
+- A repository (your file repository behind its interface), a service, a controller, and a router mounted at `/api/<your subject>`
+- `src/app.ts` with `createApp`, which wires the layers and does not listen; `src/index.ts`, with the port from `process.env.PORT`
 - Implement `GET` (list), `GET` (one, with a 404) and `POST` (create) for your main resource
-- Persist data with your store from session 3: read the file, change the array, write it back
+- Persist data through your file repository: read the file, change the array, write it back
 
-**Acceptance:** all three endpoints work via an API client, `express.json()` registered before the routes, `app.ts` does not call `listen`, data survives a server restart, `npm run typecheck` passes, subject is appropriately small.
+**Acceptance:** all three endpoints work via an API client under `/api/<your subject>`, the code is split into routes, controllers, services and repositories with each layer calling only the one below it, `express.json()` registered before the routes, `app.ts` does not call `listen`, data survives a server restart, `npm run typecheck` passes, subject is appropriately small.
 
 ### Common mistakes, and what to say
 
