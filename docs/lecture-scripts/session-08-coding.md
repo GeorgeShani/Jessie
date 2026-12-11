@@ -283,15 +283,43 @@ src/services/book.service.ts(9,20): error TS2554: Expected 2 arguments, but got 
 
 *List and get take the user first. Every query has user id in its where clause, as a parameter. A book that exists but belongs to someone else simply is not found. Read the get query aloud: the book with this id, and this owner.*
 
+**VS CODE** Replace the whole `create` method with this one. Three things change: the `userId` argument, the books `INSERT`, and the 409 message.
+
 ```ts
     async create(userId, input) {
+      const client = await pool.connect(); // one connection for the whole transaction
+      try {
+        await client.query("BEGIN");
+        const author = await client.query<{ id: number }>(
+          `INSERT INTO authors (name) VALUES ($1)
+           ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+           RETURNING id`,
+          [input.author],
+        );
+        const book = await client.query<{ id: number }>(
           `INSERT INTO books (title, slug, author_id, user_id)
            VALUES ($1, $2, $3, $4)
            RETURNING id`,
           [input.title, input.slug, author.rows[0]!.id, userId], // RETURNING gives exactly one row
+        );
+        await client.query("COMMIT");
+        return { id: book.rows[0]!.id, ...input };
+      } catch (err) {
+        await client.query("ROLLBACK");
+        // Translate the database's language (23505) into the application's
+        if (isUniqueViolation(err)) {
+          throw new AppError(409, "you already have a book with that slug");
+        }
+        throw err;
+      } finally {
+        client.release(); // always give the connection back
+      }
+    },
+  };
+}
 ```
 
-*Create takes the user, and the insert writes it into user id.* And the 409 message becomes `"you already have a book with that slug"`, because the slug is now unique per user.
+*Create takes the user, and the insert writes it into user id: four columns, so four placeholders. The author step does not change, because authors are shared: if two of us add Dune, there is one Frank Herbert and two books, one for each of us. And the conflict message now says you already have a book with that slug, because the slug is unique per user.*
 
 **VS CODE** Create `src/repositories/user.repository.ts`.
 
